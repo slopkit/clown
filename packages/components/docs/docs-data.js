@@ -308,11 +308,11 @@ export const DOC_CATEGORIES = [
         "variantDemos": [
           {
             "label": "horizontal",
-            "html": "<vk-split resizable style=\"--vk-split-height:10rem;max-width:480px\"><div slot=\"start\" style=\"padding:1rem\">Left</div><div slot=\"end\" style=\"padding:1rem\">Right</div></vk-split>"
+            "html": "<vk-split resizable style=\"--vk-split-height:10rem;max-width:480px\"><div slot=\"start\">Left</div><div slot=\"end\">Right</div></vk-split>"
           },
           {
             "label": "vertical",
-            "html": "<vk-split direction=\"vertical\" resizable style=\"--vk-split-height:12rem;max-width:320px\"><div slot=\"start\" style=\"padding:1rem\">Top</div><div slot=\"end\" style=\"padding:1rem\">Bottom</div></vk-split>"
+            "html": "<vk-split direction=\"vertical\" resizable style=\"--vk-split-height:14rem;max-width:320px\"><div slot=\"start\">Top</div><div slot=\"end\">Bottom</div></vk-split>"
           }
         ]
       },
@@ -639,6 +639,10 @@ export const DOC_CATEGORIES = [
           {
             "label": "json",
             "html": "<vk-source-code lang=\"json\" linenumbers>{ \"name\": \"Ada\", \"roles\": [\"eng\", \"lead\"], \"active\": true }</vk-source-code>"
+          },
+          {
+            "label": "dark",
+            "html": "<vk-source-code theme=\"dark\" lang=\"js\" linenumbers code=\"const theme = getTheme();\\nsetTheme(theme === 'dark' ? 'light' : 'dark');\"></vk-source-code>"
           }
         ]
       },
@@ -2005,62 +2009,6 @@ export const DOC_CATEGORIES = [
         "moduleDir": "data-display"
       },
       {
-        "id": "skeleton",
-        "tag": "vk-skeleton",
-        "title": "Skeleton",
-        "description": "Loading placeholder shimmer.",
-        "attributes": [
-          {
-            "name": "variant",
-            "type": "string",
-            "values": [
-              "text",
-              "circle",
-              "rect",
-              "card"
-            ]
-          },
-          {
-            "name": "lines",
-            "type": "number",
-            "description": "Lines for text/card variant"
-          },
-          {
-            "name": "animation",
-            "type": "boolean"
-          }
-        ],
-        "events": [],
-        "slots": [
-          {
-            "name": "(default)",
-            "description": "Main content"
-          }
-        ],
-        "example": "<vk-skeleton variant=\"card\" lines=\"3\"></vk-skeleton>",
-        "modulePath": "data-display/vk-skeleton.js",
-        "moduleDir": "data-display",
-        "demo": "<vk-skeleton variant=\"text\" lines=\"3\" style=\"max-width:280px\"></vk-skeleton>",
-        "variantDemos": [
-          {
-            "label": "text",
-            "html": "<vk-skeleton variant=\"text\" lines=\"3\" style=\"max-width:280px\"></vk-skeleton>"
-          },
-          {
-            "label": "circle",
-            "html": "<vk-skeleton variant=\"circle\" style=\"width:48px;height:48px\"></vk-skeleton>"
-          },
-          {
-            "label": "rect",
-            "html": "<vk-skeleton variant=\"rect\" style=\"width:100%;height:80px;max-width:280px\"></vk-skeleton>"
-          },
-          {
-            "label": "card",
-            "html": "<vk-skeleton variant=\"card\" lines=\"3\" style=\"max-width:280px\"></vk-skeleton>"
-          }
-        ]
-      },
-      {
         "id": "kanban",
         "tag": "vk-kanban",
         "title": "Kanban",
@@ -2168,6 +2116,16 @@ export const DOC_CATEGORIES = [
             "name": "data",
             "type": "string",
             "description": "JSON string"
+          },
+          {
+            "name": "variant",
+            "type": "string",
+            "default": "light",
+            "values": [
+              "light",
+              "dark"
+            ],
+            "description": "Frame color scheme"
           }
         ],
         "events": [],
@@ -2180,7 +2138,98 @@ export const DOC_CATEGORIES = [
         "example": "<vk-json data='{\"name\":\"Ada\",\"roles\":[\"eng\",\"lead\"]}'></vk-json>",
         "modulePath": "data-display/vk-json.js",
         "moduleDir": "data-display",
-        "demo": "<vk-json data='{\"status\":\"ok\",\"count\":42,\"items\":[\"alpha\",\"beta\"]}' style=\"max-width:400px\"></vk-json>"
+        "demo": "<vk-json data='{\"status\":\"ok\",\"count\":42,\"items\":[\"alpha\",\"beta\"]}' style=\"max-width:400px\"></vk-json>",
+        "variantDemos": [
+          {
+            "label": "light",
+            "html": "<vk-json data='{\"status\":\"ok\",\"count\":42}' style=\"max-width:400px\"></vk-json>"
+          },
+          {
+            "label": "dark",
+            "html": "<vk-json variant=\"dark\" data='{\"status\":\"ok\",\"count\":42}' style=\"max-width:400px\"></vk-json>"
+          }
+        ]
+      },
+      {
+        "id": "panel",
+        "tag": "vk-panel",
+        "title": "Panel",
+        "description": "Bordered frame with optional label header — for demos, code blocks, and structured viewers.",
+        "attributes": [
+          {
+            "name": "variant",
+            "type": "string",
+            "default": "light",
+            "values": [
+              "light",
+              "dark"
+            ],
+            "description": "Color scheme"
+          },
+          {
+            "name": "fill",
+            "type": "string",
+            "default": "surface",
+            "values": [
+              "surface",
+              "sunken"
+            ],
+            "description": "Light panel chrome style"
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "description": "Header label text"
+          },
+          {
+            "name": "padding",
+            "type": "string",
+            "default": "none",
+            "values": [
+              "none",
+              "sm",
+              "md"
+            ],
+            "description": "Body padding (sunken fill always uses lg)"
+          }
+        ],
+        "events": [],
+        "slots": [
+          {
+            "name": "label",
+            "description": "Header label (overrides attr)"
+          },
+          {
+            "name": "actions",
+            "description": "Header trailing actions (e.g. copy button)"
+          },
+          {
+            "name": "(default)",
+            "description": "Body content (use vk-tabs embedded for tabbed variants)"
+          }
+        ],
+        "example": "<vk-panel fill=\"sunken\" padding=\"none\"><vk-tabs embedded labels=\"Primary,Secondary\"><div><vk-button variant=\"primary\">Save</vk-button></div><div><vk-button variant=\"secondary\">Cancel</vk-button></div></vk-tabs></vk-panel>",
+        "modulePath": "data-display/vk-panel.js",
+        "moduleDir": "data-display",
+        "demo": "<vk-panel fill=\"sunken\" padding=\"none\" style=\"max-width:360px\"><vk-tabs embedded labels=\"Primary,Secondary\"><div><vk-button variant=\"primary\">Save</vk-button></div><div><vk-button variant=\"secondary\">Cancel</vk-button></div></vk-tabs></vk-panel>",
+        "variantDemos": [
+          {
+            "label": "tabs · underline",
+            "html": "<vk-panel fill=\"sunken\" padding=\"none\" style=\"max-width:360px\"><vk-tabs embedded labels=\"Primary,Secondary\"><div><vk-button variant=\"primary\">Save</vk-button></div><div><vk-button variant=\"secondary\">Cancel</vk-button></div></vk-tabs></vk-panel>"
+          },
+          {
+            "label": "tabs · pills",
+            "html": "<vk-panel fill=\"sunken\" padding=\"none\" style=\"max-width:360px\"><vk-tabs embedded variant=\"pills\" labels=\"One,Two,Three\"><div>Panel one</div><div>Panel two</div><div>Panel three</div></vk-tabs></vk-panel>"
+          },
+          {
+            "label": "label header",
+            "html": "<vk-panel fill=\"sunken\" label=\"Static header\" style=\"max-width:360px\"><vk-button variant=\"primary\">Save</vk-button></vk-panel>"
+          },
+          {
+            "label": "surface · dark",
+            "html": "<vk-panel variant=\"dark\" label=\"JSON\" style=\"max-width:360px\"><span style=\"font-family:var(--vk-font-mono);font-size:var(--vk-font-size-xs);padding:var(--vk-spacing-md);display:block;color:#e2e8f0\">{ \"ok\": true }</span></vk-panel>"
+          }
+        ]
       },
       {
         "id": "comparison",
@@ -2606,6 +2655,62 @@ export const DOC_CATEGORIES = [
           {
             "label": "sizes",
             "html": "<div style=\"display:flex;gap:1rem;align-items:center\"><vk-spinner size=\"sm\"></vk-spinner><vk-spinner size=\"md\"></vk-spinner><vk-spinner size=\"lg\"></vk-spinner><vk-spinner size=\"xl\"></vk-spinner></div>"
+          }
+        ]
+      },
+      {
+        "id": "skeleton",
+        "tag": "vk-skeleton",
+        "title": "Skeleton",
+        "description": "Loading placeholder shimmer.",
+        "attributes": [
+          {
+            "name": "variant",
+            "type": "string",
+            "values": [
+              "text",
+              "circle",
+              "rect",
+              "card"
+            ]
+          },
+          {
+            "name": "lines",
+            "type": "number",
+            "description": "Lines for text/card variant"
+          },
+          {
+            "name": "animation",
+            "type": "boolean"
+          }
+        ],
+        "events": [],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Main content"
+          }
+        ],
+        "example": "<vk-skeleton variant=\"card\" lines=\"3\"></vk-skeleton>",
+        "modulePath": "feedback/vk-skeleton.js",
+        "moduleDir": "feedback",
+        "demo": "<vk-skeleton variant=\"text\" lines=\"3\" style=\"max-width:280px\"></vk-skeleton>",
+        "variantDemos": [
+          {
+            "label": "text",
+            "html": "<vk-skeleton variant=\"text\" lines=\"3\" style=\"max-width:280px\"></vk-skeleton>"
+          },
+          {
+            "label": "circle",
+            "html": "<vk-skeleton variant=\"circle\" style=\"width:48px;height:48px\"></vk-skeleton>"
+          },
+          {
+            "label": "rect",
+            "html": "<vk-skeleton variant=\"rect\" style=\"width:100%;height:80px;max-width:280px\"></vk-skeleton>"
+          },
+          {
+            "label": "card",
+            "html": "<vk-skeleton variant=\"card\" lines=\"3\" style=\"max-width:280px\"></vk-skeleton>"
           }
         ]
       },
@@ -3134,6 +3239,11 @@ export const DOC_CATEGORIES = [
               "underline",
               "pills"
             ]
+          },
+          {
+            "name": "embedded",
+            "type": "boolean",
+            "description": "Panel-style chrome when nested in vk-panel"
           }
         ],
         "events": [
@@ -3148,7 +3258,7 @@ export const DOC_CATEGORIES = [
             "description": "Main content"
           }
         ],
-        "example": "<vk-tabs labels=\"Overview,Settings\" variant=\"pills\"> <div>Tab one</div> <div>Tab two</div> </vk-tabs>",
+        "example": "<vk-panel fill=\"sunken\" padding=\"none\"><vk-tabs embedded labels=\"Primary,Secondary\"><div>...</div><div>...</div></vk-tabs></vk-panel>",
         "modulePath": "navigation/vk-tabs.js",
         "moduleDir": "navigation",
         "demo": "<vk-tabs labels=\"Preview,Code\" variant=\"pills\"><div>Preview panel</div><div><vk-code>npm i</vk-code></div></vk-tabs>",
@@ -3360,7 +3470,7 @@ export const DOC_CATEGORIES = [
   {
     "id": "media",
     "label": "Media",
-    "description": "Icons, images, and avatars.",
+    "description": "Icons, images, avatars, and maps.",
     "components": [
       {
         "id": "icon",
@@ -3520,6 +3630,80 @@ export const DOC_CATEGORIES = [
             "html": "<div style=\"display:flex;gap:0.5rem;align-items:center\"><vk-avatar initials=\"S\" size=\"sm\"></vk-avatar><vk-avatar initials=\"M\"></vk-avatar><vk-avatar initials=\"L\" size=\"lg\"></vk-avatar></div>"
           }
         ]
+      },
+      {
+        "id": "map",
+        "tag": "vk-map",
+        "title": "Map",
+        "description": "Interactive tile map with pan and zoom, powered by Leaflet.",
+        "attributes": [
+          {
+            "name": "lat",
+            "type": "number",
+            "default": "48.8566"
+          },
+          {
+            "name": "lng",
+            "type": "number",
+            "default": "2.3522"
+          },
+          {
+            "name": "zoom",
+            "type": "number",
+            "default": "12"
+          },
+          {
+            "name": "tiles",
+            "type": "string",
+            "default": "osm",
+            "values": [
+              "osm",
+              "dark",
+              "voyager",
+              "topo"
+            ],
+            "description": "Basemap tile style"
+          },
+          {
+            "name": "height",
+            "type": "number",
+            "default": "300"
+          },
+          {
+            "name": "markers",
+            "type": "string",
+            "description": "JSON array of {lat, lng, label?}"
+          }
+        ],
+        "events": [
+          {
+            "name": "vk-map-click",
+            "detail": "Fired with { lat, lng } when the map is clicked"
+          }
+        ],
+        "slots": [],
+        "example": "<vk-map lat=\"48.8566\" lng=\"2.3522\" zoom=\"12\" height=\"280\" tiles=\"dark\" markers='[{\"lat\":48.8566,\"lng\":2.3522,\"label\":\"Paris\"}]'></vk-map>",
+        "modulePath": "media/vk-map.js",
+        "moduleDir": "media",
+        "demo": "<vk-map lat=\"48.8566\" lng=\"2.3522\" zoom=\"12\" height=\"280\" markers='[{\"lat\":48.8566,\"lng\":2.3522,\"label\":\"Paris\"}]' style=\"max-width:480px\"></vk-map>",
+        "variantDemos": [
+          {
+            "label": "OpenStreetMap",
+            "html": "<vk-map tiles=\"osm\" lat=\"48.8566\" lng=\"2.3522\" zoom=\"12\" height=\"260\" markers='[{\"lat\":48.8566,\"lng\":2.3522,\"label\":\"Paris\"}]' style=\"max-width:480px\"></vk-map>"
+          },
+          {
+            "label": "Dark",
+            "html": "<vk-map tiles=\"dark\" lat=\"48.8566\" lng=\"2.3522\" zoom=\"12\" height=\"260\" markers='[{\"lat\":48.8566,\"lng\":2.3522,\"label\":\"Paris\"}]' style=\"max-width:480px\"></vk-map>"
+          },
+          {
+            "label": "Voyager",
+            "html": "<vk-map tiles=\"voyager\" lat=\"48.8566\" lng=\"2.3522\" zoom=\"12\" height=\"260\" markers='[{\"lat\":48.8566,\"lng\":2.3522,\"label\":\"Paris\"}]' style=\"max-width:480px\"></vk-map>"
+          },
+          {
+            "label": "Topographic",
+            "html": "<vk-map tiles=\"topo\" lat=\"48.8566\" lng=\"2.3522\" zoom=\"12\" height=\"260\" markers='[{\"lat\":48.8566,\"lng\":2.3522,\"label\":\"Paris\"}]' style=\"max-width:480px\"></vk-map>"
+          }
+        ]
       }
     ]
   },
@@ -3591,6 +3775,66 @@ export const DOC_CATEGORIES = [
           {
             "label": "pie",
             "html": "<vk-chart type=\"pie\" height=\"200\" data='{\"labels\":[\"A\",\"B\",\"C\"],\"datasets\":[{\"label\":\"Series\",\"values\":[12,28,19]}]}' style=\"max-width:340px\"></vk-chart>"
+          }
+        ]
+      },
+      {
+        "id": "chart-map",
+        "tag": "vk-chart-map",
+        "title": "Chart Map",
+        "description": "Country/region choropleth map with optional markers, powered by ECharts and echarts-maps.",
+        "attributes": [
+          {
+            "name": "region",
+            "type": "string",
+            "default": "France",
+            "description": "Country bundle name from echarts-maps/echarts-countries-js (e.g. France, United_Kingdom)"
+          },
+          {
+            "name": "height",
+            "type": "number",
+            "default": "300"
+          },
+          {
+            "name": "data",
+            "type": "string",
+            "description": "JSON array of {name, value} for region coloring"
+          },
+          {
+            "name": "markers",
+            "type": "string",
+            "description": "JSON array of {lng, lat, label?, value?} scatter points"
+          },
+          {
+            "name": "roam",
+            "type": "boolean",
+            "default": "true",
+            "description": "Enable pan and zoom"
+          }
+        ],
+        "events": [
+          {
+            "name": "vk-chart-map-click",
+            "detail": "Fired with { name, value, seriesType } when a region is clicked"
+          }
+        ],
+        "slots": [],
+        "example": "<vk-chart-map region=\"France\" height=\"280\" markers='[{\"lng\":2.3522,\"lat\":48.8566,\"label\":\"Paris\"}]'></vk-chart-map>",
+        "modulePath": "charts/vk-chart-map.js",
+        "moduleDir": "charts",
+        "demo": "<vk-chart-map region=\"France\" height=\"280\" markers='[{\"lng\":2.3522,\"lat\":48.8566,\"label\":\"Paris\"}]' style=\"max-width:480px\"></vk-chart-map>",
+        "variantDemos": [
+          {
+            "label": "France · marker",
+            "html": "<vk-chart-map region=\"France\" height=\"280\" markers='[{\"lng\":2.3522,\"lat\":48.8566,\"label\":\"Paris\"}]' style=\"max-width:480px\"></vk-chart-map>"
+          },
+          {
+            "label": "United Kingdom",
+            "html": "<vk-chart-map region=\"United_Kingdom\" height=\"260\" markers='[{\"lng\":-0.1278,\"lat\":51.5074,\"label\":\"London\"}]' style=\"max-width:480px\"></vk-chart-map>"
+          },
+          {
+            "label": "France · regions",
+            "html": "<vk-chart-map region=\"France\" height=\"260\" data='[{\"name\":\"Brittany\",\"value\":80},{\"name\":\"Ile-de-France\",\"value\":100}]' style=\"max-width:480px\"></vk-chart-map>"
           }
         ]
       }
@@ -3834,7 +4078,7 @@ export const DOC_CATEGORIES = [
         "example": "<vk-date-range label=\"Period\" start=\"2026-01-01\" end=\"2026-06-30\"></vk-date-range>",
         "modulePath": "date/vk-date-range.js",
         "moduleDir": "date",
-        "demo": "<vk-date-range label=\"Filter range\" start=\"2026-06-01\" end=\"2026-06-20\"></vk-date-range>"
+        "demo": "<vk-date-range label=\"Filter range\" start=\"2026-06-01\" end=\"2026-06-20\" style=\"max-width:320px\"></vk-date-range>"
       }
     ]
   },
@@ -3904,5 +4148,5 @@ export function getAllComponents() {
 }
 
 export function getComponentCount() {
-  return 82;
+  return 85;
 }

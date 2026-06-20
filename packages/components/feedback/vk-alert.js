@@ -5,6 +5,8 @@ const styles = `
     display: flex;
     align-items: flex-start;
     gap: var(--vk-spacing-sm);
+    width: 100%;
+    box-sizing: border-box;
     padding: 0.875rem 1rem 0.875rem 1.125rem;
     border-radius: var(--vk-radius-md);
     font-family: var(--vk-font-family);

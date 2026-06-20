@@ -29,6 +29,31 @@ const styles = `
     100% { background-position: -200% 0; }
   }
 
+  /* circle variant */
+  :host([variant="circle"]) {
+    display: inline-block;
+    width: var(--vk-skeleton-size, 3rem);
+    height: var(--vk-skeleton-size, 3rem);
+  }
+  :host([variant="circle"]) .skeleton {
+    width: 100%;
+    height: 100%;
+    border-radius: var(--vk-radius-full);
+  }
+
+  /* rect variant */
+  :host([variant="rect"]) {
+    display: block;
+    width: 100%;
+    min-height: var(--vk-skeleton-height, 5rem);
+  }
+  :host([variant="rect"]) .skeleton {
+    width: 100%;
+    height: 100%;
+    min-height: inherit;
+    border-radius: var(--vk-radius-md);
+  }
+
   /* text variant */
   :host([variant="text"]) .skeleton {
     height: 1em;
@@ -119,7 +144,7 @@ const styles = `
 /**
  * @vk-component
  * Loading placeholder shimmer.
- * @category data-display
+ * @category feedback
  * @attr variant string values=text|circle|rect|card
  * @attr lines number - Lines for text/card variant
  * @attr animation boolean
@@ -155,6 +180,11 @@ export class VkSkeleton extends VkBase {
     let html = `<style>${styles}</style>`;
 
     switch (this.variant) {
+      case 'circle':
+      case 'rect': {
+        html += '<div class="skeleton"></div>';
+        break;
+      }
       case 'text': {
         for (let i = 0; i < this.lines; i++) {
           html += `<div class="skeleton"></div>`;

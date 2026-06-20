@@ -2,6 +2,7 @@ import './vk-alert.js';
 import './vk-badge.js';
 import './vk-progress.js';
 import './vk-spinner.js';
+import './vk-skeleton.js';
 import './vk-toast.js';
 import './vk-tooltip.js';
 import './vk-callout.js';

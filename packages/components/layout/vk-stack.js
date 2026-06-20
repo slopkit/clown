@@ -6,6 +6,7 @@ const styles = `
     flex-direction: column;
     gap: var(--vk-gap, var(--vk-spacing-md));
     box-sizing: border-box;
+    width: 100%;
   }
 
   :host([direction="row"]) { flex-direction: row; }

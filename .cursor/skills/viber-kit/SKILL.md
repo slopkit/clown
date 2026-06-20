@@ -51,7 +51,7 @@ Self-hosted paths above; CDN: point `@viber-kit/` at published package root. Lin
 - Layout: `vk-row` + `vk-col` — proportional **`ratio`** (e.g. `ratio="99"` + `ratio="34"` → 99:34). Default `ratio="1"`.
 - Charts: load ECharts before `vk-chart` if not bundled. Icons: `<vk-icon name="search">`.
 
-## Category index (82 components)
+## Category index (83 components)
 
 Category lists: `categories/{id}/{id}.md` · Component API: `categories/{id}/vk-{name}.md`
 
@@ -62,7 +62,7 @@ Category lists: `categories/{id}/{id}.md` · Component API: `categories/{id}/vk-
 - **feedback** (10): `categories/feedback/`
 - **overlay** (4): `categories/overlay/`
 - **navigation** (7): `categories/navigation/`
-- **media** (3): `categories/media/`
+- **media** (4): `categories/media/`
 - **charts** (1): `categories/charts/`
 - **communication** (2): `categories/communication/`
 - **date** (2): `categories/date/`

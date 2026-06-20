@@ -84,8 +84,8 @@ as a zero-config fallback (with a brief FOUC).
 
 ```html
 <script type="module">
-  import '@viber-kit/forms/vk-all.js';
-  import '@viber-kit/layout/vk-all.js';
+  import '@viber-kit/forms.js';
+  import '@viber-kit/layout.js';
 </script>
 ```
 

@@ -44,11 +44,11 @@ export const DOC_DEMOS = {
     "variantDemos": [
       {
         "label": "horizontal",
-        "html": "<vk-split resizable style=\"--vk-split-height:10rem;max-width:480px\"><div slot=\"start\" style=\"padding:1rem\">Left</div><div slot=\"end\" style=\"padding:1rem\">Right</div></vk-split>"
+        "html": "<vk-split resizable style=\"--vk-split-height:10rem;max-width:480px\"><div slot=\"start\">Left</div><div slot=\"end\">Right</div></vk-split>"
       },
       {
         "label": "vertical",
-        "html": "<vk-split direction=\"vertical\" resizable style=\"--vk-split-height:12rem;max-width:320px\"><div slot=\"start\" style=\"padding:1rem\">Top</div><div slot=\"end\" style=\"padding:1rem\">Bottom</div></vk-split>"
+        "html": "<vk-split direction=\"vertical\" resizable style=\"--vk-split-height:14rem;max-width:320px\"><div slot=\"start\">Top</div><div slot=\"end\">Bottom</div></vk-split>"
       }
     ]
   },
@@ -92,6 +92,10 @@ export const DOC_DEMOS = {
       {
         "label": "json",
         "html": "<vk-source-code lang=\"json\" linenumbers>{ \"name\": \"Ada\", \"roles\": [\"eng\", \"lead\"], \"active\": true }</vk-source-code>"
+      },
+      {
+        "label": "dark",
+        "html": "<vk-source-code theme=\"dark\" lang=\"js\" linenumbers code=\"const theme = getTheme();\\nsetTheme(theme === 'dark' ? 'light' : 'dark');\"></vk-source-code>"
       }
     ]
   },
@@ -346,7 +350,38 @@ export const DOC_DEMOS = {
     "demo": "<vk-description-list bordered items='[{\"term\":\"Model\",\"detail\":\"gpt-4\"},{\"term\":\"Tokens\",\"detail\":\"1,240\"},{\"term\":\"Latency\",\"detail\":\"820ms\"}]' style=\"max-width:360px\"></vk-description-list>"
   },
   "json": {
-    "demo": "<vk-json data='{\"status\":\"ok\",\"count\":42,\"items\":[\"alpha\",\"beta\"]}' style=\"max-width:400px\"></vk-json>"
+    "demo": "<vk-json data='{\"status\":\"ok\",\"count\":42,\"items\":[\"alpha\",\"beta\"]}' style=\"max-width:400px\"></vk-json>",
+    "variantDemos": [
+      {
+        "label": "light",
+        "html": "<vk-json data='{\"status\":\"ok\",\"count\":42}' style=\"max-width:400px\"></vk-json>"
+      },
+      {
+        "label": "dark",
+        "html": "<vk-json variant=\"dark\" data='{\"status\":\"ok\",\"count\":42}' style=\"max-width:400px\"></vk-json>"
+      }
+    ]
+  },
+  "panel": {
+    "demo": "<vk-panel fill=\"sunken\" padding=\"none\" style=\"max-width:360px\"><vk-tabs embedded labels=\"Primary,Secondary\"><div><vk-button variant=\"primary\">Save</vk-button></div><div><vk-button variant=\"secondary\">Cancel</vk-button></div></vk-tabs></vk-panel>",
+    "variantDemos": [
+      {
+        "label": "tabs · underline",
+        "html": "<vk-panel fill=\"sunken\" padding=\"none\" style=\"max-width:360px\"><vk-tabs embedded labels=\"Primary,Secondary\"><div><vk-button variant=\"primary\">Save</vk-button></div><div><vk-button variant=\"secondary\">Cancel</vk-button></div></vk-tabs></vk-panel>"
+      },
+      {
+        "label": "tabs · pills",
+        "html": "<vk-panel fill=\"sunken\" padding=\"none\" style=\"max-width:360px\"><vk-tabs embedded variant=\"pills\" labels=\"One,Two,Three\"><div>Panel one</div><div>Panel two</div><div>Panel three</div></vk-tabs></vk-panel>"
+      },
+      {
+        "label": "label header",
+        "html": "<vk-panel fill=\"sunken\" label=\"Static header\" style=\"max-width:360px\"><vk-button variant=\"primary\">Save</vk-button></vk-panel>"
+      },
+      {
+        "label": "surface · dark",
+        "html": "<vk-panel variant=\"dark\" label=\"JSON\" style=\"max-width:360px\"><span style=\"font-family:var(--vk-font-mono);font-size:var(--vk-font-size-xs);padding:var(--vk-spacing-md);display:block;color:#e2e8f0\">{ \"ok\": true }</span></vk-panel>"
+      }
+    ]
   },
   "comparison": {
     "demo": "<vk-comparison columns='[\"Plan A\",\"Plan B\"]' rows='[{\"label\":\"API access\",\"values\":[true,true]},{\"label\":\"SSO\",\"values\":[false,true]}]' style=\"max-width:400px\"></vk-comparison>"
@@ -620,6 +655,44 @@ export const DOC_DEMOS = {
       }
     ]
   },
+  "map": {
+    "demo": "<vk-map lat=\"48.8566\" lng=\"2.3522\" zoom=\"12\" height=\"280\" markers='[{\"lat\":48.8566,\"lng\":2.3522,\"label\":\"Paris\"}]' style=\"max-width:480px\"></vk-map>",
+    "variantDemos": [
+      {
+        "label": "OpenStreetMap",
+        "html": "<vk-map tiles=\"osm\" lat=\"48.8566\" lng=\"2.3522\" zoom=\"12\" height=\"260\" markers='[{\"lat\":48.8566,\"lng\":2.3522,\"label\":\"Paris\"}]' style=\"max-width:480px\"></vk-map>"
+      },
+      {
+        "label": "Dark",
+        "html": "<vk-map tiles=\"dark\" lat=\"48.8566\" lng=\"2.3522\" zoom=\"12\" height=\"260\" markers='[{\"lat\":48.8566,\"lng\":2.3522,\"label\":\"Paris\"}]' style=\"max-width:480px\"></vk-map>"
+      },
+      {
+        "label": "Voyager",
+        "html": "<vk-map tiles=\"voyager\" lat=\"48.8566\" lng=\"2.3522\" zoom=\"12\" height=\"260\" markers='[{\"lat\":48.8566,\"lng\":2.3522,\"label\":\"Paris\"}]' style=\"max-width:480px\"></vk-map>"
+      },
+      {
+        "label": "Topographic",
+        "html": "<vk-map tiles=\"topo\" lat=\"48.8566\" lng=\"2.3522\" zoom=\"12\" height=\"260\" markers='[{\"lat\":48.8566,\"lng\":2.3522,\"label\":\"Paris\"}]' style=\"max-width:480px\"></vk-map>"
+      }
+    ]
+  },
+  "chart-map": {
+    "demo": "<vk-chart-map region=\"France\" height=\"280\" markers='[{\"lng\":2.3522,\"lat\":48.8566,\"label\":\"Paris\"}]' style=\"max-width:480px\"></vk-chart-map>",
+    "variantDemos": [
+      {
+        "label": "France · marker",
+        "html": "<vk-chart-map region=\"France\" height=\"280\" markers='[{\"lng\":2.3522,\"lat\":48.8566,\"label\":\"Paris\"}]' style=\"max-width:480px\"></vk-chart-map>"
+      },
+      {
+        "label": "United Kingdom",
+        "html": "<vk-chart-map region=\"United_Kingdom\" height=\"260\" markers='[{\"lng\":-0.1278,\"lat\":51.5074,\"label\":\"London\"}]' style=\"max-width:480px\"></vk-chart-map>"
+      },
+      {
+        "label": "France · regions",
+        "html": "<vk-chart-map region=\"France\" height=\"260\" data='[{\"name\":\"Brittany\",\"value\":80},{\"name\":\"Ile-de-France\",\"value\":100}]' style=\"max-width:480px\"></vk-chart-map>"
+      }
+    ]
+  },
   "chart": {
     "demo": "<vk-chart type=\"bar\" height=\"220\" data='{\"labels\":[\"Jan\",\"Feb\",\"Mar\"],\"datasets\":[{\"label\":\"Revenue\",\"values\":[120,190,150]}]}' style=\"max-width:360px\"></vk-chart>",
     "variantDemos": [
@@ -679,7 +752,7 @@ export const DOC_DEMOS = {
     "demo": "<vk-calendar style=\"max-width:320px\"></vk-calendar>"
   },
   "date-range": {
-    "demo": "<vk-date-range label=\"Filter range\" start=\"2026-06-01\" end=\"2026-06-20\"></vk-date-range>"
+    "demo": "<vk-date-range label=\"Filter range\" start=\"2026-06-01\" end=\"2026-06-20\" style=\"max-width:320px\"></vk-date-range>"
   },
   "editable": {
     "demo": "<vk-editable value=\"Click to edit this text\"></vk-editable>"

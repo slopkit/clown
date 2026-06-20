@@ -9,6 +9,7 @@ Alerts, progress, and status indicators.
 - vk-toast.md
 - vk-progress.md
 - vk-spinner.md
+- vk-skeleton.md
 - vk-tooltip.md
 - vk-callout.md
 - vk-tag.md

@@ -4,6 +4,7 @@ import { escapeHtml } from '../core/vk-utils.js';
 const styles = `
   :host {
     display: block;
+    width: 100%;
     font-family: var(--vk-font-family);
   }
 
@@ -71,8 +72,90 @@ const styles = `
     padding-top: var(--vk-spacing-md);
   }
   .panel { display: none; }
-  .panel.active { display: block; }
+  .panel.active {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    width: 100%;
+    box-sizing: border-box;
+  }
   .panel:focus-visible { outline: none; box-shadow: var(--vk-shadow-focus); border-radius: var(--vk-radius-sm); }
+
+  /* Embedded in vk-panel — tablist replaces panel header chrome */
+  :host([embedded]) .tablist {
+    gap: 0;
+    border-bottom: 1px solid var(--vk-color-border);
+    background: var(--vk-color-surface-alt);
+    padding: 0;
+    border-radius: 0;
+  }
+  :host([embedded]) .tab {
+    padding: 0.5rem var(--vk-spacing-md);
+    font-size: var(--vk-font-size-xs);
+    font-weight: var(--vk-font-weight-semibold);
+    letter-spacing: var(--vk-tracking-wide);
+    text-transform: uppercase;
+    font-family: var(--vk-font-mono);
+    border-radius: 0;
+    color: var(--vk-color-text-muted);
+    border-right: 1px solid var(--vk-color-border);
+    transition:
+      color var(--vk-transition-fast),
+      background var(--vk-transition-fast),
+      box-shadow var(--vk-transition-fast);
+  }
+  :host([embedded]) .tab:last-child { border-right: none; }
+  :host([embedded]) .tab::after { display: none; }
+  :host([embedded]) .tab:hover:not(.active) {
+    color: var(--vk-color-text-secondary);
+    background: var(--vk-color-surface-hover);
+  }
+  :host([embedded]) .tab.active {
+    color: var(--vk-color-text);
+    background: var(--vk-color-surface-sunken);
+    box-shadow: inset 0 2px 0 var(--vk-color-primary);
+    margin-bottom: -1px;
+    padding-bottom: calc(0.5rem + 1px);
+    position: relative;
+    z-index: 1;
+  }
+  :host([embedded]) .panels {
+    padding: var(--vk-spacing-lg);
+    padding-top: var(--vk-spacing-lg);
+    background: var(--vk-color-surface-sunken);
+  }
+  :host([embedded]) .panel.active {
+    min-height: 8rem;
+    width: 100%;
+  }
+  :host([embedded][variant="pills"]) .tablist {
+    background: var(--vk-color-surface-alt);
+    padding: var(--vk-spacing-xs);
+    gap: var(--vk-spacing-xs);
+    border-bottom: 1px solid var(--vk-color-border);
+  }
+  :host([embedded][variant="pills"]) .tab {
+    font-family: var(--vk-font-mono);
+    text-transform: uppercase;
+    font-size: var(--vk-font-size-xs);
+    border-right: none;
+    border-radius: var(--vk-radius-sm);
+    border: 1px solid transparent;
+    margin-bottom: 0;
+    padding-bottom: 0.5rem;
+  }
+  :host([embedded][variant="pills"]) .tab:hover:not(.active) {
+    color: var(--vk-color-text-secondary);
+    background: var(--vk-color-surface-hover);
+    border-color: var(--vk-color-border);
+  }
+  :host([embedded][variant="pills"]) .tab.active {
+    color: var(--vk-color-text);
+    background: var(--vk-color-surface-sunken);
+    border-color: var(--vk-color-border);
+    box-shadow: var(--vk-shadow-xs);
+  }
 `;
 
 /**
@@ -82,19 +165,30 @@ const styles = `
  * @attr labels string - Comma-separated tab labels
  * @attr active number default=0
  * @attr variant string values=underline|pills
+ * @attr embedded boolean - Panel-style chrome when nested in vk-panel
  * @slot default - Main content
  * @event vk-change - { index: number }
- * @example <vk-tabs labels="Overview,Settings" variant="pills"> <div>Tab one</div> <div>Tab two</div> </vk-tabs>
+ * @example <vk-panel fill="sunken" padding="none"><vk-tabs embedded labels="Primary,Secondary"><div>...</div><div>...</div></vk-tabs></vk-panel>
  */
 export class VkTabs extends VkBase {
   static tag = 'vk-tabs';
-  static observedAttributes = ['variant', 'active'];
+  static observedAttributes = ['variant', 'active', 'labels', 'embedded'];
 
   get variant() { return this.getAttribute('variant') || 'underline'; }
   set variant(v) { this.setAttribute('variant', v); }
 
+  get embedded() { return this.hasAttribute('embedded'); }
+  set embedded(v) { this.toggleAttribute('embedded', v); }
+
   get active() { return this._clampIndex(parseInt(this.getAttribute('active')) || 0); }
   set active(v) { this.setAttribute('active', v); }
+
+  constructor() {
+    super();
+    this._mo = new MutationObserver(() => {
+      if (this.isConnected) this.render();
+    });
+  }
 
   attributeChangedCallback(name, oldVal, newVal) {
     if (oldVal === newVal) return;
@@ -107,12 +201,14 @@ export class VkTabs extends VkBase {
 
   connectedCallback() {
     super.connectedCallback();
+    this._mo.observe(this, { childList: true });
     this._shadow.addEventListener('click', this);
     this._shadow.addEventListener('keydown', this);
   }
 
   disconnectedCallback() {
     super.disconnectedCallback();
+    this._mo.disconnect();
     this._shadow.removeEventListener('click', this);
     this._shadow.removeEventListener('keydown', this);
   }
@@ -184,16 +280,18 @@ export class VkTabs extends VkBase {
     const labels = this.getAttribute('labels') || '';
     const labelList = labels.split(',').map(l => l.trim()).filter(Boolean);
     const active = this._clampIndex(parseInt(this.getAttribute('active')) || 0);
+    const children = Array.from(this.children);
 
     let tabHtml = '<div class="tablist" role="tablist" part="tablist">';
-    labelList.forEach((label, i) => {
+    const tabCount = Math.max(labelList.length, children.length);
+    for (let i = 0; i < tabCount; i++) {
+      const label = labelList[i] || `Tab ${i + 1}`;
       const isActive = i === active;
       tabHtml += `<button class="tab ${isActive ? 'active' : ''}" part="tab${isActive ? ' tab-active' : ''}" data-index="${i}" id="${uid}-tab-${i}" role="tab" type="button" aria-selected="${isActive}" aria-controls="${uid}-panel-${i}" tabindex="${isActive ? 0 : -1}">${escapeHtml(label)}</button>`;
-    });
+    }
     tabHtml += '</div>';
 
     let panelHtml = '<div class="panels" part="panels">';
-    const children = Array.from(this.children);
     children.forEach((child, i) => {
       child.setAttribute('slot', `tab-${i}`);
       const isActive = i === active;

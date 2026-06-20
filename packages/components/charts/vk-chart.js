@@ -1,26 +1,6 @@
 import { VkBase } from '../core/vk-base.js';
-
-const ECHARTS_SRC = 'https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js';
-
-// Shared loader so multiple <vk-chart> instances inject the script only once
-// and concurrent connects await the same in-flight promise.
-let echartsPromise = null;
-function loadECharts() {
-  if (window.echarts) return Promise.resolve(window.echarts);
-  if (echartsPromise) return echartsPromise;
-  echartsPromise = new Promise((resolve, reject) => {
-    const script = document.createElement('script');
-    script.src = ECHARTS_SRC;
-    script.async = true;
-    script.onload = () => resolve(window.echarts);
-    script.onerror = () => {
-      echartsPromise = null;
-      reject(new Error('Failed to load ECharts'));
-    };
-    document.head.append(script);
-  });
-  return echartsPromise;
-}
+import { loadECharts } from '../core/vk-echarts-loader.js';
+import { watchWhenVisible, hasVisibleSize } from '../core/vk-visible-resize.js';
 
 const styles = `
   :host {
@@ -84,6 +64,11 @@ export class VkChart extends VkBase {
     this._ro = null;
     this._themeObserver = null;
     this._loaded = false;
+    this._mounted = false;
+    /** @type {Promise<void>|null} */
+    this._mountJob = null;
+    /** @type {(() => void)|null} */
+    this._unwatchVisible = null;
   }
 
   attributeChangedCallback(name, oldVal, newVal) {
@@ -98,40 +83,75 @@ export class VkChart extends VkBase {
     }
   }
 
-  async connectedCallback() {
+  connectedCallback() {
     super.connectedCallback();
     if (this.height) {
       this.style.setProperty('--vk-chart-height', this.height + 'px');
     }
-    await this._ensureECharts();
-    // The element may have been removed (or failed to load) while awaiting.
-    if (!this.isConnected || !this._loaded) return;
-
-    this._renderChart();
-
-    this._ro = new ResizeObserver(() => {
-      if (this._chart) this._chart.resize();
-    });
-    this._ro.observe(this);
-
-    // Re-derive the theme from tokens whenever the page theme toggles.
-    this._themeObserver = new MutationObserver(() => {
-      if (this._chart) this._renderChart();
-    });
-    this._themeObserver.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ['data-vk-theme'],
-    });
+    this._unwatchVisible?.();
+    this._unwatchVisible = watchWhenVisible(this, () => this._onVisible());
+    this._onVisible();
   }
 
   disconnectedCallback() {
     super.disconnectedCallback();
+    this._unwatchVisible?.();
+    this._unwatchVisible = null;
     if (this._ro) { this._ro.disconnect(); this._ro = null; }
     if (this._themeObserver) { this._themeObserver.disconnect(); this._themeObserver = null; }
     if (this._chart) {
       this._chart.dispose();
       this._chart = null;
     }
+    this._mounted = false;
+    this._mountJob = null;
+  }
+
+  _onVisible() {
+    if (!this.isConnected || !hasVisibleSize(this)) return;
+    if (this._mounted && this._chart) {
+      requestAnimationFrame(() => {
+        this._chart?.resize();
+        requestAnimationFrame(() => this._chart?.resize());
+      });
+      return;
+    }
+    this._mount();
+  }
+
+  _mount() {
+    if (this._mountJob) return this._mountJob;
+    this._mountJob = this._doMount().finally(() => {
+      this._mountJob = null;
+    });
+    return this._mountJob;
+  }
+
+  async _doMount() {
+    await this._ensureECharts();
+    if (!this.isConnected || !this._loaded) return;
+    if (!hasVisibleSize(this)) return;
+
+    this._renderChart();
+
+    if (!this._ro) {
+      this._ro = new ResizeObserver(() => {
+        if (this._chart) this._chart.resize();
+      });
+      this._ro.observe(this);
+    }
+
+    if (!this._themeObserver) {
+      this._themeObserver = new MutationObserver(() => {
+        if (this._chart) this._renderChart();
+      });
+      this._themeObserver.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['data-vk-theme'],
+      });
+    }
+
+    this._mounted = true;
   }
 
   async _ensureECharts() {

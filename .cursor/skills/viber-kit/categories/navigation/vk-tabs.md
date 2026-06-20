@@ -8,6 +8,7 @@ Tabbed panels with underline or pill variant.
 labels: string — Comma-separated tab labels
 active: num = 0
 variant: underline|pills
+embedded: bool — Panel-style chrome when nested in vk-panel
 
 ## slots
 default — Main content
@@ -17,7 +18,7 @@ vk-change — { index: number }
 
 ## example
 
-<vk-tabs labels="Overview,Settings" variant="pills"> <div>Tab one</div> <div>Tab two</div> </vk-tabs>
+<vk-panel fill="sunken" padding="none"><vk-tabs embedded labels="Primary,Secondary"><div>...</div><div>...</div></vk-tabs></vk-panel>
 
 ## mentions
 

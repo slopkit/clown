@@ -69,11 +69,11 @@ export const DOC_CATEGORIES_META = [
       "vk-list",
       "vk-carousel",
       "vk-timeline",
-      "vk-skeleton",
       "vk-kanban",
       "vk-empty",
       "vk-description-list",
       "vk-json",
+      "vk-panel",
       "vk-comparison",
       "vk-tree",
       "vk-pinboard",
@@ -90,6 +90,7 @@ export const DOC_CATEGORIES_META = [
       "vk-toast",
       "vk-progress",
       "vk-spinner",
+      "vk-skeleton",
       "vk-tooltip",
       "vk-callout",
       "vk-tag",
@@ -125,11 +126,12 @@ export const DOC_CATEGORIES_META = [
   {
     "id": "media",
     "label": "Media",
-    "description": "Icons, images, and avatars.",
+    "description": "Icons, images, avatars, and maps.",
     "tags": [
       "vk-icon",
       "vk-image",
-      "vk-avatar"
+      "vk-avatar",
+      "vk-map"
     ]
   },
   {
@@ -137,7 +139,8 @@ export const DOC_CATEGORIES_META = [
     "label": "Charts",
     "description": "Data visualization with ECharts.",
     "tags": [
-      "vk-chart"
+      "vk-chart",
+      "vk-chart-map"
     ]
   },
   {

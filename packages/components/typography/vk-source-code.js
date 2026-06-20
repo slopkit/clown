@@ -1,6 +1,7 @@
 import { VkBase } from '../core/vk-base.js';
 import { escapeHtml } from '../core/vk-utils.js';
 import { highlightCode } from '../core/vk-highlighter.js';
+import '../data-display/vk-panel.js';
 import '../forms/vk-copy.js';
 
 const styles = `
@@ -8,34 +9,12 @@ const styles = `
     display: block;
     font-family: var(--vk-font-mono);
     font-size: var(--vk-font-size-sm);
-    border: 1px solid var(--vk-color-border);
-    border-radius: var(--vk-radius-lg);
-    overflow: hidden;
     margin: var(--vk-spacing-md) 0;
-    background: var(--vk-color-surface);
-    box-shadow: var(--vk-shadow-xs);
   }
 
-  .header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: var(--vk-spacing-sm) var(--vk-spacing-md);
-    background: var(--vk-color-surface-sunken);
-    border-bottom: 1px solid var(--vk-color-border);
-    font-family: var(--vk-font-family);
-    font-size: var(--vk-font-size-xs);
-    color: var(--vk-color-text-secondary);
-  }
-
-  .lang {
-    font-weight: var(--vk-font-weight-medium);
-    letter-spacing: var(--vk-tracking-wide);
-    text-transform: uppercase;
-  }
-
-  .header vk-copy {
-    flex-shrink: 0;
+  vk-panel {
+    font-family: inherit;
+    font-size: inherit;
   }
 
   .sr-only {
@@ -56,6 +35,8 @@ const styles = `
     background: var(--vk-code-bg, var(--vk-color-surface));
   }
 
+  :host([theme="dark"]) .body { background: #11131a; }
+
   pre {
     margin: 0;
     padding: var(--vk-spacing-md);
@@ -64,6 +45,8 @@ const styles = `
     white-space: pre;
     color: var(--vk-color-text);
   }
+
+  :host([theme="dark"]) pre { color: #e2e8f0; }
 
   :host([linenumbers]) pre {
     padding: var(--vk-spacing-sm) var(--vk-spacing-md);
@@ -86,6 +69,11 @@ const styles = `
     border-right: 1px solid var(--vk-color-border);
   }
 
+  :host([theme="dark"]) .line-no {
+    color: #4b5563;
+    border-color: #20242e;
+  }
+
   .line-body {
     flex: 1;
     min-width: 0;
@@ -101,20 +89,6 @@ const styles = `
   .hl-builtin { color: var(--vk-color-danger-text); }
   .hl-punct { color: var(--vk-color-text-secondary); }
 
-  :host([theme="dark"]) {
-    --vk-code-bg: #11131a;
-    border-color: #20242e;
-  }
-  :host([theme="dark"]) .header {
-    background: #0e1117;
-    color: #aab4c5;
-    border-color: #20242e;
-  }
-  :host([theme="dark"]) pre { color: #e2e8f0; }
-  :host([theme="dark"]) .line-no {
-    color: #4b5563;
-    border-color: #20242e;
-  }
   :host([theme="dark"]) .hl-tag { color: #9aa4ff; }
   :host([theme="dark"]) .hl-attr { color: #fbbf24; }
   :host([theme="dark"]) .hl-string { color: #86efac; }
@@ -187,16 +161,17 @@ export class VkSourceCode extends VkBase {
     const hasLines = this.linenumbers;
     const lang = this.lang;
     const bodyHtml = this._renderBody(code, lang, hasLines);
+    const frameVariant = this.theme === 'dark' ? 'dark' : 'light';
+    const label = lang ? escapeHtml(lang) : 'Code';
 
     this._shadow.innerHTML = `
       <style>${styles}</style>
-      <div class="header">
-        <span class="lang">${lang ? escapeHtml(lang) : '<slot name="lang">Code</slot>'}</span>
-        <vk-copy icon-only label="Copy code" part="copy"></vk-copy>
-      </div>
-      <div class="body">
-        <pre part="code"><code>${bodyHtml}</code></pre>
-      </div>
+      <vk-panel variant="${frameVariant}" label="${label}" padding="none">
+        <vk-copy slot="actions" icon-only label="Copy code" part="copy"></vk-copy>
+        <div class="body">
+          <pre part="code"><code>${bodyHtml}</code></pre>
+        </div>
+      </vk-panel>
       <span class="sr-only" role="status" aria-live="polite"></span>
     `;
 

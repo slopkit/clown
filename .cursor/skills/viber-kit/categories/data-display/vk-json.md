@@ -6,6 +6,7 @@ Collapsible JSON tree viewer with copy button.
 
 ## attrs
 data: string — JSON string
+variant: light|dark = light — Frame color scheme
 
 ## slots
 default — Main content
@@ -16,4 +17,4 @@ default — Main content
 
 ## mentions
 
-src · bundle · docs(api,example,live) · skill
+src · bundle · docs(api,example,live,variants) · skill

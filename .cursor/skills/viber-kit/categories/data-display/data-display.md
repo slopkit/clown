@@ -12,11 +12,11 @@ Cards, tables, stats, and structured content.
 - vk-list.md
 - vk-carousel.md
 - vk-timeline.md
-- vk-skeleton.md
 - vk-kanban.md
 - vk-empty.md
 - vk-description-list.md
 - vk-json.md
+- vk-panel.md
 - vk-comparison.md
 - vk-tree.md
 - vk-pinboard.md

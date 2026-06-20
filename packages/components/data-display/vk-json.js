@@ -1,22 +1,27 @@
 import { VkBase } from '../core/vk-base.js';
 import { escapeHtml } from '../core/vk-utils.js';
+import './vk-panel.js';
+import '../forms/vk-copy.js';
 
 const styles = `
   :host {
-    display: block; font-family: var(--vk-font-mono); font-size: var(--vk-font-size-xs);
-    border: 1px solid var(--vk-color-border); border-radius: var(--vk-radius-md);
-    background: var(--vk-color-surface-sunken); overflow: auto; max-height: 24rem;
+    display: block;
+    font-family: var(--vk-font-mono);
+    font-size: var(--vk-font-size-xs);
+    max-height: 24rem;
   }
-  .toolbar {
-    display: flex; justify-content: flex-end; padding: var(--vk-spacing-xs) var(--vk-spacing-sm);
-    border-bottom: 1px solid var(--vk-color-border); background: var(--vk-color-surface);
+
+  vk-panel {
+    max-height: inherit;
+    font-family: inherit;
+    font-size: inherit;
   }
-  .copy {
-    border: 1px solid var(--vk-color-border); border-radius: var(--vk-radius-sm);
-    background: transparent; padding: 0.15rem 0.5rem; font: inherit; font-family: var(--vk-font-family);
-    font-size: var(--vk-font-size-xs); cursor: pointer; color: var(--vk-color-text-secondary);
+
+  .body {
+    overflow: auto;
+    max-height: inherit;
   }
-  .copy:hover { background: var(--vk-color-surface-hover); }
+
   .tree { padding: var(--vk-spacing-sm); line-height: 1.5; }
   .error { padding: var(--vk-spacing-md); color: var(--vk-color-danger-text); font-family: var(--vk-font-family); }
   .node { margin-left: 1rem; }
@@ -79,20 +84,26 @@ function renderValue(value, key = null) {
  * Collapsible JSON tree viewer with copy button.
  * @category data-display
  * @attr data string - JSON string
+ * @attr variant string values=light|dark default=light - Frame color scheme
  * @slot default - Main content
  * @example <vk-json data='{"name":"Ada","roles":["eng","lead"]}'></vk-json>
  */
 export class VkJson extends VkBase {
   static tag = 'vk-json';
-  static observedAttributes = ['data'];
+  static observedAttributes = ['data', 'variant'];
+
+  get variant() { return this.getAttribute('variant') || 'light'; }
+  set variant(v) { this.setAttribute('variant', v); }
 
   connectedCallback() {
     super.connectedCallback();
     this._shadow.addEventListener('click', this);
+    this._shadow.addEventListener('vk-copy', this);
   }
 
   disconnectedCallback() {
     this._shadow.removeEventListener('click', this);
+    this._shadow.removeEventListener('vk-copy', this);
   }
 
   handleEvent(e) {
@@ -106,33 +117,39 @@ export class VkJson extends VkBase {
       if (node) node.hidden = !open;
       return;
     }
-    if (e.target.closest('.copy')) {
-      const raw = this.getAttribute('data') || '';
-      navigator.clipboard?.writeText(raw).then(() => {
-        const btn = this.$('.copy');
-        if (btn) { btn.textContent = 'Copied!'; setTimeout(() => { btn.textContent = 'Copy'; }, 1500); }
-      });
+    if (e.type === 'vk-copy') {
+      const btn = this._shadow.querySelector('vk-copy');
+      if (btn) {
+        const prev = btn.getAttribute('label') || 'Copy';
+        btn.setAttribute('label', 'Copied!');
+        setTimeout(() => btn.setAttribute('label', prev), 1500);
+      }
     }
   }
 
   render() {
     const raw = this.getAttribute('data') || '';
-    let body = '';
+    let inner = '';
     if (!raw.trim()) {
-      body = '<div class="tree"><span class="null">empty</span></div>';
+      inner = '<div class="tree"><span class="null">empty</span></div>';
     } else {
       try {
         const parsed = JSON.parse(raw);
-        body = `<div class="tree">${renderValue(parsed)}</div>`;
+        inner = `<div class="tree">${renderValue(parsed)}</div>`;
       } catch (err) {
-        body = `<div class="error">Invalid JSON: ${escapeHtml(err.message)}</div>`;
+        inner = `<div class="error">Invalid JSON: ${escapeHtml(err.message)}</div>`;
       }
     }
+
     this._shadow.innerHTML = `
       <style>${styles}</style>
-      <div class="toolbar"><button type="button" class="copy" part="copy">Copy</button></div>
-      ${body}
+      <vk-panel variant="${escapeHtml(this.variant)}" label="JSON" padding="none">
+        <vk-copy slot="actions" icon-only label="Copy" part="copy"></vk-copy>
+        <div class="body">${inner}</div>
+      </vk-panel>
     `;
+
+    this._shadow.querySelector('vk-copy')?.setAttribute('text', raw);
   }
 }
 

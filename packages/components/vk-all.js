@@ -17,15 +17,15 @@ export {
   subscribeThemePreview,
 } from './core/vk-theme-editor.js';
 
-import './layout/vk-all.js';
-import './typography/vk-all.js';
-import './data-display/vk-all.js';
-import './feedback/vk-all.js';
-import './overlay/vk-all.js';
-import './navigation/vk-all.js';
-import './forms/vk-all.js';
-import './media/vk-all.js';
-import './charts/vk-all.js';
-import './communication/vk-all.js';
-import './date/vk-all.js';
-import './editor/vk-all.js';
+import './layout.js';
+import './typography.js';
+import './data-display.js';
+import './feedback.js';
+import './overlay.js';
+import './navigation.js';
+import './forms.js';
+import './media.js';
+import './charts.js';
+import './communication.js';
+import './date.js';
+import './editor.js';

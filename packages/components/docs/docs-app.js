@@ -51,7 +51,7 @@ function renderImportExample(comp) {
     "import '@viber-kit/vk-all.js';",
     '',
     `// ${dirLabel} category`,
-    `import '@viber-kit/${dir}/vk-all.js';`,
+    `import '@viber-kit/${dir}.js';`,
     '',
     '// This component only',
     `import '@viber-kit/${path}';`,
@@ -187,12 +187,29 @@ function mountDemo(comp, container) {
     container.innerHTML = sections[0].html;
   } else {
     container.classList.add('docs-demo-gallery');
-    container.innerHTML = sections.map((s) => `
-      <div class="docs-variant">
-        ${s.label ? `<div class="docs-variant-label">${esc(s.label)}</div>` : ''}
-        <div class="docs-variant-body">${s.html}</div>
-      </div>
-    `).join('');
+
+    const panel = document.createElement('vk-panel');
+    panel.setAttribute('fill', 'sunken');
+    panel.setAttribute('padding', 'none');
+
+    const tabs = document.createElement('vk-tabs');
+    tabs.setAttribute('embedded', '');
+    tabs.setAttribute(
+      'labels',
+      sections.map((s, i) => s.label || `Variant ${i + 1}`).join(','),
+    );
+
+    for (const s of sections) {
+      const pane = document.createElement('div');
+      pane.className = 'docs-demo-pane';
+      const body = document.createElement('div');
+      body.innerHTML = s.html;
+      while (body.firstChild) pane.appendChild(body.firstChild);
+      tabs.appendChild(pane);
+    }
+
+    panel.appendChild(tabs);
+    container.replaceChildren(panel);
   }
 
   if (comp.init && demoInits[comp.init]) demoInits[comp.init](container);

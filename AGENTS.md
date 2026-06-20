@@ -9,6 +9,9 @@
 - Docs demos for layout components that affect page chrome (e.g., drawer-sidebar) should run in iframes to avoid overriding the docs UI
 - Accessibility styles used inside Shadow DOM (e.g., `.sr-only`) must be defined in each component's shadow styles, not only in global CSS
 - High visual polish is expected for component redesigns; research modern design-system patterns when improving aesthetics
+- Keep Viber Kit agent skills only under `.cursor/skills/viber-kit/`
+- Docs example code should show all three import paths: `vk-all.js`, category bundle (`{category}.js`), and individual component file
+- Grouped items in `vk-item-group` should lose border radius and shadow on interior edges so the group reads as one unit
 
 ## Learned Workspace Facts
 
@@ -20,3 +23,8 @@
 - `vk-item-group` syncs `data-vk-group-item` / `data-vk-group-dir` on slotted children; grouped styling reaches shadow internals via `vk-group-item-styles.js`
 - Motion tokens: use `--vk-duration-*` when adding a custom easing; `--vk-transition-*` already bundles duration and easing
 - Current roadmap focus is Phase 3c (agent-oriented components) before Agent Skills (see `plan.md`)
+- `node rebuild.js` regenerates `docs-data.js` and agent skills from `@vk-component` doc blocks in component source
+- Category ES module bundles: `@viber-kit/{category}.js` (e.g. `data-display.js`) plus individual `@viber-kit/{category}/vk-*.js` imports
+- `vk-col` uses ratio-based `ratio` attribute (not fixed span) for proportional column widths inside `vk-row`
+- Maps are split: `vk-chart-map` (ECharts, charts category) and `vk-map` (Leaflet, media category)
+- Variant demo galleries in docs use `vk-panel` combined with `vk-tabs`

@@ -1,6 +1,6 @@
 # vk-skeleton
 
-data-display · `packages/components/data-display/vk-skeleton.js`
+feedback · `packages/components/feedback/vk-skeleton.js`
 
 Loading placeholder shimmer.
 
