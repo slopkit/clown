@@ -5,5 +5,6 @@ import './vk-stack.js';
 import './vk-divider.js';
 import './vk-page-header.js';
 import './vk-split.js';
+import './vk-resize-handle.js';
 import './vk-toolbar.js';
 import './vk-filter-bar.js';

@@ -11,6 +11,7 @@ export const DOC_CATEGORIES_META = [
       "vk-stack",
       "vk-divider",
       "vk-split",
+      "vk-resize-handle",
       "vk-page-header",
       "vk-toolbar",
       "vk-filter-bar"
@@ -39,6 +40,7 @@ export const DOC_CATEGORIES_META = [
     "description": "Inputs, buttons, and form controls.",
     "tags": [
       "vk-button",
+      "vk-toggle-button",
       "vk-input",
       "vk-select",
       "vk-checkbox",
@@ -107,6 +109,7 @@ export const DOC_CATEGORIES_META = [
       "vk-modal",
       "vk-drawer",
       "vk-popover",
+      "vk-dock",
       "vk-drawer-sidebar",
       "vk-confirm"
     ]

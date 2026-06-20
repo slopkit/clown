@@ -8,7 +8,7 @@
 /** @typedef {{ name: string, type?: string, default?: string, description?: string, values?: string[] }} DocAttr */
 /** @typedef {{ name: string, detail?: string }} DocEvent */
 /** @typedef {{ name: string, description?: string }} DocSlot */
-/** @typedef {{ id: string, tag: string, title: string, description: string, modulePath?: string, moduleDir?: string, attributes?: DocAttr[], events?: DocEvent[], slots?: DocSlot[], example: string, demo?: string, init?: string, iframeDemo?: string, variantDemos?: { label: string, html: string }[] }} DocComponent */
+/** @typedef {{ id: string, tag: string, title: string, description: string, modulePath?: string, moduleDir?: string, attributes?: DocAttr[], events?: DocEvent[], slots?: DocSlot[], example: string, demo?: string, init?: string, iframeDemo?: string, variantDemos?: { label: string, html?: string, iframe?: string }[] }} DocComponent */
 /** @typedef {{ id: string, label: string, description: string, components: DocComponent[] }} DocCategory */
 
 /** @type {DocCategory[]} */
@@ -313,6 +313,49 @@ export const DOC_CATEGORIES = [
           {
             "label": "vertical",
             "html": "<vk-split direction=\"vertical\" resizable style=\"--vk-split-height:14rem;max-width:320px\"><div slot=\"start\">Top</div><div slot=\"end\">Bottom</div></vk-split>"
+          }
+        ]
+      },
+      {
+        "id": "resize-handle",
+        "tag": "vk-resize-handle",
+        "title": "Resize Handle",
+        "description": "Drag handle for resizing panels (used by vk-dock, vk-split, custom layouts).",
+        "attributes": [
+          {
+            "name": "direction",
+            "type": "string",
+            "default": "horizontal",
+            "values": [
+              "horizontal",
+              "vertical"
+            ]
+          }
+        ],
+        "events": [
+          {
+            "name": "vk-resize",
+            "detail": "{ delta: number } during drag"
+          },
+          {
+            "name": "vk-resize-end",
+            "detail": "{ delta: number } when drag ends"
+          }
+        ],
+        "slots": [],
+        "example": "<vk-resize-handle direction=\"horizontal\" aria-label=\"Resize\"></vk-resize-handle>",
+        "modulePath": "layout/vk-resize-handle.js",
+        "moduleDir": "layout",
+        "demo": "<div id=\"docsResizeDemo\" style=\"display:flex;height:10rem;max-width:480px;border:1px solid var(--vk-color-border);border-radius:var(--vk-radius-md);overflow:hidden\"><div id=\"docsResizeLeft\" style=\"width:160px;min-width:5rem;max-width:75%;padding:var(--vk-spacing-md);overflow:auto;background:var(--vk-color-surface-sunken)\"><strong>Panel A</strong><p style=\"margin:0.35rem 0 0;font-size:var(--vk-font-size-sm);color:var(--vk-color-text-muted)\">Drag the handle or use arrow keys when focused.</p></div><vk-resize-handle id=\"docsResizeHandle\" direction=\"horizontal\" aria-label=\"Resize panels\"></vk-resize-handle><div style=\"flex:1;padding:var(--vk-spacing-md);min-width:0\"><strong>Panel B</strong></div></div>",
+        "init": "resizeHandle",
+        "variantDemos": [
+          {
+            "label": "horizontal",
+            "html": "<div id=\"docsResizeDemo\" style=\"display:flex;height:10rem;max-width:480px;border:1px solid var(--vk-color-border);border-radius:var(--vk-radius-md);overflow:hidden\"><div id=\"docsResizeLeft\" style=\"width:160px;min-width:5rem;max-width:75%;padding:var(--vk-spacing-md);overflow:auto;background:var(--vk-color-surface-sunken)\"><strong>Panel A</strong><p style=\"margin:0.35rem 0 0;font-size:var(--vk-font-size-sm);color:var(--vk-color-text-muted)\">Drag the handle or use arrow keys when focused.</p></div><vk-resize-handle id=\"docsResizeHandle\" direction=\"horizontal\" aria-label=\"Resize panels\"></vk-resize-handle><div style=\"flex:1;padding:var(--vk-spacing-md);min-width:0\"><strong>Panel B</strong></div></div>"
+          },
+          {
+            "label": "vertical",
+            "html": "<div id=\"docsResizeVertDemo\" style=\"display:flex;flex-direction:column;height:14rem;max-width:320px;border:1px solid var(--vk-color-border);border-radius:var(--vk-radius-md);overflow:hidden\"><div id=\"docsResizeTop\" style=\"height:96px;min-height:3rem;max-height:75%;padding:var(--vk-spacing-md);overflow:auto;background:var(--vk-color-surface-sunken)\">Top panel</div><vk-resize-handle id=\"docsResizeVertHandle\" direction=\"vertical\" aria-label=\"Resize panels\"></vk-resize-handle><div style=\"flex:1;padding:var(--vk-spacing-md);min-height:0\">Bottom panel</div></div>"
           }
         ]
       },
@@ -927,6 +970,87 @@ export const DOC_CATEGORIES = [
           {
             "label": "Sizes",
             "html": "<div style=\"display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap\"><vk-button size=\"sm\">Small</vk-button><vk-button size=\"md\">Medium</vk-button><vk-button size=\"lg\">Large</vk-button><vk-button loading>Loading</vk-button></div>"
+          }
+        ]
+      },
+      {
+        "id": "toggle-button",
+        "tag": "vk-toggle-button",
+        "title": "Toggle Button",
+        "description": "Toggle button with on/off pressed state.",
+        "attributes": [
+          {
+            "name": "pressed",
+            "type": "boolean"
+          },
+          {
+            "name": "variant",
+            "type": "string",
+            "default": "ghost",
+            "values": [
+              "ghost",
+              "secondary",
+              "subtle"
+            ]
+          },
+          {
+            "name": "size",
+            "type": "string",
+            "default": "md",
+            "values": [
+              "sm",
+              "md",
+              "lg"
+            ]
+          },
+          {
+            "name": "icon",
+            "type": "boolean",
+            "description": "Square icon-only padding"
+          },
+          {
+            "name": "disabled",
+            "type": "boolean"
+          },
+          {
+            "name": "label-on",
+            "type": "string",
+            "description": "Accessible label when pressed (icon-only)"
+          },
+          {
+            "name": "label-off",
+            "type": "string",
+            "description": "Accessible label when not pressed (icon-only)"
+          }
+        ],
+        "events": [
+          {
+            "name": "vk-change",
+            "detail": "{ pressed: boolean }"
+          }
+        ],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Label or icon content"
+          }
+        ],
+        "example": "<vk-toggle-button pressed label-off=\"Pin\" label-on=\"Unpin\"><vk-icon name=\"pin\" size=\"18\"></vk-icon></vk-toggle-button>",
+        "modulePath": "forms/vk-toggle-button.js",
+        "moduleDir": "forms",
+        "demo": "<vk-toggle-button label-off=\"Pin\" label-on=\"Unpin\"><vk-icon name=\"pin\" size=\"18\"></vk-icon></vk-toggle-button>",
+        "variantDemos": [
+          {
+            "label": "icon",
+            "html": "<vk-toggle-button icon variant=\"ghost\" label-off=\"Pin panel\" label-on=\"Unpin panel\"><vk-icon name=\"pin\" size=\"18\"></vk-icon></vk-toggle-button>"
+          },
+          {
+            "label": "text",
+            "html": "<vk-toggle-button variant=\"secondary\">Bold</vk-toggle-button>"
+          },
+          {
+            "label": "pressed",
+            "html": "<vk-toggle-button pressed variant=\"subtle\" label-off=\"Pin\" label-on=\"Unpin\"><vk-icon name=\"pin\" size=\"18\"></vk-icon> Pinned</vk-toggle-button>"
           }
         ]
       },
@@ -3223,7 +3347,7 @@ export const DOC_CATEGORIES = [
         "id": "popover",
         "tag": "vk-popover",
         "title": "Popover",
-        "description": "Floating popover anchored to trigger.",
+        "description": "Floating popover anchored to trigger, coordinates, or DOM element.",
         "attributes": [
           {
             "name": "open",
@@ -3236,16 +3360,51 @@ export const DOC_CATEGORIES = [
               "top",
               "bottom",
               "left",
-              "right"
+              "right",
+              "top-start",
+              "bottom-start",
+              "…"
             ]
           },
           {
             "name": "trigger",
             "type": "string",
+            "default": "click",
             "values": [
               "click",
               "hover"
             ]
+          },
+          {
+            "name": "anchor-x",
+            "type": "number",
+            "description": "— viewport X (px); ignores trigger positioning"
+          },
+          {
+            "name": "anchor-y",
+            "type": "number",
+            "description": "— viewport Y (px)"
+          },
+          {
+            "name": "anchor-offset-x",
+            "type": "number",
+            "description": "— X offset inside anchorElement (px)"
+          },
+          {
+            "name": "anchor-offset-y",
+            "type": "number",
+            "description": "— Y offset inside anchorElement (px)"
+          },
+          {
+            "name": "anchor-rect",
+            "type": "string",
+            "description": "— JSON `{ top, left, width, height }` in viewport px"
+          },
+          {
+            "name": "dismissible",
+            "type": "boolean",
+            "default": "true",
+            "description": "— close on outside click"
           }
         ],
         "events": [
@@ -3260,18 +3419,19 @@ export const DOC_CATEGORIES = [
         ],
         "slots": [
           {
-            "name": "(default)",
-            "description": "Trigger"
+            "name": "trigger",
+            "description": "Click/hover target (optional with programmatic anchor)"
           },
           {
             "name": "content",
             "description": "Popover body"
           }
         ],
-        "example": "<vk-popover placement=\"bottom\" trigger=\"click\"> <vk-button slot=\"trigger\">Menu</vk-button> <div slot=\"content\">Popover content</div> </vk-popover>",
+        "example": "<vk-popover placement=\"bottom\" trigger=\"click\"><vk-button slot=\"trigger\">Menu</vk-button><div slot=\"content\">Popover content</div></vk-popover>",
         "modulePath": "overlay/vk-popover.js",
         "moduleDir": "overlay",
         "demo": "<vk-popover placement=\"bottom\" trigger=\"click\"><vk-button slot=\"trigger\" size=\"sm\">Popover</vk-button><div slot=\"content\" style=\"padding:0.5rem\">Floating content</div></vk-popover>",
+        "init": "popover",
         "variantDemos": [
           {
             "label": "click",
@@ -3280,6 +3440,156 @@ export const DOC_CATEGORIES = [
           {
             "label": "hover",
             "html": "<vk-popover placement=\"top\" trigger=\"hover\"><vk-button slot=\"trigger\" size=\"sm\" variant=\"ghost\">Hover</vk-button><div slot=\"content\" style=\"padding:0.5rem\">Hover-triggered popover</div></vk-popover>"
+          },
+          {
+            "label": "placements",
+            "html": "<div style=\"min-height:240px;display:flex;align-items:center;justify-content:center;padding:2.5rem 3rem\"><div id=\"docsPopoverTarget\" style=\"width:128px;height:88px;border:2px solid var(--vk-color-border);border-radius:var(--vk-radius-md);display:flex;align-items:center;justify-content:center;background:var(--vk-color-surface);font-size:var(--vk-font-size-sm);color:var(--vk-color-text-muted);font-weight:var(--vk-font-weight-medium)\">Target</div></div><vk-popover id=\"docsPopoverTop\" placement=\"top\"><div slot=\"content\" style=\"padding:0.35rem 0.65rem\">Top</div></vk-popover><vk-popover id=\"docsPopoverBottom\" placement=\"bottom\"><div slot=\"content\" style=\"padding:0.35rem 0.65rem\">Bottom</div></vk-popover><vk-popover id=\"docsPopoverLeft\" placement=\"left\"><div slot=\"content\" style=\"padding:0.35rem 0.65rem\">Left</div></vk-popover><vk-popover id=\"docsPopoverRight\" placement=\"right\"><div slot=\"content\" style=\"padding:0.35rem 0.65rem\">Right</div></vk-popover>"
+          },
+          {
+            "label": "anchor click",
+            "html": "<div id=\"docsPopoverMap\" style=\"position:relative;height:160px;border:1px dashed var(--vk-color-border);border-radius:var(--vk-radius-md);display:flex;align-items:center;justify-content:center;color:var(--vk-color-text-muted);font-size:var(--vk-font-size-sm);cursor:crosshair\">Click to comment</div><vk-popover id=\"docsPopoverAnchor\" placement=\"bottom-start\"><div slot=\"content\" style=\"min-width:220px\"><vk-textarea rows=\"3\" placeholder=\"Add a comment…\"></vk-textarea><div style=\"display:flex;gap:0.5rem;margin-top:0.5rem\"><vk-button size=\"sm\">Post</vk-button><vk-button size=\"sm\" variant=\"ghost\" id=\"docsPopoverCancel\">Cancel</vk-button></div></div></vk-popover>"
+          }
+        ]
+      },
+      {
+        "id": "dock",
+        "tag": "vk-dock",
+        "title": "Dock",
+        "description": "Viewport-docked panel with push/overlay modes, resize, and pin toggle.",
+        "attributes": [
+          {
+            "name": "open",
+            "type": "boolean"
+          },
+          {
+            "name": "pinned",
+            "type": "boolean",
+            "default": "true",
+            "description": "on wide viewports"
+          },
+          {
+            "name": "unpinned",
+            "type": "boolean",
+            "description": "— explicit unpinned state (overrides default)"
+          },
+          {
+            "name": "placement",
+            "type": "string",
+            "default": "right",
+            "values": [
+              "left",
+              "right"
+            ]
+          },
+          {
+            "name": "width",
+            "type": "number",
+            "default": "400",
+            "description": "— panel width in px"
+          },
+          {
+            "name": "mode",
+            "type": "string",
+            "values": [
+              "push",
+              "overlay"
+            ],
+            "description": "— auto-derived from pinned + breakpoint when omitted"
+          },
+          {
+            "name": "breakpoint",
+            "type": "number",
+            "default": "1024"
+          },
+          {
+            "name": "push-target",
+            "type": "string",
+            "default": "document",
+            "description": "— CSS selector for push reflow target"
+          },
+          {
+            "name": "resizable",
+            "type": "boolean",
+            "default": "true"
+          },
+          {
+            "name": "min-width",
+            "type": "number",
+            "default": "280"
+          },
+          {
+            "name": "max-width",
+            "type": "number",
+            "default": "640"
+          },
+          {
+            "name": "storage-key",
+            "type": "string",
+            "description": "— persist width + pinned in sessionStorage"
+          },
+          {
+            "name": "dismissible",
+            "type": "boolean",
+            "default": "true",
+            "description": "— backdrop click closes in overlay mode"
+          }
+        ],
+        "events": [
+          {
+            "name": "vk-open",
+            "detail": "{}"
+          },
+          {
+            "name": "vk-close",
+            "detail": "{}"
+          },
+          {
+            "name": "vk-pin",
+            "detail": "{}"
+          },
+          {
+            "name": "vk-unpin",
+            "detail": "{}"
+          },
+          {
+            "name": "vk-resize",
+            "detail": "{ width: number }"
+          },
+          {
+            "name": "vk-push-change",
+            "detail": "{ active: boolean, width: number }"
+          }
+        ],
+        "slots": [
+          {
+            "name": "tab",
+            "description": "Collapsed edge trigger when closed"
+          },
+          {
+            "name": "header"
+          },
+          {
+            "name": "(default)",
+            "description": "Body"
+          },
+          {
+            "name": "footer"
+          }
+        ],
+        "example": "<vk-dock open pinned placement=\"right\" width=\"400\"><div slot=\"header\">Panel</div><p>Body</p></vk-dock>",
+        "modulePath": "overlay/vk-dock.js",
+        "moduleDir": "overlay",
+        "demo": "<div id=\"docsDockWrap\" style=\"position:relative;min-height:280px;border:1px solid var(--vk-color-border);border-radius:var(--vk-radius-md)\"><div style=\"padding:1rem\"><vk-heading level=\"4\">Preview page</vk-heading><vk-text size=\"sm\" color=\"muted\">See push and overlay tabs for full-page demos.</vk-text></div></div><vk-dock id=\"docsDock\" open pinned push-target=\"#docsDockWrap\" placement=\"right\" width=\"320\" resizable><vk-button slot=\"tab\" size=\"sm\" variant=\"secondary\">Review</vk-button><span slot=\"header\">Comments</span><vk-textarea rows=\"4\" placeholder=\"Draft a comment…\"></vk-textarea><div slot=\"footer\" style=\"display:flex;gap:0.5rem\"><vk-button size=\"sm\">Submit</vk-button><vk-button size=\"sm\" variant=\"ghost\">Approve</vk-button></div></vk-dock>",
+        "variantDemos": [
+          {
+            "label": "push",
+            "iframe": "./demos/dock-push.html",
+            "html": "<article class=\"page\">\n  <vk-heading level=\"3\">Preview page</vk-heading>\n  <vk-text size=\"sm\" color=\"muted\">Pinned dock pushes this page to the side.</vk-text>\n</article>\n\n<vk-dock open pinned placement=\"right\" width=\"320\" min-width=\"280\" max-width=\"480\" resizable>\n  <vk-button slot=\"tab\" size=\"sm\" variant=\"secondary\">Review</vk-button>\n  <span slot=\"header\">Comments</span>\n  <vk-textarea rows=\"4\" placeholder=\"Draft a comment…\"></vk-textarea>\n  <div slot=\"footer\" style=\"display:flex;gap:0.5rem\">\n    <vk-button size=\"sm\">Submit</vk-button>\n    <vk-button size=\"sm\" variant=\"ghost\">Approve</vk-button>\n  </div>\n</vk-dock>"
+          },
+          {
+            "label": "overlay",
+            "iframe": "./demos/dock-overlay.html",
+            "html": "<article class=\"page\">\n  <vk-heading level=\"3\">Preview page</vk-heading>\n  <vk-text size=\"sm\" color=\"muted\">Unpinned dock floats over the page with a backdrop.</vk-text>\n</article>\n\n<vk-dock open unpinned placement=\"right\" width=\"360\" min-width=\"280\" max-width=\"480\" resizable>\n  <vk-button slot=\"tab\" size=\"sm\" variant=\"secondary\">Review</vk-button>\n  <span slot=\"header\">Comments</span>\n  <vk-textarea rows=\"4\" placeholder=\"Draft a comment…\"></vk-textarea>\n  <div slot=\"footer\" style=\"display:flex;gap:0.5rem\">\n    <vk-button size=\"sm\">Submit</vk-button>\n    <vk-button size=\"sm\" variant=\"ghost\">Approve</vk-button>\n  </div>\n</vk-dock>"
           }
         ]
       },
@@ -4528,5 +4838,5 @@ export function getAllComponents() {
 }
 
 export function getComponentCount() {
-  return 91;
+  return 94;
 }

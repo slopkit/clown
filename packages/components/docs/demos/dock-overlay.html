@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dock Overlay Demo</title>
+  <link rel="stylesheet" href="../../viber-kit.css">
+  <script type="importmap">
+  { "imports": { "@viber-kit/": "../../" } }
+  </script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      font-family: var(--vk-font-family);
+      background: var(--vk-color-surface-sunken);
+      color: var(--vk-color-text);
+    }
+    body {
+      padding: var(--vk-spacing-lg);
+    }
+    .page {
+      max-width: 48rem;
+      margin: 0 auto;
+      padding: var(--vk-spacing-lg);
+      background: var(--vk-color-surface);
+      border: 1px solid var(--vk-color-border);
+      border-radius: var(--vk-radius-lg);
+    }
+    .page p {
+      margin: 0.75rem 0 0;
+      color: var(--vk-color-text-secondary);
+      font-size: var(--vk-font-size-sm);
+      line-height: var(--vk-line-height);
+    }
+  </style>
+</head>
+<body>
+  <article class="page">
+    <vk-heading level="3">Preview page</vk-heading>
+    <vk-text size="sm" color="muted">Unpinned dock floats over the page with a backdrop. Pin to push content aside.</vk-text>
+    <p>Resize the panel from its inner edge or pin it to reflow the page like the push demo.</p>
+  </article>
+
+  <vk-dock id="dockOverlay" open unpinned placement="right" width="360" min-width="280" max-width="480" resizable>
+    <vk-button slot="tab" size="sm" variant="secondary">Review</vk-button>
+    <span slot="header">Comments</span>
+    <vk-textarea rows="4" placeholder="Draft a comment…"></vk-textarea>
+    <div slot="footer" style="display:flex;gap:0.5rem">
+      <vk-button size="sm">Submit</vk-button>
+      <vk-button size="sm" variant="ghost">Approve</vk-button>
+    </div>
+  </vk-dock>
+
+  <script type="module">
+    import '@viber-kit/vk-all.js';
+    import { applyThemeOverrides } from '@viber-kit/core/vk-theme-editor.js';
+    import { setTheme } from '@viber-kit/core/vk-theme.js';
+
+    window.addEventListener('message', (e) => {
+      if (e.data?.type === 'vk-docs-theme') {
+        setTheme(e.data.theme || 'light');
+        if (e.data.overrides) applyThemeOverrides(e.data.overrides, document);
+      }
+    });
+
+    window.parent.postMessage({ type: 'vk-docs-demo-ready' }, '*');
+  </script>
+</body>
+</html>

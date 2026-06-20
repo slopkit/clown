@@ -5,6 +5,7 @@ Inputs, buttons, and form controls.
 `packages/components/forms/` · docs: `packages/components/docs/index.html#/forms`
 
 - vk-button.md
+- vk-toggle-button.md
 - vk-input.md
 - vk-select.md
 - vk-checkbox.md

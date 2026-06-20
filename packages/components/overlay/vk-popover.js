@@ -6,67 +6,119 @@ const styles = `
     position: relative;
   }
 
+  :host([anchor-mode]) {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    pointer-events: none;
+    width: 0 !important;
+    height: 0 !important;
+    max-width: none !important;
+    overflow: visible;
+  }
+
   .trigger {
+    position: relative;
+    display: inline-block;
     cursor: pointer;
+  }
+
+  :host([anchor-mode]) .trigger {
+    position: fixed;
+    inset: 0;
+    width: 0;
+    height: 0;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  :host([anchor-mode]) slot[name="trigger"]::slotted(*) {
+    display: none;
   }
 
   .popover {
     position: absolute;
-    z-index: 1000;
+    z-index: 1001;
     background: var(--vk-color-surface);
     border: 1px solid var(--vk-color-border);
     border-radius: var(--vk-radius-lg);
     box-shadow: var(--vk-shadow-lg);
     padding: var(--vk-spacing-md);
     min-width: 200px;
+    max-width: min(360px, calc(100vw - 16px));
     display: none;
     font-family: var(--vk-font-family);
     font-size: var(--vk-font-size-sm);
     color: var(--vk-color-text-secondary);
     line-height: var(--vk-line-height);
+    pointer-events: auto;
+  }
+
+  :host([anchor-mode]) .popover {
+    position: fixed;
   }
 
   :host([open]) .popover {
     display: block;
     animation: vk-fade var(--vk-duration-base) var(--vk-ease-out);
   }
+
   @media (prefers-reduced-motion: reduce) {
     :host([open]) .popover { animation: none; }
   }
+
   @keyframes vk-fade {
     from { opacity: 0; }
     to   { opacity: 1; }
   }
 
-  :host([placement="bottom-start"]) .popover { top: 100%; left: 0; margin-top: 4px; }
-  :host([placement="bottom"])       .popover { top: 100%; left: 50%; transform: translateX(-50%); margin-top: 4px; }
-  :host([placement="bottom-end"])   .popover { top: 100%; right: 0; margin-top: 4px; }
-  :host([placement="top-start"])    .popover { bottom: 100%; left: 0; margin-bottom: 4px; }
-  :host([placement="top"])          .popover { bottom: 100%; left: 50%; transform: translateX(-50%); margin-bottom: 4px; }
-  :host([placement="top-end"])      .popover { bottom: 100%; right: 0; margin-bottom: 4px; }
-  :host([placement="left"])         .popover { right: 100%; top: 50%; transform: translateY(-50%); margin-right: 4px; }
-  :host([placement="right"])        .popover { left: 100%; top: 50%; transform: translateY(-50%); margin-left: 4px; }
+  :host([placement="bottom-start"]:not([anchor-mode])) .popover { top: 100%; left: 0; margin-top: 4px; }
+  :host([placement="bottom"]:not([anchor-mode]))       .popover { top: 100%; left: 50%; transform: translateX(-50%); margin-top: 4px; }
+  :host([placement="bottom-end"]:not([anchor-mode]))   .popover { top: 100%; right: 0; margin-top: 4px; }
+  :host([placement="top-start"]:not([anchor-mode]))    .popover { bottom: 100%; left: 0; margin-bottom: 4px; }
+  :host([placement="top"]:not([anchor-mode]))          .popover { bottom: 100%; left: 50%; transform: translateX(-50%); margin-bottom: 4px; }
+  :host([placement="top-end"]:not([anchor-mode]))      .popover { bottom: 100%; right: 0; margin-bottom: 4px; }
+  :host([placement="left"]:not([anchor-mode]))         .popover { right: 100%; top: 50%; transform: translateY(-50%); margin-right: 4px; }
+  :host([placement="right"]:not([anchor-mode]))        .popover { left: 100%; top: 50%; transform: translateY(-50%); margin-left: 4px; }
 `;
+
+const GAP = 8;
 
 /**
  * @vk-component
- * Floating popover anchored to trigger.
+ * Floating popover anchored to trigger, coordinates, or DOM element.
  * @category overlay
  * @attr open boolean
- * @attr placement string values=top|bottom|left|right
- * @attr trigger string values=click|hover
- * @slot default - Trigger
+ * @attr placement string values=top|bottom|left|right|top-start|bottom-start|…
+ * @attr trigger string values=click|hover default=click
+ * @attr anchor-x number — viewport X (px); ignores trigger positioning
+ * @attr anchor-y number — viewport Y (px)
+ * @attr anchor-offset-x number — X offset inside anchorElement (px)
+ * @attr anchor-offset-y number — Y offset inside anchorElement (px)
+ * @attr anchor-rect string — JSON `{ top, left, width, height }` in viewport px
+ * @attr dismissible boolean default=true — close on outside click
+ * @slot trigger - Click/hover target (optional with programmatic anchor)
  * @slot content - Popover body
  * @event vk-open - {}
  * @event vk-close - {}
- * @example <vk-popover placement="bottom" trigger="click"> <vk-button slot="trigger">Menu</vk-button> <div slot="content">Popover content</div> </vk-popover>
+ * @example <vk-popover placement="bottom" trigger="click"><vk-button slot="trigger">Menu</vk-button><div slot="content">Popover content</div></vk-popover>
  */
 export class VkPopover extends VkBase {
   static tag = 'vk-popover';
-  static observedAttributes = ['open', 'placement', 'trigger'];
+  static observedAttributes = ['open', 'placement', 'trigger', 'anchor-x', 'anchor-y', 'anchor-offset-x', 'anchor-offset-y', 'anchor-rect', 'dismissible'];
+
+  /** @type {Element|null} */
+  _anchorElement = null;
+
+  /** @type {(() => void)|null} */
+  _reposition = null;
 
   get open() { return this.hasAttribute('open'); }
-  set open(v) { this.toggleAttribute('open', v); }
+  set open(v) {
+    this.toggleAttribute('open', v);
+    if (v) this._schedulePosition();
+  }
 
   get placement() { return this.getAttribute('placement') || 'bottom-start'; }
   set placement(v) { this.setAttribute('placement', v); }
@@ -74,19 +126,36 @@ export class VkPopover extends VkBase {
   get trigger() { return this.getAttribute('trigger') || 'click'; }
   set trigger(v) { this.setAttribute('trigger', v); }
 
+  get anchorElement() { return this._anchorElement; }
+  set anchorElement(el) {
+    this._anchorElement = el instanceof Element ? el : null;
+    this._syncAnchorMode();
+    if (this.open) this._schedulePosition();
+  }
+
+  get dismissible() {
+    return !this.hasAttribute('dismissible') || this.getAttribute('dismissible') !== 'false';
+  }
+
   connectedCallback() {
     super.connectedCallback();
-    if (this.trigger === 'hover') {
-      this.addEventListener('mouseenter', this._onMouseEnter);
-      this.addEventListener('mouseleave', this._onMouseLeave);
-      this.addEventListener('focusin', this._onMouseEnter);
-      this.addEventListener('focusout', this._onFocusOut);
-    } else {
-      this.addEventListener('click', this._onTrigger);
-      document.addEventListener('click', this._onDocClick);
+    if (!this._hasProgrammaticAnchor()) {
+      if (this.trigger === 'hover') {
+        this.addEventListener('mouseenter', this._onMouseEnter);
+        this.addEventListener('mouseleave', this._onMouseLeave);
+        this.addEventListener('focusin', this._onMouseEnter);
+        this.addEventListener('focusout', this._onFocusOut);
+      } else {
+        this.addEventListener('click', this._onTrigger);
+      }
     }
+    document.addEventListener('click', this._onDocClick, true);
     document.addEventListener('keydown', this._onKeydown);
-    this._syncTrigger();
+    this._reposition = () => { if (this.open) this._positionPopover(); };
+    window.addEventListener('scroll', this._reposition, true);
+    window.addEventListener('resize', this._reposition);
+    this._syncAnchorMode();
+    if (this.open) this._schedulePosition();
   }
 
   disconnectedCallback() {
@@ -96,26 +165,157 @@ export class VkPopover extends VkBase {
     this.removeEventListener('focusin', this._onMouseEnter);
     this.removeEventListener('focusout', this._onFocusOut);
     this.removeEventListener('click', this._onTrigger);
-    document.removeEventListener('click', this._onDocClick);
+    document.removeEventListener('click', this._onDocClick, true);
     document.removeEventListener('keydown', this._onKeydown);
+    if (this._reposition) {
+      window.removeEventListener('scroll', this._reposition, true);
+      window.removeEventListener('resize', this._reposition);
+    }
   }
 
   attributeChangedCallback(name, oldVal, newVal) {
     super.attributeChangedCallback(name, oldVal, newVal);
-    if (name === 'open' && oldVal !== newVal) this._syncTrigger();
+    if (['anchor-x', 'anchor-y', 'anchor-offset-x', 'anchor-offset-y', 'anchor-rect', 'placement', 'open'].includes(name)) {
+      this._syncAnchorMode();
+      if (this.open) this._schedulePosition();
+    }
+    if (name === 'open') this._syncTrigger();
+  }
+
+  _hasProgrammaticAnchor() {
+    return this._anchorElement != null
+      || this.hasAttribute('anchor-rect')
+      || (this.hasAttribute('anchor-x') && this.hasAttribute('anchor-y'));
+  }
+
+  _syncAnchorMode() {
+    this.toggleAttribute('anchor-mode', this._hasProgrammaticAnchor());
+  }
+
+  _getAnchorRect() {
+    if (this._anchorElement) {
+      const rect = this._anchorElement.getBoundingClientRect();
+      if (this.hasAttribute('anchor-offset-x') && this.hasAttribute('anchor-offset-y')) {
+        const ox = parseFloat(this.getAttribute('anchor-offset-x') || '0');
+        const oy = parseFloat(this.getAttribute('anchor-offset-y') || '0');
+        const left = rect.left + ox;
+        const top = rect.top + oy;
+        return { top, left, width: 0, height: 0, bottom: top, right: left };
+      }
+      return rect;
+    }
+    const raw = this.getAttribute('anchor-rect');
+    if (raw) {
+      try {
+        const r = JSON.parse(raw);
+        if (typeof r.top === 'number' && typeof r.left === 'number') {
+          const w = r.width ?? 0;
+          const h = r.height ?? 0;
+          return { top: r.top, left: r.left, width: w, height: h, bottom: r.top + h, right: r.left + w };
+        }
+      } catch { /* ignore */ }
+    }
+    if (this.hasAttribute('anchor-x') && this.hasAttribute('anchor-y')) {
+      const x = parseFloat(this.getAttribute('anchor-x') || '0');
+      const y = parseFloat(this.getAttribute('anchor-y') || '0');
+      return { top: y, left: x, width: 0, height: 0, bottom: y, right: x };
+    }
+    return null;
+  }
+
+  _schedulePosition() {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => this._positionPopover());
+    });
+  }
+
+  _positionPopover() {
+    const pop = this.$('.popover');
+    if (!pop || !this.open) return;
+
+    if (!this._hasProgrammaticAnchor()) {
+      pop.style.top = '';
+      pop.style.left = '';
+      pop.style.right = '';
+      pop.style.bottom = '';
+      pop.style.transform = '';
+      return;
+    }
+
+    const rect = this._getAnchorRect();
+    if (!rect) return;
+
+    pop.style.transform = '';
+    pop.style.right = 'auto';
+    pop.style.bottom = 'auto';
+
+    const pw = pop.offsetWidth;
+    const ph = pop.offsetHeight;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    let placement = this.placement;
+
+    /** @type {{ top: number, left: number }} */
+    let pos = { top: 0, left: 0 };
+
+    const place = (p) => {
+      switch (p) {
+        case 'top':
+        case 'top-start':
+          pos = { top: rect.top - ph - GAP, left: p === 'top' ? rect.left + rect.width / 2 - pw / 2 : rect.left };
+          break;
+        case 'top-end':
+          pos = { top: rect.top - ph - GAP, left: rect.right - pw };
+          break;
+        case 'bottom':
+        case 'bottom-start':
+          pos = { top: rect.bottom + GAP, left: p === 'bottom' ? rect.left + rect.width / 2 - pw / 2 : rect.left };
+          break;
+        case 'bottom-end':
+          pos = { top: rect.bottom + GAP, left: rect.right - pw };
+          break;
+        case 'left':
+          pos = { top: rect.top + rect.height / 2 - ph / 2, left: rect.left - pw - GAP };
+          break;
+        case 'right':
+          pos = { top: rect.top + rect.height / 2 - ph / 2, left: rect.right + GAP };
+          break;
+        default:
+          pos = { top: rect.bottom + GAP, left: rect.left };
+      }
+    };
+
+    place(placement);
+
+    // Flip vertically if clipped
+    if (pos.top + ph > vh - GAP && placement.startsWith('bottom')) {
+      placement = placement.replace('bottom', 'top');
+      place(placement);
+    } else if (pos.top < GAP && placement.startsWith('top')) {
+      placement = placement.replace('top', 'bottom');
+      place(placement);
+    }
+
+    pos.left = Math.max(GAP, Math.min(pos.left, vw - pw - GAP));
+    pos.top = Math.max(GAP, Math.min(pos.top, vh - ph - GAP));
+
+    pop.style.top = `${pos.top}px`;
+    pop.style.left = `${pos.left}px`;
   }
 
   _onTrigger = (e) => {
+    if (this._hasProgrammaticAnchor()) return;
     if (e.target.closest('.popover')) return;
     this.open = !this.open;
     this.emit(this.open ? 'vk-open' : 'vk-close');
   };
 
   _onDocClick = (e) => {
-    if (this.open && !this.contains(e.target)) {
-      this.open = false;
-      this.emit('vk-close');
-    }
+    if (!this.open || !this.dismissible) return;
+    const path = e.composedPath();
+    if (path.includes(this)) return;
+    this.open = false;
+    this.emit('vk-close');
   };
 
   _onMouseEnter = () => {
@@ -137,8 +337,6 @@ export class VkPopover extends VkBase {
     if (e.key === 'Escape' && this.open) {
       this.open = false;
       this.emit('vk-close');
-      const focusable = this.querySelector('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])');
-      (focusable || this).focus?.();
     }
   };
 
@@ -156,11 +354,14 @@ export class VkPopover extends VkBase {
         aria-haspopup="true"
         aria-expanded="${this.open ? 'true' : 'false'}"
         aria-controls="vk-popover-panel"
-      ><slot name="trigger"><slot></slot></slot></div>
-      <div class="popover" part="popover" id="vk-popover-panel" role="group">
-        <slot name="content"></slot>
+      ><slot name="trigger"><slot></slot></slot>
+        <div class="popover" part="popover" id="vk-popover-panel" role="dialog">
+          <slot name="content"></slot>
+        </div>
       </div>
     `;
+    this._syncAnchorMode();
+    if (this.open) this._schedulePosition();
   }
 }
 

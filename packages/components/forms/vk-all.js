@@ -1,4 +1,5 @@
 import './vk-button.js';
+import './vk-toggle-button.js';
 import './vk-input.js';
 import './vk-select.js';
 import './vk-checkbox.js';

@@ -308,6 +308,70 @@ const demoInits = {
       });
     });
   },
+  resizeHandle(container) {
+    const bindHorizontal = () => {
+      const root = container.querySelector('#docsResizeDemo');
+      const panel = container.querySelector('#docsResizeLeft');
+      const handle = container.querySelector('#docsResizeHandle');
+      if (!root || !panel || !handle) return;
+      handle.addEventListener('vk-resize', (e) => {
+        const delta = e.detail?.delta ?? 0;
+        const max = root.clientWidth * 0.75;
+        const next = Math.min(max, Math.max(80, panel.offsetWidth + delta));
+        panel.style.width = `${next}px`;
+      });
+    };
+    const bindVertical = () => {
+      const root = container.querySelector('#docsResizeVertDemo');
+      const panel = container.querySelector('#docsResizeTop');
+      const handle = container.querySelector('#docsResizeVertHandle');
+      if (!root || !panel || !handle) return;
+      handle.addEventListener('vk-resize', (e) => {
+        const delta = e.detail?.delta ?? 0;
+        const max = root.clientHeight * 0.75;
+        const next = Math.min(max, Math.max(48, panel.offsetHeight + delta));
+        panel.style.height = `${next}px`;
+      });
+    };
+    bindHorizontal();
+    bindVertical();
+  },
+  popover(container) {
+    const target = container.querySelector('#docsPopoverTarget');
+    if (target) {
+      for (const side of ['Top', 'Bottom', 'Left', 'Right']) {
+        const pop = container.querySelector(`#docsPopover${side}`);
+        if (!pop) continue;
+        pop.removeAttribute('anchor-offset-x');
+        pop.removeAttribute('anchor-offset-y');
+        pop.removeAttribute('anchor-x');
+        pop.removeAttribute('anchor-y');
+        pop.removeAttribute('anchor-rect');
+        pop.anchorElement = target;
+        pop.placement = side.toLowerCase();
+        pop.open = true;
+      }
+    }
+
+    const map = container.querySelector('#docsPopoverMap');
+    const pop = container.querySelector('#docsPopoverAnchor');
+    if (!map || !pop) return;
+    map.addEventListener('click', (e) => {
+      const rect = map.getBoundingClientRect();
+      pop.removeAttribute('anchor-x');
+      pop.removeAttribute('anchor-y');
+      pop.removeAttribute('anchor-rect');
+      pop.anchorElement = map;
+      pop.setAttribute('anchor-offset-x', String(e.clientX - rect.left));
+      pop.setAttribute('anchor-offset-y', String(e.clientY - rect.top));
+      pop.open = true;
+      pop.emit('vk-open');
+    });
+    container.querySelector('#docsPopoverCancel')?.addEventListener('click', () => {
+      pop.open = false;
+      pop.emit('vk-close');
+    });
+  },
   chat(container) {
     container.querySelectorAll('vk-chat-history').forEach((chat) => {
       chat.addEventListener('vk-send', (e) => {
@@ -349,12 +413,16 @@ function syncAllDemoIframes() {
   document.querySelectorAll('.docs-demo-iframe').forEach(syncDemoIframeTheme);
 }
 
+function exampleHtmlForSection(comp, section) {
+  if (section?.example) return section.example;
+  const html = section?.html ?? '';
+  if (html && !/^<!--\s*Full-page demo:/i.test(html.trim())) return html;
+  return comp.example || comp.demo || '';
+}
+
 function getDemoSections(comp) {
   if (comp.iframeDemo) {
-    return [{
-      label: '',
-      html: `<!-- Full-page demo: ${comp.iframeDemo} -->`,
-    }];
+    return [{ label: '', html: comp.example || comp.demo || '' }];
   }
   if (comp.variantDemos?.length) return comp.variantDemos;
   return [{ label: '', html: comp.demo || comp.example || '' }];
@@ -366,9 +434,46 @@ function setExampleMarkup(html) {
   el.setAttribute('code', prettifyExample(html));
 }
 
-function wireExampleSync(container, sections) {
+/** @param {{ modulePath?: string, moduleDir?: string, tag: string }} comp */
+function mountExample(comp) {
+  const mount = $('#docsExampleMount');
+  if (!mount) return;
+
+  const tabs = document.createElement('vk-tabs');
+  tabs.setAttribute('labels', 'HTML,Import');
+
+  const htmlPane = document.createElement('div');
+  htmlPane.className = 'docs-example-pane';
+  const htmlCode = document.createElement('vk-source-code');
+  htmlCode.id = 'docsExample';
+  htmlCode.setAttribute('lang', 'html');
+  htmlCode.setAttribute('linenumbers', '');
+  htmlCode.setAttribute('wrap', '');
+  htmlPane.appendChild(htmlCode);
+
+  const importPane = document.createElement('div');
+  importPane.className = 'docs-example-pane';
+  const note = document.createElement('p');
+  note.className = 'docs-example-note';
+  note.innerHTML = 'Pick one import below. Requires an importmap and <code>viber-kit.css</code> — see <a href="#/" data-nav>Overview</a>.';
+  const importCode = document.createElement('vk-source-code');
+  importCode.id = 'docsImport';
+  importCode.setAttribute('lang', 'javascript');
+  importCode.setAttribute('linenumbers', '');
+  importCode.setAttribute('wrap', '');
+  importCode.setAttribute('code', renderImportExample(comp));
+  importPane.append(note, importCode);
+
+  tabs.append(htmlPane, importPane);
+  mount.replaceChildren(tabs);
+}
+
+function wireExampleSync(container, sections, comp) {
   const tabs = container.querySelector('vk-tabs');
-  const pick = (index) => sections[index]?.html ?? sections[0]?.html ?? '';
+  const pick = (index) => {
+    const section = sections[index] ?? sections[0];
+    return section ? exampleHtmlForSection(comp, section) : comp.example || comp.demo || '';
+  };
 
   if (tabs && sections.length > 1) {
     setExampleMarkup(pick(tabs.active));
@@ -391,7 +496,7 @@ function mountDemo(comp, container) {
     container.querySelector('iframe')?.addEventListener('load', (e) => {
       syncDemoIframeTheme(e.target);
     });
-    wireExampleSync(container, sections);
+    wireExampleSync(container, sections, comp);
     return;
   }
 
@@ -414,9 +519,19 @@ function mountDemo(comp, container) {
     for (const s of sections) {
       const pane = document.createElement('div');
       pane.className = 'docs-demo-pane';
-      const body = document.createElement('div');
-      body.innerHTML = s.html;
-      while (body.firstChild) pane.appendChild(body.firstChild);
+      if (s.iframe) {
+        pane.classList.add('docs-demo-pane--iframe');
+        const iframe = document.createElement('iframe');
+        iframe.className = 'docs-demo-iframe';
+        iframe.src = s.iframe;
+        iframe.title = `${comp.title}${s.label ? ` — ${s.label}` : ''} demo`;
+        iframe.addEventListener('load', (e) => syncDemoIframeTheme(e.target));
+        pane.appendChild(iframe);
+      } else {
+        const body = document.createElement('div');
+        body.innerHTML = s.html;
+        while (body.firstChild) pane.appendChild(body.firstChild);
+      }
       tabs.appendChild(pane);
     }
 
@@ -425,7 +540,7 @@ function mountDemo(comp, container) {
   }
 
   if (comp.init && demoInits[comp.init]) demoInits[comp.init](container);
-  wireExampleSync(container, sections);
+  wireExampleSync(container, sections, comp);
 }
 
 /* ------------------------------------------------------------------ *
@@ -506,11 +621,7 @@ function renderComponentPage(categoryId, componentId) {
 
     <section class="docs-section">
       <h2 class="docs-h2">Example</h2>
-      <h3 class="docs-h3">Markup</h3>
-      <vk-source-code lang="html" linenumbers wrap id="docsExample"></vk-source-code>
-      <h3 class="docs-h3">Import</h3>
-      <p class="docs-example-note">Pick one import below. Requires an importmap and <code>viber-kit.css</code> — see <a href="#/" data-nav>Overview</a>.</p>
-      <vk-source-code lang="javascript" linenumbers wrap id="docsImport" code="${esc(renderImportExample(comp))}"></vk-source-code>
+      <div id="docsExampleMount"></div>
     </section>
 
     <section class="docs-section">
@@ -521,6 +632,7 @@ function renderComponentPage(categoryId, componentId) {
     </section>
   `;
 
+  mountExample(comp);
   mountDemo(comp, $('#docsDemoMount'));
   highlightNav(categoryId, componentId);
 }

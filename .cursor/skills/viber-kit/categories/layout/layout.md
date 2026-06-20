@@ -10,6 +10,7 @@ Grid, stacks, and page containers.
 - vk-stack.md
 - vk-divider.md
 - vk-split.md
+- vk-resize-handle.md
 - vk-page-header.md
 - vk-toolbar.md
 - vk-filter-bar.md

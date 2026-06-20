@@ -295,11 +295,12 @@
   vk-empty, vk-description-list, vk-json, vk-diff, vk-comparison, vk-pinboard, vk-metric-row,
   vk-alert, vk-badge, vk-progress, vk-spinner, vk-callout, vk-tag, vk-log, vk-meter,
   vk-tabs, vk-navbar, vk-breadcrumb, vk-pagination, vk-sidebar, vk-steps, vk-menu, vk-tree, vk-command-palette,
-  vk-button, vk-input, vk-select, vk-checkbox, vk-radio, vk-switch,
+  vk-button, vk-toggle-button, vk-input, vk-select, vk-checkbox, vk-radio, vk-switch,
   vk-form, vk-rating, vk-fieldset, vk-item-group,
   vk-textarea, vk-search, vk-combobox, vk-slider, vk-file-input, vk-copy, vk-segmented,
   vk-icon, vk-image, vk-avatar, vk-audio, vk-lightbox, vk-chart,
-  vk-chat-bubble, vk-chat-history, vk-calendar, vk-date-range, vk-heatmap, vk-editable
+  vk-chat-bubble, vk-chat-history, vk-calendar, vk-date-range, vk-heatmap, vk-editable,
+  vk-resize-handle
 ):not(:defined) {
   visibility: hidden;
 }
@@ -307,7 +308,28 @@
 /* Overlays / floating components must take no space and never reveal
  * slotted contents before their `display:none` host style applies. */
 :where(
-  vk-modal, vk-drawer, vk-drawer-sidebar, vk-popover, vk-tooltip, vk-toast, vk-confirm, vk-lightbox, vk-command-palette
+  vk-modal, vk-drawer, vk-drawer-sidebar, vk-popover, vk-dock, vk-tooltip, vk-toast, vk-confirm, vk-lightbox, vk-command-palette
 ):not(:defined) {
   display: none !important;
+}
+
+/* vk-dock push layout — applied to push-target (html or custom selector) */
+html.vk-dock-push,
+body.vk-dock-push,
+.vk-dock-push {
+  transition:
+    margin-right var(--vk-duration-base) var(--vk-ease),
+    margin-left var(--vk-duration-base) var(--vk-ease);
+}
+
+html.vk-dock-push[data-vk-dock-placement="right"],
+body.vk-dock-push[data-vk-dock-placement="right"],
+.vk-dock-push[data-vk-dock-placement="right"] {
+  margin-right: var(--vk-dock-width, 400px);
+}
+
+html.vk-dock-push[data-vk-dock-placement="left"],
+body.vk-dock-push[data-vk-dock-placement="left"],
+.vk-dock-push[data-vk-dock-placement="left"] {
+  margin-left: var(--vk-dock-width, 400px);
 }
