@@ -1,4 +1,5 @@
 import { VkBase } from '../core/vk-base.js';
+import { animateOverlayClose, CLOSING_ATTR, resolveOpenAttributeChange } from '../core/vk-overlay-motion.js';
 import { escapeHtml } from '../core/vk-utils.js';
 
 const FOCUSABLE = [
@@ -18,7 +19,8 @@ const styles = `
     display: none;
   }
 
-  :host([open]) {
+  :host([open]),
+  :host([data-closing]) {
     display: flex;
     position: fixed;
     inset: 0;
@@ -32,7 +34,14 @@ const styles = `
     position: absolute;
     inset: 0;
     background: rgba(0, 0, 0, 0.92);
-    animation: vk-fade var(--vk-duration-base) var(--vk-ease) both;
+  }
+
+  :host([open]):not([data-closing]) .backdrop {
+    animation: vk-fade-in var(--vk-duration-base) var(--vk-ease) both;
+  }
+
+  :host([data-closing]) .backdrop {
+    animation: vk-fade-out var(--vk-duration-base) var(--vk-ease) forwards;
   }
 
   .stage {
@@ -47,14 +56,22 @@ const styles = `
     max-width: min(96vw, 1200px);
     max-height: 96vh;
     gap: var(--vk-spacing-md);
-    animation: vk-fade var(--vk-duration-slow) var(--vk-ease-out) both;
+  }
+
+  :host([open]):not([data-closing]) .stage {
+    animation: vk-fade-in var(--vk-duration-slow) var(--vk-ease-out) both;
+  }
+
+  :host([data-closing]) .stage {
+    animation: vk-fade-out var(--vk-duration-base) var(--vk-ease) forwards;
   }
 
   @media (prefers-reduced-motion: reduce) {
     .backdrop, .stage { animation: none; }
   }
 
-  @keyframes vk-fade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes vk-fade-in { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes vk-fade-out { from { opacity: 1; } to { opacity: 0; } }
 
   .close {
     position: absolute;
@@ -230,9 +247,8 @@ export class VkLightbox extends VkBase {
   attributeChangedCallback(name, oldVal, newVal) {
     if (oldVal === newVal) return;
     if (name === 'open') {
-      if (this.isConnected) {
-        this.open ? this._onOpen() : this._onClose();
-      }
+      const action = resolveOpenAttributeChange(this, name, oldVal, newVal, () => this.close());
+      if (action === 'open' && this.isConnected) this._onOpen();
       return;
     }
     if (name === 'index') {
@@ -251,6 +267,7 @@ export class VkLightbox extends VkBase {
   }
 
   handleEvent(e) {
+    if (this.hasAttribute(CLOSING_ATTR)) return;
     if (e.type === 'keydown') {
       if (!this.open) return;
       if (e.key === 'Escape') {
@@ -286,9 +303,15 @@ export class VkLightbox extends VkBase {
   }
 
   close() {
-    if (!this.open) return;
-    this.open = false;
-    this.emit('vk-close');
+    if (!this.open || this.hasAttribute(CLOSING_ATTR)) return;
+    animateOverlayClose(this, {
+      selectors: ['.backdrop', '.stage'],
+      fallbackMs: 400,
+      onComplete: () => {
+        this._onClose();
+        this.emit('vk-close');
+      },
+    });
   }
 
   prev() {

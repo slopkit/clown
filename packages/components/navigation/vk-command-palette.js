@@ -1,4 +1,5 @@
 import { VkBase } from '../core/vk-base.js';
+import { animateOverlayClose, CLOSING_ATTR, resolveOpenAttributeChange } from '../core/vk-overlay-motion.js';
 import { debounce, escapeHtml } from '../core/vk-utils.js';
 import '../media/vk-icon.js';
 
@@ -15,7 +16,8 @@ const styles = `
     padding: min(12vh, 6rem) var(--vk-spacing-md) var(--vk-spacing-md);
   }
 
-  :host([open]) {
+  :host([open]),
+  :host([data-closing]) {
     display: flex;
   }
 
@@ -25,7 +27,14 @@ const styles = `
     background: var(--vk-color-overlay);
     backdrop-filter: blur(6px) saturate(120%);
     -webkit-backdrop-filter: blur(6px) saturate(120%);
-    animation: vk-cmd-fade var(--vk-duration-base) var(--vk-ease) both;
+  }
+
+  :host([open]):not([data-closing]) .backdrop {
+    animation: vk-cmd-fade-in var(--vk-duration-base) var(--vk-ease) both;
+  }
+
+  :host([data-closing]) .backdrop {
+    animation: vk-cmd-fade-out var(--vk-duration-base) var(--vk-ease) forwards;
   }
 
   .panel {
@@ -38,17 +47,29 @@ const styles = `
     box-shadow: var(--vk-shadow-xl);
     overflow: clip;
     z-index: 1;
-    animation: vk-cmd-pop var(--vk-duration-slow) var(--vk-ease-out) both;
+  }
+
+  :host([open]):not([data-closing]) .panel {
+    animation: vk-cmd-pop-in var(--vk-duration-slow) var(--vk-ease-out) both;
+  }
+
+  :host([data-closing]) .panel {
+    animation: vk-cmd-pop-out var(--vk-duration-base) var(--vk-ease) forwards;
   }
 
   @media (prefers-reduced-motion: reduce) {
     .backdrop, .panel { animation: none; }
   }
 
-  @keyframes vk-cmd-fade { from { opacity: 0; } to { opacity: 1; } }
-  @keyframes vk-cmd-pop {
+  @keyframes vk-cmd-fade-in { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes vk-cmd-fade-out { from { opacity: 1; } to { opacity: 0; } }
+  @keyframes vk-cmd-pop-in {
     from { opacity: 0; transform: translateY(8px) scale(0.97); }
     to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes vk-cmd-pop-out {
+    from { opacity: 1; transform: translateY(0) scale(1); }
+    to { opacity: 0; transform: translateY(8px) scale(0.97); }
   }
 
   .search-row {
@@ -219,7 +240,8 @@ export class VkCommandPalette extends VkBase {
   attributeChangedCallback(name, oldVal, newVal) {
     if (oldVal === newVal) return;
     if (name === 'open') {
-      if (this.isConnected) this.open ? this._onOpen() : this._onClose();
+      const action = resolveOpenAttributeChange(this, name, oldVal, newVal, () => this.close());
+      if (action === 'open' && this.isConnected) this._onOpen();
       return;
     }
     if (name === 'options' || name === 'recents') {
@@ -361,9 +383,15 @@ export class VkCommandPalette extends VkBase {
   }
 
   close() {
-    if (!this.open) return;
-    this.open = false;
-    this.emit('vk-close');
+    if (!this.open || this.hasAttribute(CLOSING_ATTR)) return;
+    animateOverlayClose(this, {
+      selectors: ['.backdrop', '.panel'],
+      fallbackMs: 400,
+      onComplete: () => {
+        this._onClose();
+        this.emit('vk-close');
+      },
+    });
   }
 
   _onOpen() {
@@ -416,6 +444,7 @@ export class VkCommandPalette extends VkBase {
   }
 
   _onClick(e) {
+    if (this.hasAttribute(CLOSING_ATTR)) return;
     if (e.target.closest('.backdrop')) {
       this.close();
       return;
@@ -428,7 +457,7 @@ export class VkCommandPalette extends VkBase {
 
   _onKeydown(e) {
     const input = e.target.closest('input');
-    if (!input || !this.open) return;
+    if (!input || !this.open || this.hasAttribute(CLOSING_ATTR)) return;
 
     switch (e.key) {
       case 'ArrowDown':
@@ -459,7 +488,7 @@ export class VkCommandPalette extends VkBase {
   }
 
   _onDocKeydown(e) {
-    if (!this.open) return;
+    if (!this.open || this.hasAttribute(CLOSING_ATTR)) return;
     if (e.key === 'Escape') {
       e.stopPropagation();
       this.close();
@@ -467,7 +496,7 @@ export class VkCommandPalette extends VkBase {
   }
 
   _onDocClick(e) {
-    if (!this.open) return;
+    if (!this.open || this.hasAttribute(CLOSING_ATTR)) return;
     const path = e.composedPath();
     if (!path.includes(this)) this.close();
   }

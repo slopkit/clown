@@ -1,4 +1,5 @@
 import { VkBase } from '../core/vk-base.js';
+import { animateOverlayClose, CLOSING_ATTR, resolveOpenAttributeChange } from '../core/vk-overlay-motion.js';
 import { escapeHtml } from '../core/vk-utils.js';
 
 const FOCUSABLE = [
@@ -15,7 +16,8 @@ const styles = `
     display: none;
   }
 
-  :host([open]) {
+  :host([open]),
+  :host([data-closing]) {
     display: flex;
     position: fixed;
     inset: 0;
@@ -28,9 +30,15 @@ const styles = `
     background: var(--vk-color-overlay);
     backdrop-filter: blur(4px);
     -webkit-backdrop-filter: blur(4px);
-    animation: vk-fade var(--vk-duration-base) var(--vk-ease) both;
   }
-  @keyframes vk-fade { from { opacity: 0; } to { opacity: 1; } }
+
+  :host([open]):not([data-closing]) .backdrop {
+    animation: vk-fade-in var(--vk-duration-base) var(--vk-ease) both;
+  }
+
+  :host([data-closing]) .backdrop {
+    animation: vk-fade-out var(--vk-duration-base) var(--vk-ease) forwards;
+  }
 
   .panel {
     position: relative;
@@ -46,15 +54,24 @@ const styles = `
 
   :host([side="left"])  { justify-content: flex-start; }
   :host([side="right"]) { justify-content: flex-end; }
-  :host([side="left"])  .panel { border-right: 1px solid var(--vk-color-border); animation: vk-slide-l var(--vk-duration-slow) var(--vk-ease-out) both; }
-  :host([side="right"]) .panel { border-left: 1px solid var(--vk-color-border); animation: vk-slide-r var(--vk-duration-slow) var(--vk-ease-out) both; }
+  :host([side="left"])  .panel { border-right: 1px solid var(--vk-color-border); }
+  :host([side="right"]) .panel { border-left: 1px solid var(--vk-color-border); }
+
+  :host([side="left"][open]):not([data-closing])  .panel { animation: vk-slide-l-in var(--vk-duration-slow) var(--vk-ease-out) both; }
+  :host([side="right"][open]):not([data-closing]) .panel { animation: vk-slide-r-in var(--vk-duration-slow) var(--vk-ease-out) both; }
+  :host([side="left"][data-closing])  .panel { animation: vk-slide-l-out var(--vk-duration-base) var(--vk-ease) forwards; }
+  :host([side="right"][data-closing]) .panel { animation: vk-slide-r-out var(--vk-duration-base) var(--vk-ease) forwards; }
 
   @media (prefers-reduced-motion: reduce) {
     .backdrop, .panel { animation: none; }
   }
 
-  @keyframes vk-slide-l { from { transform: translateX(-100%); } to { transform: translateX(0); } }
-  @keyframes vk-slide-r { from { transform: translateX(100%); } to { transform: translateX(0); } }
+  @keyframes vk-fade-in { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes vk-fade-out { from { opacity: 1; } to { opacity: 0; } }
+  @keyframes vk-slide-l-in { from { transform: translateX(-100%); } to { transform: translateX(0); } }
+  @keyframes vk-slide-r-in { from { transform: translateX(100%); } to { transform: translateX(0); } }
+  @keyframes vk-slide-l-out { from { transform: translateX(0); } to { transform: translateX(-100%); } }
+  @keyframes vk-slide-r-out { from { transform: translateX(0); } to { transform: translateX(100%); } }
 
   .header {
     display: flex;
@@ -141,13 +158,16 @@ export class VkDrawer extends VkBase {
   }
 
   attributeChangedCallback(name, oldVal, newVal) {
-    super.attributeChangedCallback(name, oldVal, newVal);
-    if (name === 'open' && oldVal !== newVal && this.isConnected) {
-      this.open ? this._onOpen() : this._onClose();
+    if (name === 'open') {
+      const action = resolveOpenAttributeChange(this, name, oldVal, newVal, () => this.close());
+      if (action === 'open' && this.isConnected) this._onOpen();
+      return;
     }
+    super.attributeChangedCallback(name, oldVal, newVal);
   }
 
   handleEvent(e) {
+    if (this.hasAttribute(CLOSING_ATTR)) return;
     if (e.type === 'keydown') {
       if (!this.open) return;
       if (e.key === 'Escape') {
@@ -170,9 +190,15 @@ export class VkDrawer extends VkBase {
   }
 
   close() {
-    if (!this.open) return;
-    this.open = false;
-    this.emit('vk-close');
+    if (!this.open || this.hasAttribute(CLOSING_ATTR)) return;
+    animateOverlayClose(this, {
+      selectors: ['.backdrop', '.panel'],
+      fallbackMs: 400,
+      onComplete: () => {
+        this._onClose();
+        this.emit('vk-close');
+      },
+    });
   }
 
   _onOpen() {
