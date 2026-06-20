@@ -24,6 +24,7 @@ const styles = `
  * @attr href string
  * @attr external boolean
  * @attr variant string values=default|muted
+ * @attr target string
  * @slot default - Main content
  * @example <vk-link href="https://example.com" external>Documentation</vk-link>
  */

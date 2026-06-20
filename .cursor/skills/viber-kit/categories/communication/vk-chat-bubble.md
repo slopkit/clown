@@ -10,6 +10,7 @@ name: string
 time: string
 status: sent|delivered|read
 variant: filled|outlined
+size: bool
 
 ## slots
 default — Message text

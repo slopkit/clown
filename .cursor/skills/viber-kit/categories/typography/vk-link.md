@@ -8,6 +8,7 @@ Styled link with optional external indicator.
 href: string
 external: bool
 variant: default|muted
+target: string
 
 ## slots
 default — Main content

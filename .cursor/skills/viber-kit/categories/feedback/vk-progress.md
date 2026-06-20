@@ -9,6 +9,8 @@ value: num = 0
 max: num = 100
 label: string
 indeterminate: bool
+variant: bool
+size: bool
 
 ## slots
 default — Main content

@@ -77,6 +77,7 @@ const styles = `
  * @attr max number default=5
  * @attr readonly boolean
  * @attr show-value boolean
+ * @attr size boolean
  * @slot default - Main content
  * @event vk-change - { value: number }
  * @example <vk-rating value="3.5" show-value></vk-rating>

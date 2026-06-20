@@ -41,6 +41,10 @@ const styles = `
  * @attr resize string values=none|vertical|both
  * @attr hint string
  * @attr error boolean
+ * @attr placeholder string
+ * @attr value string
+ * @attr disabled boolean
+ * @attr required string
  * @slot default - Main content
  * @event vk-change - { value: string }
  * @example <vk-textarea label="Notes" rows="5" placeholder="Enter research notes…"></vk-textarea>

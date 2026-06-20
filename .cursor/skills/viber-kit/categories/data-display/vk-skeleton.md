@@ -7,6 +7,7 @@ Loading placeholder shimmer.
 ## attrs
 variant: text|circle|rect|card
 lines: num — Lines for text/card variant
+animation: bool
 
 ## slots
 default — Main content

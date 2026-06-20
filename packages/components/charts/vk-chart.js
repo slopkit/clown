@@ -55,6 +55,7 @@ const styles = `
  * @attr data string - JSON chart data
  * @attr height number default=300
  * @attr theme string - ECharts theme override
+ * @attr options string
  * @slot default - Main content
  * @example <vk-chart type="bar" height="260" data='{"labels":["A","B"],"datasets":[{"label":"Sales","values":[10,20]}]}'> </vk-chart>
  */

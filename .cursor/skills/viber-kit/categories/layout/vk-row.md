@@ -2,7 +2,7 @@
 
 layout · `packages/components/layout/vk-row.js`
 
-CSS grid row with configurable gap and alignment.
+Flex row with configurable gap and alignment.
 
 ## attrs
 gap: xs|sm|md|lg|xl|2xl = md

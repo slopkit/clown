@@ -116,6 +116,8 @@ const styles = `
  * @category data-display
  * @attr items string - JSON array of { time, title, desc }
  * @attr orientation string values=vertical|horizontal
+ * @attr variant string
+ * @attr size string
  * @slot default - Main content
  * @example <vk-timeline items='[{"time":"10:00","title":"Start","desc":"Kickoff"}]'></vk-timeline>
  */

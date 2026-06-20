@@ -10,6 +10,7 @@ max: num
 step: num
 value: num
 label: string
+disabled: bool
 
 ## slots
 default — Main content

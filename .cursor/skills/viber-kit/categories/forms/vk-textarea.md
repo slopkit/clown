@@ -11,6 +11,10 @@ maxlength: num
 resize: none|vertical|both
 hint: string
 error: bool
+placeholder: string
+value: string
+disabled: bool
+required: string
 
 ## slots
 default — Main content

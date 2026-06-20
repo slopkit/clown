@@ -93,6 +93,8 @@ const styles = `
  * @category feedback
  * @attr label string - Tooltip text
  * @attr position string values=top|bottom|left|right
+ * @attr size boolean
+ * @attr text string
  * @slot default - Trigger element
  * @example <vk-tooltip label="Helpful tip" position="top"> <vk-button variant="ghost">Hover me</vk-button> </vk-tooltip>
  */

@@ -9,6 +9,7 @@ type: bar|line|area|pie
 data: string — JSON chart data
 height: num = 300
 theme: string — ECharts theme override
+options: string
 
 ## slots
 default — Main content

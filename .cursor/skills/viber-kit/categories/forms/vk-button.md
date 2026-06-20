@@ -11,6 +11,7 @@ type: button|submit|reset = button
 disabled: bool
 loading: bool — Shows spinner and disables
 block: bool — Full width
+icon: bool
 
 ## slots
 default — Main content

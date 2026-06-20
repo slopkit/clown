@@ -34,6 +34,7 @@ const styles = `
  * @category data-display
  * @attr variant string values=unordered|ordered
  * @attr spacing string values=sm|md|lg
+ * @attr marker string
  * @slot default - Main content
  * @example <vk-list variant="unordered"> <li>First</li> <li>Second</li> </vk-list>
  */

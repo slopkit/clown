@@ -128,6 +128,7 @@ const styles = `
  * @attr labels string - Comma-separated step labels
  * @attr current number default=0
  * @attr orientation string values=horizontal|vertical
+ * @attr size string
  * @slot default - Main content
  * @example <vk-steps labels="Account,Profile,Done" current="1"></vk-steps>
  */

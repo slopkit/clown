@@ -8,6 +8,7 @@ Drag-and-drop file upload zone.
 accept: string
 multiple: bool
 label: string
+disabled: bool
 
 ## slots
 default — Main content

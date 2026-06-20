@@ -9,6 +9,8 @@ size: xs|sm|base|lg|xl
 weight: normal|medium|semibold|bold
 color: default|secondary|muted|primary|danger|success
 truncate: bool — Single-line ellipsis
+as: string
+align: bool
 
 ## slots
 default — Main content

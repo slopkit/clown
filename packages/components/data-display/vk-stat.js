@@ -96,6 +96,7 @@ const styles = `
  * @attr description string
  * @attr trend string - e.g. +12.5% or -0.4%
  * @attr variant string values=outlined|elevated
+ * @attr icon string
  * @slot icon - Leading icon or avatar
  * @example <vk-stat title="Revenue" value="$48.2k" trend="+12.5%" description="vs last month"> <vk-icon slot="icon" name="dollar" size="20"></vk-icon> </vk-stat>
  */

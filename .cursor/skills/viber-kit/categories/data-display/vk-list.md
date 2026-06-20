@@ -7,6 +7,7 @@ Styled ordered or unordered list wrapper.
 ## attrs
 variant: unordered|ordered
 spacing: sm|md|lg
+marker: string
 
 ## slots
 default — Main content

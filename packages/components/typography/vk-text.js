@@ -51,6 +51,8 @@ const styles = `
  * @attr weight string values=normal|medium|semibold|bold
  * @attr color string values=default|secondary|muted|primary|danger|success
  * @attr truncate boolean - Single-line ellipsis
+ * @attr as string
+ * @attr align boolean
  * @slot default - Main content
  * @example <vk-text size="lg" weight="medium">Lead paragraph</vk-text>
  */

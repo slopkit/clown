@@ -13,6 +13,7 @@ hint: string — Helper text below input
 error: string — Error message (sets invalid state)
 required: bool
 disabled: bool
+variant: bool
 
 ## slots
 default — Main content

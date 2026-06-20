@@ -30,6 +30,7 @@ const styles = `
  * @attr step number
  * @attr value number
  * @attr label string
+ * @attr disabled boolean
  * @slot default - Main content
  * @event vk-change - { value: number }
  * @example <vk-slider label="Opacity" min="0" max="100" value="75"></vk-slider>

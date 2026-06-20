@@ -37,7 +37,7 @@ const styles = `
 
 /**
  * @vk-component
- * CSS grid row with configurable gap and alignment.
+ * Flex row with configurable gap and alignment.
  * @category layout
  * @attr gap string values=xs|sm|md|lg|xl|2xl default=md
  * @attr align string values=start|center|end|stretch

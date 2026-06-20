@@ -122,6 +122,7 @@ const styles = `
  * @category data-display
  * @attr variant string values=text|circle|rect|card
  * @attr lines number - Lines for text/card variant
+ * @attr animation boolean
  * @slot default - Main content
  * @example <vk-skeleton variant="card" lines="3"></vk-skeleton>
  */

@@ -8,6 +8,7 @@ Multi-step progress indicator.
 labels: string — Comma-separated step labels
 current: num = 0
 orientation: horizontal|vertical
+size: string
 
 ## slots
 default — Main content

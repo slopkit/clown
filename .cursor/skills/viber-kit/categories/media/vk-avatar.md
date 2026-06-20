@@ -10,6 +10,7 @@ initials: string
 size: sm|md|lg
 square: bool
 status: online|away|offline|busy
+alt: bool
 
 ## slots
 default — Main content

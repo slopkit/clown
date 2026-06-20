@@ -95,6 +95,7 @@ const styles = `
  * @attr size string values=sm|md|lg|xl
  * @attr color string values=primary|success|warning|danger
  * @attr overlay boolean - Full-area overlay mode
+ * @attr label string
  * @slot default - Main content
  * @example <vk-spinner></vk-spinner> <vk-spinner size="sm" color="success"></vk-spinner>
  */

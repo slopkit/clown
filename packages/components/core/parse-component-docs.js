@@ -33,26 +33,41 @@ export function parseVkComponentDocs(source) {
     .replace(/^\/\*\*\s?/, '')
     .replace(/\s?\*\/$/, '')
     .split('\n')
-    .map((l) => l.replace(/^\s*\*\s?/, '').trim())
-    .filter(Boolean);
+    .map((l) => l.replace(/^\s*\*\s?/, '').trimEnd())
+    .map((l) => l.trim())
+    .filter((l, i, arr) => l.length > 0 || (i > 0 && arr[i - 1]?.startsWith('@example')));
+
+  let inExample = false;
+  /** @type {string[]} */
+  const exampleLines = [];
 
   for (const line of body) {
     if (line === '@vk-component') continue;
     if (line.startsWith('@category ')) {
+      inExample = false;
       doc.category = line.slice(10).trim();
     } else if (line.startsWith('@attr ')) {
+      inExample = false;
       const parsed = parseAttrLine(line.slice(6));
       if (parsed) doc.attrs.push(parsed);
     } else if (line.startsWith('@slot ')) {
+      inExample = false;
       doc.slots.push(parseSlotLine(line.slice(6)));
     } else if (line.startsWith('@event ')) {
+      inExample = false;
       doc.events.push(parseEventLine(line.slice(7)));
-    } else if (line.startsWith('@example ')) {
-      doc.example = line.slice(9).trim();
+    } else if (line.startsWith('@example')) {
+      inExample = true;
+      const rest = line.slice(9).trim();
+      if (rest) exampleLines.push(rest);
+    } else if (inExample) {
+      exampleLines.push(line);
     } else if (!line.startsWith('@')) {
       doc.description = line;
     }
   }
+
+  if (exampleLines.length) doc.example = exampleLines.join('\n').trim();
 
   return doc;
 }
@@ -129,7 +144,13 @@ export function formatVkDocBlock(meta) {
   }
 
   if (meta.example) {
-    lines.push(` * @example ${meta.example.replace(/\s+/g, ' ').trim()}`);
+    const lines2 = meta.example.trim().split('\n');
+    if (lines2.length === 1) {
+      lines.push(` * @example ${lines2[0]}`);
+    } else {
+      lines.push(' * @example');
+      for (const l of lines2) lines.push(` * ${l}`);
+    }
   }
 
   lines.push(' */', '');

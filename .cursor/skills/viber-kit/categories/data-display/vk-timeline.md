@@ -7,6 +7,8 @@ Vertical or horizontal timeline from JSON items.
 ## attrs
 items: string — JSON array of { time, title, desc }
 orientation: vertical|horizontal
+variant: string
+size: string
 
 ## slots
 default — Main content

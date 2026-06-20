@@ -8,6 +8,7 @@ Loading spinner indicator.
 size: sm|md|lg|xl
 color: primary|success|warning|danger
 overlay: bool — Full-area overlay mode
+label: string
 
 ## slots
 default — Main content

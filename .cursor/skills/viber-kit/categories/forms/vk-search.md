@@ -7,6 +7,9 @@ Search input with icon, clear button, and debounced vk-search event.
 ## attrs
 placeholder: string
 debounce: num = 200
+label: string
+value: string
+disabled: bool
 
 ## slots
 default — Main content

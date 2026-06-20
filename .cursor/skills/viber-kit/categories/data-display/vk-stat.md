@@ -10,6 +10,7 @@ value: string
 description: string
 trend: string — e.g. +12.5% or -0.4%
 variant: outlined|elevated
+icon: string
 
 ## slots
 icon — Leading icon or avatar

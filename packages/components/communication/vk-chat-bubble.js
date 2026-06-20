@@ -108,6 +108,7 @@ const STATUS_LABELS = {
  * @attr time string
  * @attr status string values=sent|delivered|read
  * @attr variant string values=filled|outlined
+ * @attr size boolean
  * @slot default - Message text
  * @slot avatar - Custom avatar
  * @example <vk-chat-bubble name="Ada" time="9:02 AM">Hello!</vk-chat-bubble> <vk-chat-bubble side="right" status="read">Hi there</vk-chat-bubble>

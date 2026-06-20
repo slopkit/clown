@@ -35,6 +35,9 @@ const styles = `
  * @category forms
  * @attr placeholder string
  * @attr debounce number default=200
+ * @attr label string
+ * @attr value string
+ * @attr disabled boolean
  * @slot default - Main content
  * @event vk-search - { value: string }
  * @example <vk-search placeholder="Filter results…"></vk-search>

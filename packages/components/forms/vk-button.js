@@ -123,6 +123,7 @@ const BUTTON_TYPES = ['button', 'submit', 'reset'];
  * @attr disabled boolean
  * @attr loading boolean - Shows spinner and disables
  * @attr block boolean - Full width
+ * @attr icon boolean
  * @slot default - Main content
  * @example <vk-button variant="primary">Save</vk-button> <vk-button variant="danger" size="sm">Delete</vk-button>
  */

@@ -111,6 +111,7 @@ const styles = `
  * @attr error string - Error message (sets invalid state)
  * @attr required boolean
  * @attr disabled boolean
+ * @attr variant boolean
  * @slot default - Main content
  * @event vk-input - { value: string }
  * @event vk-change - { value: string }

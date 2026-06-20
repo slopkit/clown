@@ -54,7 +54,7 @@ export const DOC_CATEGORIES = [
         "id": "row",
         "tag": "vk-row",
         "title": "Row",
-        "description": "CSS grid row with configurable gap and alignment.",
+        "description": "Flex row with configurable gap and alignment.",
         "attributes": [
           {
             "name": "gap",
@@ -477,6 +477,14 @@ export const DOC_CATEGORIES = [
             "name": "truncate",
             "type": "boolean",
             "description": "Single-line ellipsis"
+          },
+          {
+            "name": "as",
+            "type": "string"
+          },
+          {
+            "name": "align",
+            "type": "boolean"
           }
         ],
         "events": [],
@@ -652,6 +660,10 @@ export const DOC_CATEGORIES = [
               "default",
               "muted"
             ]
+          },
+          {
+            "name": "target",
+            "type": "string"
           }
         ],
         "events": [],
@@ -827,6 +839,10 @@ export const DOC_CATEGORIES = [
             "name": "block",
             "type": "boolean",
             "description": "Full width"
+          },
+          {
+            "name": "icon",
+            "type": "boolean"
           }
         ],
         "events": [],
@@ -904,6 +920,10 @@ export const DOC_CATEGORIES = [
           },
           {
             "name": "disabled",
+            "type": "boolean"
+          },
+          {
+            "name": "variant",
             "type": "boolean"
           }
         ],
@@ -1154,6 +1174,10 @@ export const DOC_CATEGORIES = [
           {
             "name": "show-value",
             "type": "boolean"
+          },
+          {
+            "name": "size",
+            "type": "boolean"
           }
         ],
         "events": [
@@ -1300,6 +1324,22 @@ export const DOC_CATEGORIES = [
           {
             "name": "error",
             "type": "boolean"
+          },
+          {
+            "name": "placeholder",
+            "type": "string"
+          },
+          {
+            "name": "value",
+            "type": "string"
+          },
+          {
+            "name": "disabled",
+            "type": "boolean"
+          },
+          {
+            "name": "required",
+            "type": "string"
           }
         ],
         "events": [
@@ -1331,6 +1371,18 @@ export const DOC_CATEGORIES = [
             "name": "debounce",
             "type": "number",
             "default": "200"
+          },
+          {
+            "name": "label",
+            "type": "string"
+          },
+          {
+            "name": "value",
+            "type": "string"
+          },
+          {
+            "name": "disabled",
+            "type": "boolean"
           }
         ],
         "events": [
@@ -1373,6 +1425,10 @@ export const DOC_CATEGORIES = [
           {
             "name": "label",
             "type": "string"
+          },
+          {
+            "name": "disabled",
+            "type": "boolean"
           }
         ],
         "events": [
@@ -1407,6 +1463,10 @@ export const DOC_CATEGORIES = [
           {
             "name": "label",
             "type": "string"
+          },
+          {
+            "name": "disabled",
+            "type": "boolean"
           }
         ],
         "events": [
@@ -1615,6 +1675,10 @@ export const DOC_CATEGORIES = [
               "outlined",
               "elevated"
             ]
+          },
+          {
+            "name": "icon",
+            "type": "string"
           }
         ],
         "events": [],
@@ -1767,6 +1831,10 @@ export const DOC_CATEGORIES = [
               "md",
               "lg"
             ]
+          },
+          {
+            "name": "marker",
+            "type": "string"
           }
         ],
         "events": [],
@@ -1831,6 +1899,14 @@ export const DOC_CATEGORIES = [
               "vertical",
               "horizontal"
             ]
+          },
+          {
+            "name": "variant",
+            "type": "string"
+          },
+          {
+            "name": "size",
+            "type": "string"
           }
         ],
         "events": [],
@@ -1862,6 +1938,10 @@ export const DOC_CATEGORIES = [
             "name": "lines",
             "type": "number",
             "description": "Lines for text/card variant"
+          },
+          {
+            "name": "animation",
+            "type": "boolean"
           }
         ],
         "events": [],
@@ -2313,6 +2393,14 @@ export const DOC_CATEGORIES = [
           {
             "name": "indeterminate",
             "type": "boolean"
+          },
+          {
+            "name": "variant",
+            "type": "boolean"
+          },
+          {
+            "name": "size",
+            "type": "boolean"
           }
         ],
         "events": [],
@@ -2365,6 +2453,10 @@ export const DOC_CATEGORIES = [
             "name": "overlay",
             "type": "boolean",
             "description": "Full-area overlay mode"
+          },
+          {
+            "name": "label",
+            "type": "string"
           }
         ],
         "events": [],
@@ -2423,6 +2515,14 @@ export const DOC_CATEGORIES = [
               "left",
               "right"
             ]
+          },
+          {
+            "name": "size",
+            "type": "boolean"
+          },
+          {
+            "name": "text",
+            "type": "string"
           }
         ],
         "events": [],
@@ -3011,6 +3111,10 @@ export const DOC_CATEGORIES = [
               "horizontal",
               "vertical"
             ]
+          },
+          {
+            "name": "size",
+            "type": "string"
           }
         ],
         "events": [],
@@ -3223,6 +3327,10 @@ export const DOC_CATEGORIES = [
               "offline",
               "busy"
             ]
+          },
+          {
+            "name": "alt",
+            "type": "boolean"
           }
         ],
         "events": [],
@@ -3298,6 +3406,10 @@ export const DOC_CATEGORIES = [
             "name": "theme",
             "type": "string",
             "description": "ECharts theme override"
+          },
+          {
+            "name": "options",
+            "type": "string"
           }
         ],
         "events": [],
@@ -3374,6 +3486,10 @@ export const DOC_CATEGORIES = [
               "filled",
               "outlined"
             ]
+          },
+          {
+            "name": "size",
+            "type": "boolean"
           }
         ],
         "events": [],

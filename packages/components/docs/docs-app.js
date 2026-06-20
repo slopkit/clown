@@ -34,6 +34,13 @@ function esc(s) {
     .replace(/"/g, '&quot;');
 }
 
+/** Format compact HTML examples for the code panel. */
+function prettifyExample(html) {
+  const s = String(html).trim();
+  if (!s.includes('<')) return s;
+  return s.replace(/>\s*</g, '>\n<');
+}
+
 /* ------------------------------------------------------------------ *
  * Theme selector
  * ------------------------------------------------------------------ */
@@ -255,7 +262,7 @@ function renderComponentPage(categoryId, componentId) {
 
     <section class="docs-section">
       <h2 class="docs-h2">Example</h2>
-      <vk-source-code lang="html" linenumbers id="docsExample">${esc(comp.example)}</vk-source-code>
+      <vk-source-code lang="html" linenumbers id="docsExample">${esc(prettifyExample(comp.example))}</vk-source-code>
     </section>
   `;
 

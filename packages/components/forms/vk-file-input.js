@@ -17,6 +17,7 @@ const TEXT_EXT = /^(txt|log|rtf|doc|docx|pdf|ppt|pptx)$/i;
  * @attr accept string
  * @attr multiple boolean
  * @attr label string
+ * @attr disabled boolean
  * @slot default - Main content
  * @event vk-change - { files: File[], file: File }
  * @example <vk-file-input accept=".json,.csv" label="Drop JSON or CSV"></vk-file-input>
