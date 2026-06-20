@@ -62,7 +62,11 @@ publish:local:
         echo "@viber-kit:registry=${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/npm/"
         echo "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/npm/:_authToken=${CI_JOB_TOKEN}"
       } > .npmrc
-    - npm publish --tag dev --registry "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/npm/"
+    - |
+      REGISTRY="${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/npm/"
+      VERSION=$(node -e "const fs=require('node:fs'); console.log(JSON.parse(fs.readFileSync('package.json','utf8')).version)")
+      npm publish --tag dev --registry "${REGISTRY}"
+      npm dist-tag add "@viber-kit/components@${VERSION}" "${CI_COMMIT_SHORT_SHA}" --registry "${REGISTRY}"
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 
