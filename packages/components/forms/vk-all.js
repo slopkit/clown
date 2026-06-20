@@ -10,6 +10,7 @@ import './vk-fieldset.js';
 import './vk-item-group.js';
 import './vk-textarea.js';
 import './vk-search.js';
+import './vk-combobox.js';
 import './vk-slider.js';
 import './vk-file-input.js';
 import './vk-copy.js';

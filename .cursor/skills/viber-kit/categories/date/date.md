@@ -6,3 +6,4 @@ Date picking and calendars.
 
 - vk-calendar.md
 - vk-date-range.md
+- vk-heatmap.md

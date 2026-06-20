@@ -123,7 +123,7 @@ const styles = `
  */
 export class VkTimeline extends VkBase {
   static tag = 'vk-timeline';
-  static observedAttributes = ['orientation', 'variant', 'size'];
+  static observedAttributes = ['items', 'orientation', 'variant', 'size'];
 
   get orientation() { return this.getAttribute('orientation') || 'vertical'; }
   set orientation(v) { this.setAttribute('orientation', v); }
@@ -134,32 +134,73 @@ export class VkTimeline extends VkBase {
   get size() { return this.getAttribute('size') || 'md'; }
   set size(v) { this.setAttribute('size', v); }
 
+  _parseItemsAttr() {
+    const raw = this.getAttribute('items');
+    if (!raw) return null;
+    try {
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : null;
+    } catch {
+      return null;
+    }
+  }
+
+  _itemsFromChildren() {
+    return Array.from(this.children).map((child) => ({
+      time: child.getAttribute('time') || '',
+      title: child.getAttribute('title') || '',
+      desc: child.getAttribute('desc') || '',
+      el: child,
+    }));
+  }
+
+  _getItems() {
+    const fromAttr = this._parseItemsAttr();
+    if (fromAttr) {
+      return fromAttr.map((item) => ({
+        time: item.time ?? '',
+        title: item.title ?? '',
+        desc: item.desc ?? '',
+        el: null,
+      }));
+    }
+    return this._itemsFromChildren();
+  }
+
   render() {
-    const items = Array.from(this.children);
+    const items = this._getItems();
+    const useSlots = !this._parseItemsAttr() && items.some((item) => item.el);
     let html = `<style>${styles}</style><ol class="timeline" part="list" role="list">`;
 
-    items.forEach((child, i) => {
-      const time = child.getAttribute('time') || '';
-      const title = child.getAttribute('title') || '';
-      const desc = child.getAttribute('desc') || '';
+    items.forEach((item, i) => {
+      const { time, title, desc } = item;
+      const itemSlot = useSlots
+        ? `<slot name="item-${i}"></slot>`
+        : '';
+      const dotSlot = useSlots
+        ? `<slot name="dot-${i}"></slot>`
+        : '';
 
       html += `
         <li class="item" part="item">
-          <div class="dot" aria-hidden="true"><slot name="dot-${i}"></slot></div>
+          <div class="dot" aria-hidden="true">${dotSlot}</div>
           <div class="connector" aria-hidden="true"></div>
           ${time ? `<div class="time">${escapeHtml(time)}</div>` : ''}
           ${title ? `<div class="title">${escapeHtml(title)}</div>` : ''}
           ${desc ? `<div class="desc">${escapeHtml(desc)}</div>` : ''}
-          <slot name="item-${i}"></slot>
+          ${itemSlot}
         </li>
       `;
     });
 
     html += '</ol>';
     this._shadow.innerHTML = html;
-    items.forEach((child, i) => {
-      child.setAttribute('slot', `item-${i}`);
-    });
+
+    if (useSlots) {
+      items.forEach((item, i) => {
+        item.el?.setAttribute('slot', `item-${i}`);
+      });
+    }
   }
 }
 

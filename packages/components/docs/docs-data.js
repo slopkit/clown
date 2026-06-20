@@ -1467,6 +1467,112 @@ export const DOC_CATEGORIES = [
         "demo": "<vk-search placeholder=\"Search components…\" style=\"max-width:320px\"></vk-search>"
       },
       {
+        "id": "combobox",
+        "tag": "vk-combobox",
+        "title": "Combobox",
+        "description": "Searchable combobox with local or remote filtering and keyboard navigation.",
+        "attributes": [
+          {
+            "name": "label",
+            "type": "string"
+          },
+          {
+            "name": "value",
+            "type": "string"
+          },
+          {
+            "name": "placeholder",
+            "type": "string"
+          },
+          {
+            "name": "options",
+            "type": "string",
+            "description": "JSON [{ value, label, hint?, initials? }]"
+          },
+          {
+            "name": "disabled",
+            "type": "boolean"
+          },
+          {
+            "name": "loading",
+            "type": "boolean"
+          },
+          {
+            "name": "clearable",
+            "type": "boolean",
+            "default": "true"
+          },
+          {
+            "name": "filter",
+            "type": "string",
+            "default": "local",
+            "values": [
+              "local",
+              "remote"
+            ]
+          },
+          {
+            "name": "debounce",
+            "type": "number",
+            "default": "200"
+          }
+        ],
+        "events": [
+          {
+            "name": "vk-change",
+            "detail": "{ value: string, option?: object }"
+          },
+          {
+            "name": "vk-search",
+            "detail": "{ value: string }"
+          },
+          {
+            "name": "vk-open",
+            "detail": "{}"
+          },
+          {
+            "name": "vk-close",
+            "detail": "{}"
+          }
+        ],
+        "slots": [],
+        "example": "<vk-combobox label=\"Assignee\" options='[{\"value\":\"a\",\"label\":\"Alex\",\"initials\":\"AL\"}]'></vk-combobox>",
+        "modulePath": "forms/vk-combobox.js",
+        "moduleDir": "forms",
+        "demo": "<vk-combobox label=\"Assignee\" placeholder=\"Search people…\" clearable style=\"max-width:340px\" options='[{\"value\":\"alex\",\"label\":\"Alex Morgan\",\"hint\":\"Engineering\",\"initials\":\"AM\"},{\"value\":\"jordan\",\"label\":\"Jordan Lee\",\"hint\":\"Design\",\"initials\":\"JL\"},{\"value\":\"sam\",\"label\":\"Sam Rivera\",\"hint\":\"Product\",\"initials\":\"SR\"},{\"value\":\"taylor\",\"label\":\"Taylor Kim\",\"hint\":\"Marketing\",\"initials\":\"TK\"}]'></vk-combobox>",
+        "init": "combobox",
+        "variantDemos": [
+          {
+            "label": "preselected",
+            "html": "<vk-combobox label=\"Owner\" value=\"ada\" clearable style=\"max-width:340px\" options='[{\"value\":\"ada\",\"label\":\"Ada Lovelace\",\"hint\":\"Engineering\",\"initials\":\"AL\"},{\"value\":\"grace\",\"label\":\"Grace Hopper\",\"hint\":\"Research\",\"initials\":\"GH\"},{\"value\":\"linus\",\"label\":\"Linus Torvalds\",\"hint\":\"Kernel\",\"initials\":\"LT\"}]'></vk-combobox>"
+          },
+          {
+            "label": "plain options",
+            "html": "<vk-combobox label=\"Language\" placeholder=\"Pick a language…\" style=\"max-width:340px\" options='[{\"value\":\"en\",\"label\":\"English\"},{\"value\":\"es\",\"label\":\"Spanish\"},{\"value\":\"fr\",\"label\":\"French\"},{\"value\":\"de\",\"label\":\"German\"},{\"value\":\"ja\",\"label\":\"Japanese\"}]'></vk-combobox>"
+          },
+          {
+            "label": "clearable off",
+            "html": "<vk-combobox label=\"Plan\" value=\"pro\" clearable=\"false\" style=\"max-width:340px\" options='[{\"value\":\"free\",\"label\":\"Free\"},{\"value\":\"pro\",\"label\":\"Pro\"},{\"value\":\"team\",\"label\":\"Team\"},{\"value\":\"enterprise\",\"label\":\"Enterprise\"}]'></vk-combobox>"
+          },
+          {
+            "label": "disabled",
+            "html": "<vk-combobox label=\"Assignee\" value=\"alex\" disabled style=\"max-width:340px\" options='[{\"value\":\"alex\",\"label\":\"Alex Morgan\",\"hint\":\"Engineering\",\"initials\":\"AM\"},{\"value\":\"jordan\",\"label\":\"Jordan Lee\",\"hint\":\"Design\",\"initials\":\"JL\"}]'></vk-combobox>"
+          },
+          {
+            "label": "loading",
+            "html": "<vk-combobox label=\"Repository\" placeholder=\"Loading repos…\" loading style=\"max-width:340px\" options='[]'></vk-combobox>"
+          },
+          {
+            "label": "remote filter",
+            "html": "<vk-combobox id=\"docsComboboxRemote\" filter=\"remote\" label=\"Search users\" placeholder=\"Type to search…\" style=\"max-width:340px\" options='[]'></vk-combobox><p id=\"docsComboboxRemoteStatus\" style=\"margin-top:0.75rem;font-size:var(--vk-font-size-sm);color:var(--vk-color-text-muted)\">Type at least 2 characters to search remotely.</p>"
+          },
+          {
+            "label": "in item group",
+            "html": "<vk-item-group direction=\"horizontal\" style=\"max-width:420px\"><vk-combobox label=\"Assignee\" placeholder=\"Anyone…\" style=\"flex:1;min-width:12rem\" options='[{\"value\":\"alex\",\"label\":\"Alex Morgan\",\"initials\":\"AM\"},{\"value\":\"jordan\",\"label\":\"Jordan Lee\",\"initials\":\"JL\"},{\"value\":\"sam\",\"label\":\"Sam Rivera\",\"initials\":\"SR\"}]'></vk-combobox><vk-button size=\"sm\" variant=\"secondary\">Invite</vk-button></vk-item-group>"
+          }
+        ]
+      },
+      {
         "id": "slider",
         "tag": "vk-slider",
         "title": "Slider",
@@ -2006,7 +2112,22 @@ export const DOC_CATEGORIES = [
         ],
         "example": "<vk-timeline items='[{\"time\":\"10:00\",\"title\":\"Start\",\"desc\":\"Kickoff\"}]'></vk-timeline>",
         "modulePath": "data-display/vk-timeline.js",
-        "moduleDir": "data-display"
+        "moduleDir": "data-display",
+        "demo": "<vk-timeline items='[{\"time\":\"09:00\",\"title\":\"Kickoff\",\"desc\":\"Review goals and scope\"},{\"time\":\"11:30\",\"title\":\"Design sync\",\"desc\":\"Wireframes and tokens\"},{\"time\":\"14:00\",\"title\":\"Ship\",\"desc\":\"Deploy to staging\"}]' style=\"max-width:360px\"></vk-timeline>",
+        "variantDemos": [
+          {
+            "label": "vertical · outline",
+            "html": "<vk-timeline items='[{\"time\":\"09:00\",\"title\":\"Kickoff\",\"desc\":\"Review goals\"},{\"time\":\"14:00\",\"title\":\"Ship\",\"desc\":\"Deploy\"}]' style=\"max-width:360px\"></vk-timeline>"
+          },
+          {
+            "label": "vertical · filled",
+            "html": "<vk-timeline variant=\"filled\" items='[{\"time\":\"Jan\",\"title\":\"Alpha\",\"desc\":\"First release\"},{\"time\":\"Jun\",\"title\":\"Beta\",\"desc\":\"Public preview\"},{\"time\":\"Dec\",\"title\":\"GA\",\"desc\":\"Stable launch\"}]' style=\"max-width:360px\"></vk-timeline>"
+          },
+          {
+            "label": "horizontal",
+            "html": "<vk-timeline orientation=\"horizontal\" variant=\"filled\" items='[{\"time\":\"Q1\",\"title\":\"Plan\"},{\"time\":\"Q2\",\"title\":\"Build\"},{\"time\":\"Q3\",\"title\":\"Launch\"}]' style=\"max-width:480px\"></vk-timeline>"
+          }
+        ]
       },
       {
         "id": "kanban",
@@ -3208,6 +3329,77 @@ export const DOC_CATEGORIES = [
         "modulePath": "overlay/vk-drawer-sidebar.js",
         "moduleDir": "overlay",
         "iframeDemo": "./demos/drawer-sidebar.html"
+      },
+      {
+        "id": "confirm",
+        "tag": "vk-confirm",
+        "title": "Confirm",
+        "description": "Confirmation dialog preset (replaces window.confirm).",
+        "attributes": [
+          {
+            "name": "open",
+            "type": "boolean"
+          },
+          {
+            "name": "title",
+            "type": "string"
+          },
+          {
+            "name": "message",
+            "type": "string"
+          },
+          {
+            "name": "confirm-label",
+            "type": "string",
+            "default": "Confirm"
+          },
+          {
+            "name": "cancel-label",
+            "type": "string",
+            "default": "Cancel"
+          },
+          {
+            "name": "variant",
+            "type": "string",
+            "default": "default",
+            "values": [
+              "default",
+              "danger"
+            ],
+            "description": "Confirm button styling"
+          }
+        ],
+        "events": [
+          {
+            "name": "vk-confirm",
+            "detail": "{}"
+          },
+          {
+            "name": "vk-cancel",
+            "detail": "{}"
+          }
+        ],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Optional message content (overrides message attribute)"
+          }
+        ],
+        "example": "<vk-confirm title=\"Delete?\" message=\"This cannot be undone.\" variant=\"danger\" confirm-label=\"Delete\"></vk-confirm>",
+        "modulePath": "overlay/vk-confirm.js",
+        "moduleDir": "overlay",
+        "demo": "<vk-button id=\"docsConfirmOpen\" size=\"sm\" variant=\"danger\">Delete item</vk-button><span id=\"docsConfirmStatus\" style=\"margin-left:0.5rem;font-size:var(--vk-font-size-sm);color:var(--vk-color-text-muted)\"></span><vk-confirm id=\"docsConfirm\" title=\"Delete item?\" message=\"This action cannot be undone.\" variant=\"danger\" confirm-label=\"Delete\"></vk-confirm>",
+        "init": "confirm",
+        "variantDemos": [
+          {
+            "label": "danger",
+            "html": "<vk-button size=\"sm\" variant=\"danger\">Delete</vk-button><span id=\"docsConfirmDangerStatus\" style=\"margin-left:0.5rem;font-size:var(--vk-font-size-sm);color:var(--vk-color-text-muted)\"></span><vk-confirm title=\"Delete item?\" message=\"This cannot be undone.\" variant=\"danger\" confirm-label=\"Delete\"></vk-confirm>"
+          },
+          {
+            "label": "default",
+            "html": "<vk-button size=\"sm\">Save changes</vk-button><span id=\"docsConfirmDefaultStatus\" style=\"margin-left:0.5rem;font-size:var(--vk-font-size-sm);color:var(--vk-color-text-muted)\"></span><vk-confirm title=\"Save changes?\" message=\"Your edits will be published.\" confirm-label=\"Save\"></vk-confirm>"
+          }
+        ]
       }
     ]
   },
@@ -3464,6 +3656,61 @@ export const DOC_CATEGORIES = [
         "example": "<vk-navbar brand-href=\"/\"> <span slot=\"brand\">App</span> <a href=\"#\">Home</a> </vk-navbar>",
         "modulePath": "navigation/vk-navbar.js",
         "moduleDir": "navigation"
+      },
+      {
+        "id": "command-palette",
+        "tag": "vk-command-palette",
+        "title": "Command Palette",
+        "description": "Command palette with grouped results, recents, and keyboard navigation.",
+        "attributes": [
+          {
+            "name": "open",
+            "type": "boolean"
+          },
+          {
+            "name": "placeholder",
+            "type": "string"
+          },
+          {
+            "name": "options",
+            "type": "string",
+            "description": "JSON [{ group?, items: [{ value, label, hint?, icon? }] }]"
+          },
+          {
+            "name": "recents",
+            "type": "string",
+            "description": "JSON [{ value, label, hint?, icon? }]"
+          },
+          {
+            "name": "debounce",
+            "type": "number",
+            "default": "200"
+          }
+        ],
+        "events": [
+          {
+            "name": "vk-search",
+            "detail": "{ value: string }"
+          },
+          {
+            "name": "vk-select",
+            "detail": "{ value: string, item: object }"
+          },
+          {
+            "name": "vk-open",
+            "detail": "{}"
+          },
+          {
+            "name": "vk-close",
+            "detail": "{}"
+          }
+        ],
+        "slots": [],
+        "example": "<vk-command-palette open placeholder=\"Search commands…\" options='[{\"items\":[{\"value\":\"home\",\"label\":\"Go home\",\"icon\":\"home\"}]}]'></vk-command-palette>",
+        "modulePath": "navigation/vk-command-palette.js",
+        "moduleDir": "navigation",
+        "demo": "<vk-button id=\"docsCmdOpen\" size=\"sm\">Open command palette</vk-button><vk-command-palette id=\"docsCmdPalette\" open placeholder=\"Search commands…\" options='[{\"group\":\"Navigation\",\"items\":[{\"value\":\"home\",\"label\":\"Go to Home\",\"hint\":\"Dashboard overview\",\"icon\":\"home\"},{\"value\":\"settings\",\"label\":\"Settings\",\"hint\":\"Preferences and account\",\"icon\":\"settings\"}]},{\"group\":\"Actions\",\"items\":[{\"value\":\"new\",\"label\":\"New document\",\"hint\":\"Create a blank page\",\"icon\":\"file\"},{\"value\":\"share\",\"label\":\"Share project\",\"hint\":\"Invite collaborators\",\"icon\":\"external\"}]}]' recents='[{\"value\":\"home\",\"label\":\"Go to Home\",\"hint\":\"Dashboard overview\",\"icon\":\"home\"},{\"value\":\"new\",\"label\":\"New document\",\"hint\":\"Create a blank page\",\"icon\":\"file\"}]'></vk-command-palette><p id=\"docsCmdStatus\" style=\"margin-top:0.75rem;font-size:var(--vk-font-size-sm);color:var(--vk-color-text-muted)\">Press Escape to close. Select a command to see the result.</p>",
+        "init": "commandPalette"
       }
     ]
   },
@@ -3704,6 +3951,90 @@ export const DOC_CATEGORIES = [
             "html": "<vk-map tiles=\"topo\" lat=\"48.8566\" lng=\"2.3522\" zoom=\"12\" height=\"260\" markers='[{\"lat\":48.8566,\"lng\":2.3522,\"label\":\"Paris\"}]' style=\"max-width:480px\"></vk-map>"
           }
         ]
+      },
+      {
+        "id": "lightbox",
+        "tag": "vk-lightbox",
+        "title": "Lightbox",
+        "description": "Full-screen media lightbox with navigation and optional overlay slot.",
+        "attributes": [
+          {
+            "name": "open",
+            "type": "boolean"
+          },
+          {
+            "name": "index",
+            "type": "number",
+            "default": "0",
+            "description": "Active item index"
+          },
+          {
+            "name": "items",
+            "type": "string",
+            "description": "JSON array of {src, alt?, caption?}"
+          }
+        ],
+        "events": [
+          {
+            "name": "vk-close",
+            "detail": "{}"
+          },
+          {
+            "name": "vk-change",
+            "detail": "{ index, item }"
+          }
+        ],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Optional overlay content (e.g. face boxes) shown over the image"
+          }
+        ],
+        "example": "<vk-lightbox open items='[{\"src\":\"/a.jpg\",\"caption\":\"Photo A\"}]'></vk-lightbox>",
+        "modulePath": "media/vk-lightbox.js",
+        "moduleDir": "media",
+        "demo": "<vk-button id=\"docsLightboxOpen\" size=\"sm\">Open lightbox</vk-button><vk-lightbox id=\"docsLightbox\" items='[{\"src\":\"https://picsum.photos/seed/vk1/960/640\",\"alt\":\"Landscape\",\"caption\":\"Mountain vista\"},{\"src\":\"https://picsum.photos/seed/vk2/960/640\",\"alt\":\"City\",\"caption\":\"City skyline\"},{\"src\":\"https://picsum.photos/seed/vk3/960/640\",\"alt\":\"Forest\",\"caption\":\"Forest path\"}]'></vk-lightbox>",
+        "init": "lightbox"
+      },
+      {
+        "id": "audio",
+        "tag": "vk-audio",
+        "title": "Audio",
+        "description": "Audio player with segment playback and native controls.",
+        "attributes": [
+          {
+            "name": "src",
+            "type": "string",
+            "description": "Audio source URL"
+          },
+          {
+            "name": "segments",
+            "type": "string",
+            "description": "JSON array of { id, start, end, label }"
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "description": "Player title"
+          }
+        ],
+        "events": [
+          {
+            "name": "vk-segment-play",
+            "detail": "{ id, start, end }"
+          },
+          {
+            "name": "vk-play"
+          },
+          {
+            "name": "vk-pause"
+          }
+        ],
+        "slots": [],
+        "example": "<vk-audio src=\"/audio.mp3\" segments='[{\"id\":\"a\",\"start\":0,\"end\":30,\"label\":\"Intro\"}]' label=\"Recording\"></vk-audio>",
+        "modulePath": "media/vk-audio.js",
+        "moduleDir": "media",
+        "demo": "<vk-audio label=\"Call recording\" src=\"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3\" segments='[{\"id\":\"intro\",\"start\":0,\"end\":15,\"label\":\"Introduction\"},{\"id\":\"discussion\",\"start\":15,\"end\":45,\"label\":\"Main discussion\"},{\"id\":\"wrap\",\"start\":45,\"end\":75,\"label\":\"Wrap-up\"}]' style=\"max-width:480px\"></vk-audio>"
       }
     ]
   },
@@ -4079,6 +4410,50 @@ export const DOC_CATEGORIES = [
         "modulePath": "date/vk-date-range.js",
         "moduleDir": "date",
         "demo": "<vk-date-range label=\"Filter range\" start=\"2026-06-01\" end=\"2026-06-20\" style=\"max-width:320px\"></vk-date-range>"
+      },
+      {
+        "id": "heatmap",
+        "tag": "vk-heatmap",
+        "title": "Heatmap",
+        "description": "GitHub-style yearly activity heatmap with selectable days and months.",
+        "attributes": [
+          {
+            "name": "year",
+            "type": "number",
+            "default": "current",
+            "description": "year"
+          },
+          {
+            "name": "data",
+            "type": "string",
+            "description": "JSON array of { month: 1-12, day: 1-31, count }"
+          },
+          {
+            "name": "selected-month",
+            "type": "number",
+            "description": "Highlighted month (1-12)"
+          },
+          {
+            "name": "selected-day",
+            "type": "number",
+            "description": "Highlighted day (1-31)"
+          }
+        ],
+        "events": [
+          {
+            "name": "vk-select",
+            "detail": "{ year, month, day?, count? }"
+          },
+          {
+            "name": "vk-year-change",
+            "detail": "{ year }"
+          }
+        ],
+        "slots": [],
+        "example": "<vk-heatmap year=\"2026\" data='[{\"month\":6,\"day\":20,\"count\":12}]'></vk-heatmap>",
+        "modulePath": "date/vk-heatmap.js",
+        "moduleDir": "date",
+        "demo": "<vk-heatmap year=\"2026\" selected-month=\"6\" selected-day=\"20\" data='[{\"month\":1,\"day\":3,\"count\":2},{\"month\":1,\"day\":15,\"count\":8},{\"month\":2,\"day\":7,\"count\":22},{\"month\":3,\"day\":12,\"count\":55},{\"month\":4,\"day\":1,\"count\":1},{\"month\":5,\"day\":18,\"count\":14},{\"month\":6,\"day\":5,\"count\":31},{\"month\":6,\"day\":20,\"count\":47},{\"month\":7,\"day\":9,\"count\":6},{\"month\":8,\"day\":22,\"count\":19},{\"month\":9,\"day\":30,\"count\":3},{\"month\":10,\"day\":11,\"count\":42},{\"month\":11,\"day\":4,\"count\":0},{\"month\":12,\"day\":25,\"count\":12}]' style=\"max-width:100%\"></vk-heatmap>"
       }
     ]
   },
@@ -4148,5 +4523,5 @@ export function getAllComponents() {
 }
 
 export function getComponentCount() {
-  return 85;
+  return 91;
 }

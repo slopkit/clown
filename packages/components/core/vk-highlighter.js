@@ -94,8 +94,54 @@ function highlightJavaScript(code) {
   return out;
 }
 
+/** @param {string} tail */
+function highlightAttributes(tail) {
+  let out = '';
+  while (tail.length) {
+    if (/^\s+/.test(tail)) {
+      const ws = tail.match(/^\s+/)[0];
+      out += ws;
+      tail = tail.slice(ws.length);
+      continue;
+    }
+    if (tail.startsWith('>') || tail.startsWith('/>')) {
+      const punct = tail.startsWith('/>') ? '/>' : '>';
+      out += span('hl-punct', punct);
+      tail = tail.slice(punct.length);
+      continue;
+    }
+    const attr = tail.match(/^([\w-:]+)(=(?:"[^"]*"|'[^']*'|[^\s>]+))?/);
+    if (!attr) {
+      out += escapeHtml(tail[0]);
+      tail = tail.slice(1);
+      continue;
+    }
+    out += span('hl-attr', attr[1]);
+    if (attr[2]) {
+      const eqVal = attr[2];
+      out += span('hl-punct', eqVal[0]);
+      out += span('hl-string', eqVal.slice(1));
+    }
+    tail = tail.slice(attr[0].length);
+  }
+  return out;
+}
+
 /** @param {string} code */
 function highlightMarkup(code) {
+  const leading = code.match(/^\s*/)[0];
+  const trimmed = code.slice(leading.length);
+
+  if (!trimmed) return code;
+
+  if (/^\/?>$/.test(trimmed)) {
+    return leading + span('hl-punct', trimmed);
+  }
+
+  if (!trimmed.startsWith('<') && /^[\w:-]+(=|\s|$)/.test(trimmed)) {
+    return leading + highlightAttributes(trimmed);
+  }
+
   let out = '';
   let i = 0;
 
@@ -113,7 +159,18 @@ function highlightMarkup(code) {
     if (rest.startsWith('</') || rest.startsWith('<')) {
       const close = rest.indexOf('>');
       if (close === -1) {
-        out += span('hl-tag', rest);
+        const partial = rest.match(/^<\/?([\w-]+)([\s\S]*)$/);
+        if (partial && !rest.startsWith('</')) {
+          out += span('hl-punct', '<');
+          out += span('hl-tag', partial[1]);
+          out += highlightAttributes(partial[2]);
+        } else if (partial && rest.startsWith('</')) {
+          out += span('hl-punct', '</');
+          out += span('hl-tag', partial[1]);
+          out += highlightAttributes(partial[2]);
+        } else {
+          out += span('hl-tag', rest);
+        }
         break;
       }
       const tag = rest.slice(0, close + 1);
@@ -139,46 +196,13 @@ function highlightTag(tag) {
   let out = span('hl-punct', tag.slice(0, isClose ? 2 : 1));
   out += span('hl-tag', name);
 
-  let tail = tag.slice((isClose ? 2 : 1) + name.length);
+  const tail = tag.slice((isClose ? 2 : 1) + name.length);
   if (isClose) {
     out += span('hl-punct', tail);
     return out;
   }
 
-  while (tail.length) {
-    if (/^\s+/.test(tail)) {
-      const ws = tail.match(/^\s+/)[0];
-      out += ws;
-      tail = tail.slice(ws.length);
-      continue;
-    }
-    if (tail.startsWith('>') || tail.startsWith('/>')) {
-      const punct = tail.startsWith('/>') ? '/>' : '>';
-      out += span('hl-punct', punct);
-      tail = tail.slice(punct.length);
-      continue;
-    }
-    const attr = tail.match(/^([\w-:]+)(=(?:"[^"]*"|'[^']*'|[^\s>]+))?/);
-    if (!attr) {
-      out += escapeHtml(tail[0]);
-      tail = tail.slice(1);
-      continue;
-    }
-    out += span('hl-attr', attr[1]);
-    if (attr[2]) {
-      const eqVal = attr[2];
-      const eq = eqVal[0];
-      const val = eqVal.slice(1);
-      out += span('hl-punct', eq);
-      if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
-        out += span('hl-string', val);
-      } else {
-        out += span('hl-string', val);
-      }
-    }
-    tail = tail.slice(attr[0].length);
-  }
-
+  out += highlightAttributes(tail);
   return out;
 }
 

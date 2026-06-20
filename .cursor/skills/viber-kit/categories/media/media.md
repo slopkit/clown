@@ -8,3 +8,5 @@ Icons, images, avatars, and maps.
 - vk-image.md
 - vk-avatar.md
 - vk-map.md
+- vk-lightbox.md
+- vk-audio.md

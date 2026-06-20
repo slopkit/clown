@@ -50,9 +50,30 @@ export const groupButtonStyles = `
   :host([data-vk-group-item]) button:active {
     transform: none;
   }
+
+  :host([data-vk-group-item][data-vk-group-dir="horizontal"]) button {
+    height: 100%;
+  }
 `;
 
 export const groupFieldStyles = flatTarget('.wrapper');
+
+/** Hide captions in horizontal groups so adjacent controls share one row height. */
+export const groupLabeledFieldStyles = `
+  :host([data-vk-group-item][data-vk-group-dir="horizontal"]) label,
+  :host([data-vk-group-item][data-vk-group-dir="horizontal"]) .hint,
+  :host([data-vk-group-item][data-vk-group-dir="horizontal"]) [part="hint"] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+`;
 
 export const groupHostStyles = `
   :host([data-vk-group-item]) {

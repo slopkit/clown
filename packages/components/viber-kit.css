@@ -294,12 +294,12 @@
   vk-stat, vk-timeline, vk-kanban, vk-skeleton,
   vk-empty, vk-description-list, vk-json, vk-diff, vk-comparison, vk-pinboard, vk-metric-row,
   vk-alert, vk-badge, vk-progress, vk-spinner, vk-callout, vk-tag, vk-log, vk-meter,
-  vk-tabs, vk-navbar, vk-breadcrumb, vk-pagination, vk-sidebar, vk-steps, vk-menu, vk-tree,
+  vk-tabs, vk-navbar, vk-breadcrumb, vk-pagination, vk-sidebar, vk-steps, vk-menu, vk-tree, vk-command-palette,
   vk-button, vk-input, vk-select, vk-checkbox, vk-radio, vk-switch,
   vk-form, vk-rating, vk-fieldset, vk-item-group,
-  vk-textarea, vk-search, vk-slider, vk-file-input, vk-copy, vk-segmented,
-  vk-icon, vk-image, vk-avatar, vk-chart,
-  vk-chat-bubble, vk-chat-history, vk-calendar, vk-date-range, vk-editable
+  vk-textarea, vk-search, vk-combobox, vk-slider, vk-file-input, vk-copy, vk-segmented,
+  vk-icon, vk-image, vk-avatar, vk-audio, vk-lightbox, vk-chart,
+  vk-chat-bubble, vk-chat-history, vk-calendar, vk-date-range, vk-heatmap, vk-editable
 ):not(:defined) {
   visibility: hidden;
 }
@@ -307,7 +307,7 @@
 /* Overlays / floating components must take no space and never reveal
  * slotted contents before their `display:none` host style applies. */
 :where(
-  vk-modal, vk-drawer, vk-drawer-sidebar, vk-popover, vk-tooltip, vk-toast
+  vk-modal, vk-drawer, vk-drawer-sidebar, vk-popover, vk-tooltip, vk-toast, vk-confirm, vk-lightbox, vk-command-palette
 ):not(:defined) {
   display: none !important;
 }

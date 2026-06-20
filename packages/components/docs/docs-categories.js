@@ -50,6 +50,7 @@ export const DOC_CATEGORIES_META = [
       "vk-item-group",
       "vk-textarea",
       "vk-search",
+      "vk-combobox",
       "vk-slider",
       "vk-file-input",
       "vk-copy",
@@ -106,7 +107,8 @@ export const DOC_CATEGORIES_META = [
       "vk-modal",
       "vk-drawer",
       "vk-popover",
-      "vk-drawer-sidebar"
+      "vk-drawer-sidebar",
+      "vk-confirm"
     ]
   },
   {
@@ -120,7 +122,8 @@ export const DOC_CATEGORIES_META = [
       "vk-steps",
       "vk-menu",
       "vk-sidebar",
-      "vk-navbar"
+      "vk-navbar",
+      "vk-command-palette"
     ]
   },
   {
@@ -131,7 +134,9 @@ export const DOC_CATEGORIES_META = [
       "vk-icon",
       "vk-image",
       "vk-avatar",
-      "vk-map"
+      "vk-map",
+      "vk-lightbox",
+      "vk-audio"
     ]
   },
   {
@@ -158,7 +163,8 @@ export const DOC_CATEGORIES_META = [
     "description": "Date picking and calendars.",
     "tags": [
       "vk-calendar",
-      "vk-date-range"
+      "vk-date-range",
+      "vk-heatmap"
     ]
   },
   {

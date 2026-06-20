@@ -19,4 +19,4 @@ default — Main content
 
 ## mentions
 
-src · bundle · docs(api,example) · docs-md · skill
+src · bundle · docs(api,example,live,variants) · docs-md · skill

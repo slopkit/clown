@@ -11,3 +11,4 @@ Tabs, menus, and wayfinding.
 - vk-menu.md
 - vk-sidebar.md
 - vk-navbar.md
+- vk-command-palette.md

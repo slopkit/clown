@@ -74,6 +74,45 @@
       max-width: 160px;
     }
 
+    .docs-search-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--vk-spacing-sm);
+      font: inherit;
+      font-size: var(--vk-font-size-sm);
+      padding: 0.35rem 0.65rem;
+      border-radius: var(--vk-radius-md);
+      border: 1px solid var(--vk-color-border-strong);
+      background: var(--vk-color-surface);
+      color: var(--vk-color-text-secondary);
+      cursor: pointer;
+      transition: border-color var(--vk-transition-fast), color var(--vk-transition-fast), box-shadow var(--vk-transition-fast);
+    }
+    .docs-search-btn:hover {
+      color: var(--vk-color-text);
+      border-color: var(--vk-color-text-muted);
+    }
+    .docs-search-btn:focus-visible {
+      outline: none;
+      box-shadow: var(--vk-shadow-focus);
+    }
+    .docs-search-btn vk-icon {
+      --vk-icon-size: 16px;
+      color: var(--vk-color-text-muted);
+    }
+    .docs-search-kbd {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.1rem 0.35rem;
+      border: 1px solid var(--vk-color-border);
+      border-radius: var(--vk-radius-sm);
+      background: var(--vk-color-surface-alt);
+      font-family: var(--vk-font-mono);
+      font-size: 0.68rem;
+      line-height: 1.2;
+      color: var(--vk-color-text-muted);
+    }
+
     .docs-sidebar {
       border-right: 1px solid var(--vk-color-border);
       overflow-y: auto;
@@ -254,12 +293,12 @@
     .docs-demo-pane > :is(
       vk-button, vk-badge, vk-tag, vk-icon, vk-avatar,
       vk-checkbox, vk-radio, vk-switch, vk-rating, vk-copy,
-      vk-calendar, vk-date-range, vk-editable, vk-segmented, vk-item-group
+      vk-calendar, vk-date-range, vk-editable, vk-segmented, vk-item-group, vk-combobox
     ),
     .docs-demo:not(.docs-demo-gallery):not(.docs-demo--iframe) > :is(
       vk-button, vk-badge, vk-tag, vk-icon, vk-avatar,
       vk-checkbox, vk-radio, vk-switch, vk-rating, vk-copy,
-      vk-calendar, vk-date-range, vk-editable, vk-segmented, vk-item-group
+      vk-calendar, vk-date-range, vk-editable, vk-segmented, vk-item-group, vk-combobox
     ),
     .docs-demo-pane > vk-spinner:not([overlay]),
     .docs-demo:not(.docs-demo-gallery):not(.docs-demo--iframe) > vk-spinner:not([overlay]) {
@@ -373,6 +412,11 @@
       <select class="docs-theme-select" id="themeSelect" aria-label="Saved theme">
         <option value="">Default theme</option>
       </select>
+      <button type="button" class="docs-search-btn" id="docsSearchBtn" aria-label="Search components">
+        <vk-icon name="search" aria-hidden="true"></vk-icon>
+        <span>Search</span>
+        <span class="docs-search-kbd" aria-hidden="true">⌘K</span>
+      </button>
       <vk-button size="sm" variant="ghost" id="themeModeBtn"><span id="themeModeLabel">Dark</span></vk-button>
     </header>
 
@@ -383,6 +427,8 @@
 
     <main class="docs-main" id="docsMain"></main>
   </div>
+
+  <vk-command-palette id="docsComponentSearch" placeholder="Search components…"></vk-command-palette>
 
   <script type="module">
     import '@viber-kit/vk-all.js';

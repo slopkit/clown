@@ -35,6 +35,10 @@ const styles = `
     background: var(--vk-code-bg, var(--vk-color-surface));
   }
 
+  :host([wrap]) .body {
+    overflow-x: hidden;
+  }
+
   :host([theme="dark"]) .body { background: #11131a; }
 
   pre {
@@ -44,6 +48,13 @@ const styles = `
     tab-size: 2;
     white-space: pre;
     color: var(--vk-color-text);
+  }
+
+  :host([wrap]) pre,
+  :host([wrap]) .line-body {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    word-break: break-word;
   }
 
   :host([theme="dark"]) pre { color: #e2e8f0; }
@@ -106,6 +117,7 @@ const styles = `
  * @attr code string - Source text (or use slot)
  * @attr lang string default=text - Language: html, js, json
  * @attr linenumbers boolean - Show line numbers
+ * @attr wrap boolean - Soft-wrap long lines instead of horizontal scroll
  * @attr theme string values=light|dark
  * @slot default - Code content
  * @example <vk-source-code lang="html" linenumbers>&lt;vk-button variant="primary"&gt;Save&lt;/vk-button&gt;</vk-source-code>
@@ -125,6 +137,9 @@ export class VkSourceCode extends VkBase {
 
   get linenumbers() { return this.hasAttribute('linenumbers'); }
   set linenumbers(v) { this.toggleAttribute('linenumbers', v); }
+
+  get wrap() { return this.hasAttribute('wrap'); }
+  set wrap(v) { this.toggleAttribute('wrap', v); }
 
   connectedCallback() {
     super.connectedCallback();

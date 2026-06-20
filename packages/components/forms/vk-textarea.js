@@ -1,6 +1,6 @@
 import { VkBase } from '../core/vk-base.js';
 import { escapeHtml } from '../core/vk-utils.js';
-import { groupFieldStyles, groupHostStyles } from '../core/vk-group-item-styles.js';
+import { groupFieldStyles, groupHostStyles, groupLabeledFieldStyles } from '../core/vk-group-item-styles.js';
 
 let uid = 0;
 
@@ -29,6 +29,7 @@ const styles = `
   .count { margin-left: var(--vk-spacing-sm); }
   ${groupHostStyles}
   ${groupFieldStyles}
+  ${groupLabeledFieldStyles}
 `;
 
 /**

@@ -1,6 +1,6 @@
 import { VkBase } from '../core/vk-base.js';
 import { debounce, escapeHtml } from '../core/vk-utils.js';
-import { groupFieldStyles, groupHostStyles } from '../core/vk-group-item-styles.js';
+import { groupFieldStyles, groupHostStyles, groupLabeledFieldStyles } from '../core/vk-group-item-styles.js';
 
 const SEARCH_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>';
 
@@ -27,6 +27,7 @@ const styles = `
   .clear.visible { display: inline-flex; }
   ${groupHostStyles}
   ${groupFieldStyles}
+  ${groupLabeledFieldStyles}
 `;
 
 /**

@@ -8,3 +8,4 @@ Modals, drawers, and popovers.
 - vk-drawer.md
 - vk-popover.md
 - vk-drawer-sidebar.md
+- vk-confirm.md

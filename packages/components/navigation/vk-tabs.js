@@ -260,18 +260,23 @@ export class VkTabs extends VkBase {
   }
 
   _activate(idx) {
+    const clamped = this._clampIndex(idx);
     const tabs = this._shadow.querySelectorAll('.tab');
     const panels = this._shadow.querySelectorAll('.panel');
+    const children = Array.from(this.children);
     tabs.forEach((t, i) => {
-      const isActive = i === idx;
+      const isActive = i === clamped;
       t.classList.toggle('active', isActive);
       t.setAttribute('aria-selected', isActive ? 'true' : 'false');
       t.tabIndex = isActive ? 0 : -1;
     });
     panels.forEach((p, i) => {
-      const isActive = i === idx;
+      const isActive = i === clamped;
       p.classList.toggle('active', isActive);
       p.toggleAttribute('hidden', !isActive);
+    });
+    children.forEach((child, i) => {
+      child.toggleAttribute('hidden', i !== clamped);
     });
   }
 
@@ -300,6 +305,7 @@ export class VkTabs extends VkBase {
     panelHtml += '</div>';
 
     this._shadow.innerHTML = `<style>${styles}</style>${tabHtml}${panelHtml}`;
+    this._activate(active);
   }
 }
 

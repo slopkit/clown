@@ -12,6 +12,7 @@ const icons = {
   chevron_down: '<path d="M6 9l6 6 6-6"/>',
   chevron_left: '<path d="M15 18l-6-6 6-6"/>',
   chevron_right: '<path d="M9 18l6-6-6-6"/>',
+  play: '<polygon points="8 5 19 12 8 19 8 5" fill="currentColor" stroke="none"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
   minus: '<path d="M5 12h14"/>',
   check: '<path d="M20 6L9 17l-5-5"/>',

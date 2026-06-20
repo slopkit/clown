@@ -35,10 +35,117 @@ function esc(s) {
 }
 
 /** Format compact HTML examples for the code panel. */
+function splitAttributes(attrString) {
+  const attrs = [];
+  let i = 0;
+  const s = attrString.trim();
+  while (i < s.length) {
+    while (i < s.length && /\s/.test(s[i])) i += 1;
+    if (i >= s.length) break;
+
+    const nameStart = i;
+    while (i < s.length && s[i] !== '=' && !/\s/.test(s[i])) i += 1;
+    const name = s.slice(nameStart, i);
+    if (i >= s.length || s[i] !== '=') {
+      attrs.push(name);
+      continue;
+    }
+    i += 1;
+    const quote = s[i];
+    if (quote === '"' || quote === "'") {
+      i += 1;
+      const valStart = i;
+      while (i < s.length && s[i] !== quote) i += 1;
+      attrs.push(`${name}=${quote}${s.slice(valStart, i)}${quote}`);
+      i += 1;
+    } else {
+      const valStart = i;
+      while (i < s.length && !/\s/.test(s[i])) i += 1;
+      attrs.push(`${name}=${s.slice(valStart, i)}`);
+    }
+  }
+  return attrs;
+}
+
+const VOID_TAGS = new Set([
+  'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr',
+]);
+
+function readTag(src, start) {
+  let i = start + 1;
+  while (i < src.length) {
+    const ch = src[i];
+    if (ch === '>') return { end: i, raw: src.slice(start + 1, i) };
+    if (ch === '"' || ch === "'") {
+      i += 1;
+      while (i < src.length && src[i] !== ch) i += 1;
+      if (i < src.length) i += 1;
+      continue;
+    }
+    i += 1;
+  }
+  return null;
+}
+
+function formatOpenTag(name, attrString, selfClosing, depth) {
+  const pad = '  '.repeat(depth);
+  const attrPad = '  '.repeat(depth + 1);
+  const attrs = attrString ? splitAttributes(attrString) : [];
+  const oneLine = `<${name}${attrs.length ? ` ${attrs.join(' ')}` : ''}${selfClosing ? ' />' : '>'}`;
+
+  if (!attrs.length || (attrs.length <= 2 && oneLine.length <= 88)) {
+    return `${pad}${oneLine}`;
+  }
+
+  const lines = [`${pad}<${name}`];
+  for (const attr of attrs) lines.push(`${attrPad}${attr}`);
+  lines.push(`${pad}${selfClosing ? '/>' : '>'}`);
+  return lines.join('\n');
+}
+
 function prettifyExample(html) {
-  const s = String(html).trim();
-  if (!s.includes('<')) return s;
-  return s.replace(/>\s*</g, '>\n<');
+  const src = String(html).trim();
+  if (!src.includes('<')) return src;
+
+  const out = [];
+  let depth = 0;
+  let i = 0;
+
+  while (i < src.length) {
+    if (src[i] !== '<') {
+      const next = src.indexOf('<', i);
+      const text = (next === -1 ? src.slice(i) : src.slice(i, next)).trim();
+      i = next === -1 ? src.length : next;
+      if (text) out.push(`${'  '.repeat(depth)}${text}`);
+      continue;
+    }
+
+    const tag = readTag(src, i);
+    if (!tag) break;
+    i = tag.end + 1;
+
+    if (tag.raw.startsWith('!')) {
+      out.push(`${'  '.repeat(depth)}<!--${tag.raw.slice(2).trim()}-->`);
+      continue;
+    }
+
+    if (tag.raw.startsWith('/')) {
+      depth = Math.max(0, depth - 1);
+      out.push(`${'  '.repeat(depth)}</${tag.raw.slice(1).trim()}>`);
+      continue;
+    }
+
+    const selfClosing = tag.raw.trimEnd().endsWith('/');
+    const body = selfClosing ? tag.raw.slice(0, -1).trim() : tag.raw.trim();
+    const sp = body.search(/\s/);
+    const name = sp === -1 ? body : body.slice(0, sp);
+    const attrs = sp === -1 ? '' : body.slice(sp + 1);
+
+    out.push(formatOpenTag(name, attrs, selfClosing, depth));
+    if (!selfClosing && !VOID_TAGS.has(name.toLowerCase())) depth += 1;
+  }
+
+  return out.join('\n');
 }
 
 /** @param {{ modulePath?: string, moduleDir?: string, tag: string }} comp */
@@ -115,6 +222,81 @@ const demoInits = {
     open?.addEventListener('click', () => { if (modal) modal.open = true; });
     close?.addEventListener('click', () => { if (modal) modal.open = false; });
   },
+  confirm(container) {
+    container.querySelectorAll('vk-confirm').forEach((dlg) => {
+      const pane = dlg.closest('.docs-demo-pane') || container;
+      const open = pane.querySelector('vk-button');
+      const status = pane.querySelector('[id$="ConfirmStatus"]');
+      open?.addEventListener('click', () => { dlg.open = true; });
+      dlg.addEventListener('vk-confirm', () => {
+        if (status) status.textContent = 'Confirmed';
+      });
+      dlg.addEventListener('vk-cancel', () => {
+        if (status) status.textContent = 'Cancelled';
+      });
+    });
+  },
+  lightbox(container) {
+    const open = container.querySelector('#docsLightboxOpen');
+    const lb = container.querySelector('#docsLightbox');
+    open?.addEventListener('click', () => { if (lb) lb.open = true; });
+  },
+  commandPalette(container) {
+    [
+      { open: '#docsPaletteOpen', palette: '#docsPalette', status: '#docsPaletteStatus' },
+      { open: '#docsCmdOpen', palette: '#docsCmdPalette', status: '#docsCmdStatus' },
+    ].forEach(({ open, palette, status }) => {
+      const openBtn = container.querySelector(open);
+      const el = container.querySelector(palette);
+      const statusEl = container.querySelector(status);
+      if (!el) return;
+      if (el.hasAttribute('open')) requestAnimationFrame(() => { el.open = false; });
+      openBtn?.addEventListener('click', () => { el.open = true; });
+      el.addEventListener('vk-select', (e) => {
+        if (statusEl) {
+          statusEl.textContent = `Selected: ${e.detail.item?.label ?? e.detail.value}`;
+        }
+      });
+    });
+  },
+  combobox(container) {
+    const remote = container.querySelector('#docsComboboxRemote');
+    if (!remote) return;
+    const status = container.querySelector('#docsComboboxRemoteStatus');
+    const users = [
+      { value: 'alex', label: 'Alex Morgan', hint: 'Engineering', initials: 'AM' },
+      { value: 'jordan', label: 'Jordan Lee', hint: 'Design', initials: 'JL' },
+      { value: 'sam', label: 'Sam Rivera', hint: 'Product', initials: 'SR' },
+      { value: 'taylor', label: 'Taylor Kim', hint: 'Marketing', initials: 'TK' },
+      { value: 'riley', label: 'Riley Chen', hint: 'Support', initials: 'RC' },
+      { value: 'ada', label: 'Ada Lovelace', hint: 'Engineering', initials: 'AL' },
+      { value: 'grace', label: 'Grace Hopper', hint: 'Research', initials: 'GH' },
+    ];
+    remote.addEventListener('vk-search', (e) => {
+      const q = e.detail.value.trim().toLowerCase();
+      if (q.length < 2) {
+        remote.setAttribute('options', '[]');
+        remote.removeAttribute('loading');
+        if (status) status.textContent = 'Type at least 2 characters to search remotely.';
+        return;
+      }
+      remote.setAttribute('loading', '');
+      if (status) status.textContent = 'Searching…';
+      window.setTimeout(() => {
+        const results = users.filter((u) =>
+          u.label.toLowerCase().includes(q) || u.hint.toLowerCase().includes(q),
+        );
+        remote.setAttribute('options', JSON.stringify(results));
+        remote.removeAttribute('loading');
+        if (status) status.textContent = results.length
+          ? `${results.length} result${results.length === 1 ? '' : 's'}`
+          : 'No matches';
+      }, 450);
+    });
+    remote.addEventListener('vk-change', (e) => {
+      if (status && e.detail.option) status.textContent = `Selected ${e.detail.option.label}`;
+    });
+  },
   drawer(container) {
     [
       ['#docsDrawerOpen', '#docsDrawer'],
@@ -167,8 +349,41 @@ function syncAllDemoIframes() {
   document.querySelectorAll('.docs-demo-iframe').forEach(syncDemoIframeTheme);
 }
 
+function getDemoSections(comp) {
+  if (comp.iframeDemo) {
+    return [{
+      label: '',
+      html: `<!-- Full-page demo: ${comp.iframeDemo} -->`,
+    }];
+  }
+  if (comp.variantDemos?.length) return comp.variantDemos;
+  return [{ label: '', html: comp.demo || comp.example || '' }];
+}
+
+function setExampleMarkup(html) {
+  const el = $('#docsExample');
+  if (!el) return;
+  el.setAttribute('code', prettifyExample(html));
+}
+
+function wireExampleSync(container, sections) {
+  const tabs = container.querySelector('vk-tabs');
+  const pick = (index) => sections[index]?.html ?? sections[0]?.html ?? '';
+
+  if (tabs && sections.length > 1) {
+    setExampleMarkup(pick(tabs.active));
+    tabs.addEventListener('vk-change', (e) => {
+      setExampleMarkup(pick(e.detail.index));
+    });
+  } else {
+    setExampleMarkup(pick(0));
+  }
+}
+
 function mountDemo(comp, container) {
   container.classList.remove('docs-demo-gallery', 'docs-demo--iframe');
+
+  const sections = getDemoSections(comp);
 
   if (comp.iframeDemo) {
     container.classList.add('docs-demo--iframe');
@@ -176,12 +391,9 @@ function mountDemo(comp, container) {
     container.querySelector('iframe')?.addEventListener('load', (e) => {
       syncDemoIframeTheme(e.target);
     });
+    wireExampleSync(container, sections);
     return;
   }
-
-  const sections = comp.variantDemos?.length
-    ? comp.variantDemos
-    : [{ label: '', html: comp.demo || comp.example }];
 
   if (sections.length === 1 && !sections[0].label) {
     container.innerHTML = sections[0].html;
@@ -213,6 +425,7 @@ function mountDemo(comp, container) {
   }
 
   if (comp.init && demoInits[comp.init]) demoInits[comp.init](container);
+  wireExampleSync(container, sections);
 }
 
 /* ------------------------------------------------------------------ *
@@ -248,6 +461,9 @@ function renderComponentPage(categoryId, componentId) {
     main.innerHTML = '<p class="docs-empty">Component not found.</p>';
     return;
   }
+
+  rememberComponentVisit(categoryId, componentId);
+  syncComponentSearchRecents($('#docsComponentSearch'));
 
   document.title = `${comp.title} — Viber Kit Docs`;
 
@@ -289,19 +505,19 @@ function renderComponentPage(categoryId, componentId) {
     </section>
 
     <section class="docs-section">
+      <h2 class="docs-h2">Example</h2>
+      <h3 class="docs-h3">Markup</h3>
+      <vk-source-code lang="html" linenumbers wrap id="docsExample"></vk-source-code>
+      <h3 class="docs-h3">Import</h3>
+      <p class="docs-example-note">Pick one import below. Requires an importmap and <code>viber-kit.css</code> — see <a href="#/" data-nav>Overview</a>.</p>
+      <vk-source-code lang="javascript" linenumbers wrap id="docsImport" code="${esc(renderImportExample(comp))}"></vk-source-code>
+    </section>
+
+    <section class="docs-section">
       <h2 class="docs-h2">API</h2>
       ${renderApiTable('Attributes', attrRows, ['Name', 'Type', 'Values', 'Default', 'Description'])}
       ${renderApiTable('Events', eventRows, ['Name', 'Detail'])}
       ${renderApiTable('Slots', slotRows, ['Name', 'Description'])}
-    </section>
-
-    <section class="docs-section">
-      <h2 class="docs-h2">Example</h2>
-      <h3 class="docs-h3">Import</h3>
-      <p class="docs-example-note">Pick one import below. Requires an importmap and <code>viber-kit.css</code> — see <a href="#/" data-nav>Overview</a>.</p>
-      <vk-source-code lang="javascript" linenumbers id="docsImport">${esc(renderImportExample(comp))}</vk-source-code>
-      <h3 class="docs-h3">Markup</h3>
-      <vk-source-code lang="html" linenumbers id="docsExample">${esc(prettifyExample(comp.example))}</vk-source-code>
     </section>
   `;
 
@@ -361,7 +577,7 @@ function renderHome() {
     </div>
     <section class="docs-section docs-quickstart">
       <h2 class="docs-h2">Quick start</h2>
-      <vk-source-code lang="html">${esc(`<link rel="stylesheet" href="viber-kit.css">
+      <vk-source-code lang="html" wrap>${esc(`<link rel="stylesheet" href="viber-kit.css">
 <script type="importmap">
 { "imports": { "@viber-kit/": "./" } }
 <\/script>
@@ -408,6 +624,106 @@ function updateThemeLabel() {
   if (el) el.textContent = getTheme() === 'dark' ? 'Light' : 'Dark';
 }
 
+/* ------------------------------------------------------------------ *
+ * Component search (command palette)
+ * ------------------------------------------------------------------ */
+
+const COMPONENT_RECENTS_KEY = 'vk-docs-component-recents';
+const MAX_COMPONENT_RECENTS = 6;
+
+const CATEGORY_SEARCH_ICONS = {
+  layout: 'menu',
+  typography: 'file_text',
+  forms: 'edit',
+  'data-display': 'chart',
+  feedback: 'bell',
+  overlay: 'external',
+  navigation: 'chevron_right',
+  media: 'file_image',
+  charts: 'chart',
+  communication: 'mail',
+  date: 'activity',
+  editor: 'file_code',
+};
+
+function componentSearchItem(comp, category) {
+  return {
+    value: `${category.id}/${comp.id}`,
+    label: comp.title,
+    hint: `${comp.tag} · ${category.label}`,
+    icon: CATEGORY_SEARCH_ICONS[category.id] || 'file',
+  };
+}
+
+function buildComponentSearchOptions() {
+  return DOC_CATEGORIES.map((cat) => ({
+    group: cat.label,
+    items: cat.components.map((comp) => componentSearchItem(comp, cat)),
+  }));
+}
+
+function loadComponentRecents() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(COMPONENT_RECENTS_KEY) || '[]');
+    return Array.isArray(parsed) ? parsed.slice(0, MAX_COMPONENT_RECENTS) : [];
+  } catch {
+    return [];
+  }
+}
+
+function rememberComponentVisit(categoryId, componentId) {
+  const cat = getCategory(categoryId);
+  const comp = getComponent(categoryId, componentId);
+  if (!cat || !comp) return loadComponentRecents();
+
+  const entry = componentSearchItem(comp, cat);
+  const recents = loadComponentRecents().filter((r) => r.value !== entry.value);
+  recents.unshift(entry);
+  const trimmed = recents.slice(0, MAX_COMPONENT_RECENTS);
+  localStorage.setItem(COMPONENT_RECENTS_KEY, JSON.stringify(trimmed));
+  return trimmed;
+}
+
+function syncComponentSearchRecents(palette) {
+  if (!palette) return;
+  palette.setAttribute('recents', JSON.stringify(loadComponentRecents()));
+}
+
+function initComponentSearch() {
+  const palette = $('#docsComponentSearch');
+  if (!palette) return;
+
+  palette.setAttribute('options', JSON.stringify(buildComponentSearchOptions()));
+  syncComponentSearchRecents(palette);
+
+  const openSearch = () => {
+    syncComponentSearchRecents(palette);
+    palette.open = true;
+  };
+
+  $('#docsSearchBtn')?.addEventListener('click', openSearch);
+
+  const kbd = $('.docs-search-kbd');
+  if (kbd) {
+    kbd.textContent = navigator.platform?.includes('Mac') ? '⌘K' : 'Ctrl K';
+  }
+
+  palette.addEventListener('vk-select', (e) => {
+    const [categoryId, componentId] = String(e.detail.value).split('/');
+    if (!categoryId || !componentId) return;
+    rememberComponentVisit(categoryId, componentId);
+    syncComponentSearchRecents(palette);
+    navigate(categoryId, componentId);
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== 'k') return;
+    if (e.target.closest('input, textarea, [contenteditable="true"]')) return;
+    e.preventDefault();
+    openSearch();
+  });
+}
+
 export function initDocs() {
   renderThemeSelect();
 
@@ -447,4 +763,5 @@ export function initDocs() {
 
   render();
   updateThemeLabel();
+  initComponentSearch();
 }
