@@ -310,6 +310,12 @@ export class VkCommandPalette extends VkBase {
     if (this._highlight >= this._flatItems.length) {
       this._highlight = this._flatItems.length - 1;
     }
+    if (this._query.trim() && this._flatItems.length && this._highlight < 0) {
+      this._highlight = 0;
+    }
+    if (!this._flatItems.length) {
+      this._highlight = -1;
+    }
 
     if (!sections.length) {
       container.innerHTML = `<div class="empty">${escapeHtml(this._query.trim() ? 'No results found' : 'Start typing to search')}</div>`;
@@ -399,7 +405,7 @@ export class VkCommandPalette extends VkBase {
     const input = e.target.closest('input');
     if (!input) return;
     this._query = input.value;
-    this._highlight = -1;
+    this._highlight = this._query.trim() ? 0 : -1;
     this._refreshResults();
     const ms = Number(this.getAttribute('debounce') || 200);
     if (this._debounceMs !== ms) {

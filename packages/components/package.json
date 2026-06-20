@@ -1,0 +1,28 @@
+{
+  "name": "@viber-kit/components",
+  "version": "0.1.0",
+  "description": "AI-first web component library for static HTML pages — Custom Elements, CSS tokens, ES modules via importmap.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://gitlab.techtailors.net/dev-agency/viber-kit.git"
+  },
+  "homepage": "https://kit.wito.dev",
+  "bugs": {
+    "url": "https://gitlab.techtailors.net/dev-agency/viber-kit/-/issues"
+  },
+  "keywords": [
+    "web-components",
+    "custom-elements",
+    "design-system",
+    "static-html",
+    "importmap"
+  ],
+  "files": [
+    "**/*"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
+}

@@ -1,0 +1,4 @@
+docs/build-docs-data.mjs
+core/docs-catalog-builder.js
+core/parse-component-docs.js
+scripts/
