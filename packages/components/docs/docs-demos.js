@@ -697,7 +697,7 @@ export const DOC_DEMOS = {
     "demo": "<div style=\"display:flex;gap:0.75rem\"><vk-icon name=\"search\" size=\"24\"></vk-icon><vk-icon name=\"user\" size=\"24\"></vk-icon><vk-icon name=\"settings\" size=\"24\"></vk-icon></div>"
   },
   "image": {
-    "demo": "<vk-image ratio=\"1.6\" src=\"https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=400&h=250&q=80\" alt=\"Mountains\" style=\"max-width:280px\"></vk-image>"
+    "demo": "<vk-image ratio=\"1.6\" src=\"https://picsum.photos/seed/vk1/640/400\" alt=\"Mountain vista\" style=\"max-width:280px\"></vk-image>"
   },
   "lightbox": {
     "demo": "<vk-button id=\"docsLightboxOpen\" size=\"sm\">Open lightbox</vk-button><vk-lightbox id=\"docsLightbox\" items='[{\"src\":\"https://picsum.photos/seed/vk1/960/640\",\"alt\":\"Landscape\",\"caption\":\"Mountain vista\"},{\"src\":\"https://picsum.photos/seed/vk2/960/640\",\"alt\":\"City\",\"caption\":\"City skyline\"},{\"src\":\"https://picsum.photos/seed/vk3/960/640\",\"alt\":\"Forest\",\"caption\":\"Forest path\"}]'></vk-lightbox>",

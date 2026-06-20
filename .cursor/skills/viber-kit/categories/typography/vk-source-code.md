@@ -8,6 +8,7 @@ Syntax-highlighted code block with vk-copy button.
 code: string — Source text (or use slot)
 lang: string = text — Language: html, js, json
 linenumbers: bool — Show line numbers
+wrap: bool — Soft-wrap long lines instead of horizontal scroll
 theme: light|dark
 
 ## slots

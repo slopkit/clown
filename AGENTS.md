@@ -6,7 +6,7 @@
 - FOUC prevention must be library-level (e.g., `viber-kit.css`), not demo-only fixes in `index.html`
 - Charts must use transparent backgrounds and inherit colors from Viber Kit design tokens, not ECharts built-in themes
 - Docs pages should show every variant for components with multiple variants (variant demo galleries)
-- Docs demos for layout components that affect page chrome (e.g., drawer-sidebar) should run in iframes to avoid overriding the docs UI
+- Docs demos for layout components that affect page chrome (e.g., drawer-sidebar) should run in iframes; HTML under `docs/demos/` must use `../../viber-kit.css` and `@viber-kit/` → `../../` in the importmap
 - Accessibility styles used inside Shadow DOM (e.g., `.sr-only`) must be defined in each component's shadow styles, not only in global CSS
 - High visual polish is expected for component redesigns; research modern design-system patterns when improving aesthetics
 - Keep Viber Kit agent skills only under `.cursor/skills/viber-kit/`
@@ -15,14 +15,14 @@
 
 ## Learned Workspace Facts
 
-- Viber Kit is an AI-first web component library (~52 `vk-*` components) for static HTML pages with no build step
+- Viber Kit is an AI-first web component library (~91 `vk-*` components) for static HTML pages with no build step
 - Stack: Custom Elements v1, open Shadow DOM, CSS custom properties, ES modules via importmap
 - Dev server: `node serve.js packages/components` → http://localhost:8080/
 - FOUC prevention: link `viber-kit.css` before scripts; `vk-theme.js` skips runtime injection when the CSS sentinel is present
 - Interactive docs live at `packages/components/docs/index.html` with hash routing and variant galleries
 - `vk-item-group` syncs `data-vk-group-item` / `data-vk-group-dir` on slotted children; grouped styling reaches shadow internals via `vk-group-item-styles.js`
 - Motion tokens: use `--vk-duration-*` when adding a custom easing; `--vk-transition-*` already bundles duration and easing
-- Current roadmap focus is Phase 3c (agent-oriented components) before Agent Skills (see `plan.md`)
+- Phase 3c agent-oriented components (e.g. `vk-combobox`, `vk-command-palette`, `vk-heatmap`, `vk-lightbox`, `vk-audio`, `vk-confirm`) precede Agent Skills work (see `plan.md`)
 - `node rebuild.js` regenerates `docs-data.js` and agent skills from `@vk-component` doc blocks in component source
 - Category ES module bundles: `@viber-kit/{category}.js` (e.g. `data-display.js`) plus individual `@viber-kit/{category}/vk-*.js` imports
 - `vk-col` uses ratio-based `ratio` attribute (not fixed span) for proportional column widths inside `vk-row`

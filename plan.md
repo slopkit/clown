@@ -99,42 +99,32 @@ viber-kit/
 │       │   └── vk-calendar.js
 │       │
 │       └── editor/
-│           └── vk-editable.js
-│
-├── editor/                       # Agentic page editor (separate package)
-│   └── ...                       # Uses components; adds visual canvas, agent panel
+│           └── vk-editable.js    # Inline editing primitive (library component)
 │
 ├── .cursor/skills/viber-kit/     # Skillsets for AI coding agents
 │   ├── SKILL.md
 │   ├── components/               # Per-category component references
 │   └── scripts/                  # sync-categories.mjs
 │
-├── git-integration/              # GitLab integration
-│   └── ...
-│
-├── cursor-bridge/                # Remote agent session bridge (Cursor)
-│   └── ...
-│
 └── docs/                         # Full documentation
     ├── index.md
     ├── getting-started.md
     ├── themes.md
-    ├── components/
-    │   ├── overview.md
-    │   ├── layout.md
-    │   ├── typography.md
-    │   ├── data-display.md
-    │   ├── feedback.md
-    │   ├── overlay.md
-    │   ├── navigation.md
-    │   ├── forms.md
-    │   ├── media.md
-    │   └── charts.md
-    ├── editor/
-    │   └── overview.md
-    └── skills/
-        └── viber-kit.md
+    └── components/
+        ├── overview.md
+        ├── layout.md
+        ├── typography.md
+        ├── data-display.md
+        ├── feedback.md
+        ├── overlay.md
+        ├── navigation.md
+        ├── forms.md
+        ├── media.md
+        └── charts.md
 ```
+
+> **Page editor** (canvas, agent panel, GitLab/Cursor integration) lives in the separate
+> [viber-review](https://gitlab.techtailors.net/dev-agency/viber-review) repository.
 
 ---
 
@@ -239,9 +229,11 @@ Components reference `var(--vk-color-*)` in their shadow styles; the user overri
 
 > ✅ **Phase 0–3c complete** (~79 web components, interactive docs, theme editor)
 >
-> **Current focus**: Phase 4 (Agent Skills)
+> **Current focus**: Phase 4 (Agent Skills — component markup generation)
 >
-> Remaining: Phase 3c backlog, Phase 4 (Agent Skills), Phase 5 (Git Integration), Phase 6 (Cursor Bridge), Phase 7 (Polish)
+> Remaining: Phase 3c backlog, Phase 4 (Agent Skills), Phase 7 (Polish)
+>
+> Page editor, GitLab integration, and Cursor bridge → [viber-review](https://gitlab.techtailors.net/dev-agency/viber-review)
 
 ## Phases & Milestones
 
@@ -307,13 +299,11 @@ Session 4 — Navigation + Forms:
 - [x] `vk-chart.js` — ECharts wrapper web component (type, data, options attributes; responsive via ResizeObserver; theme-aware)
 - [x] Document media + charts
 
-### Phase 3 — Editor Module ✅
+### Phase 3 — Editor Component ✅
 - [x] `vk-editable.js` — inline editing component (click-to-edit, contenteditable, save/cancel controls)
-- [ ] Editor canvas — visual page builder with drag-drop, property panel (**pending**)
-- [ ] Agent chat panel — embedded chat to issue commands to an agent (**pending**)
-- [ ] Component tree viewer — inspect and navigate the page structure (**pending**)
-- [ ] Export — save as single HTML file (**pending**)
-- [x] Document editor
+- [x] Document `vk-editable` in component docs
+
+> Visual page editor (canvas, agent chat, component tree, export) → [viber-review](https://gitlab.techtailors.net/dev-agency/viber-review)
 
 ### Phase 3b — Extended Components ✅
 - [x] `vk-avatar.js` — image/initials/fallback avatar with size and badge slots
@@ -436,24 +426,9 @@ Session 4 — Navigation + Forms:
 - [ ] Component skill set — instructions for AI agents to generate correct Viber Kit markup
   - Usage patterns, importmap setup, component attributes, slot content
   - Examples for common layouts and compositions
-- [ ] Editor skill set — instructions for AI agents to operate the page editor
-  - Editor commands, component insertion, property modification, export
 - [ ] Document agent skills
 
-### Phase 5 — Git Integration (est. 1 session)
-- [ ] GitLab API integration module
-  - Authenticate via personal access token
-  - Create/update files in repository
-  - Create merge requests
-  - Trigger pipelines
-- [ ] Document git integration
-
-### Phase 6 — Cursor Bridge (est. 1 session)
-- [ ] Remote agent session protocol
-  - WebSocket-based communication with Cursor IDE
-  - Send commands, receive responses
-  - Share file system context
-- [ ] Document cursor bridge
+> Editor skill set (operating the page editor) → [viber-review](https://gitlab.techtailors.net/dev-agency/viber-review)
 
 ### Phase 7 — Polish & Docs (est. 1 session)
 - [ ] Complete all documentation
@@ -590,13 +565,11 @@ Custom SVG via slot (for multi-color / complex icons):
 ## Implementation Status
 
 **Completed**: Phases 0–3 all 32 components implemented, documented, and demo-ready.
-**Current focus**: Phase 4 — Agent Skills
+**Current focus**: Phase 4 — Agent Skills (component markup)
 
 ### Immediate Next Steps
-1. **Agent Skills** — Write markdown skillsets for AI agents to generate correct Viber Kit markup (component usage patterns, importmap setup, slot patterns) and to operate the page editor
-2. **GitLab Integration** — Module for GitLab API (auth, CRUD files, MRs) via ESM
-3. **Cursor Bridge** — WebSocket protocol for remote agent session communication
-4. **Polish** — Remaining editor features (canvas, chat panel, component tree, export)
+1. **Agent Skills** — Write markdown skillsets for AI agents to generate correct Viber Kit markup (component usage patterns, importmap setup, slot patterns)
+2. **Polish** — Complete documentation, comprehensive demo page, theme gallery, Lighthouse audit
 
 ---
 
@@ -604,4 +577,3 @@ Custom SVG via slot (for multi-color / complex icons):
 
 - Should `vk-chart` load ECharts dynamically from CDN, or require it as a separate script tag?
 - What icon set to ship (Material, Feather, Heroicons, custom subset)?
-- Editor canvas: build on top of the components or use a separate rendering strategy?

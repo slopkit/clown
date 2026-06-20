@@ -608,6 +608,11 @@ export const DOC_CATEGORIES = [
             "description": "Show line numbers"
           },
           {
+            "name": "wrap",
+            "type": "boolean",
+            "description": "Soft-wrap long lines instead of horizontal scroll"
+          },
+          {
             "name": "theme",
             "type": "string",
             "values": [
@@ -3796,7 +3801,7 @@ export const DOC_CATEGORIES = [
         "example": "<vk-image src=\"/photo.jpg\" alt=\"Landscape\" ratio=\"1.6\" lazy></vk-image>",
         "modulePath": "media/vk-image.js",
         "moduleDir": "media",
-        "demo": "<vk-image ratio=\"1.6\" src=\"https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=400&h=250&q=80\" alt=\"Mountains\" style=\"max-width:280px\"></vk-image>"
+        "demo": "<vk-image ratio=\"1.6\" src=\"https://picsum.photos/seed/vk1/640/400\" alt=\"Mountain vista\" style=\"max-width:280px\"></vk-image>"
       },
       {
         "id": "avatar",

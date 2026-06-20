@@ -68,12 +68,11 @@ Or self-hosted:
 ```
 viber-kit/
 ├── packages/components/   Web component library
-├── editor/                Agentic page editor
 ├── .cursor/skills/        AI agent skillsets (viber-kit)
-├── git-integration/       GitLab integration
-├── cursor-bridge/         Remote agent session bridge
 └── docs/                  Documentation
 ```
+
+Page editor, GitLab integration, and Cursor bridge → [viber-review](https://gitlab.techtailors.net/dev-agency/viber-review)
 
 ## Components
 
