@@ -1,10 +1,141 @@
-# The Docker image that will be used to build your app
-image: node:lts
+# Viber Kit — GitLab CI/CD
+#
+# Pages:     https://kit.wito.dev (GitLab Pages + custom domain, main only)
+# MR previews: GitLab Pages parallel deployment at $CI_PAGES_URL (path mr-<iid>)
+# Local npm: GitLab project registry on default-branch pushes
+# Public npm: manual job on version tags (set NPM_TOKEN in CI/CD variables)
+#
+# Required CI/CD variables:
+#   NPM_TOKEN — npmjs.com automation token (protected; manual publish job only)
+
+stages:
+  - build
+  - deploy
+  - publish
+
+variables:
+  NODE_VERSION: "24"
+  PKG_DIR: packages/components
+
+default:
+  image: node:${NODE_VERSION}-alpine
+  interruptible: true
+
+.rebuild:
+  script:
+    - node rebuild.js
+
+.build_pages:
+  script:
+    - node rebuild.js
+    - node ci/build-pages.mjs
+  artifacts:
+    paths:
+      - public
+    expire_in: 7 days
+
+rebuild:
+  extends: .rebuild
+  stage: build
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_COMMIT_TAG
+
 create-pages:
+  extends: .build_pages
+  stage: deploy
   pages:
     # The folder that contains the files to be exposed at the Page URL
     publish: public
+  environment:
+    name: production
+    url: https://kit.wito.dev
   rules:
-    # This ensures that only pushes to the default branch will trigger
-    # a pages deploy
+    # This ensures that only pushes to the default branch will trigger a pages deploy
     - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
+
+create-pages:review:
+  extends: .build_pages
+  stage: deploy
+  pages:
+    publish: public
+    path_prefix: "mr-$CI_MERGE_REQUEST_IID"
+  environment:
+    name: review/mr-$CI_MERGE_REQUEST_IID
+    url: $CI_PAGES_URL
+    auto_stop_in: 1 week
+    on_stop: stop:review
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+
+stop:review:
+  stage: deploy
+  variables:
+    GIT_STRATEGY: none
+  script:
+    - echo "Review environment stopped for MR !$CI_MERGE_REQUEST_IID ($CI_COMMIT_REF_SLUG)"
+  environment:
+    name: review/mr-$CI_MERGE_REQUEST_IID
+    action: stop
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      when: manual
+
+.npm_publish_setup:
+  before_script:
+    - cd "$PKG_DIR"
+
+publish:local:
+  stage: publish
+  extends: .npm_publish_setup
+  script:
+    - node ../../rebuild.js
+    - |
+      BASE=$(node -e "const fs=require('node:fs'); console.log(JSON.parse(fs.readFileSync('package.json','utf8')).version.replace(/-dev.*/,''))")
+      npm version "${BASE}-dev.${CI_PIPELINE_IID}" --no-git-tag-version --allow-same-version
+    - |
+      {
+        echo "@viber-kit:registry=${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/npm/"
+        echo "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/npm/:_authToken=${CI_JOB_TOKEN}"
+      } > .npmrc
+    - |
+      REGISTRY="${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/npm/"
+      VERSION=$(node -e "const fs=require('node:fs'); console.log(JSON.parse(fs.readFileSync('package.json','utf8')).version)")
+      npm publish --tag dev --registry "${REGISTRY}"
+      npm dist-tag add "@viber-kit/components@${VERSION}" "${CI_COMMIT_SHORT_SHA}" --registry "${REGISTRY}"
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+publish:npm:
+  stage: publish
+  before_script:
+    - cd "$PKG_DIR"
+    - node ../../rebuild.js
+  script:
+    - TAG="${CI_COMMIT_TAG#v}"
+    - npm version "$TAG" --no-git-tag-version --allow-same-version
+    - echo "//registry.npmjs.org/:_authToken=${NPM_TOKEN}" > .npmrc
+    - npm publish --access public --registry https://registry.npmjs.org
+  rules:
+    - if: $CI_COMMIT_TAG =~ /^v?[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9.]+)?$/
+      when: manual
+  environment:
+    name: npm
+    url: https://www.npmjs.com/package/@viber-kit/components
+
+publish:local-release:
+  stage: publish
+  extends: .npm_publish_setup
+  script:
+    - node ../../rebuild.js
+    - TAG="${CI_COMMIT_TAG#v}"
+    - npm version "$TAG" --no-git-tag-version --allow-same-version
+    - |
+      {
+        echo "@viber-kit:registry=${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/npm/"
+        echo "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/npm/:_authToken=${CI_JOB_TOKEN}"
+      } > .npmrc
+    - npm publish --registry "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/npm/"
+  rules:
+    - if: $CI_COMMIT_TAG =~ /^v?[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9.]+)?$/
