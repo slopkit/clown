@@ -1,0 +1,9 @@
+import './vk-text.js';
+import './vk-heading.js';
+import './vk-code.js';
+import './vk-blockquote.js';
+import './vk-source-code.js';
+import './vk-markdown.js';
+import './vk-citation.js';
+import './vk-link.js';
+import './vk-highlight.js';

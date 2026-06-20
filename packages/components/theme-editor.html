@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Viber Kit — Theme Editor</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Geist:wght@300..700&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./viber-kit.css">
+
+  <script type="importmap">
+  { "imports": { "@viber-kit/": "./" } }
+  </script>
+
+  <style>
+    :root { --vk-font-display: 'Bricolage Grotesque', 'Geist', system-ui, sans-serif; }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      font-family: var(--vk-font-family);
+      background: var(--vk-color-surface);
+      color: var(--vk-color-text);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .toolbar {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: var(--vk-spacing-sm);
+      padding: var(--vk-spacing-sm) var(--vk-spacing-md);
+      border-bottom: 1px solid var(--vk-color-border);
+      background: color-mix(in srgb, var(--vk-color-surface) 90%, transparent);
+      backdrop-filter: blur(12px);
+    }
+    .toolbar .brand {
+      font-family: var(--vk-font-display);
+      font-weight: 700;
+      font-size: var(--vk-font-size-base);
+      margin-right: auto;
+      display: flex;
+      align-items: center;
+      gap: var(--vk-spacing-sm);
+    }
+    .toolbar .brand a {
+      color: var(--vk-color-text-muted);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: var(--vk-font-size-sm);
+    }
+    .toolbar .brand a:hover { color: var(--vk-color-primary); }
+
+    .layout {
+      flex: 1;
+      display: grid;
+      grid-template-columns: min(380px, 38vw) 1fr;
+      min-height: 0;
+    }
+
+    .sidebar {
+      border-right: 1px solid var(--vk-color-border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      background: var(--vk-color-surface-alt);
+    }
+
+    .sidebar-section {
+      padding: var(--vk-spacing-md);
+      border-bottom: 1px solid var(--vk-color-border);
+    }
+    .sidebar-section h2 {
+      font-size: var(--vk-font-size-xs);
+      font-weight: var(--vk-font-weight-semibold);
+      text-transform: uppercase;
+      letter-spacing: var(--vk-tracking-wide);
+      color: var(--vk-color-text-muted);
+      margin: 0 0 var(--vk-spacing-sm);
+    }
+
+    .saved-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--vk-spacing-xs);
+      max-height: 140px;
+      overflow-y: auto;
+    }
+    .saved-item {
+      display: flex;
+      align-items: center;
+      gap: var(--vk-spacing-xs);
+      padding: var(--vk-spacing-xs) var(--vk-spacing-sm);
+      border-radius: var(--vk-radius-md);
+      border: 1px solid transparent;
+      cursor: pointer;
+      font-size: var(--vk-font-size-sm);
+      background: var(--vk-color-surface);
+    }
+    .saved-item:hover { border-color: var(--vk-color-border); }
+    .saved-item.active {
+      border-color: var(--vk-color-primary);
+      background: var(--vk-color-primary-subtle);
+    }
+    .saved-item .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .saved-item .del {
+      opacity: 0.4;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 2px 4px;
+      font-size: var(--vk-font-size-lg);
+      line-height: 1;
+      color: inherit;
+    }
+    .saved-item .del:hover { opacity: 1; color: var(--vk-color-danger); }
+
+    .mode-tabs {
+      display: flex;
+      gap: 2px;
+      padding: 3px;
+      background: var(--vk-color-surface-sunken);
+      border-radius: var(--vk-radius-md);
+      margin-bottom: var(--vk-spacing-sm);
+    }
+    .mode-tabs button {
+      flex: 1;
+      border: none;
+      background: transparent;
+      padding: 0.35rem 0.5rem;
+      border-radius: var(--vk-radius-sm);
+      font: inherit;
+      font-size: var(--vk-font-size-xs);
+      font-weight: var(--vk-font-weight-medium);
+      cursor: pointer;
+      color: var(--vk-color-text-secondary);
+    }
+    .mode-tabs button.active {
+      background: var(--vk-color-surface);
+      color: var(--vk-color-text);
+      box-shadow: var(--vk-shadow-xs);
+    }
+
+    .token-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: var(--vk-spacing-sm) var(--vk-spacing-md) var(--vk-spacing-xl);
+    }
+
+    .token-group {
+      margin-bottom: var(--vk-spacing-md);
+    }
+    .token-group summary {
+      font-size: var(--vk-font-size-sm);
+      font-weight: var(--vk-font-weight-semibold);
+      cursor: pointer;
+      padding: var(--vk-spacing-xs) 0;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: var(--vk-spacing-xs);
+    }
+    .token-group summary::-webkit-details-marker { display: none; }
+    .token-group summary::before {
+      content: '▸';
+      font-size: 0.65em;
+      color: var(--vk-color-text-muted);
+      transition: transform var(--vk-transition-fast);
+    }
+    .token-group[open] summary::before { transform: rotate(90deg); }
+
+    .token-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: var(--vk-spacing-xs);
+      align-items: center;
+      margin-top: var(--vk-spacing-xs);
+    }
+    .token-row label {
+      font-size: var(--vk-font-size-xs);
+      color: var(--vk-color-text-secondary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .token-row input[type="color"] {
+      width: 2.25rem;
+      height: 1.75rem;
+      padding: 0;
+      border: 1px solid var(--vk-color-border);
+      border-radius: var(--vk-radius-sm);
+      cursor: pointer;
+      background: transparent;
+    }
+    .token-row input[type="text"] {
+      width: 100%;
+      font: var(--vk-font-size-xs) var(--vk-font-mono);
+      padding: 0.25rem 0.4rem;
+      border: 1px solid var(--vk-color-border);
+      border-radius: var(--vk-radius-sm);
+      background: var(--vk-color-surface);
+      color: var(--vk-color-text);
+    }
+    .token-row-color {
+      grid-template-columns: 1fr;
+    }
+    .token-row-color label { margin-bottom: 2px; }
+
+    .preview-pane {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      background: var(--vk-color-surface-sunken);
+    }
+    .preview-bar {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--vk-spacing-xs) var(--vk-spacing-md);
+      font-size: var(--vk-font-size-xs);
+      color: var(--vk-color-text-muted);
+      border-bottom: 1px solid var(--vk-color-border);
+    }
+    .preview-frame {
+      flex: 1;
+      border: none;
+      width: 100%;
+      min-height: 0;
+      background: var(--vk-color-surface);
+    }
+
+    .hidden-input { display: none; }
+
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; grid-template-rows: 45vh 1fr; }
+      .sidebar { border-right: none; border-bottom: 1px solid var(--vk-color-border); }
+    }
+  </style>
+</head>
+<body>
+  <header class="toolbar">
+    <div class="brand">
+      <span>Theme Editor</span>
+      <a href="./index.html">← Demo</a>
+      <a href="./docs/index.html">Docs</a>
+    </div>
+    <vk-button size="sm" variant="ghost" id="btnReset">Reset</vk-button>
+    <vk-button size="sm" variant="subtle" id="btnRandom">Random</vk-button>
+    <vk-button size="sm" variant="secondary" id="btnImport">Import</vk-button>
+    <vk-button size="sm" variant="secondary" id="btnExportCss">Export CSS</vk-button>
+    <vk-button size="sm" variant="secondary" id="btnExportJson">Export JSON</vk-button>
+    <vk-button size="sm" variant="primary" id="btnSave">Save</vk-button>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="sidebar-section">
+        <h2>Saved themes</h2>
+        <div class="saved-list" id="savedList"></div>
+        <p id="savedEmpty" style="font-size:var(--vk-font-size-xs);color:var(--vk-color-text-muted);margin:var(--vk-spacing-xs) 0 0;display:none">No saved themes yet.</p>
+      </div>
+      <div class="sidebar-section" style="padding-bottom:var(--vk-spacing-sm)">
+        <div class="mode-tabs" role="tablist">
+          <button type="button" class="active" data-mode="light" role="tab" aria-selected="true">Light palette</button>
+          <button type="button" data-mode="dark" role="tab" aria-selected="false">Dark palette</button>
+        </div>
+        <vk-input id="themeName" label="Theme name" placeholder="My theme" size="sm"></vk-input>
+      </div>
+      <div class="token-scroll" id="tokenEditor"></div>
+    </aside>
+
+    <section class="preview-pane">
+      <div class="preview-bar">
+        <span>Live preview — component demo</span>
+        <vk-button size="sm" variant="ghost" id="btnPreviewTheme">Toggle preview mode</vk-button>
+      </div>
+      <iframe class="preview-frame" id="preview" title="Component demo preview" src="./index.html?theme-preview=1"></iframe>
+    </section>
+  </div>
+
+  <input type="file" id="importFile" class="hidden-input" accept=".css,.json,text/css,application/json">
+
+  <vk-toast id="toast" position="bottom-right"></vk-toast>
+
+  <script type="module">
+    import '@viber-kit/vk-all.js';
+    import { setTheme, getTheme, toggleTheme } from '@viber-kit/core/vk-theme.js';
+    import {
+      TOKEN_GROUPS,
+      applyThemeOverrides,
+      clearThemeOverrides,
+      captureCurrentTheme,
+      exportThemeCss,
+      exportThemeJson,
+      importTheme,
+      generateRandomTheme,
+      listSavedThemes,
+      saveTheme,
+      loadTheme,
+      deleteTheme,
+      getActiveThemeId,
+      broadcastThemePreview,
+      downloadFile,
+      normalizeColor,
+      PREVIEW_READY_MSG,
+    } from '@viber-kit/core/vk-theme-editor.js';
+
+    const toast = document.getElementById('toast');
+    const preview = document.getElementById('preview');
+    const tokenEditor = document.getElementById('tokenEditor');
+    const savedList = document.getElementById('savedList');
+    const savedEmpty = document.getElementById('savedEmpty');
+    const themeNameInput = document.getElementById('themeName');
+    const importFile = document.getElementById('importFile');
+
+    /** @type {'light'|'dark'} */
+    let editMode = 'light';
+    /** @type {string|null} */
+    let activeThemeId = getActiveThemeId();
+    /** Base snapshot from defaults (no overrides) */
+    let baseTheme = captureCurrentTheme();
+    /** Current working overrides vs base */
+    let workingTheme = { light: {}, dark: {} };
+
+    function notify(msg, variant = 'info') {
+      toast.show(msg, { variant });
+    }
+
+    function currentFullTheme() {
+      return {
+        light: { ...baseTheme.light, ...workingTheme.light },
+        dark: { ...baseTheme.dark, ...workingTheme.dark },
+      };
+    }
+
+    function pushPreview() {
+      const theme = currentFullTheme();
+      applyThemeOverrides(theme);
+      if (preview.contentWindow) {
+        broadcastThemePreview(theme, preview.contentWindow);
+      }
+    }
+
+    function renderTokenEditor() {
+      const map = editMode === 'light'
+        ? { ...baseTheme.light, ...workingTheme.light }
+        : { ...baseTheme.dark, ...workingTheme.dark };
+
+      tokenEditor.innerHTML = TOKEN_GROUPS.map((group) => {
+        const rows = group.tokens.map((tok) => {
+          const val = map[tok.name] || '';
+          if (tok.type === 'color') {
+            const hex = normalizeColor(val);
+            const isHex = /^#[0-9a-f]{6}$/i.test(hex);
+            const safe = isHex ? hex : '#888888';
+            const escaped = val.replace(/"/g, '&quot;');
+            return `<div class="token-row token-row-color" data-token="${tok.name}">
+              <label>${tok.label}</label>
+              <div style="display:flex;gap:4px;align-items:center">
+                ${isHex ? `<input type="color" value="${safe}" aria-label="${tok.label} picker">` : ''}
+                <input type="text" class="color-text" value="${escaped}" aria-label="${tok.label}" style="min-width:0;flex:1">
+              </div>
+            </div>`;
+          }
+          const escaped = val.replace(/"/g, '&quot;');
+          return `<div class="token-row" data-token="${tok.name}">
+            <label>${tok.label}</label>
+            <input type="text" value="${escaped}" aria-label="${tok.label}">
+          </div>`;
+        }).join('');
+        return `<details class="token-group" open><summary>${group.label}</summary>${rows}</details>`;
+      }).join('');
+
+      tokenEditor.querySelectorAll('input[type="color"]').forEach((input) => {
+        input.addEventListener('input', () => {
+          const row = input.closest('.token-row');
+          setToken(row.dataset.token, input.value);
+          const text = row.querySelector('.color-text');
+          if (text) text.value = input.value;
+        });
+      });
+      tokenEditor.querySelectorAll('.color-text').forEach((input) => {
+        input.addEventListener('change', () => {
+          setToken(input.closest('.token-row').dataset.token, input.value);
+        });
+      });
+      tokenEditor.querySelectorAll('input[type="text"]').forEach((input) => {
+        input.addEventListener('change', () => {
+          setToken(input.closest('.token-row').dataset.token, input.value);
+        });
+      });
+    }
+
+    function setToken(name, value) {
+      const base = editMode === 'light' ? baseTheme.light : baseTheme.dark;
+      const bucket = editMode === 'light' ? workingTheme.light : workingTheme.dark;
+      if ((base[name] || '') === value) {
+        delete bucket[name];
+      } else {
+        bucket[name] = value;
+      }
+      pushPreview();
+    }
+
+    function renderSavedList() {
+      const themes = listSavedThemes();
+      savedEmpty.style.display = themes.length ? 'none' : 'block';
+      savedList.innerHTML = themes.map((t) => `
+        <div class="saved-item ${t.id === activeThemeId ? 'active' : ''}" data-id="${t.id}">
+          <span class="name">${escapeHtml(t.name)}</span>
+          <button type="button" class="del" data-delete="${t.id}" aria-label="Delete ${escapeHtml(t.name)}">&times;</button>
+        </div>
+      `).join('');
+
+      savedList.querySelectorAll('.saved-item').forEach((el) => {
+        el.addEventListener('click', (e) => {
+          if (e.target.closest('[data-delete]')) return;
+          loadSaved(el.dataset.id);
+        });
+      });
+      savedList.querySelectorAll('[data-delete]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          deleteTheme(btn.dataset.delete);
+          if (activeThemeId === btn.dataset.delete) {
+            activeThemeId = null;
+            resetWorking(false);
+          }
+          renderSavedList();
+          notify('Theme deleted', 'success');
+        });
+      });
+    }
+
+    function escapeHtml(s) {
+      return String(s)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function loadSaved(id) {
+      const t = loadTheme(id);
+      if (!t) return;
+      activeThemeId = id;
+      workingTheme = { light: { ...t.light }, dark: { ...t.dark } };
+      themeNameInput.value = t.name;
+      renderSavedList();
+      renderTokenEditor();
+      pushPreview();
+      notify(`Loaded “${t.name}”`, 'success');
+    }
+
+    function resetWorking(clearSaved = true) {
+      workingTheme = { light: {}, dark: {} };
+      if (clearSaved) activeThemeId = null;
+      clearThemeOverrides();
+      if (preview.contentWindow) clearThemeOverrides(preview.contentDocument);
+      renderTokenEditor();
+      renderSavedList();
+      pushPreview();
+    }
+
+    document.querySelectorAll('.mode-tabs button').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        editMode = btn.dataset.mode;
+        document.querySelectorAll('.mode-tabs button').forEach((b) => {
+          b.classList.toggle('active', b === btn);
+          b.setAttribute('aria-selected', b === btn ? 'true' : 'false');
+        });
+        renderTokenEditor();
+      });
+    });
+
+    document.getElementById('btnReset').addEventListener('click', () => {
+      resetWorking(true);
+      themeNameInput.value = '';
+      notify('Reset to defaults', 'info');
+    });
+
+    document.getElementById('btnRandom').addEventListener('click', () => {
+      const random = generateRandomTheme();
+      workingTheme = random;
+      if (!themeNameInput.value.trim()) {
+        themeNameInput.value = `Random ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+      }
+      activeThemeId = null;
+      renderTokenEditor();
+      pushPreview();
+      notify('Random palette generated', 'success');
+    });
+
+    document.getElementById('btnSave').addEventListener('click', () => {
+      const name = themeNameInput.value.trim() || 'Untitled';
+      const entry = saveTheme(name, workingTheme, activeThemeId);
+      activeThemeId = entry.id;
+      renderSavedList();
+      notify(`Saved “${entry.name}”`, 'success');
+    });
+
+    document.getElementById('btnExportCss').addEventListener('click', () => {
+      const name = themeNameInput.value.trim() || 'custom-theme';
+      downloadFile(`${slugify(name)}.css`, exportThemeCss(workingTheme, name), 'text/css');
+      notify('CSS exported', 'success');
+    });
+
+    document.getElementById('btnExportJson').addEventListener('click', () => {
+      const name = themeNameInput.value.trim() || 'custom-theme';
+      downloadFile(`${slugify(name)}.json`, exportThemeJson(workingTheme, name), 'application/json');
+      notify('JSON exported', 'success');
+    });
+
+    document.getElementById('btnImport').addEventListener('click', () => importFile.click());
+
+    importFile.addEventListener('change', async () => {
+      const file = importFile.files?.[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const imported = importTheme(text);
+        workingTheme = { light: imported.light || {}, dark: imported.dark || {} };
+        themeNameInput.value = imported.name || file.name.replace(/\.(css|json)$/i, '');
+        activeThemeId = null;
+        renderTokenEditor();
+        pushPreview();
+        notify(`Imported “${themeNameInput.value}”`, 'success');
+      } catch (err) {
+        notify('Import failed — invalid theme file', 'danger');
+      }
+      importFile.value = '';
+    });
+
+    document.getElementById('btnPreviewTheme').addEventListener('click', () => {
+      toggleTheme();
+      const mode = getTheme();
+      try {
+        preview.contentDocument?.documentElement.setAttribute('data-vk-theme', mode);
+      } catch { /* cross-origin guard */ }
+      pushPreview();
+    });
+
+    function slugify(s) {
+      return s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'theme';
+    }
+
+    preview.addEventListener('load', () => pushPreview());
+
+    window.addEventListener('message', (e) => {
+      if (e.data?.type === PREVIEW_READY_MSG) pushPreview();
+    });
+
+    renderTokenEditor();
+    renderSavedList();
+
+    if (activeThemeId) {
+      const t = loadTheme(activeThemeId);
+      if (t) {
+        workingTheme = { light: { ...t.light }, dark: { ...t.dark } };
+        themeNameInput.value = t.name;
+        renderTokenEditor();
+        pushPreview();
+      }
+    }
+
+    setTheme(getTheme());
+  </script>
+</body>
+</html>

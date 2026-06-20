@@ -1,0 +1,23 @@
+# Data Display
+
+Cards, tables, stats, and structured content.
+
+`packages/components/data-display/` · docs: `packages/components/docs/index.html#/data-display`
+
+- vk-card.md
+- vk-stat.md
+- vk-table.md
+- vk-accordion.md
+- vk-collapse.md
+- vk-list.md
+- vk-carousel.md
+- vk-timeline.md
+- vk-skeleton.md
+- vk-kanban.md
+- vk-empty.md
+- vk-description-list.md
+- vk-json.md
+- vk-comparison.md
+- vk-tree.md
+- vk-pinboard.md
+- vk-metric-row.md

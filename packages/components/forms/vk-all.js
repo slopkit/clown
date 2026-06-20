@@ -1,0 +1,16 @@
+import './vk-button.js';
+import './vk-input.js';
+import './vk-select.js';
+import './vk-checkbox.js';
+import './vk-radio.js';
+import './vk-switch.js';
+import './vk-form.js';
+import './vk-rating.js';
+import './vk-fieldset.js';
+import './vk-item-group.js';
+import './vk-textarea.js';
+import './vk-search.js';
+import './vk-slider.js';
+import './vk-file-input.js';
+import './vk-copy.js';
+import './vk-segmented.js';

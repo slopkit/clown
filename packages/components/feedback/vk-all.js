@@ -1,0 +1,10 @@
+import './vk-alert.js';
+import './vk-badge.js';
+import './vk-progress.js';
+import './vk-spinner.js';
+import './vk-toast.js';
+import './vk-tooltip.js';
+import './vk-callout.js';
+import './vk-tag.js';
+import './vk-log.js';
+import './vk-meter.js';

@@ -1,0 +1,22 @@
+# Dependencies (if added later)
+node_modules/
+
+# Secrets / local env
+.env
+.env.*
+!.env.example
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor / IDE (machine-local)
+.idea/
+.cursor/hooks/state/
+*.swp
+*.swo
+*~
+
+# Logs
+*.log
+npm-debug.log*

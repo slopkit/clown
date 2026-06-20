@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Documentation — Viber Kit</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Geist:wght@300..700&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../viber-kit.css">
+
+  <script type="importmap">
+  { "imports": { "@viber-kit/": "../" } }
+  </script>
+
+  <style>
+    :root { --vk-font-display: 'Bricolage Grotesque', 'Geist', system-ui, sans-serif; }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      font-family: var(--vk-font-family);
+      background: var(--vk-color-surface);
+      color: var(--vk-color-text);
+      line-height: var(--vk-line-height);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .docs-shell {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      grid-template-rows: auto 1fr;
+      min-height: 100vh;
+    }
+
+    .docs-topbar {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      gap: var(--vk-spacing-sm);
+      padding: var(--vk-spacing-sm) var(--vk-spacing-md);
+      border-bottom: 1px solid var(--vk-color-border);
+      background: color-mix(in srgb, var(--vk-color-surface) 88%, transparent);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .docs-brand {
+      font-family: var(--vk-font-display);
+      font-weight: 700;
+      font-size: var(--vk-font-size-base);
+      margin-right: auto;
+      display: flex;
+      align-items: center;
+      gap: var(--vk-spacing-md);
+    }
+    .docs-brand a {
+      color: var(--vk-color-text-muted);
+      text-decoration: none;
+      font-weight: 500;
+      font-size: var(--vk-font-size-sm);
+    }
+    .docs-brand a:hover { color: var(--vk-color-primary); }
+
+    .docs-theme-select {
+      font: inherit;
+      font-size: var(--vk-font-size-sm);
+      padding: 0.35rem 0.6rem;
+      border-radius: var(--vk-radius-md);
+      border: 1px solid var(--vk-color-border-strong);
+      background: var(--vk-color-surface);
+      color: var(--vk-color-text);
+      max-width: 160px;
+    }
+
+    .docs-sidebar {
+      border-right: 1px solid var(--vk-color-border);
+      overflow-y: auto;
+      padding: var(--vk-spacing-md) 0;
+      background: var(--vk-color-surface-alt);
+    }
+
+    .docs-nav-home {
+      display: block;
+      padding: 0.4rem var(--vk-spacing-md);
+      font-size: var(--vk-font-size-sm);
+      font-weight: var(--vk-font-weight-semibold);
+      color: var(--vk-color-text);
+      text-decoration: none;
+      margin-bottom: var(--vk-spacing-sm);
+    }
+    .docs-nav-home:hover { color: var(--vk-color-primary); }
+
+    .docs-nav-group {
+      border: none;
+      margin: 0;
+    }
+    .docs-nav-group summary {
+      list-style: none;
+      padding: 0.35rem var(--vk-spacing-md);
+      font-size: var(--vk-font-size-xs);
+      font-weight: var(--vk-font-weight-semibold);
+      text-transform: uppercase;
+      letter-spacing: var(--vk-tracking-wide);
+      color: var(--vk-color-text-muted);
+      cursor: pointer;
+    }
+    .docs-nav-group summary::-webkit-details-marker { display: none; }
+    .docs-nav-group summary a {
+      color: inherit;
+      text-decoration: none;
+    }
+    .docs-nav-group ul {
+      list-style: none;
+      margin: 0;
+      padding: 0 0 var(--vk-spacing-xs);
+    }
+    .docs-nav-group li a {
+      display: block;
+      padding: 0.3rem var(--vk-spacing-md) 0.3rem calc(var(--vk-spacing-md) + 0.5rem);
+      font-size: var(--vk-font-size-sm);
+      color: var(--vk-color-text-secondary);
+      text-decoration: none;
+      border-left: 2px solid transparent;
+    }
+    .docs-nav-group li a:hover {
+      color: var(--vk-color-text);
+      background: var(--vk-color-surface-hover);
+    }
+    .docs-nav-group li a.active {
+      color: var(--vk-color-primary);
+      border-left-color: var(--vk-color-primary);
+      background: var(--vk-color-primary-subtle);
+      font-weight: var(--vk-font-weight-medium);
+    }
+
+    .docs-main {
+      overflow-y: auto;
+      padding: var(--vk-spacing-xl) var(--vk-spacing-2xl);
+      max-width: 920px;
+    }
+
+    .docs-breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: var(--vk-font-size-sm);
+      color: var(--vk-color-text-muted);
+      margin-bottom: var(--vk-spacing-lg);
+    }
+    .docs-breadcrumb a {
+      color: var(--vk-color-text-secondary);
+      text-decoration: none;
+    }
+    .docs-breadcrumb a:hover { color: var(--vk-color-primary); }
+
+    .docs-page-header { margin-bottom: var(--vk-spacing-xl); }
+    .docs-home-header h1 { font-family: var(--vk-font-display); font-size: var(--vk-font-size-3xl); letter-spacing: var(--vk-tracking-tight); }
+    .docs-page-header h1 {
+      font-family: var(--vk-font-display);
+      font-size: var(--vk-font-size-2xl);
+      letter-spacing: var(--vk-tracking-tight);
+      margin: var(--vk-spacing-xs) 0;
+    }
+    .docs-tag {
+      font-family: var(--vk-font-mono);
+      font-size: var(--vk-font-size-sm);
+      color: var(--vk-color-primary);
+      background: var(--vk-color-primary-subtle);
+      padding: 0.15em 0.5em;
+      border-radius: var(--vk-radius-sm);
+    }
+    .docs-lead {
+      color: var(--vk-color-text-secondary);
+      font-size: var(--vk-font-size-base);
+      max-width: 52ch;
+      margin: var(--vk-spacing-sm) 0 0;
+    }
+
+    .docs-section { margin-bottom: var(--vk-spacing-2xl); }
+    .docs-h2 {
+      font-family: var(--vk-font-display);
+      font-size: var(--vk-font-size-lg);
+      font-weight: var(--vk-font-weight-semibold);
+      margin-bottom: var(--vk-spacing-md);
+      padding-bottom: var(--vk-spacing-xs);
+      border-bottom: 1px solid var(--vk-color-border);
+    }
+    .docs-h3 {
+      font-size: var(--vk-font-size-sm);
+      font-weight: var(--vk-font-weight-semibold);
+      color: var(--vk-color-text-secondary);
+      margin: var(--vk-spacing-lg) 0 var(--vk-spacing-sm);
+    }
+
+    .docs-demo {
+      padding: var(--vk-spacing-lg);
+      border: 1px solid var(--vk-color-border);
+      border-radius: var(--vk-radius-lg);
+      background: var(--vk-color-surface-sunken);
+    }
+    .docs-demo--iframe {
+      padding: 0;
+      overflow: hidden;
+    }
+    .docs-demo-iframe {
+      display: block;
+      width: 100%;
+      height: 480px;
+      border: none;
+      background: var(--vk-color-surface-sunken);
+    }
+    .docs-demo-gallery {
+      display: flex;
+      flex-direction: column;
+      gap: var(--vk-spacing-md);
+      padding: 0;
+      border: none;
+      background: transparent;
+    }
+    .docs-variant {
+      border: 1px solid var(--vk-color-border);
+      border-radius: var(--vk-radius-lg);
+      background: var(--vk-color-surface-sunken);
+      overflow: hidden;
+    }
+    .docs-variant-label {
+      padding: 0.35rem var(--vk-spacing-md);
+      font-size: var(--vk-font-size-xs);
+      font-weight: var(--vk-font-weight-semibold);
+      text-transform: uppercase;
+      letter-spacing: var(--vk-tracking-wide);
+      color: var(--vk-color-text-muted);
+      background: var(--vk-color-surface-alt);
+      border-bottom: 1px solid var(--vk-color-border);
+      font-family: var(--vk-font-mono);
+    }
+    .docs-variant-body {
+      padding: var(--vk-spacing-lg);
+    }
+
+    .docs-table-wrap { overflow-x: auto; margin-bottom: var(--vk-spacing-md); }
+    .docs-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: var(--vk-font-size-sm);
+    }
+    .docs-table th {
+      text-align: left;
+      padding: 0.5rem 0.75rem;
+      background: var(--vk-color-surface-alt);
+      border-bottom: 1px solid var(--vk-color-border);
+      font-weight: var(--vk-font-weight-semibold);
+      color: var(--vk-color-text-secondary);
+    }
+    .docs-table td {
+      padding: 0.5rem 0.75rem;
+      border-bottom: 1px solid var(--vk-color-border);
+      vertical-align: top;
+    }
+    .docs-table td:first-child {
+      font-family: var(--vk-font-mono);
+      font-size: var(--vk-font-size-xs);
+      color: var(--vk-color-primary);
+      white-space: nowrap;
+    }
+
+    .docs-card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: var(--vk-spacing-md);
+    }
+    .docs-card {
+      display: block;
+      padding: var(--vk-spacing-lg);
+      border: 1px solid var(--vk-color-border);
+      border-radius: var(--vk-radius-lg);
+      background: var(--vk-color-surface);
+      text-decoration: none;
+      color: inherit;
+      transition: box-shadow var(--vk-transition-fast), border-color var(--vk-transition-fast);
+    }
+    .docs-card:hover {
+      border-color: var(--vk-color-border-strong);
+      box-shadow: var(--vk-shadow-md);
+    }
+    .docs-card code {
+      font-family: var(--vk-font-mono);
+      font-size: var(--vk-font-size-xs);
+      color: var(--vk-color-primary);
+    }
+    .docs-card h3 {
+      font-size: var(--vk-font-size-base);
+      font-weight: var(--vk-font-weight-semibold);
+      margin: var(--vk-spacing-xs) 0;
+    }
+    .docs-card p {
+      font-size: var(--vk-font-size-sm);
+      color: var(--vk-color-text-secondary);
+      margin: 0;
+      line-height: 1.5;
+    }
+    .docs-card-count {
+      font-size: var(--vk-font-size-xs);
+      color: var(--vk-color-text-muted);
+      text-transform: uppercase;
+      letter-spacing: var(--vk-tracking-wide);
+    }
+
+    .docs-empty { color: var(--vk-color-text-muted); }
+    .docs-quickstart { margin-top: var(--vk-spacing-2xl); }
+
+    @media (max-width: 800px) {
+      .docs-shell { grid-template-columns: 1fr; }
+      .docs-sidebar {
+        border-right: none;
+        border-bottom: 1px solid var(--vk-color-border);
+        max-height: 40vh;
+      }
+      .docs-main { padding: var(--vk-spacing-lg); }
+    }
+  </style>
+</head>
+<body>
+  <div class="docs-shell">
+    <header class="docs-topbar">
+      <div class="docs-brand">
+        <span>Viber Kit Docs</span>
+        <a href="../index.html">Demo</a>
+        <a href="../theme-editor.html">Theme Editor</a>
+      </div>
+      <select class="docs-theme-select" id="themeSelect" aria-label="Saved theme">
+        <option value="">Default theme</option>
+      </select>
+      <vk-button size="sm" variant="ghost" id="themeModeBtn"><span id="themeModeLabel">Dark</span></vk-button>
+    </header>
+
+    <aside class="docs-sidebar">
+      <a class="docs-nav-home" href="#/" data-nav>Overview</a>
+      <nav id="docsNav"></nav>
+    </aside>
+
+    <main class="docs-main" id="docsMain"></main>
+  </div>
+
+  <script type="module">
+    import '@viber-kit/vk-all.js';
+    import { initDocs } from './docs-app.js';
+    initDocs();
+  </script>
+</body>
+</html>

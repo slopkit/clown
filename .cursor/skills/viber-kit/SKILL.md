@@ -1,0 +1,76 @@
+---
+name: viber-kit
+description: >-
+  Generate static HTML with Viber Kit web components (vk-*). Use when building
+  pages, UI markup, importmap setup, or choosing components. Read per-component
+  skill files on demand — do not load all component docs upfront.
+---
+
+# Viber Kit
+
+No-build Custom Elements v1 library. Stack: open Shadow DOM, CSS vars, ESM importmap.
+
+## Workflow (token-efficient)
+
+1. Pick categories from the **index** below → open `categories/{id}/{id}.md` for component filenames.
+2. Read **only** `categories/{id}/{tag}.md` for components you need (tag matches source filename, e.g. `vk-row.js` → `categories/layout/vk-row.md`).
+3. Full API lives in `@vk-component` doc blocks in source; docs and skills are generated from those.
+4. For interactive demos and variant galleries, use `packages/components/docs/index.html#/{category}/{id}`.
+
+Regenerate everything: `node rebuild.js`
+
+## Where components are mentioned
+
+| Place | Path |
+|---|---|
+| **src** | `packages/components/{category}/vk-*.js` — `@vk-component` doc block + implementation |
+| **bundle** | `{category}/vk-all.js` → `vk-all.js` |
+| **demo** | `packages/components/index.html` |
+| **docs** | `docs-data.js` (generated) + `docs/index.html#/{category}/{id}` |
+| **docs-md** | `docs/components/*.md` (partial) |
+| **skill** | `.cursor/skills/viber-kit/categories/{category}/{tag}.md` |
+
+Each component skill file ends with a **mentions** line (same codes as before).
+
+## Page bootstrap
+
+```html
+<link rel="stylesheet" href="packages/components/viber-kit.css">
+<script type="importmap">{ "imports": { "@viber-kit/": "./packages/components/" } }</script>
+<script type="module">import '@viber-kit/vk-all.js';</script>
+```
+
+Self-hosted paths above; CDN: point `@viber-kit/` at published package root. Link CSS **before** scripts (FOUC cloak).
+
+## Markup rules
+
+- Tags: `vk-*` kebab-case. Attrs: kebab-case. Events: `vk-*`, bubble + composed.
+- JSON attrs: single-quoted HTML — `options='[{"label":"A","value":"a"}]'`
+- Slots: default slot or named (`slot="header"`, `slot="actions"`, …). See component skill file.
+- Theme: optional `data-vk-theme="dark"` on `<html>`; tokens in `packages/components/viber-kit.css`.
+- Layout: `vk-row` + `vk-col` — proportional **`ratio`** (e.g. `ratio="99"` + `ratio="34"` → 99:34). Default `ratio="1"`.
+- Charts: load ECharts before `vk-chart` if not bundled. Icons: `<vk-icon name="search">`.
+
+## Category index (82 components)
+
+Category lists: `categories/{id}/{id}.md` · Component API: `categories/{id}/vk-{name}.md`
+
+- **layout** (9): `categories/layout/`
+- **typography** (10): `categories/typography/`
+- **forms** (16): `categories/forms/`
+- **data-display** (17): `categories/data-display/`
+- **feedback** (10): `categories/feedback/`
+- **overlay** (4): `categories/overlay/`
+- **navigation** (7): `categories/navigation/`
+- **media** (3): `categories/media/`
+- **charts** (1): `categories/charts/`
+- **communication** (2): `categories/communication/`
+- **date** (2): `categories/date/`
+- **editor** (1): `categories/editor/`
+
+## Common compositions
+
+- **Tool page**: `vk-page-header` → `vk-filter-bar` or `vk-toolbar` → `vk-card` / `vk-table` / `vk-json`
+- **Form**: `vk-form` → `vk-fieldset` → `vk-input` / `vk-select` / `vk-textarea`; actions in `vk-button type="submit"`
+- **Dashboard**: `vk-row` + `vk-col` → `vk-metric-row` or `vk-stat`; `vk-chart` below
+- **Research note**: `vk-markdown` or `vk-callout` + `vk-citation` + `vk-json` for raw data

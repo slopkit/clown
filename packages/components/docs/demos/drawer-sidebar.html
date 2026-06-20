@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Drawer Sidebar Demo</title>
+  <link rel="stylesheet" href="../viber-kit.css">
+  <script type="importmap">
+  { "imports": { "@viber-kit/": "../" } }
+  </script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: var(--vk-font-family);
+      background: var(--vk-color-surface-sunken);
+      color: var(--vk-color-text);
+    }
+    body {
+      padding: var(--vk-spacing-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--vk-spacing-md);
+      overflow: auto;
+    }
+    .demo-panel {
+      border: 1px solid var(--vk-color-border);
+      border-radius: var(--vk-radius-md);
+      background: var(--vk-color-surface);
+      overflow: hidden;
+    }
+    .demo-panel h4 {
+      margin: 0;
+      padding: 0.35rem 0.75rem;
+      font-size: var(--vk-font-size-xs);
+      font-weight: var(--vk-font-weight-semibold);
+      text-transform: uppercase;
+      letter-spacing: var(--vk-tracking-wide);
+      color: var(--vk-color-text-muted);
+      background: var(--vk-color-surface-alt);
+      border-bottom: 1px solid var(--vk-color-border);
+    }
+    .demo-viewport {
+      height: 200px;
+      position: relative;
+      overflow: hidden;
+    }
+    .demo-viewport vk-drawer-sidebar {
+      display: block;
+      height: 100%;
+    }
+    .nav-link {
+      display: block;
+      padding: 0.5rem 0.75rem;
+      color: var(--vk-color-text-secondary);
+      text-decoration: none;
+      border-radius: var(--vk-radius-sm);
+      font-size: var(--vk-font-size-sm);
+    }
+    .nav-link:hover {
+      background: var(--vk-color-surface-hover);
+      color: var(--vk-color-text);
+    }
+    .main-pane {
+      padding: var(--vk-spacing-md);
+    }
+    .main-pane p {
+      margin: 0.5rem 0 0;
+      color: var(--vk-color-text-muted);
+      font-size: var(--vk-font-size-sm);
+    }
+    .toolbar {
+      padding: var(--vk-spacing-sm) var(--vk-spacing-md);
+      border-bottom: 1px solid var(--vk-color-border);
+    }
+  </style>
+</head>
+<body>
+  <div class="demo-panel">
+    <h4>Push — left sidebar</h4>
+    <div class="demo-viewport">
+      <vk-drawer-sidebar mode="push" side="left" open width="200px">
+        <span slot="title">Navigation</span>
+        <a class="nav-link" href="#">Dashboard</a>
+        <a class="nav-link" href="#">Projects</a>
+        <a class="nav-link" href="#">Settings</a>
+        <div slot="content" class="main-pane">
+          <strong>Main content</strong>
+          <p>Layout shifts when the sidebar is open in push mode.</p>
+        </div>
+      </vk-drawer-sidebar>
+    </div>
+  </div>
+
+  <div class="demo-panel">
+    <h4>Overlay — toggle</h4>
+    <div class="demo-viewport">
+      <vk-drawer-sidebar id="overlaySidebar" mode="overlay" side="left" width="200px">
+        <span slot="title">Menu</span>
+        <a class="nav-link" href="#">Inbox</a>
+        <a class="nav-link" href="#">Archive</a>
+        <div slot="content">
+          <div class="toolbar">
+            <vk-button id="overlayToggle" size="sm">Toggle sidebar</vk-button>
+          </div>
+          <div class="main-pane">
+            <p>Click the button to open an overlay sidebar.</p>
+          </div>
+        </div>
+      </vk-drawer-sidebar>
+    </div>
+  </div>
+
+  <script type="module">
+    import '@viber-kit/vk-all.js';
+    import { applyThemeOverrides } from '@viber-kit/core/vk-theme-editor.js';
+    import { setTheme } from '@viber-kit/core/vk-theme.js';
+
+    document.getElementById('overlayToggle')?.addEventListener('click', () => {
+      document.getElementById('overlaySidebar')?.toggle();
+    });
+
+    window.addEventListener('message', (e) => {
+      if (e.data?.type === 'vk-docs-theme') {
+        setTheme(e.data.theme || 'light');
+        if (e.data.overrides) applyThemeOverrides(e.data.overrides, document);
+      }
+    });
+
+    window.parent.postMessage({ type: 'vk-docs-demo-ready' }, '*');
+  </script>
+</body>
+</html>

@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Viber Kit — Component Library</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Geist:wght@300..700&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet">
+
+  <!-- Viber Kit base stylesheet: provides design tokens at first paint and
+       the :not(:defined) cloak. Linking it synchronously here is the
+       library's FOUC-free setup — no per-page token inlining required. -->
+  <link rel="stylesheet" href="./viber-kit.css">
+
+  <script type="importmap">
+  {
+    "imports": {
+      "@viber-kit/": "./"
+    }
+  }
+  </script>
+  <style>
+    /* Tokens, dark mode, and the anti-FOUC cloak all come from the linked
+       viber-kit.css above. Here we only override the display font for the
+       demo (Bricolage Grotesque) to show off token-level theming. */
+    :root {
+      --vk-font-display: 'Bricolage Grotesque', 'Geist', system-ui, sans-serif;
+    }
+
+    /* Box-sizing for everything, but DON'T universally zero padding/margin:
+       a `* { padding: 0 }` rule in the outer document overrides every
+       component's :host padding (outer styles beat :host), which silently
+       breaks spacing on cards, stats, alerts, etc. Reset margins only on the
+       plain elements this demo actually uses. */
+    *, *::before, *::after { box-sizing: border-box; }
+    body, h1, h2, h3, h4, p, figure, blockquote, ul, ol { margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--vk-font-family);
+      background: var(--vk-color-surface);
+      color: var(--vk-color-text);
+      line-height: var(--vk-line-height);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      transition: background var(--vk-transition-base), color var(--vk-transition-base);
+    }
+
+    /* Atmospheric background: soft indigo glow + subtle grid */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background:
+        radial-gradient(60rem 40rem at 80% -10%, color-mix(in srgb, var(--vk-color-primary) 14%, transparent), transparent 70%),
+        radial-gradient(50rem 40rem at -10% 10%, color-mix(in srgb, var(--vk-color-info) 10%, transparent), transparent 70%);
+      pointer-events: none;
+    }
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background-image:
+        linear-gradient(to right, color-mix(in srgb, var(--vk-color-text) 4%, transparent) 1px, transparent 1px),
+        linear-gradient(to bottom, color-mix(in srgb, var(--vk-color-text) 4%, transparent) 1px, transparent 1px);
+      background-size: 44px 44px;
+      mask-image: radial-gradient(circle at 50% 0%, #000, transparent 75%);
+      -webkit-mask-image: radial-gradient(circle at 50% 0%, #000, transparent 75%);
+      pointer-events: none;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--vk-spacing-md) var(--vk-spacing-xl);
+      background: color-mix(in srgb, var(--vk-color-surface) 72%, transparent);
+      backdrop-filter: blur(14px) saturate(160%);
+      -webkit-backdrop-filter: blur(14px) saturate(160%);
+      border-bottom: 1px solid var(--vk-color-border);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: var(--vk-spacing-sm);
+      font-family: var(--vk-font-display);
+      font-weight: 700;
+      font-size: var(--vk-font-size-lg);
+      letter-spacing: var(--vk-tracking-tight);
+    }
+    .brand .dot {
+      width: 1.6rem; height: 1.6rem; border-radius: var(--vk-radius-md);
+      background: linear-gradient(135deg, var(--vk-color-primary), color-mix(in srgb, var(--vk-color-primary) 50%, var(--vk-color-info)));
+      box-shadow: var(--vk-shadow-sm), inset 0 1px 0 rgba(255,255,255,0.3);
+    }
+    .topbar-actions { display: flex; align-items: center; gap: var(--vk-spacing-sm); }
+    .theme-toggle {
+      display: inline-flex; align-items: center; gap: var(--vk-spacing-xs);
+      background: var(--vk-color-surface);
+      border: 1px solid var(--vk-color-border-strong);
+      color: var(--vk-color-text);
+      padding: 0.45rem 0.8rem;
+      border-radius: var(--vk-radius-md);
+      cursor: pointer;
+      font: inherit;
+      font-size: var(--vk-font-size-sm);
+      font-weight: var(--vk-font-weight-medium);
+      box-shadow: var(--vk-shadow-xs);
+      transition: background var(--vk-transition-fast), border-color var(--vk-transition-fast), transform var(--vk-transition-fast);
+    }
+    .theme-toggle:hover { background: var(--vk-color-surface-hover); }
+    .theme-toggle:active { transform: translateY(0.5px); }
+
+    .hero {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: var(--vk-spacing-3xl) var(--vk-spacing-xl) var(--vk-spacing-xl);
+      text-align: center;
+    }
+    .hero .eyebrow {
+      display: inline-flex; align-items: center; gap: var(--vk-spacing-xs);
+      padding: 0.3rem 0.7rem;
+      border-radius: var(--vk-radius-full);
+      background: var(--vk-color-primary-light);
+      color: var(--vk-color-primary);
+      font-size: var(--vk-font-size-xs);
+      font-weight: var(--vk-font-weight-semibold);
+      letter-spacing: var(--vk-tracking-wide);
+      text-transform: uppercase;
+      margin-bottom: var(--vk-spacing-lg);
+    }
+    .hero h1 {
+      font-family: var(--vk-font-display);
+      font-size: clamp(2.5rem, 6vw, 4rem);
+      font-weight: 800;
+      line-height: 1.05;
+      letter-spacing: var(--vk-tracking-tight);
+      text-wrap: balance;
+      margin-bottom: var(--vk-spacing-md);
+    }
+    .hero h1 .grad {
+      background: linear-gradient(120deg, var(--vk-color-primary), color-mix(in srgb, var(--vk-color-primary) 40%, var(--vk-color-info)));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .hero p {
+      max-width: 38rem;
+      margin: 0 auto;
+      font-size: var(--vk-font-size-lg);
+      color: var(--vk-color-text-secondary);
+      text-wrap: balance;
+    }
+
+    .page {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: var(--vk-spacing-xl) var(--vk-spacing-xl) var(--vk-spacing-3xl);
+    }
+
+    .demo-section {
+      margin: var(--vk-spacing-xl) 0;
+      padding: var(--vk-spacing-xl);
+      background: color-mix(in srgb, var(--vk-color-surface) 88%, transparent);
+      border-radius: var(--vk-radius-2xl);
+      border: 1px solid var(--vk-color-border);
+      box-shadow: var(--vk-shadow-sm);
+    }
+    .demo-section > h2 {
+      font-family: var(--vk-font-display);
+      font-size: var(--vk-font-size-xl);
+      font-weight: 700;
+      letter-spacing: var(--vk-tracking-snug);
+      margin-bottom: var(--vk-spacing-lg);
+      display: flex;
+      align-items: center;
+      gap: var(--vk-spacing-sm);
+    }
+    .demo-section > h2::before {
+      content: '';
+      width: 0.4rem; height: 1.1em;
+      border-radius: var(--vk-radius-full);
+      background: linear-gradient(var(--vk-color-primary), color-mix(in srgb, var(--vk-color-primary) 50%, var(--vk-color-info)));
+    }
+    .demo-row {
+      display: flex;
+      gap: var(--vk-spacing-md);
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: var(--vk-spacing-md);
+    }
+    .demo-row:last-child { margin-bottom: 0; }
+    .demo-card {
+      background: var(--vk-color-surface);
+      border: 1px solid var(--vk-color-border);
+      border-radius: var(--vk-radius-lg);
+      padding: var(--vk-spacing-lg);
+      text-align: center;
+      color: var(--vk-color-text-secondary);
+      box-shadow: var(--vk-shadow-xs);
+    }
+    .stack-sm > * + * { margin-top: var(--vk-spacing-sm); }
+    .media-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: var(--vk-spacing-md);
+    }
+    .chart-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: var(--vk-spacing-lg);
+    }
+    .chart-card {
+      background: transparent;
+    }
+    .chart-card > h3 {
+      font-size: var(--vk-font-size-sm);
+      font-weight: var(--vk-font-weight-semibold);
+      color: var(--vk-color-text-secondary);
+      letter-spacing: var(--vk-tracking-snug);
+      margin-bottom: var(--vk-spacing-sm);
+    }
+    .chat-demo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: var(--vk-spacing-lg);
+      align-items: start;
+    }
+    .chat-bubbles-col {
+      padding: var(--vk-spacing-md);
+      border: 1px solid var(--vk-color-border);
+      border-radius: var(--vk-radius-lg);
+      background: var(--vk-color-surface-sunken);
+    }
+    .chat-bubbles-col > h3 {
+      font-size: var(--vk-font-size-sm);
+      font-weight: var(--vk-font-weight-semibold);
+      color: var(--vk-color-text-secondary);
+      letter-spacing: var(--vk-tracking-snug);
+      margin-bottom: var(--vk-spacing-md);
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand"><span class="dot"></span> Viber Kit</div>
+    <div class="topbar-actions">
+      <vk-badge variant="neutral" dot>v0.1</vk-badge>
+      <a href="./docs/index.html" class="theme-toggle" style="text-decoration:none">Docs</a>
+      <a href="./theme-editor.html" class="theme-toggle" style="text-decoration:none">Theme Editor</a>
+      <button class="theme-toggle" onclick="toggleTheme()">
+        <span id="theme-label">Dark</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="hero">
+    <span class="eyebrow">Web Components · No Build Step</span>
+    <h1>Beautiful UI, <span class="grad">straight from HTML</span></h1>
+    <p>A toolkit of ~50 themeable custom elements with shadow-DOM encapsulation, container queries, and a refined design system — no framework required.</p>
+  </div>
+
+  <div class="page">
+
+  <section class="demo-section">
+    <h2>Typography</h2>
+    <vk-heading level="1">The quick brown fox</vk-heading>
+    <vk-heading level="2">Jumps over the lazy dog</vk-heading>
+    <div class="stack-sm" style="margin:var(--vk-spacing-md) 0">
+      <vk-text size="lg" weight="medium">Large medium text for intros and lead paragraphs.</vk-text>
+      <vk-text color="secondary">Secondary text color for supporting copy and descriptions.</vk-text>
+    </div>
+    <vk-code>npm run dev</vk-code>
+    <vk-code block theme="dark">const greeting = "Hello, World!";</vk-code>
+    <vk-blockquote>
+      Design is not just what it looks like and feels like. Design is how it works.
+      <span slot="cite">Steve Jobs</span>
+    </vk-blockquote>
+  </section>
+
+  <section class="demo-section">
+    <h2>Buttons</h2>
+    <div class="demo-row">
+      <vk-button variant="primary">Primary</vk-button>
+      <vk-button variant="secondary">Secondary</vk-button>
+      <vk-button variant="subtle">Subtle</vk-button>
+      <vk-button variant="ghost">Ghost</vk-button>
+      <vk-button variant="danger">Danger</vk-button>
+      <vk-button variant="primary" loading>Loading</vk-button>
+      <vk-button variant="secondary" disabled>Disabled</vk-button>
+    </div>
+    <div class="demo-row">
+      <vk-button variant="primary" size="sm">Small</vk-button>
+      <vk-button variant="primary" size="md">Medium</vk-button>
+      <vk-button variant="primary" size="lg">Large</vk-button>
+    </div>
+  </section>
+
+  <section class="demo-section">
+    <h2>Stats</h2>
+    <vk-row gap="md">
+      <vk-col ratio="1"><vk-stat title="Total Revenue" value="$48.2k" trend="+12.5%" description="vs. last month"></vk-stat></vk-col>
+      <vk-col ratio="1"><vk-stat title="Active Users" value="2,340" trend="+4.1%" description="vs. last week"></vk-stat></vk-col>
+      <vk-col ratio="1"><vk-stat title="Churn" value="1.8%" trend="-0.4%" description="vs. last month"></vk-stat></vk-col>
+    </vk-row>
+    <vk-row gap="md" style="margin-top: var(--vk-spacing-md);">
+      <vk-col ratio="1">
+        <vk-stat title="Total Revenue" value="$48.2k" trend="+12.5%" description="vs. last month">
+          <vk-icon slot="icon" name="dollar" size="20"></vk-icon>
+        </vk-stat>
+      </vk-col>
+      <vk-col ratio="1">
+        <vk-stat title="New Signups" value="1,204" trend="+8.2%" description="this week">
+          <vk-icon slot="icon" name="users" size="20"></vk-icon>
+        </vk-stat>
+      </vk-col>
+      <vk-col ratio="1">
+        <vk-stat title="Top Contributor" value="$12.4k" trend="+18%" description="Ada Lovelace">
+          <vk-avatar slot="icon" initials="AL" size="44"></vk-avatar>
+        </vk-stat>
+      </vk-col>
+    </vk-row>
+  </section>
+
+  <section class="demo-section">
+    <h2>Data Display</h2>
+    <vk-row gap="md">
+      <vk-col ratio="1">
+        <vk-card variant="elevated" padding="lg" hoverable>
+          <span slot="header">Project Atlas</span>
+          A hoverable elevated card with header, body, and footer slots. Lift on hover.
+          <span slot="footer"><vk-button size="sm" variant="subtle">View</vk-button><vk-badge variant="success">Active</vk-badge></span>
+        </vk-card>
+      </vk-col>
+      <vk-col ratio="1">
+        <vk-table striped hover
+          columns="Name,Role,Status"
+          rows='[{"Name":"Alice","Role":"Engineer","Status":"Active"},{"Name":"Bob","Role":"Designer","Status":"Away"},{"Name":"Carol","Role":"PM","Status":"Active"}]'>
+        </vk-table>
+      </vk-col>
+    </vk-row>
+
+    <vk-accordion style="margin-top:var(--vk-spacing-md)">
+      <div summary="What is Viber Kit?">A library of vanilla web components with no build step.</div>
+      <div summary="How does theming work?" open>Components read CSS custom properties, so a single :root override restyles everything. Light and dark modes are built in.</div>
+      <div summary="Is it accessible?">Components ship with ARIA roles, keyboard navigation, and focus management.</div>
+    </vk-accordion>
+  </section>
+
+  <section class="demo-section">
+    <h2>Charts</h2>
+    <div class="chart-grid">
+      <div class="chart-card">
+        <h3>Bar — Revenue vs. Returns</h3>
+        <vk-chart type="bar" height="260"
+          data='{"labels":["Jan","Feb","Mar","Apr","May","Jun"],"datasets":[{"label":"Revenue","values":[120,200,150,180,220,260]},{"label":"Returns","values":[20,30,25,18,28,22]}]}'>
+        </vk-chart>
+      </div>
+      <div class="chart-card">
+        <h3>Line — Active users</h3>
+        <vk-chart type="line" height="260"
+          data='{"labels":["Mon","Tue","Wed","Thu","Fri","Sat","Sun"],"datasets":[{"label":"This week","values":[820,932,901,1340,1290,1330,1520],"smooth":true},{"label":"Last week","values":[620,732,701,934,1090,1130,1120],"smooth":true}]}'>
+        </vk-chart>
+      </div>
+      <div class="chart-card">
+        <h3>Area — Sessions</h3>
+        <vk-chart type="area" height="260"
+          data='{"labels":["W1","W2","W3","W4","W5","W6"],"datasets":[{"label":"Sessions","values":[300,450,380,520,610,720]}]}'>
+        </vk-chart>
+      </div>
+      <div class="chart-card">
+        <h3>Pie — Traffic sources</h3>
+        <vk-chart type="pie" height="260"
+          data='{"labels":["Direct","Search","Social","Referral"],"datasets":[{"values":[1048,735,580,484]}]}'>
+        </vk-chart>
+      </div>
+    </div>
+  </section>
+
+  <section class="demo-section">
+    <h2>Feedback</h2>
+    <div class="stack-sm">
+      <vk-alert variant="info">Heads up — this is an informational message.</vk-alert>
+      <vk-alert variant="success" dismissible><strong>Saved.</strong> Your changes were stored successfully.</vk-alert>
+      <vk-alert variant="warning">Your trial ends in 3 days.</vk-alert>
+      <vk-alert variant="danger">Something went wrong while saving.</vk-alert>
+    </div>
+    <div class="demo-row" style="margin-top:var(--vk-spacing-md)">
+      <vk-badge variant="primary">New</vk-badge>
+      <vk-badge variant="success" dot>Online</vk-badge>
+      <vk-badge variant="warning">Pending</vk-badge>
+      <vk-badge variant="danger" solid>3</vk-badge>
+      <vk-badge variant="info">Beta</vk-badge>
+      <vk-badge variant="neutral">Draft</vk-badge>
+    </div>
+    <div class="demo-row">
+      <vk-progress value="65" label="Uploading" style="width: 280px"></vk-progress>
+      <vk-progress indeterminate style="width: 200px"></vk-progress>
+      <vk-spinner></vk-spinner>
+      <vk-spinner size="sm" color="success"></vk-spinner>
+      <vk-tooltip label="Tooltip on hover" position="top">
+        <vk-button variant="ghost">Hover me</vk-button>
+      </vk-tooltip>
+    </div>
+  </section>
+
+  <section class="demo-section">
+    <h2>Navigation</h2>
+    <vk-tabs labels="Preview,Code,Settings" variant="pills">
+      <div>Preview content with the new pill tabs.</div>
+      <div><vk-code block>console.log('hello');</vk-code></div>
+      <div>Settings panel.</div>
+    </vk-tabs>
+    <vk-breadcrumb items="Home|/, Products|/products, Current Page" style="margin-top:var(--vk-spacing-lg)"></vk-breadcrumb>
+    <vk-pagination total="10" current="3" siblings="2" style="margin-top:var(--vk-spacing-md)"></vk-pagination>
+    <vk-steps labels="Account,Profile,Review,Done" current="2" style="margin-top:var(--vk-spacing-lg)"></vk-steps>
+  </section>
+
+  <section class="demo-section">
+    <h2>Forms</h2>
+    <vk-form id="demoForm" style="max-width:420px" class="stack-sm">
+      <vk-input label="Name" name="name" placeholder="Enter your name" hint="As it appears on your ID"></vk-input>
+      <vk-input label="Email" name="email" type="email" placeholder="user@example.com"></vk-input>
+      <vk-input label="Password" name="pw" type="password" error hint="Must be at least 8 characters"></vk-input>
+      <vk-select label="Role" name="role" value="Engineer" options="Engineer,Designer,PM"></vk-select>
+      <div class="demo-row">
+        <vk-checkbox checked>Subscribe</vk-checkbox>
+        <vk-radio name="plan" checked>Monthly</vk-radio>
+        <vk-radio name="plan">Yearly</vk-radio>
+        <vk-switch checked>Notifications</vk-switch>
+      </div>
+      <div class="demo-row">
+        <vk-rating value="4" show-value></vk-rating>
+      </div>
+      <vk-button type="submit" variant="primary">Submit</vk-button>
+    </vk-form>
+  </section>
+
+  <section class="demo-section">
+    <h2>Overlay</h2>
+    <div class="demo-row">
+      <vk-button onclick="document.getElementById('demoModal').show()">Open Modal</vk-button>
+      <vk-button variant="secondary" onclick="document.getElementById('demoDrawer').show()">Open Drawer</vk-button>
+      <vk-popover placement="bottom" trigger="click">
+        <vk-button variant="secondary" slot="trigger">Open Popover</vk-button>
+        <div slot="content">Popover content here, anchored to the trigger.</div>
+      </vk-popover>
+      <vk-button variant="subtle" onclick="window.vkToast.show('Saved to your workspace', { variant: 'success' })">Show Toast</vk-button>
+    </div>
+    <vk-modal id="demoModal">
+      <span slot="title">Delete project?</span>
+      <p>This action cannot be undone. This will permanently delete the project and all of its data.</p>
+      <span slot="footer">
+        <vk-button variant="ghost" onclick="document.getElementById('demoModal').close()">Cancel</vk-button>
+        <vk-button variant="danger" onclick="document.getElementById('demoModal').close()">Delete</vk-button>
+      </span>
+    </vk-modal>
+    <vk-drawer id="demoDrawer" side="right">
+      <span slot="title">Settings</span>
+      <p>Side drawer content goes here with a smooth slide-in animation.</p>
+    </vk-drawer>
+  </section>
+
+  <section class="demo-section">
+    <h2>Media &amp; Icons</h2>
+    <div class="demo-row">
+      <vk-avatar initials="AB" status="online"></vk-avatar>
+      <vk-avatar initials="CD" status="away"></vk-avatar>
+      <vk-avatar initials="EF" size="lg"></vk-avatar>
+      <vk-avatar initials="GH" square></vk-avatar>
+    </div>
+    <div class="demo-row">
+      <vk-icon name="search" size="24"></vk-icon>
+      <vk-icon name="moon" size="24" style="color:var(--vk-color-primary)"></vk-icon>
+      <vk-icon name="sun" size="24" style="color:var(--vk-color-warning)"></vk-icon>
+      <vk-icon name="user" size="24"></vk-icon>
+      <vk-icon name="settings" size="24"></vk-icon>
+      <vk-icon name="mail" size="24"></vk-icon>
+      <vk-icon name="trash" size="24" style="color:var(--vk-color-danger)"></vk-icon>
+      <vk-icon name="check" size="24" style="color:var(--vk-color-success)"></vk-icon>
+      <vk-icon name="plus" size="24"></vk-icon>
+    </div>
+    <div class="media-grid">
+      <vk-image ratio="1.6" src="https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=640&h=400&q=80" alt="Mountain lake at dusk" lazy></vk-image>
+      <vk-image ratio="1.6" src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=640&h=400&q=80" alt="Sunlit forest" lazy></vk-image>
+      <vk-image ratio="1.6" src="https://example.invalid/broken.jpg" alt="Broken image fallback"></vk-image>
+    </div>
+  </section>
+
+  <section class="demo-section">
+    <h2>Carousel</h2>
+    <vk-carousel style="aspect-ratio: 16 / 9; max-width: 720px;">
+      <vk-image src="https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1280&h=720&q=80" alt="Snowy mountain peak" style="height:100%"></vk-image>
+      <vk-image src="https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=1280&h=720&q=80" alt="Lake and mountains" style="height:100%"></vk-image>
+      <vk-image src="https://images.unsplash.com/photo-1426604966848-d7adac402bff?auto=format&fit=crop&w=1280&h=720&q=80" alt="Green valley landscape" style="height:100%"></vk-image>
+    </vk-carousel>
+  </section>
+
+  <section class="demo-section">
+    <h2>Chat</h2>
+    <div class="chat-demo-grid">
+      <div class="chat-bubbles-col">
+        <h3>Chat bubbles</h3>
+        <vk-chat-bubble name="Alice" time="9:02 AM">Hey — are we still on for the design review?</vk-chat-bubble>
+        <vk-chat-bubble side="right" time="9:04 AM" status="read">Yes! I'll share the deck in a minute.</vk-chat-bubble>
+        <vk-chat-bubble name="Bob" time="9:05 AM" status="delivered">Sounds good. Ping me when it's ready.</vk-chat-bubble>
+        <vk-chat-bubble side="right" variant="outlined" time="9:06 AM" status="sent">Will do 👍</vk-chat-bubble>
+      </div>
+      <vk-chat-history id="demoChat" name="Design team" presence="Ada is online" variant="elevated" style="height:420px">
+        <div class="date-divider">Today</div>
+        <vk-chat-bubble name="Ada" time="8:58 AM">Morning! The new stat cards look much cleaner.</vk-chat-bubble>
+        <vk-chat-bubble side="right" time="9:01 AM" status="read">Thanks — leading icons fixed the layout.</vk-chat-bubble>
+        <vk-chat-bubble name="Ada" time="9:03 AM">Theme editor is next on my list.</vk-chat-bubble>
+        <vk-chat-bubble side="right" time="9:04 AM" status="delivered">Already shipped — try Random mode 🎨</vk-chat-bubble>
+      </vk-chat-history>
+    </div>
+  </section>
+
+  <section class="demo-section">
+    <h2>Editor</h2>
+    <vk-editable value="Click to edit this text"></vk-editable>
+  </section>
+
+  </div><!-- .page -->
+
+  <vk-toast id="vkToast" position="bottom-right"></vk-toast>
+
+  <script type="module">
+    import '@viber-kit/vk-all.js';
+    import { setTheme, getTheme } from '@viber-kit/core/vk-theme.js';
+
+    // No FOUC cloak needed here: viber-kit.css provides tokens at first
+    // paint and hides components until they upgrade (:not(:defined)).
+
+    window.vkToast = document.getElementById('vkToast');
+
+    const label = () => {
+      const el = document.getElementById('theme-label');
+      if (el) el.textContent = getTheme() === 'dark' ? 'Light' : 'Dark';
+    };
+    label();
+
+    window.toggleTheme = () => {
+      setTheme(getTheme() === 'dark' ? 'light' : 'dark');
+      label();
+      // Charts use a baked-in ECharts theme, so re-render them on toggle.
+      document.querySelectorAll('vk-chart').forEach((c) => {
+        if (typeof c._renderChart === 'function' && c._loaded) c._renderChart();
+      });
+    };
+
+    document.getElementById('demoForm').addEventListener('vk-submit', (e) => {
+      window.vkToast.show('Form submitted', { variant: 'success' });
+    });
+
+    const demoChat = document.getElementById('demoChat');
+    demoChat?.addEventListener('vk-send', (e) => {
+      const bubble = document.createElement('vk-chat-bubble');
+      bubble.setAttribute('side', 'right');
+      bubble.setAttribute('status', 'sent');
+      bubble.setAttribute('time', new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+      bubble.textContent = e.detail.text;
+      demoChat.appendChild(bubble);
+      if (typeof demoChat.scrollToBottom === 'function') demoChat.scrollToBottom();
+    });
+
+    if (new URLSearchParams(location.search).has('theme-preview')) {
+      const { subscribeThemePreview } = await import('@viber-kit/core/vk-theme-editor.js');
+      subscribeThemePreview();
+    }
+  </script>
+</body>
+</html>

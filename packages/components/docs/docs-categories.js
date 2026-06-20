@@ -1,0 +1,169 @@
+/** Category metadata and component order. API comes from @vk-component doc blocks. */
+export const DOC_CATEGORIES_META = [
+  {
+    "id": "layout",
+    "label": "Layout",
+    "description": "Grid, stacks, and page containers.",
+    "tags": [
+      "vk-container",
+      "vk-row",
+      "vk-col",
+      "vk-stack",
+      "vk-divider",
+      "vk-split",
+      "vk-page-header",
+      "vk-toolbar",
+      "vk-filter-bar"
+    ]
+  },
+  {
+    "id": "typography",
+    "label": "Typography",
+    "description": "Headings, text, and code display.",
+    "tags": [
+      "vk-heading",
+      "vk-text",
+      "vk-code",
+      "vk-blockquote",
+      "vk-source-code",
+      "vk-markdown",
+      "vk-link",
+      "vk-highlight",
+      "vk-citation",
+      "vk-diff"
+    ]
+  },
+  {
+    "id": "forms",
+    "label": "Forms",
+    "description": "Inputs, buttons, and form controls.",
+    "tags": [
+      "vk-button",
+      "vk-input",
+      "vk-select",
+      "vk-checkbox",
+      "vk-radio",
+      "vk-switch",
+      "vk-form",
+      "vk-rating",
+      "vk-fieldset",
+      "vk-item-group",
+      "vk-textarea",
+      "vk-search",
+      "vk-slider",
+      "vk-file-input",
+      "vk-copy",
+      "vk-segmented"
+    ]
+  },
+  {
+    "id": "data-display",
+    "label": "Data Display",
+    "description": "Cards, tables, stats, and structured content.",
+    "tags": [
+      "vk-card",
+      "vk-stat",
+      "vk-table",
+      "vk-accordion",
+      "vk-collapse",
+      "vk-list",
+      "vk-carousel",
+      "vk-timeline",
+      "vk-skeleton",
+      "vk-kanban",
+      "vk-empty",
+      "vk-description-list",
+      "vk-json",
+      "vk-comparison",
+      "vk-tree",
+      "vk-pinboard",
+      "vk-metric-row"
+    ]
+  },
+  {
+    "id": "feedback",
+    "label": "Feedback",
+    "description": "Alerts, progress, and status indicators.",
+    "tags": [
+      "vk-alert",
+      "vk-badge",
+      "vk-toast",
+      "vk-progress",
+      "vk-spinner",
+      "vk-tooltip",
+      "vk-callout",
+      "vk-tag",
+      "vk-meter",
+      "vk-log"
+    ]
+  },
+  {
+    "id": "overlay",
+    "label": "Overlay",
+    "description": "Modals, drawers, and popovers.",
+    "tags": [
+      "vk-modal",
+      "vk-drawer",
+      "vk-popover",
+      "vk-drawer-sidebar"
+    ]
+  },
+  {
+    "id": "navigation",
+    "label": "Navigation",
+    "description": "Tabs, menus, and wayfinding.",
+    "tags": [
+      "vk-tabs",
+      "vk-breadcrumb",
+      "vk-pagination",
+      "vk-steps",
+      "vk-menu",
+      "vk-sidebar",
+      "vk-navbar"
+    ]
+  },
+  {
+    "id": "media",
+    "label": "Media",
+    "description": "Icons, images, and avatars.",
+    "tags": [
+      "vk-icon",
+      "vk-image",
+      "vk-avatar"
+    ]
+  },
+  {
+    "id": "charts",
+    "label": "Charts",
+    "description": "Data visualization with ECharts.",
+    "tags": [
+      "vk-chart"
+    ]
+  },
+  {
+    "id": "communication",
+    "label": "Communication",
+    "description": "Chat and messaging UI.",
+    "tags": [
+      "vk-chat-bubble",
+      "vk-chat-history"
+    ]
+  },
+  {
+    "id": "date",
+    "label": "Date",
+    "description": "Date picking and calendars.",
+    "tags": [
+      "vk-calendar",
+      "vk-date-range"
+    ]
+  },
+  {
+    "id": "editor",
+    "label": "Editor",
+    "description": "Inline editing.",
+    "tags": [
+      "vk-editable"
+    ]
+  }
+];

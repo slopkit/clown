@@ -1,0 +1,687 @@
+/** Live demo markup — keyed by component id. Edit demos here; API is in source doc blocks. */
+export const DOC_DEMOS = {
+  "row": {
+    "demo": "<vk-stack gap=\"md\"><vk-row gap=\"md\"><vk-col ratio=\"1\"><vk-card padding=\"sm\">Half</vk-card></vk-col><vk-col ratio=\"1\"><vk-card padding=\"sm\">Half</vk-card></vk-col></vk-row><vk-row gap=\"md\"><vk-col ratio=\"1\"><vk-card padding=\"sm\">⅓</vk-card></vk-col><vk-col ratio=\"1\"><vk-card padding=\"sm\">⅓</vk-card></vk-col><vk-col ratio=\"1\"><vk-card padding=\"sm\">⅓</vk-card></vk-col></vk-row><vk-row gap=\"md\"><vk-col ratio=\"99\"><vk-card padding=\"sm\">Wide (99)</vk-card></vk-col><vk-col ratio=\"34\"><vk-card padding=\"sm\">Narrow (34)</vk-card></vk-col></vk-row></vk-stack>"
+  },
+  "col": {
+    "demo": "<vk-row gap=\"md\"><vk-col ratio=\"99\"><vk-card padding=\"sm\">Main (99)</vk-card></vk-col><vk-col ratio=\"34\"><vk-card padding=\"sm\">Sidebar (34)</vk-card></vk-col></vk-row>"
+  },
+  "stack": {
+    "demo": "<vk-stack direction=\"row\" gap=\"sm\" align=\"center\" wrap><vk-button size=\"sm\">Save</vk-button><vk-button size=\"sm\" variant=\"secondary\">Cancel</vk-button><vk-button size=\"sm\" variant=\"ghost\">Reset</vk-button></vk-stack>",
+    "variantDemos": [
+      {
+        "label": "vertical",
+        "html": "<vk-stack gap=\"sm\" align=\"start\"><vk-button size=\"sm\">First</vk-button><vk-button size=\"sm\" variant=\"secondary\">Second</vk-button><vk-button size=\"sm\" variant=\"ghost\">Third</vk-button></vk-stack>"
+      },
+      {
+        "label": "horizontal",
+        "html": "<vk-stack direction=\"row\" gap=\"sm\" align=\"center\" wrap><vk-button size=\"sm\">Save</vk-button><vk-button size=\"sm\" variant=\"secondary\">Cancel</vk-button><vk-button size=\"sm\" variant=\"ghost\">Reset</vk-button></vk-stack>"
+      },
+      {
+        "label": "horizontal · spaced",
+        "html": "<vk-stack direction=\"row\" gap=\"md\" justify=\"between\" align=\"center\" style=\"max-width:360px\"><vk-text size=\"sm\" weight=\"medium\">Draft saved</vk-text><vk-stack direction=\"row\" gap=\"xs\"><vk-button size=\"sm\" variant=\"ghost\">Discard</vk-button><vk-button size=\"sm\">Publish</vk-button></vk-stack></vk-stack>"
+      }
+    ]
+  },
+  "divider": {
+    "variantDemos": [
+      {
+        "label": "solid",
+        "html": "<vk-divider variant=\"solid\">Solid</vk-divider>"
+      },
+      {
+        "label": "dashed",
+        "html": "<vk-divider variant=\"dashed\">Dashed</vk-divider>"
+      },
+      {
+        "label": "vertical",
+        "html": "<div style=\"display:flex;align-items:stretch;height:3rem;gap:1rem\"><span>Left</span><vk-divider orientation=\"vertical\"></vk-divider><span>Right</span></div>"
+      }
+    ]
+  },
+  "split": {
+    "demo": "<vk-split resizable style=\"--vk-split-height:12rem;max-width:480px\"><vk-card slot=\"start\" padding=\"sm\">Panel A</vk-card><vk-card slot=\"end\" padding=\"sm\">Panel B</vk-card></vk-split>",
+    "variantDemos": [
+      {
+        "label": "horizontal",
+        "html": "<vk-split resizable style=\"--vk-split-height:10rem;max-width:480px\"><div slot=\"start\" style=\"padding:1rem\">Left</div><div slot=\"end\" style=\"padding:1rem\">Right</div></vk-split>"
+      },
+      {
+        "label": "vertical",
+        "html": "<vk-split direction=\"vertical\" resizable style=\"--vk-split-height:12rem;max-width:320px\"><div slot=\"start\" style=\"padding:1rem\">Top</div><div slot=\"end\" style=\"padding:1rem\">Bottom</div></vk-split>"
+      }
+    ]
+  },
+  "page-header": {
+    "demo": "<vk-page-header title=\"Idea Explorer\" description=\"Quick prototype for visualizing concepts.\"><vk-button slot=\"actions\" size=\"sm\" variant=\"secondary\">Share</vk-button><vk-button slot=\"actions\" size=\"sm\">Save</vk-button></vk-page-header>"
+  },
+  "toolbar": {
+    "demo": "<vk-toolbar><span slot=\"start\" style=\"font-weight:600\">Tool</span><vk-button slot=\"end\" size=\"sm\" variant=\"secondary\">Reset</vk-button><vk-button slot=\"end\" size=\"sm\">Run</vk-button></vk-toolbar>"
+  },
+  "filter-bar": {
+    "demo": "<vk-filter-bar style=\"max-width:520px\"><vk-search slot=\"search\" placeholder=\"Filter…\"></vk-search><vk-tag slot=\"tags\" removable>2026</vk-tag><vk-button slot=\"actions\" size=\"sm\" variant=\"ghost\">Clear</vk-button></vk-filter-bar>"
+  },
+  "code": {
+    "demo": "<vk-code>npm run dev</vk-code><vk-code block theme=\"dark\" style=\"margin-top:0.5rem;display:block\">const app = \"viber-kit\";</vk-code>",
+    "variantDemos": [
+      {
+        "label": "inline",
+        "html": "<vk-code>npm run dev</vk-code>"
+      },
+      {
+        "label": "block · light",
+        "html": "<vk-code block>const x = 1;</vk-code>"
+      },
+      {
+        "label": "block · dark",
+        "html": "<vk-code block theme=\"dark\">const x = 1;</vk-code>"
+      }
+    ]
+  },
+  "source-code": {
+    "demo": "<vk-source-code lang=\"html\" linenumbers code=\"<vk-card padding='md'>\n  <span slot='header'>Title</span>\n  Card body\n</vk-card>\"></vk-source-code>",
+    "variantDemos": [
+      {
+        "label": "html · line numbers",
+        "html": "<vk-source-code lang=\"html\" linenumbers code=\"<vk-button variant='primary'>Save</vk-button>\n<vk-input label='Email' type='email'></vk-input>\"></vk-source-code>"
+      },
+      {
+        "label": "javascript",
+        "html": "<vk-source-code lang=\"js\" linenumbers>import \"@viber-kit/vk-all.js\";\n\nconst btn = document.querySelector(\"vk-button\");\nbtn.addEventListener(\"click\", () => console.log(\"clicked\"));</vk-source-code>"
+      },
+      {
+        "label": "json",
+        "html": "<vk-source-code lang=\"json\" linenumbers>{ \"name\": \"Ada\", \"roles\": [\"eng\", \"lead\"], \"active\": true }</vk-source-code>"
+      }
+    ]
+  },
+  "markdown": {
+    "demo": "<vk-markdown prose content=\"# Research Summary\\n\\n- Finding one\\n- Finding two\\n\\n> Key takeaway\"></vk-markdown>"
+  },
+  "link": {
+    "demo": "<vk-link href=\"https://example.com\" external>Read the source</vk-link>"
+  },
+  "highlight": {
+    "demo": "<vk-highlight text=\"Filter results by keyword in this sentence.\" query=\"keyword\"></vk-highlight>"
+  },
+  "citation": {
+    "demo": "<vk-citation title=\"Design Systems Handbook\" author=\"Team\" url=\"https://example.com\" date=\"2026-01-15\"></vk-citation>"
+  },
+  "diff": {
+    "demo": "<vk-diff before=\"const x = 1;\nconst y = 2;\" after=\"const x = 1;\nconst y = 3;\" style=\"max-width:480px\"></vk-diff>",
+    "variantDemos": [
+      {
+        "label": "unified",
+        "html": "<vk-diff before=\"alpha\nbeta\" after=\"alpha\ngamma\" style=\"max-width:400px\"></vk-diff>"
+      },
+      {
+        "label": "split",
+        "html": "<vk-diff mode=\"split\" before=\"Before text\" after=\"After text\" style=\"max-width:480px\"></vk-diff>"
+      }
+    ]
+  },
+  "button": {
+    "demo": "<div style=\"display:flex;gap:0.5rem;flex-wrap:wrap\"><vk-button>Primary</vk-button><vk-button variant=\"secondary\">Secondary</vk-button><vk-button variant=\"subtle\">Subtle</vk-button><vk-button loading>Loading</vk-button></div>",
+    "variantDemos": [
+      {
+        "label": "primary",
+        "html": "<vk-button variant=\"primary\">Primary</vk-button>"
+      },
+      {
+        "label": "secondary",
+        "html": "<vk-button variant=\"secondary\">Secondary</vk-button>"
+      },
+      {
+        "label": "subtle",
+        "html": "<vk-button variant=\"subtle\">Subtle</vk-button>"
+      },
+      {
+        "label": "ghost",
+        "html": "<vk-button variant=\"ghost\">Ghost</vk-button>"
+      },
+      {
+        "label": "danger",
+        "html": "<vk-button variant=\"danger\">Danger</vk-button>"
+      },
+      {
+        "label": "Sizes",
+        "html": "<div style=\"display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap\"><vk-button size=\"sm\">Small</vk-button><vk-button size=\"md\">Medium</vk-button><vk-button size=\"lg\">Large</vk-button><vk-button loading>Loading</vk-button></div>"
+      }
+    ]
+  },
+  "input": {
+    "demo": "<vk-input label=\"Name\" placeholder=\"Enter your name\" style=\"max-width:320px\"></vk-input>"
+  },
+  "select": {
+    "demo": "<vk-select label=\"Role\" options=\"Engineer,Designer,PM\" style=\"max-width:280px\"></vk-select>"
+  },
+  "checkbox": {
+    "variantDemos": [
+      {
+        "label": "vertical",
+        "html": "<vk-stack gap=\"sm\" align=\"start\"><vk-checkbox checked>Email notifications</vk-checkbox><vk-checkbox>Push notifications</vk-checkbox><vk-checkbox>SMS alerts</vk-checkbox></vk-stack>"
+      },
+      {
+        "label": "horizontal",
+        "html": "<vk-stack direction=\"row\" gap=\"md\" align=\"center\" wrap><vk-checkbox checked>Email</vk-checkbox><vk-checkbox>Push</vk-checkbox><vk-checkbox>SMS</vk-checkbox></vk-stack>"
+      },
+      {
+        "label": "indeterminate",
+        "html": "<vk-checkbox indeterminate>Select all</vk-checkbox>"
+      }
+    ]
+  },
+  "radio": {
+    "variantDemos": [
+      {
+        "label": "vertical",
+        "html": "<vk-stack gap=\"sm\" align=\"start\"><vk-radio name=\"docs-plan-v\" value=\"monthly\" checked>Monthly</vk-radio><vk-radio name=\"docs-plan-v\" value=\"yearly\">Yearly</vk-radio><vk-radio name=\"docs-plan-v\" value=\"lifetime\">Lifetime</vk-radio></vk-stack>"
+      },
+      {
+        "label": "horizontal",
+        "html": "<vk-stack direction=\"row\" gap=\"md\" align=\"center\" wrap><vk-radio name=\"docs-plan-h\" value=\"monthly\" checked>Monthly</vk-radio><vk-radio name=\"docs-plan-h\" value=\"yearly\">Yearly</vk-radio><vk-radio name=\"docs-plan-h\" value=\"lifetime\">Lifetime</vk-radio></vk-stack>"
+      }
+    ]
+  },
+  "form": {
+    "demo": "<vk-form id=\"docsForm\" style=\"max-width:320px\"><vk-input label=\"Email\" name=\"email\" type=\"email\" required></vk-input><vk-button type=\"submit\" style=\"margin-top:0.5rem\">Submit</vk-button></vk-form>",
+    "init": "form"
+  },
+  "fieldset": {
+    "demo": "<vk-stack gap=\"lg\" style=\"max-width:440px\"><vk-fieldset label=\"Shipping address\" description=\"Where should we send your order?\"><vk-input label=\"Street\" name=\"street\" placeholder=\"123 Main St\"></vk-input><vk-row gap=\"sm\"><vk-col ratio=\"1\"><vk-input label=\"City\" name=\"city\"></vk-input></vk-col><vk-col ratio=\"1\"><vk-input label=\"Postal code\" name=\"zip\"></vk-input></vk-col></vk-row><vk-select label=\"Country\" options=\"United States,Canada,United Kingdom\"></vk-select><vk-textarea label=\"Delivery notes\" rows=\"2\" placeholder=\"Gate code, buzzer, etc.\"></vk-textarea></vk-fieldset><vk-fieldset label=\"Delivery options\" description=\"Choose how you'd like to receive updates.\"><vk-switch checked>Send tracking updates</vk-switch><vk-checkbox checked>SMS notifications</vk-checkbox><vk-checkbox>Leave package at door</vk-checkbox></vk-fieldset></vk-stack>",
+    "variantDemos": [
+      {
+        "label": "shipping address",
+        "html": "<vk-fieldset label=\"Shipping address\" description=\"Where should we send your order?\" style=\"max-width:440px\"><vk-input label=\"Street\" name=\"street\" placeholder=\"123 Main St\"></vk-input><vk-row gap=\"sm\"><vk-col ratio=\"1\"><vk-input label=\"City\" name=\"city\"></vk-input></vk-col><vk-col ratio=\"1\"><vk-input label=\"Postal code\" name=\"zip\"></vk-input></vk-col></vk-row><vk-select label=\"Country\" options=\"United States,Canada,United Kingdom\"></vk-select><vk-textarea label=\"Delivery notes\" rows=\"2\" placeholder=\"Gate code, buzzer, etc.\"></vk-textarea></vk-fieldset>"
+      },
+      {
+        "label": "delivery options",
+        "html": "<vk-fieldset label=\"Delivery options\" description=\"Choose how you'd like to receive updates.\" style=\"max-width:440px\"><vk-switch checked>Send tracking updates</vk-switch><vk-checkbox checked>SMS notifications</vk-checkbox><vk-checkbox>Leave package at door</vk-checkbox><vk-checkbox>Require signature</vk-checkbox></vk-fieldset>"
+      },
+      {
+        "label": "with error",
+        "html": "<vk-fieldset label=\"Payment\" description=\"Card details for checkout.\" error=\"Card number is invalid.\" style=\"max-width:440px\"><vk-input label=\"Name on card\" name=\"card-name\"></vk-input><vk-input label=\"Card number\" name=\"card-number\" error=\"Enter a valid 16-digit number\"></vk-input><vk-row gap=\"sm\"><vk-col ratio=\"1\"><vk-input label=\"Expiry\" name=\"expiry\" placeholder=\"MM/YY\"></vk-input></vk-col><vk-col ratio=\"1\"><vk-input label=\"CVC\" name=\"cvc\"></vk-input></vk-col></vk-row></vk-fieldset>"
+      }
+    ]
+  },
+  "item-group": {
+    "variantDemos": [
+      {
+        "label": "horizontal · buttons",
+        "html": "<vk-item-group direction=\"horizontal\"><vk-button size=\"sm\" variant=\"secondary\">Copy</vk-button><vk-button size=\"sm\" variant=\"secondary\">Cut</vk-button><vk-button size=\"sm\" variant=\"secondary\">Paste</vk-button></vk-item-group>"
+      },
+      {
+        "label": "segmented control",
+        "html": "<vk-item-group direction=\"horizontal\"><vk-button size=\"sm\" variant=\"secondary\">Day</vk-button><vk-button size=\"sm\" variant=\"primary\">Week</vk-button><vk-button size=\"sm\" variant=\"secondary\">Month</vk-button></vk-item-group>"
+      },
+      {
+        "label": "vertical · buttons",
+        "html": "<vk-item-group direction=\"vertical\"><vk-button size=\"sm\" variant=\"secondary\">Top</vk-button><vk-button size=\"sm\" variant=\"secondary\">Middle</vk-button><vk-button size=\"sm\" variant=\"secondary\">Bottom</vk-button></vk-item-group>"
+      },
+      {
+        "label": "search field",
+        "html": "<vk-item-group direction=\"horizontal\"><vk-input placeholder=\"Search…\" style=\"flex:1;min-width:12rem\"></vk-input><vk-button size=\"sm\" variant=\"secondary\" icon aria-label=\"Search\"><vk-icon name=\"search\"></vk-icon></vk-button></vk-item-group>"
+      },
+      {
+        "label": "select + input",
+        "html": "<vk-item-group direction=\"horizontal\"><vk-select options=\"USD,EUR,GBP\" style=\"min-width:5.5rem\"></vk-select><vk-input placeholder=\"Amount\" style=\"flex:1;min-width:8rem\"></vk-input></vk-item-group>"
+      },
+      {
+        "label": "badges",
+        "html": "<vk-item-group direction=\"horizontal\"><vk-badge variant=\"neutral\">Draft</vk-badge><vk-badge variant=\"neutral\">Review</vk-badge><vk-badge variant=\"primary\">Published</vk-badge></vk-item-group>"
+      }
+    ]
+  },
+  "textarea": {
+    "demo": "<vk-textarea label=\"Prompt\" rows=\"4\" placeholder=\"Describe your idea…\" style=\"max-width:420px\"></vk-textarea>"
+  },
+  "search": {
+    "demo": "<vk-search placeholder=\"Search components…\" style=\"max-width:320px\"></vk-search>"
+  },
+  "slider": {
+    "demo": "<vk-slider label=\"Sample size\" min=\"10\" max=\"500\" step=\"10\" value=\"100\" style=\"max-width:320px\"></vk-slider>"
+  },
+  "file-input": {
+    "demo": "<vk-file-input accept=\".json\" label=\"Drop a JSON file\" style=\"max-width:360px\"></vk-file-input>",
+    "variantDemos": [
+      {
+        "label": "JSON / code",
+        "html": "<vk-file-input accept=\".json,.js\" label=\"Drop JSON or JavaScript\" style=\"max-width:360px\"></vk-file-input>"
+      },
+      {
+        "label": "images",
+        "html": "<vk-file-input accept=\"image/*\" label=\"Drop an image\" style=\"max-width:360px\"></vk-file-input>"
+      },
+      {
+        "label": "CSV / spreadsheet",
+        "html": "<vk-file-input accept=\".csv\" label=\"Drop a CSV file\" style=\"max-width:360px\"></vk-file-input>"
+      }
+    ]
+  },
+  "copy": {
+    "demo": "<vk-copy text=\"hello@viber-kit\" label=\"Copy\"></vk-copy>",
+    "variantDemos": [
+      {
+        "label": "with label",
+        "html": "<vk-copy text=\"npm run dev\" label=\"Copy command\"></vk-copy>"
+      },
+      {
+        "label": "icon only",
+        "html": "<vk-copy icon-only text=\"hello@viber-kit\"></vk-copy>"
+      }
+    ]
+  },
+  "segmented": {
+    "demo": "<vk-segmented options='[{\"label\":\"List\",\"value\":\"list\"},{\"label\":\"Grid\",\"value\":\"grid\"}]' value=\"list\"></vk-segmented>"
+  },
+  "card": {
+    "demo": "<vk-card variant=\"elevated\" padding=\"md\" style=\"max-width:320px\"><span slot=\"header\">Project</span>A compact elevated card.<span slot=\"footer\"><vk-button size=\"sm\">View</vk-button></span></vk-card>",
+    "variantDemos": [
+      {
+        "label": "outlined",
+        "html": "<vk-card padding=\"md\" style=\"max-width:280px\"><span slot=\"header\">Outlined</span>Header, body, and footer slots with consistent spacing.<span slot=\"footer\"><vk-button size=\"sm\" variant=\"ghost\">Cancel</vk-button><vk-button size=\"sm\">Save</vk-button></span></vk-card>"
+      },
+      {
+        "label": "elevated",
+        "html": "<vk-card variant=\"elevated\" padding=\"md\" hoverable style=\"max-width:280px\"><span slot=\"header\">Elevated</span>Hoverable elevated card.<span slot=\"footer\"><vk-button size=\"sm\">Open</vk-button></span></vk-card>"
+      }
+    ]
+  },
+  "stat": {
+    "demo": "<vk-stat title=\"Users\" value=\"2,340\" trend=\"+4.1%\" description=\"this week\" style=\"max-width:260px\"></vk-stat>",
+    "variantDemos": [
+      {
+        "label": "outlined",
+        "html": "<vk-stat title=\"Revenue\" value=\"$48.2k\" trend=\"+12%\" description=\"vs last month\" style=\"max-width:260px\"></vk-stat>"
+      },
+      {
+        "label": "elevated",
+        "html": "<vk-stat variant=\"elevated\" title=\"Users\" value=\"2,340\" trend=\"+4%\" description=\"this week\" style=\"max-width:260px\"></vk-stat>"
+      }
+    ]
+  },
+  "table": {
+    "demo": "<vk-table striped columns=\"Name,Status\" rows='[{\"Name\":\"Alice\",\"Status\":\"Active\"},{\"Name\":\"Bob\",\"Status\":\"Away\"}]'></vk-table>"
+  },
+  "accordion": {
+    "demo": "<vk-accordion><div summary=\"What is Viber Kit?\">Vanilla web components.</div><div summary=\"Theming?\">CSS custom properties.</div></vk-accordion>"
+  },
+  "list": {
+    "variantDemos": [
+      {
+        "label": "unordered",
+        "html": "<vk-list variant=\"unordered\"><li>Alpha</li><li>Beta</li><li>Gamma</li></vk-list>"
+      },
+      {
+        "label": "ordered",
+        "html": "<vk-list variant=\"ordered\"><li>Step one</li><li>Step two</li><li>Step three</li></vk-list>"
+      }
+    ]
+  },
+  "skeleton": {
+    "demo": "<vk-skeleton variant=\"text\" lines=\"3\" style=\"max-width:280px\"></vk-skeleton>",
+    "variantDemos": [
+      {
+        "label": "text",
+        "html": "<vk-skeleton variant=\"text\" lines=\"3\" style=\"max-width:280px\"></vk-skeleton>"
+      },
+      {
+        "label": "circle",
+        "html": "<vk-skeleton variant=\"circle\" style=\"width:48px;height:48px\"></vk-skeleton>"
+      },
+      {
+        "label": "rect",
+        "html": "<vk-skeleton variant=\"rect\" style=\"width:100%;height:80px;max-width:280px\"></vk-skeleton>"
+      },
+      {
+        "label": "card",
+        "html": "<vk-skeleton variant=\"card\" lines=\"3\" style=\"max-width:280px\"></vk-skeleton>"
+      }
+    ]
+  },
+  "empty": {
+    "demo": "<vk-empty title=\"No data yet\" description=\"Upload a file or paste JSON to get started.\"><vk-button slot=\"actions\" size=\"sm\">Add item</vk-button></vk-empty>"
+  },
+  "description-list": {
+    "demo": "<vk-description-list bordered items='[{\"term\":\"Model\",\"detail\":\"gpt-4\"},{\"term\":\"Tokens\",\"detail\":\"1,240\"},{\"term\":\"Latency\",\"detail\":\"820ms\"}]' style=\"max-width:360px\"></vk-description-list>"
+  },
+  "json": {
+    "demo": "<vk-json data='{\"status\":\"ok\",\"count\":42,\"items\":[\"alpha\",\"beta\"]}' style=\"max-width:400px\"></vk-json>"
+  },
+  "comparison": {
+    "demo": "<vk-comparison columns='[\"Plan A\",\"Plan B\"]' rows='[{\"label\":\"API access\",\"values\":[true,true]},{\"label\":\"SSO\",\"values\":[false,true]}]' style=\"max-width:400px\"></vk-comparison>"
+  },
+  "tree": {
+    "demo": "<vk-tree data='[{\"label\":\"Research\",\"open\":true,\"children\":[{\"label\":\"Sources\"},{\"label\":\"Notes\"}]},{\"label\":\"Draft\"}]' style=\"max-width:280px\"></vk-tree>"
+  },
+  "pinboard": {
+    "demo": "<vk-pinboard notes='[{\"text\":\"Hypothesis A\",\"color\":\"yellow\"},{\"text\":\"Follow up with user\",\"color\":\"blue\"},{\"text\":\"Compare vendors\",\"color\":\"green\"}]'></vk-pinboard>",
+    "variantDemos": [
+      {
+        "label": "default",
+        "html": "<vk-pinboard notes='[{\"text\":\"Ship MVP\",\"color\":\"yellow\"},{\"text\":\"User interviews\",\"color\":\"blue\"},{\"text\":\"Pricing test\",\"color\":\"green\"}]'></vk-pinboard>"
+      },
+      {
+        "label": "mixed-tones",
+        "html": "<vk-pinboard notes='[{\"text\":\"Risk: scope creep\",\"color\":\"pink\"},{\"text\":\"Launch checklist\",\"color\":\"purple\"},{\"text\":\"Beta feedback\",\"color\":\"orange\"},{\"text\":\"Docs pass\",\"color\":\"blue\"}]'></vk-pinboard>"
+      }
+    ]
+  },
+  "metric-row": {
+    "demo": "<vk-metric-row stats='[{\"title\":\"Requests\",\"value\":\"12.4k\",\"trend\":\"+8%\"},{\"title\":\"Errors\",\"value\":\"0.2%\",\"trend\":\"-0.1%\"},{\"title\":\"Latency\",\"value\":\"142ms\"}]'></vk-metric-row>"
+  },
+  "alert": {
+    "demo": "<vk-stack gap=\"sm\"><vk-alert variant=\"info\">Informational message.</vk-alert><vk-alert variant=\"warning\">Trial ending soon.</vk-alert></vk-stack>",
+    "variantDemos": [
+      {
+        "label": "info",
+        "html": "<vk-alert variant=\"info\">Heads up — informational.</vk-alert>"
+      },
+      {
+        "label": "success",
+        "html": "<vk-alert variant=\"success\">Saved successfully.</vk-alert>"
+      },
+      {
+        "label": "warning",
+        "html": "<vk-alert variant=\"warning\">Trial ending soon.</vk-alert>"
+      },
+      {
+        "label": "danger",
+        "html": "<vk-alert variant=\"danger\">Something went wrong.</vk-alert>"
+      },
+      {
+        "label": "dismissible",
+        "html": "<vk-alert variant=\"success\" dismissible>Dismissible success alert.</vk-alert>"
+      }
+    ]
+  },
+  "badge": {
+    "demo": "<div style=\"display:flex;gap:0.5rem;flex-wrap:wrap\"><vk-badge variant=\"primary\">New</vk-badge><vk-badge variant=\"danger\" solid>3</vk-badge></div>",
+    "variantDemos": [
+      {
+        "label": "soft tints",
+        "html": "<div style=\"display:flex;gap:0.5rem;flex-wrap:wrap\"><vk-badge variant=\"primary\">primary</vk-badge><vk-badge variant=\"success\">success</vk-badge><vk-badge variant=\"warning\">warning</vk-badge><vk-badge variant=\"danger\">danger</vk-badge><vk-badge variant=\"info\">info</vk-badge><vk-badge variant=\"neutral\">neutral</vk-badge></div>"
+      },
+      {
+        "label": "solid",
+        "html": "<div style=\"display:flex;gap:0.5rem;flex-wrap:wrap\"><vk-badge variant=\"primary\" solid>primary</vk-badge><vk-badge variant=\"success\" solid>success</vk-badge><vk-badge variant=\"warning\" solid>warning</vk-badge><vk-badge variant=\"danger\" solid>danger</vk-badge><vk-badge variant=\"info\" solid>info</vk-badge><vk-badge variant=\"neutral\" solid>neutral</vk-badge></div>"
+      },
+      {
+        "label": "dot indicator",
+        "html": "<div style=\"display:flex;gap:0.5rem;flex-wrap:wrap\"><vk-badge variant=\"success\" dot>Online</vk-badge><vk-badge variant=\"warning\" dot>Away</vk-badge><vk-badge variant=\"danger\" solid>3</vk-badge></div>"
+      },
+      {
+        "label": "sizes",
+        "html": "<div style=\"display:flex;gap:0.5rem;align-items:center\"><vk-badge size=\"sm\">Small</vk-badge><vk-badge>Medium</vk-badge><vk-badge size=\"lg\">Large</vk-badge></div>"
+      }
+    ]
+  },
+  "toast": {
+    "demo": "<vk-button id=\"docsToastBtn\" size=\"sm\">Show toast</vk-button><vk-toast id=\"docsToast\" position=\"bottom-right\"></vk-toast>",
+    "init": "toast",
+    "variantDemos": [
+      {
+        "label": "variants",
+        "html": "<div style=\"display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.75rem\"><vk-button class=\"docs-toast-trigger\" data-variant=\"info\" size=\"sm\" variant=\"secondary\">info</vk-button><vk-button class=\"docs-toast-trigger\" data-variant=\"success\" size=\"sm\" variant=\"secondary\">success</vk-button><vk-button class=\"docs-toast-trigger\" data-variant=\"warning\" size=\"sm\" variant=\"secondary\">warning</vk-button><vk-button class=\"docs-toast-trigger\" data-variant=\"danger\" size=\"sm\" variant=\"danger\">danger</vk-button></div><vk-toast id=\"docsToast\" position=\"bottom-right\"></vk-toast>"
+      }
+    ]
+  },
+  "progress": {
+    "demo": "<vk-progress value=\"65\" label=\"Uploading\" style=\"max-width:280px\"></vk-progress>",
+    "variantDemos": [
+      {
+        "label": "determinate",
+        "html": "<vk-progress value=\"65\" label=\"Uploading\" style=\"max-width:280px\"></vk-progress>"
+      },
+      {
+        "label": "indeterminate",
+        "html": "<vk-progress indeterminate style=\"max-width:280px\"></vk-progress>"
+      }
+    ]
+  },
+  "spinner": {
+    "demo": "<div style=\"display:flex;gap:1rem;align-items:center\"><vk-spinner></vk-spinner><vk-spinner size=\"sm\" color=\"success\"></vk-spinner></div>",
+    "variantDemos": [
+      {
+        "label": "default",
+        "html": "<vk-spinner></vk-spinner>"
+      },
+      {
+        "label": "primary",
+        "html": "<vk-spinner color=\"primary\"></vk-spinner>"
+      },
+      {
+        "label": "success",
+        "html": "<vk-spinner color=\"success\"></vk-spinner>"
+      },
+      {
+        "label": "warning",
+        "html": "<vk-spinner color=\"warning\"></vk-spinner>"
+      },
+      {
+        "label": "danger",
+        "html": "<vk-spinner color=\"danger\"></vk-spinner>"
+      },
+      {
+        "label": "sizes",
+        "html": "<div style=\"display:flex;gap:1rem;align-items:center\"><vk-spinner size=\"sm\"></vk-spinner><vk-spinner size=\"md\"></vk-spinner><vk-spinner size=\"lg\"></vk-spinner><vk-spinner size=\"xl\"></vk-spinner></div>"
+      }
+    ]
+  },
+  "tooltip": {
+    "demo": "<vk-tooltip label=\"Tooltip on hover\" position=\"top\"><vk-button variant=\"ghost\">Hover me</vk-button></vk-tooltip>",
+    "variantDemos": [
+      {
+        "label": "top",
+        "html": "<vk-tooltip label=\"Tooltip on top\" position=\"top\"><vk-button variant=\"ghost\" size=\"sm\">top</vk-button></vk-tooltip>"
+      },
+      {
+        "label": "bottom",
+        "html": "<vk-tooltip label=\"Tooltip on bottom\" position=\"bottom\"><vk-button variant=\"ghost\" size=\"sm\">bottom</vk-button></vk-tooltip>"
+      },
+      {
+        "label": "left",
+        "html": "<vk-tooltip label=\"Tooltip on left\" position=\"left\"><vk-button variant=\"ghost\" size=\"sm\">left</vk-button></vk-tooltip>"
+      },
+      {
+        "label": "right",
+        "html": "<vk-tooltip label=\"Tooltip on right\" position=\"right\"><vk-button variant=\"ghost\" size=\"sm\">right</vk-button></vk-tooltip>"
+      }
+    ]
+  },
+  "callout": {
+    "demo": "<vk-callout variant=\"note\" title=\"Research note\">Summarize findings here — lighter than vk-alert.</vk-callout>",
+    "variantDemos": [
+      {
+        "label": "note",
+        "html": "<vk-callout variant=\"note\" title=\"Note\">General research note.</vk-callout>"
+      },
+      {
+        "label": "tip",
+        "html": "<vk-callout variant=\"tip\" title=\"Tip\">Helpful shortcut or hint.</vk-callout>"
+      },
+      {
+        "label": "important",
+        "html": "<vk-callout variant=\"important\" title=\"Important\">Critical finding.</vk-callout>"
+      }
+    ]
+  },
+  "tag": {
+    "demo": "<vk-stack direction=\"row\" gap=\"sm\" wrap><vk-tag removable>React</vk-tag><vk-tag removable variant=\"primary\">TypeScript</vk-tag><vk-tag clickable variant=\"success\">+ Add</vk-tag></vk-stack>"
+  },
+  "meter": {
+    "demo": "<vk-meter label=\"Confidence\" value=\"85\" min=\"0\" max=\"100\" show-markers style=\"max-width:280px\"></vk-meter>",
+    "variantDemos": [
+      {
+        "label": "confidence",
+        "html": "<vk-meter label=\"Confidence\" value=\"85\" min=\"0\" max=\"100\" show-markers style=\"max-width:280px\"></vk-meter>"
+      },
+      {
+        "label": "quota",
+        "html": "<vk-meter label=\"Storage used\" value=\"72\" min=\"0\" max=\"100\" low=\"60\" high=\"85\" optimum=\"0\" show-markers style=\"max-width:280px\"></vk-meter>"
+      },
+      {
+        "label": "sizes",
+        "html": "<div style=\"display:flex;flex-direction:column;gap:1rem;max-width:280px\"><vk-meter label=\"Small\" value=\"40\" size=\"sm\"></vk-meter><vk-meter label=\"Medium\" value=\"55\" size=\"md\"></vk-meter><vk-meter label=\"Large\" value=\"70\" size=\"lg\"></vk-meter></div>"
+      }
+    ]
+  },
+  "log": {
+    "demo": "<vk-log lines='[{\"level\":\"info\",\"message\":\"Server started\"},{\"level\":\"warn\",\"message\":\"Deprecated API\"},{\"level\":\"error\",\"message\":\"Request failed\"}]' style=\"max-width:480px\"></vk-log>"
+  },
+  "modal": {
+    "demo": "<vk-button id=\"docsModalOpen\" size=\"sm\">Open modal</vk-button><vk-modal id=\"docsModal\"><span slot=\"title\">Delete project</span>This action cannot be undone.<span slot=\"footer\"><vk-button variant=\"danger\" size=\"sm\" id=\"docsModalClose\">Confirm</vk-button></span></vk-modal>",
+    "init": "modal"
+  },
+  "drawer": {
+    "demo": "<vk-button id=\"docsDrawerOpen\" size=\"sm\">Open drawer</vk-button><vk-drawer id=\"docsDrawer\" side=\"right\"><span slot=\"header\">Settings</span>Drawer content goes here.</vk-drawer>",
+    "init": "drawer",
+    "variantDemos": [
+      {
+        "label": "right",
+        "html": "<vk-button id=\"docsDrawerOpen\" size=\"sm\">Open drawer</vk-button><vk-drawer id=\"docsDrawer\" side=\"right\"><span slot=\"header\">Settings</span>Right-side drawer.</vk-drawer>"
+      },
+      {
+        "label": "left",
+        "html": "<vk-button id=\"docsDrawerLeftOpen\" size=\"sm\">Open left</vk-button><vk-drawer id=\"docsDrawerLeft\" side=\"left\"><span slot=\"header\">Navigation</span>Left-side drawer.</vk-drawer>"
+      }
+    ]
+  },
+  "popover": {
+    "demo": "<vk-popover placement=\"bottom\" trigger=\"click\"><vk-button slot=\"trigger\" size=\"sm\">Popover</vk-button><div slot=\"content\" style=\"padding:0.5rem\">Floating content</div></vk-popover>",
+    "variantDemos": [
+      {
+        "label": "click",
+        "html": "<vk-popover placement=\"bottom\" trigger=\"click\"><vk-button slot=\"trigger\" size=\"sm\">Click</vk-button><div slot=\"content\" style=\"padding:0.5rem\">Click-triggered popover</div></vk-popover>"
+      },
+      {
+        "label": "hover",
+        "html": "<vk-popover placement=\"top\" trigger=\"hover\"><vk-button slot=\"trigger\" size=\"sm\" variant=\"ghost\">Hover</vk-button><div slot=\"content\" style=\"padding:0.5rem\">Hover-triggered popover</div></vk-popover>"
+      }
+    ]
+  },
+  "drawer-sidebar": {
+    "iframeDemo": "./demos/drawer-sidebar.html"
+  },
+  "tabs": {
+    "demo": "<vk-tabs labels=\"Preview,Code\" variant=\"pills\"><div>Preview panel</div><div><vk-code>npm i</vk-code></div></vk-tabs>",
+    "variantDemos": [
+      {
+        "label": "underline",
+        "html": "<vk-tabs labels=\"One,Two,Three\" variant=\"underline\"><div>Panel 1</div><div>Panel 2</div><div>Panel 3</div></vk-tabs>"
+      },
+      {
+        "label": "pills",
+        "html": "<vk-tabs labels=\"Preview,Code,Settings\" variant=\"pills\"><div>Preview</div><div>Code</div><div>Settings</div></vk-tabs>"
+      }
+    ]
+  },
+  "breadcrumb": {
+    "demo": "<vk-breadcrumb items=\"Home|/, Components|#, Button\"></vk-breadcrumb>"
+  },
+  "pagination": {
+    "demo": "<vk-pagination total=\"8\" current=\"2\"></vk-pagination>"
+  },
+  "steps": {
+    "demo": "<vk-steps labels=\"Cart,Pay,Ship\" current=\"1\"></vk-steps>"
+  },
+  "icon": {
+    "demo": "<div style=\"display:flex;gap:0.75rem\"><vk-icon name=\"search\" size=\"24\"></vk-icon><vk-icon name=\"user\" size=\"24\"></vk-icon><vk-icon name=\"settings\" size=\"24\"></vk-icon></div>"
+  },
+  "image": {
+    "demo": "<vk-image ratio=\"1.6\" src=\"https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=400&h=250&q=80\" alt=\"Mountains\" style=\"max-width:280px\"></vk-image>"
+  },
+  "avatar": {
+    "demo": "<div style=\"display:flex;gap:0.5rem\"><vk-avatar initials=\"AB\" status=\"online\"></vk-avatar><vk-avatar initials=\"CD\" size=\"lg\"></vk-avatar></div>",
+    "variantDemos": [
+      {
+        "label": "initials",
+        "html": "<div style=\"display:flex;gap:0.5rem\"><vk-avatar initials=\"AB\"></vk-avatar><vk-avatar initials=\"CD\" square></vk-avatar></div>"
+      },
+      {
+        "label": "online",
+        "html": "<vk-avatar initials=\"AB\" status=\"online\"></vk-avatar>"
+      },
+      {
+        "label": "away",
+        "html": "<vk-avatar initials=\"CD\" status=\"away\"></vk-avatar>"
+      },
+      {
+        "label": "offline",
+        "html": "<vk-avatar initials=\"EF\" status=\"offline\"></vk-avatar>"
+      },
+      {
+        "label": "busy",
+        "html": "<vk-avatar initials=\"GH\" status=\"busy\"></vk-avatar>"
+      },
+      {
+        "label": "sizes",
+        "html": "<div style=\"display:flex;gap:0.5rem;align-items:center\"><vk-avatar initials=\"S\" size=\"sm\"></vk-avatar><vk-avatar initials=\"M\"></vk-avatar><vk-avatar initials=\"L\" size=\"lg\"></vk-avatar></div>"
+      }
+    ]
+  },
+  "chart": {
+    "demo": "<vk-chart type=\"bar\" height=\"220\" data='{\"labels\":[\"Jan\",\"Feb\",\"Mar\"],\"datasets\":[{\"label\":\"Revenue\",\"values\":[120,190,150]}]}' style=\"max-width:360px\"></vk-chart>",
+    "variantDemos": [
+      {
+        "label": "bar",
+        "html": "<vk-chart type=\"bar\" height=\"200\" data='{\"labels\":[\"A\",\"B\",\"C\"],\"datasets\":[{\"label\":\"Series\",\"values\":[12,28,19]}]}' style=\"max-width:340px\"></vk-chart>"
+      },
+      {
+        "label": "line",
+        "html": "<vk-chart type=\"line\" height=\"200\" data='{\"labels\":[\"A\",\"B\",\"C\"],\"datasets\":[{\"label\":\"Series\",\"values\":[12,28,19]}]}' style=\"max-width:340px\"></vk-chart>"
+      },
+      {
+        "label": "area",
+        "html": "<vk-chart type=\"area\" height=\"200\" data='{\"labels\":[\"A\",\"B\",\"C\"],\"datasets\":[{\"label\":\"Series\",\"values\":[12,28,19]}]}' style=\"max-width:340px\"></vk-chart>"
+      },
+      {
+        "label": "pie",
+        "html": "<vk-chart type=\"pie\" height=\"200\" data='{\"labels\":[\"A\",\"B\",\"C\"],\"datasets\":[{\"label\":\"Series\",\"values\":[12,28,19]}]}' style=\"max-width:340px\"></vk-chart>"
+      }
+    ]
+  },
+  "chat-bubble": {
+    "demo": "<vk-chat-bubble name=\"Ada\" time=\"9:00\">Hey, docs look great!</vk-chat-bubble><vk-chat-bubble side=\"right\" time=\"9:01\" status=\"read\">Thanks!</vk-chat-bubble>",
+    "variantDemos": [
+      {
+        "label": "filled · left",
+        "html": "<vk-chat-bubble name=\"Ada\" time=\"9:00 AM\">Message from the left.</vk-chat-bubble>"
+      },
+      {
+        "label": "filled · right",
+        "html": "<vk-chat-bubble side=\"right\" time=\"9:01 AM\" status=\"read\">Reply on the right.</vk-chat-bubble>"
+      },
+      {
+        "label": "outlined · right",
+        "html": "<vk-chat-bubble side=\"right\" variant=\"outlined\" time=\"9:02 AM\" status=\"delivered\">Outlined variant.</vk-chat-bubble>"
+      },
+      {
+        "label": "status indicators",
+        "html": "<div style=\"display:flex;flex-direction:column;gap:0.25rem\"><vk-chat-bubble side=\"right\" status=\"sent\" time=\"9:00\">Sent</vk-chat-bubble><vk-chat-bubble side=\"right\" status=\"delivered\" time=\"9:01\">Delivered</vk-chat-bubble><vk-chat-bubble side=\"right\" status=\"read\" time=\"9:02\">Read</vk-chat-bubble></div>"
+      }
+    ]
+  },
+  "chat-history": {
+    "init": "chat",
+    "variantDemos": [
+      {
+        "label": "outlined",
+        "html": "<vk-chat-history id=\"docsChatOutlined\" name=\"Support\" presence=\"Online\" style=\"height:240px;max-width:360px\"><vk-chat-bubble name=\"Bot\">Hello!</vk-chat-bubble></vk-chat-history>"
+      },
+      {
+        "label": "elevated",
+        "html": "<vk-chat-history id=\"docsChatElevated\" name=\"Team\" variant=\"elevated\" presence=\"3 online\" style=\"height:240px;max-width:360px\"><vk-chat-bubble name=\"Ada\">Standup at 10?</vk-chat-bubble></vk-chat-history>"
+      }
+    ]
+  },
+  "calendar": {
+    "demo": "<vk-calendar style=\"max-width:320px\"></vk-calendar>"
+  },
+  "date-range": {
+    "demo": "<vk-date-range label=\"Filter range\" start=\"2026-06-01\" end=\"2026-06-20\"></vk-date-range>"
+  },
+  "editable": {
+    "demo": "<vk-editable value=\"Click to edit this text\"></vk-editable>"
+  }
+};

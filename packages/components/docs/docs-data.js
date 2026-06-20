@@ -1,0 +1,3628 @@
+/**
+ * AUTO-GENERATED — do not edit. API from @vk-component doc blocks in source.
+ * Regenerate: node rebuild.js
+ *
+ * Demos/variants: docs-demos.js · Category order: docs-categories.js
+ */
+
+/** @typedef {{ name: string, type?: string, default?: string, description?: string, values?: string[] }} DocAttr */
+/** @typedef {{ name: string, detail?: string }} DocEvent */
+/** @typedef {{ name: string, description?: string }} DocSlot */
+/** @typedef {{ id: string, tag: string, title: string, description: string, attributes?: DocAttr[], events?: DocEvent[], slots?: DocSlot[], example: string, demo?: string, init?: string, iframeDemo?: string, variantDemos?: { label: string, html: string }[] }} DocComponent */
+/** @typedef {{ id: string, label: string, description: string, components: DocComponent[] }} DocCategory */
+
+/** @type {DocCategory[]} */
+export const DOC_CATEGORIES = [
+  {
+    "id": "layout",
+    "label": "Layout",
+    "description": "Grid, stacks, and page containers.",
+    "components": [
+      {
+        "id": "container",
+        "tag": "vk-container",
+        "title": "Container",
+        "description": "Centers content with a max-width and responsive padding.",
+        "attributes": [
+          {
+            "name": "size",
+            "type": "string",
+            "default": "lg",
+            "values": [
+              "sm",
+              "md",
+              "lg",
+              "xl"
+            ]
+          },
+          {
+            "name": "fluid",
+            "type": "boolean",
+            "description": "Remove max-width constraint"
+          }
+        ],
+        "events": [],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Page content"
+          }
+        ],
+        "example": "<vk-container size=\"lg\"> <p>Centered content</p> </vk-container>"
+      },
+      {
+        "id": "row",
+        "tag": "vk-row",
+        "title": "Row",
+        "description": "CSS grid row with configurable gap and alignment.",
+        "attributes": [
+          {
+            "name": "gap",
+            "type": "string",
+            "default": "md",
+            "values": [
+              "xs",
+              "sm",
+              "md",
+              "lg",
+              "xl",
+              "2xl"
+            ]
+          },
+          {
+            "name": "align",
+            "type": "string",
+            "values": [
+              "start",
+              "center",
+              "end",
+              "stretch"
+            ]
+          },
+          {
+            "name": "justify",
+            "type": "string",
+            "values": [
+              "start",
+              "center",
+              "end",
+              "between",
+              "around"
+            ]
+          },
+          {
+            "name": "wrap",
+            "type": "boolean",
+            "description": "Allow columns to wrap to the next line"
+          }
+        ],
+        "events": [],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Main content"
+          }
+        ],
+        "example": "<vk-row gap=\"md\"> <vk-col ratio=\"1\">Half</vk-col> <vk-col ratio=\"1\">Half</vk-col> </vk-row> <vk-row gap=\"md\"> <vk-col ratio=\"1\">One third</vk-col> <vk-col ratio=\"1\">One third</vk-col> <vk-col ratio=\"1\">One third</vk-col> </vk-row> <vk-row gap=\"md\"> <vk-col ratio=\"1\">Full width</vk-col> </vk-row>",
+        "demo": "<vk-stack gap=\"md\"><vk-row gap=\"md\"><vk-col ratio=\"1\"><vk-card padding=\"sm\">Half</vk-card></vk-col><vk-col ratio=\"1\"><vk-card padding=\"sm\">Half</vk-card></vk-col></vk-row><vk-row gap=\"md\"><vk-col ratio=\"1\"><vk-card padding=\"sm\">⅓</vk-card></vk-col><vk-col ratio=\"1\"><vk-card padding=\"sm\">⅓</vk-card></vk-col><vk-col ratio=\"1\"><vk-card padding=\"sm\">⅓</vk-card></vk-col></vk-row><vk-row gap=\"md\"><vk-col ratio=\"99\"><vk-card padding=\"sm\">Wide (99)</vk-card></vk-col><vk-col ratio=\"34\"><vk-card padding=\"sm\">Narrow (34)</vk-card></vk-col></vk-row></vk-stack>"
+      },
+      {
+        "id": "col",
+        "tag": "vk-col",
+        "title": "Col",
+        "description": "Proportional column for use inside vk-row. Width is relative to sibling ratios (e.g. ratio=\"99\" and ratio=\"34\" → 99:34 split).",
+        "attributes": [
+          {
+            "name": "ratio",
+            "type": "number",
+            "default": "1",
+            "description": "Proportional weight (any positive number)"
+          },
+          {
+            "name": "ratio-sm",
+            "type": "number",
+            "description": "Ratio override below 640px row width (container query)"
+          }
+        ],
+        "events": [],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Main content"
+          }
+        ],
+        "example": "<vk-row gap=\"md\"> <vk-col ratio=\"99\">Main</vk-col> <vk-col ratio=\"34\">Sidebar</vk-col> </vk-row>",
+        "demo": "<vk-row gap=\"md\"><vk-col ratio=\"99\"><vk-card padding=\"sm\">Main (99)</vk-card></vk-col><vk-col ratio=\"34\"><vk-card padding=\"sm\">Sidebar (34)</vk-card></vk-col></vk-row>"
+      },
+      {
+        "id": "stack",
+        "tag": "vk-stack",
+        "title": "Stack",
+        "description": "Flex stack for vertical or horizontal layouts.",
+        "attributes": [
+          {
+            "name": "direction",
+            "type": "string",
+            "default": "column",
+            "values": [
+              "column",
+              "row",
+              "column-reverse",
+              "row-reverse"
+            ]
+          },
+          {
+            "name": "gap",
+            "type": "string",
+            "default": "md",
+            "values": [
+              "xs",
+              "sm",
+              "md",
+              "lg",
+              "xl",
+              "2xl",
+              "none"
+            ]
+          },
+          {
+            "name": "align",
+            "type": "string",
+            "values": [
+              "start",
+              "center",
+              "end",
+              "stretch"
+            ]
+          },
+          {
+            "name": "justify",
+            "type": "string",
+            "values": [
+              "start",
+              "center",
+              "end",
+              "between",
+              "around"
+            ]
+          },
+          {
+            "name": "wrap",
+            "type": "boolean",
+            "description": "Allow wrapping"
+          }
+        ],
+        "events": [],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Main content"
+          }
+        ],
+        "example": "<vk-stack gap=\"sm\"> <vk-button>First</vk-button> <vk-button variant=\"secondary\">Second</vk-button> </vk-stack> <vk-stack direction=\"row\" gap=\"sm\" align=\"center\"> <vk-button size=\"sm\">Copy</vk-button> <vk-button size=\"sm\" variant=\"secondary\">Paste</vk-button> </vk-stack>",
+        "demo": "<vk-stack direction=\"row\" gap=\"sm\" align=\"center\" wrap><vk-button size=\"sm\">Save</vk-button><vk-button size=\"sm\" variant=\"secondary\">Cancel</vk-button><vk-button size=\"sm\" variant=\"ghost\">Reset</vk-button></vk-stack>",
+        "variantDemos": [
+          {
+            "label": "vertical",
+            "html": "<vk-stack gap=\"sm\" align=\"start\"><vk-button size=\"sm\">First</vk-button><vk-button size=\"sm\" variant=\"secondary\">Second</vk-button><vk-button size=\"sm\" variant=\"ghost\">Third</vk-button></vk-stack>"
+          },
+          {
+            "label": "horizontal",
+            "html": "<vk-stack direction=\"row\" gap=\"sm\" align=\"center\" wrap><vk-button size=\"sm\">Save</vk-button><vk-button size=\"sm\" variant=\"secondary\">Cancel</vk-button><vk-button size=\"sm\" variant=\"ghost\">Reset</vk-button></vk-stack>"
+          },
+          {
+            "label": "horizontal · spaced",
+            "html": "<vk-stack direction=\"row\" gap=\"md\" justify=\"between\" align=\"center\" style=\"max-width:360px\"><vk-text size=\"sm\" weight=\"medium\">Draft saved</vk-text><vk-stack direction=\"row\" gap=\"xs\"><vk-button size=\"sm\" variant=\"ghost\">Discard</vk-button><vk-button size=\"sm\">Publish</vk-button></vk-stack></vk-stack>"
+          }
+        ]
+      },
+      {
+        "id": "divider",
+        "tag": "vk-divider",
+        "title": "Divider",
+        "description": "Visual separator with optional label.",
+        "attributes": [
+          {
+            "name": "orientation",
+            "type": "string",
+            "default": "horizontal",
+            "values": [
+              "horizontal",
+              "vertical"
+            ]
+          },
+          {
+            "name": "variant",
+            "type": "string",
+            "values": [
+              "solid",
+              "dashed"
+            ]
+          }
+        ],
+        "events": [],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Optional center label"
+          }
+        ],
+        "example": "<vk-divider>Section</vk-divider>",
+        "variantDemos": [
+          {
+            "label": "solid",
+            "html": "<vk-divider variant=\"solid\">Solid</vk-divider>"
+          },
+          {
+            "label": "dashed",
+            "html": "<vk-divider variant=\"dashed\">Dashed</vk-divider>"
+          },
+          {
+            "label": "vertical",
+            "html": "<div style=\"display:flex;align-items:stretch;height:3rem;gap:1rem\"><span>Left</span><vk-divider orientation=\"vertical\"></vk-divider><span>Right</span></div>"
+          }
+        ]
+      },
+      {
+        "id": "split",
+        "tag": "vk-split",
+        "title": "Split",
+        "description": "Resizable two-pane layout for compare views.",
+        "attributes": [
+          {
+            "name": "direction",
+            "type": "string",
+            "values": [
+              "horizontal",
+              "vertical"
+            ]
+          },
+          {
+            "name": "resizable",
+            "type": "boolean"
+          }
+        ],
+        "events": [],
+        "slots": [
+          {
+            "name": "start"
+          },
+          {
+            "name": "end"
+          }
+        ],
+        "example": "<vk-split resizable><div slot=\"start\">Before</div><div slot=\"end\">After</div></vk-split>",
+        "demo": "<vk-split resizable style=\"--vk-split-height:12rem;max-width:480px\"><vk-card slot=\"start\" padding=\"sm\">Panel A</vk-card><vk-card slot=\"end\" padding=\"sm\">Panel B</vk-card></vk-split>",
+        "variantDemos": [
+          {
+            "label": "horizontal",
+            "html": "<vk-split resizable style=\"--vk-split-height:10rem;max-width:480px\"><div slot=\"start\" style=\"padding:1rem\">Left</div><div slot=\"end\" style=\"padding:1rem\">Right</div></vk-split>"
+          },
+          {
+            "label": "vertical",
+            "html": "<vk-split direction=\"vertical\" resizable style=\"--vk-split-height:12rem;max-width:320px\"><div slot=\"start\" style=\"padding:1rem\">Top</div><div slot=\"end\" style=\"padding:1rem\">Bottom</div></vk-split>"
+          }
+        ]
+      },
+      {
+        "id": "page-header",
+        "tag": "vk-page-header",
+        "title": "Page Header",
+        "description": "Tool page shell with title, description, breadcrumb, and actions.",
+        "attributes": [
+          {
+            "name": "title",
+            "type": "string"
+          },
+          {
+            "name": "description",
+            "type": "string"
+          }
+        ],
+        "events": [],
+        "slots": [
+          {
+            "name": "breadcrumb"
+          },
+          {
+            "name": "actions"
+          }
+        ],
+        "example": "<vk-page-header title=\"Research Dashboard\" description=\"Compare findings.\"><vk-button slot=\"actions\" size=\"sm\">Export</vk-button></vk-page-header>",
+        "demo": "<vk-page-header title=\"Idea Explorer\" description=\"Quick prototype for visualizing concepts.\"><vk-button slot=\"actions\" size=\"sm\" variant=\"secondary\">Share</vk-button><vk-button slot=\"actions\" size=\"sm\">Save</vk-button></vk-page-header>"
+      },
+      {
+        "id": "toolbar",
+        "tag": "vk-toolbar",
+        "title": "Toolbar",
+        "description": "Sticky action bar with start/center/end slots.",
+        "attributes": [
+          {
+            "name": "sticky",
+            "type": "boolean"
+          },
+          {
+            "name": "position",
+            "type": "string",
+            "values": [
+              "top",
+              "bottom"
+            ]
+          }
+        ],
+        "events": [],
+        "slots": [
+          {
+            "name": "start"
+          },
+          {
+            "name": "center"
+          },
+          {
+            "name": "end"
+          }
+        ],
+        "example": "<vk-toolbar sticky><vk-button slot=\"start\" size=\"sm\">Back</vk-button><vk-button slot=\"end\" size=\"sm\">Save</vk-button></vk-toolbar>",
+        "demo": "<vk-toolbar><span slot=\"start\" style=\"font-weight:600\">Tool</span><vk-button slot=\"end\" size=\"sm\" variant=\"secondary\">Reset</vk-button><vk-button slot=\"end\" size=\"sm\">Run</vk-button></vk-toolbar>"
+      },
+      {
+        "id": "filter-bar",
+        "tag": "vk-filter-bar",
+        "title": "Filter Bar",
+        "description": "Search + tags + actions layout for explorers.",
+        "attributes": [],
+        "events": [],
+        "slots": [
+          {
+            "name": "search"
+          },
+          {
+            "name": "tags"
+          },
+          {
+            "name": "actions"
+          }
+        ],
+        "example": "<vk-filter-bar><vk-search slot=\"search\"></vk-search><vk-tag slot=\"tags\" removable>Active</vk-tag></vk-filter-bar>",
+        "demo": "<vk-filter-bar style=\"max-width:520px\"><vk-search slot=\"search\" placeholder=\"Filter…\"></vk-search><vk-tag slot=\"tags\" removable>2026</vk-tag><vk-button slot=\"actions\" size=\"sm\" variant=\"ghost\">Clear</vk-button></vk-filter-bar>"
+      }
+    ]
+  },
+  {
+    "id": "typography",
+    "label": "Typography",
+    "description": "Headings, text, and code display.",
+    "components": [
+      {
+        "id": "heading",
+        "tag": "vk-heading",
+        "title": "Heading",
+        "description": "Semantic heading with display typography.",
+        "attributes": [
+          {
+            "name": "level",
+            "type": "number",
+            "default": "2",
+            "description": "Heading level 1–6"
+          },
+          {
+            "name": "align",
+            "type": "string",
+            "values": [
+              "left",
+              "center",
+              "right"
+            ]
+          },
+          {
+            "name": "color",
+            "type": "string",
+            "values": [
+              "default",
+              "secondary",
+              "muted",
+              "primary"
+            ]
+          }
+        ],
+        "events": [],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Main content"
+          }
+        ],
+        "example": "<vk-heading level=\"1\">Page title</vk-heading>"
+      },
+      {
+        "id": "text",
+        "tag": "vk-text",
+        "title": "Text",
+        "description": "Styled inline or block text.",
+        "attributes": [
+          {
+            "name": "size",
+            "type": "string",
+            "values": [
+              "xs",
+              "sm",
+              "base",
+              "lg",
+              "xl"
+            ]
+          },
+          {
+            "name": "weight",
+            "type": "string",
+            "values": [
+              "normal",
+              "medium",
+              "semibold",
+              "bold"
+            ]
+          },
+          {
+            "name": "color",
+            "type": "string",
+            "values": [
+              "default",
+              "secondary",
+              "muted",
+              "primary",
+              "danger",
+              "success"
+            ]
+          },
+          {
+            "name": "truncate",
+            "type": "boolean",
+            "description": "Single-line ellipsis"
+          }
+        ],
+        "events": [],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Main content"
+          }
+        ],
+        "example": "<vk-text size=\"lg\" weight=\"medium\">Lead paragraph</vk-text>"
+      },
+      {
+        "id": "code",
+        "tag": "vk-code",
+        "title": "Code",
+        "description": "Inline or block code snippet.",
+        "attributes": [
+          {
+            "name": "block",
+            "type": "boolean",
+            "description": "Block display with padding"
+          },
+          {
+            "name": "theme",
+            "type": "string",
+            "values": [
+              "light",
+              "dark"
+            ]
+          }
+        ],
+        "events": [],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Main content"
+          }
+        ],
+        "example": "<vk-code>npm install</vk-code> <vk-code block theme=\"dark\">const x = 1;</vk-code>",
+        "demo": "<vk-code>npm run dev</vk-code><vk-code block theme=\"dark\" style=\"margin-top:0.5rem;display:block\">const app = \"viber-kit\";</vk-code>",
+        "variantDemos": [
+          {
+            "label": "inline",
+            "html": "<vk-code>npm run dev</vk-code>"
+          },
+          {
+            "label": "block · light",
+            "html": "<vk-code block>const x = 1;</vk-code>"
+          },
+          {
+            "label": "block · dark",
+            "html": "<vk-code block theme=\"dark\">const x = 1;</vk-code>"
+          }
+        ]
+      },
+      {
+        "id": "blockquote",
+        "tag": "vk-blockquote",
+        "title": "Blockquote",
+        "description": "Quoted text with optional citation.",
+        "attributes": [],
+        "events": [],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Quote body"
+          },
+          {
+            "name": "cite",
+            "description": "Attribution"
+          }
+        ],
+        "example": "<vk-blockquote> Design is how it works. <span slot=\"cite\">Steve Jobs</span> </vk-blockquote>"
+      },
+      {
+        "id": "source-code",
+        "tag": "vk-source-code",
+        "title": "Source Code",
+        "description": "Syntax-highlighted code block with vk-copy button.",
+        "attributes": [
+          {
+            "name": "code",
+            "type": "string",
+            "description": "Source text (or use slot)"
+          },
+          {
+            "name": "lang",
+            "type": "string",
+            "default": "text",
+            "description": "Language: html, js, json"
+          },
+          {
+            "name": "linenumbers",
+            "type": "boolean",
+            "description": "Show line numbers"
+          },
+          {
+            "name": "theme",
+            "type": "string",
+            "values": [
+              "light",
+              "dark"
+            ]
+          }
+        ],
+        "events": [],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Code content"
+          }
+        ],
+        "example": "<vk-source-code lang=\"html\" linenumbers>&lt;vk-button variant=\"primary\"&gt;Save&lt;/vk-button&gt;</vk-source-code>",
+        "demo": "<vk-source-code lang=\"html\" linenumbers code=\"<vk-card padding='md'>\n  <span slot='header'>Title</span>\n  Card body\n</vk-card>\"></vk-source-code>",
+        "variantDemos": [
+          {
+            "label": "html · line numbers",
+            "html": "<vk-source-code lang=\"html\" linenumbers code=\"<vk-button variant='primary'>Save</vk-button>\n<vk-input label='Email' type='email'></vk-input>\"></vk-source-code>"
+          },
+          {
+            "label": "javascript",
+            "html": "<vk-source-code lang=\"js\" linenumbers>import \"@viber-kit/vk-all.js\";\n\nconst btn = document.querySelector(\"vk-button\");\nbtn.addEventListener(\"click\", () => console.log(\"clicked\"));</vk-source-code>"
+          },
+          {
+            "label": "json",
+            "html": "<vk-source-code lang=\"json\" linenumbers>{ \"name\": \"Ada\", \"roles\": [\"eng\", \"lead\"], \"active\": true }</vk-source-code>"
+          }
+        ]
+      },
+      {
+        "id": "markdown",
+        "tag": "vk-markdown",
+        "title": "Markdown",
+        "description": "Lightweight markdown renderer for research notes.",
+        "attributes": [
+          {
+            "name": "content",
+            "type": "string"
+          },
+          {
+            "name": "prose",
+            "type": "boolean"
+          }
+        ],
+        "events": [],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Main content"
+          }
+        ],
+        "example": "<vk-markdown content=\"# Title\\n\\nParagraph with **bold** and `code`.\"></vk-markdown>",
+        "demo": "<vk-markdown prose content=\"# Research Summary\\n\\n- Finding one\\n- Finding two\\n\\n> Key takeaway\"></vk-markdown>"
+      },
+      {
+        "id": "link",
+        "tag": "vk-link",
+        "title": "Link",
+        "description": "Styled link with optional external indicator.",
+        "attributes": [
+          {
+            "name": "href",
+            "type": "string"
+          },
+          {
+            "name": "external",
+            "type": "boolean"
+          },
+          {
+            "name": "variant",
+            "type": "string",
+            "values": [
+              "default",
+              "muted"
+            ]
+          }
+        ],
+        "events": [],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Main content"
+          }
+        ],
+        "example": "<vk-link href=\"https://example.com\" external>Documentation</vk-link>",
+        "demo": "<vk-link href=\"https://example.com\" external>Read the source</vk-link>"
+      },
+      {
+        "id": "highlight",
+        "tag": "vk-highlight",
+        "title": "Highlight",
+        "description": "Highlight search terms inside text.",
+        "attributes": [
+          {
+            "name": "text",
+            "type": "string"
+          },
+          {
+            "name": "query",
+            "type": "string"
+          }
+        ],
+        "events": [],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Main content"
+          }
+        ],
+        "example": "<vk-highlight text=\"Hello world\" query=\"world\"></vk-highlight>",
+        "demo": "<vk-highlight text=\"Filter results by keyword in this sentence.\" query=\"keyword\"></vk-highlight>"
+      },
+      {
+        "id": "citation",
+        "tag": "vk-citation",
+        "title": "Citation",
+        "description": "Research source block with author, title, and URL.",
+        "attributes": [
+          {
+            "name": "title",
+            "type": "string"
+          },
+          {
+            "name": "author",
+            "type": "string"
+          },
+          {
+            "name": "url",
+            "type": "string"
+          },
+          {
+            "name": "date",
+            "type": "string"
+          },
+          {
+            "name": "compact",
+            "type": "boolean"
+          }
+        ],
+        "events": [],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Main content"
+          }
+        ],
+        "example": "<vk-citation title=\"Paper Title\" author=\"Ada Lovelace\" url=\"https://example.com\" date=\"2026\"></vk-citation>",
+        "demo": "<vk-citation title=\"Design Systems Handbook\" author=\"Team\" url=\"https://example.com\" date=\"2026-01-15\"></vk-citation>"
+      },
+      {
+        "id": "diff",
+        "tag": "vk-diff",
+        "title": "Diff",
+        "description": "Unified or split text/code diff viewer.",
+        "attributes": [
+          {
+            "name": "before",
+            "type": "string"
+          },
+          {
+            "name": "after",
+            "type": "string"
+          },
+          {
+            "name": "mode",
+            "type": "string",
+            "values": [
+              "unified",
+              "split"
+            ]
+          }
+        ],
+        "events": [],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Main content"
+          }
+        ],
+        "example": "<vk-diff before=\"line one\" after=\"line two\"></vk-diff>",
+        "demo": "<vk-diff before=\"const x = 1;\nconst y = 2;\" after=\"const x = 1;\nconst y = 3;\" style=\"max-width:480px\"></vk-diff>",
+        "variantDemos": [
+          {
+            "label": "unified",
+            "html": "<vk-diff before=\"alpha\nbeta\" after=\"alpha\ngamma\" style=\"max-width:400px\"></vk-diff>"
+          },
+          {
+            "label": "split",
+            "html": "<vk-diff mode=\"split\" before=\"Before text\" after=\"After text\" style=\"max-width:480px\"></vk-diff>"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "forms",
+    "label": "Forms",
+    "description": "Inputs, buttons, and form controls.",
+    "components": [
+      {
+        "id": "button",
+        "tag": "vk-button",
+        "title": "Button",
+        "description": "Primary action button with variants and sizes.",
+        "attributes": [
+          {
+            "name": "variant",
+            "type": "string",
+            "default": "primary",
+            "values": [
+              "primary",
+              "secondary",
+              "subtle",
+              "ghost",
+              "danger"
+            ]
+          },
+          {
+            "name": "size",
+            "type": "string",
+            "default": "md",
+            "values": [
+              "sm",
+              "md",
+              "lg"
+            ]
+          },
+          {
+            "name": "type",
+            "type": "string",
+            "default": "button",
+            "values": [
+              "button",
+              "submit",
+              "reset"
+            ]
+          },
+          {
+            "name": "disabled",
+            "type": "boolean"
+          },
+          {
+            "name": "loading",
+            "type": "boolean",
+            "description": "Shows spinner and disables"
+          },
+          {
+            "name": "block",
+            "type": "boolean",
+            "description": "Full width"
+          }
+        ],
+        "events": [],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Main content"
+          }
+        ],
+        "example": "<vk-button variant=\"primary\">Save</vk-button> <vk-button variant=\"danger\" size=\"sm\">Delete</vk-button>",
+        "demo": "<div style=\"display:flex;gap:0.5rem;flex-wrap:wrap\"><vk-button>Primary</vk-button><vk-button variant=\"secondary\">Secondary</vk-button><vk-button variant=\"subtle\">Subtle</vk-button><vk-button loading>Loading</vk-button></div>",
+        "variantDemos": [
+          {
+            "label": "primary",
+            "html": "<vk-button variant=\"primary\">Primary</vk-button>"
+          },
+          {
+            "label": "secondary",
+            "html": "<vk-button variant=\"secondary\">Secondary</vk-button>"
+          },
+          {
+            "label": "subtle",
+            "html": "<vk-button variant=\"subtle\">Subtle</vk-button>"
+          },
+          {
+            "label": "ghost",
+            "html": "<vk-button variant=\"ghost\">Ghost</vk-button>"
+          },
+          {
+            "label": "danger",
+            "html": "<vk-button variant=\"danger\">Danger</vk-button>"
+          },
+          {
+            "label": "Sizes",
+            "html": "<div style=\"display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap\"><vk-button size=\"sm\">Small</vk-button><vk-button size=\"md\">Medium</vk-button><vk-button size=\"lg\">Large</vk-button><vk-button loading>Loading</vk-button></div>"
+          }
+        ]
+      },
+      {
+        "id": "input",
+        "tag": "vk-input",
+        "title": "Input",
+        "description": "Text input with label, hint, and validation.",
+        "attributes": [
+          {
+            "name": "label",
+            "type": "string"
+          },
+          {
+            "name": "type",
+            "type": "string",
+            "default": "text"
+          },
+          {
+            "name": "placeholder",
+            "type": "string"
+          },
+          {
+            "name": "value",
+            "type": "string"
+          },
+          {
+            "name": "hint",
+            "type": "string",
+            "description": "Helper text below input"
+          },
+          {
+            "name": "error",
+            "type": "string",
+            "description": "Error message (sets invalid state)"
+          },
+          {
+            "name": "required",
+            "type": "boolean"
+          },
+          {
+            "name": "disabled",
+            "type": "boolean"
+          }
+        ],
+        "events": [
+          {
+            "name": "vk-input",
+            "detail": "{ value: string }"
+          },
+          {
+            "name": "vk-change",
+            "detail": "{ value: string }"
+          }
+        ],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Main content"
+          }
+        ],
+        "example": "<vk-input label=\"Email\" type=\"email\" placeholder=\"you@example.com\" hint=\"We never share your email\"></vk-input>",
+        "demo": "<vk-input label=\"Name\" placeholder=\"Enter your name\" style=\"max-width:320px\"></vk-input>"
+      },
+      {
+        "id": "select",
+        "tag": "vk-select",
+        "title": "Select",
+        "description": "Dropdown select with JSON or CSV options.",
+        "attributes": [
+          {
+            "name": "label",
+            "type": "string"
+          },
+          {
+            "name": "value",
+            "type": "string"
+          },
+          {
+            "name": "options",
+            "type": "string",
+            "description": "JSON array or comma-separated labels"
+          },
+          {
+            "name": "error",
+            "type": "string"
+          },
+          {
+            "name": "required",
+            "type": "boolean"
+          },
+          {
+            "name": "disabled",
+            "type": "boolean"
+          }
+        ],
+        "events": [
+          {
+            "name": "vk-change",
+            "detail": "{ value: string }"
+          }
+        ],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Main content"
+          }
+        ],
+        "example": "<vk-select label=\"Role\" options='[{\"label\":\"Engineer\",\"value\":\"eng\"},{\"label\":\"Designer\",\"value\":\"des\"}]'></vk-select>",
+        "demo": "<vk-select label=\"Role\" options=\"Engineer,Designer,PM\" style=\"max-width:280px\"></vk-select>"
+      },
+      {
+        "id": "checkbox",
+        "tag": "vk-checkbox",
+        "title": "Checkbox",
+        "description": "Toggle checkbox with optional indeterminate state.",
+        "attributes": [
+          {
+            "name": "checked",
+            "type": "boolean"
+          },
+          {
+            "name": "indeterminate",
+            "type": "boolean"
+          },
+          {
+            "name": "disabled",
+            "type": "boolean"
+          }
+        ],
+        "events": [
+          {
+            "name": "vk-change",
+            "detail": "{ checked: boolean }"
+          }
+        ],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Label text"
+          }
+        ],
+        "example": "<vk-checkbox checked>Subscribe to newsletter</vk-checkbox>",
+        "variantDemos": [
+          {
+            "label": "vertical",
+            "html": "<vk-stack gap=\"sm\" align=\"start\"><vk-checkbox checked>Email notifications</vk-checkbox><vk-checkbox>Push notifications</vk-checkbox><vk-checkbox>SMS alerts</vk-checkbox></vk-stack>"
+          },
+          {
+            "label": "horizontal",
+            "html": "<vk-stack direction=\"row\" gap=\"md\" align=\"center\" wrap><vk-checkbox checked>Email</vk-checkbox><vk-checkbox>Push</vk-checkbox><vk-checkbox>SMS</vk-checkbox></vk-stack>"
+          },
+          {
+            "label": "indeterminate",
+            "html": "<vk-checkbox indeterminate>Select all</vk-checkbox>"
+          }
+        ]
+      },
+      {
+        "id": "radio",
+        "tag": "vk-radio",
+        "title": "Radio",
+        "description": "Radio button for grouped selection.",
+        "attributes": [
+          {
+            "name": "name",
+            "type": "string",
+            "description": "Group name"
+          },
+          {
+            "name": "value",
+            "type": "string"
+          },
+          {
+            "name": "checked",
+            "type": "boolean"
+          },
+          {
+            "name": "disabled",
+            "type": "boolean"
+          }
+        ],
+        "events": [
+          {
+            "name": "vk-change",
+            "detail": "{ value: string }"
+          }
+        ],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Label text"
+          }
+        ],
+        "example": "<vk-radio name=\"plan\" value=\"monthly\" checked>Monthly</vk-radio> <vk-radio name=\"plan\" value=\"yearly\">Yearly</vk-radio>",
+        "variantDemos": [
+          {
+            "label": "vertical",
+            "html": "<vk-stack gap=\"sm\" align=\"start\"><vk-radio name=\"docs-plan-v\" value=\"monthly\" checked>Monthly</vk-radio><vk-radio name=\"docs-plan-v\" value=\"yearly\">Yearly</vk-radio><vk-radio name=\"docs-plan-v\" value=\"lifetime\">Lifetime</vk-radio></vk-stack>"
+          },
+          {
+            "label": "horizontal",
+            "html": "<vk-stack direction=\"row\" gap=\"md\" align=\"center\" wrap><vk-radio name=\"docs-plan-h\" value=\"monthly\" checked>Monthly</vk-radio><vk-radio name=\"docs-plan-h\" value=\"yearly\">Yearly</vk-radio><vk-radio name=\"docs-plan-h\" value=\"lifetime\">Lifetime</vk-radio></vk-stack>"
+          }
+        ]
+      },
+      {
+        "id": "switch",
+        "tag": "vk-switch",
+        "title": "Switch",
+        "description": "On/off toggle switch.",
+        "attributes": [
+          {
+            "name": "checked",
+            "type": "boolean"
+          },
+          {
+            "name": "disabled",
+            "type": "boolean"
+          },
+          {
+            "name": "size",
+            "type": "string",
+            "values": [
+              "sm",
+              "md"
+            ]
+          }
+        ],
+        "events": [
+          {
+            "name": "vk-change",
+            "detail": "{ checked: boolean }"
+          }
+        ],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Label text"
+          }
+        ],
+        "example": "<vk-switch checked>Notifications</vk-switch>"
+      },
+      {
+        "id": "form",
+        "tag": "vk-form",
+        "title": "Form",
+        "description": "Form wrapper with validation and submit handling.",
+        "attributes": [],
+        "events": [
+          {
+            "name": "vk-submit",
+            "detail": "{ data: Record<string, string> }"
+          },
+          {
+            "name": "vk-error",
+            "detail": "{ errors: Array }"
+          }
+        ],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Form fields"
+          }
+        ],
+        "example": "<vk-form id=\"myForm\"> <vk-input label=\"Name\" name=\"name\" required></vk-input> <vk-button type=\"submit\">Submit</vk-button> </vk-form>",
+        "demo": "<vk-form id=\"docsForm\" style=\"max-width:320px\"><vk-input label=\"Email\" name=\"email\" type=\"email\" required></vk-input><vk-button type=\"submit\" style=\"margin-top:0.5rem\">Submit</vk-button></vk-form>",
+        "init": "form"
+      },
+      {
+        "id": "rating",
+        "tag": "vk-rating",
+        "title": "Rating",
+        "description": "Star rating control with keyboard support.",
+        "attributes": [
+          {
+            "name": "value",
+            "type": "number",
+            "default": "0"
+          },
+          {
+            "name": "max",
+            "type": "number",
+            "default": "5"
+          },
+          {
+            "name": "readonly",
+            "type": "boolean"
+          },
+          {
+            "name": "show-value",
+            "type": "boolean"
+          }
+        ],
+        "events": [
+          {
+            "name": "vk-change",
+            "detail": "{ value: number }"
+          }
+        ],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Main content"
+          }
+        ],
+        "example": "<vk-rating value=\"3.5\" show-value></vk-rating>"
+      },
+      {
+        "id": "fieldset",
+        "tag": "vk-fieldset",
+        "title": "Fieldset",
+        "description": "Grouped form fields with legend and error.",
+        "attributes": [
+          {
+            "name": "label",
+            "type": "string",
+            "description": "Legend text"
+          },
+          {
+            "name": "description",
+            "type": "string"
+          },
+          {
+            "name": "error",
+            "type": "string"
+          }
+        ],
+        "events": [],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Main content"
+          }
+        ],
+        "example": "<vk-fieldset label=\"Shipping address\" description=\"Where should we send your order?\"> <vk-input label=\"Street\" name=\"street\"></vk-input> <vk-select label=\"Country\" name=\"country\" options=\"US,CA,UK\"></vk-select> </vk-fieldset> <vk-fieldset label=\"Notifications\"> <vk-switch checked>Email updates</vk-switch> <vk-checkbox>SMS alerts</vk-checkbox> </vk-fieldset>",
+        "demo": "<vk-stack gap=\"lg\" style=\"max-width:440px\"><vk-fieldset label=\"Shipping address\" description=\"Where should we send your order?\"><vk-input label=\"Street\" name=\"street\" placeholder=\"123 Main St\"></vk-input><vk-row gap=\"sm\"><vk-col ratio=\"1\"><vk-input label=\"City\" name=\"city\"></vk-input></vk-col><vk-col ratio=\"1\"><vk-input label=\"Postal code\" name=\"zip\"></vk-input></vk-col></vk-row><vk-select label=\"Country\" options=\"United States,Canada,United Kingdom\"></vk-select><vk-textarea label=\"Delivery notes\" rows=\"2\" placeholder=\"Gate code, buzzer, etc.\"></vk-textarea></vk-fieldset><vk-fieldset label=\"Delivery options\" description=\"Choose how you'd like to receive updates.\"><vk-switch checked>Send tracking updates</vk-switch><vk-checkbox checked>SMS notifications</vk-checkbox><vk-checkbox>Leave package at door</vk-checkbox></vk-fieldset></vk-stack>",
+        "variantDemos": [
+          {
+            "label": "shipping address",
+            "html": "<vk-fieldset label=\"Shipping address\" description=\"Where should we send your order?\" style=\"max-width:440px\"><vk-input label=\"Street\" name=\"street\" placeholder=\"123 Main St\"></vk-input><vk-row gap=\"sm\"><vk-col ratio=\"1\"><vk-input label=\"City\" name=\"city\"></vk-input></vk-col><vk-col ratio=\"1\"><vk-input label=\"Postal code\" name=\"zip\"></vk-input></vk-col></vk-row><vk-select label=\"Country\" options=\"United States,Canada,United Kingdom\"></vk-select><vk-textarea label=\"Delivery notes\" rows=\"2\" placeholder=\"Gate code, buzzer, etc.\"></vk-textarea></vk-fieldset>"
+          },
+          {
+            "label": "delivery options",
+            "html": "<vk-fieldset label=\"Delivery options\" description=\"Choose how you'd like to receive updates.\" style=\"max-width:440px\"><vk-switch checked>Send tracking updates</vk-switch><vk-checkbox checked>SMS notifications</vk-checkbox><vk-checkbox>Leave package at door</vk-checkbox><vk-checkbox>Require signature</vk-checkbox></vk-fieldset>"
+          },
+          {
+            "label": "with error",
+            "html": "<vk-fieldset label=\"Payment\" description=\"Card details for checkout.\" error=\"Card number is invalid.\" style=\"max-width:440px\"><vk-input label=\"Name on card\" name=\"card-name\"></vk-input><vk-input label=\"Card number\" name=\"card-number\" error=\"Enter a valid 16-digit number\"></vk-input><vk-row gap=\"sm\"><vk-col ratio=\"1\"><vk-input label=\"Expiry\" name=\"expiry\" placeholder=\"MM/YY\"></vk-input></vk-col><vk-col ratio=\"1\"><vk-input label=\"CVC\" name=\"cvc\"></vk-input></vk-col></vk-row></vk-fieldset>"
+          }
+        ]
+      },
+      {
+        "id": "item-group",
+        "tag": "vk-item-group",
+        "title": "Item Group",
+        "description": "Joins controls into a single segmented surface — adjacent borders, shared corners, no double shadows.",
+        "attributes": [
+          {
+            "name": "direction",
+            "type": "string",
+            "default": "horizontal",
+            "values": [
+              "horizontal",
+              "vertical"
+            ]
+          }
+        ],
+        "events": [],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Buttons, inputs, selects, badges, or other controls"
+          }
+        ],
+        "example": "<vk-item-group direction=\"horizontal\"> <vk-button size=\"sm\" variant=\"secondary\">Left</vk-button> <vk-button size=\"sm\" variant=\"secondary\">Right</vk-button> </vk-item-group>",
+        "variantDemos": [
+          {
+            "label": "horizontal · buttons",
+            "html": "<vk-item-group direction=\"horizontal\"><vk-button size=\"sm\" variant=\"secondary\">Copy</vk-button><vk-button size=\"sm\" variant=\"secondary\">Cut</vk-button><vk-button size=\"sm\" variant=\"secondary\">Paste</vk-button></vk-item-group>"
+          },
+          {
+            "label": "segmented control",
+            "html": "<vk-item-group direction=\"horizontal\"><vk-button size=\"sm\" variant=\"secondary\">Day</vk-button><vk-button size=\"sm\" variant=\"primary\">Week</vk-button><vk-button size=\"sm\" variant=\"secondary\">Month</vk-button></vk-item-group>"
+          },
+          {
+            "label": "vertical · buttons",
+            "html": "<vk-item-group direction=\"vertical\"><vk-button size=\"sm\" variant=\"secondary\">Top</vk-button><vk-button size=\"sm\" variant=\"secondary\">Middle</vk-button><vk-button size=\"sm\" variant=\"secondary\">Bottom</vk-button></vk-item-group>"
+          },
+          {
+            "label": "search field",
+            "html": "<vk-item-group direction=\"horizontal\"><vk-input placeholder=\"Search…\" style=\"flex:1;min-width:12rem\"></vk-input><vk-button size=\"sm\" variant=\"secondary\" icon aria-label=\"Search\"><vk-icon name=\"search\"></vk-icon></vk-button></vk-item-group>"
+          },
+          {
+            "label": "select + input",
+            "html": "<vk-item-group direction=\"horizontal\"><vk-select options=\"USD,EUR,GBP\" style=\"min-width:5.5rem\"></vk-select><vk-input placeholder=\"Amount\" style=\"flex:1;min-width:8rem\"></vk-input></vk-item-group>"
+          },
+          {
+            "label": "badges",
+            "html": "<vk-item-group direction=\"horizontal\"><vk-badge variant=\"neutral\">Draft</vk-badge><vk-badge variant=\"neutral\">Review</vk-badge><vk-badge variant=\"primary\">Published</vk-badge></vk-item-group>"
+          }
+        ]
+      },
+      {
+        "id": "textarea",
+        "tag": "vk-textarea",
+        "title": "Textarea",
+        "description": "Multi-line text input for prompts, notes, and JSON paste.",
+        "attributes": [
+          {
+            "name": "label",
+            "type": "string"
+          },
+          {
+            "name": "rows",
+            "type": "number",
+            "default": "4"
+          },
+          {
+            "name": "maxlength",
+            "type": "number"
+          },
+          {
+            "name": "resize",
+            "type": "string",
+            "values": [
+              "none",
+              "vertical",
+              "both"
+            ]
+          },
+          {
+            "name": "hint",
+            "type": "string"
+          },
+          {
+            "name": "error",
+            "type": "boolean"
+          }
+        ],
+        "events": [
+          {
+            "name": "vk-change",
+            "detail": "{ value: string }"
+          }
+        ],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Main content"
+          }
+        ],
+        "example": "<vk-textarea label=\"Notes\" rows=\"5\" placeholder=\"Enter research notes…\"></vk-textarea>",
+        "demo": "<vk-textarea label=\"Prompt\" rows=\"4\" placeholder=\"Describe your idea…\" style=\"max-width:420px\"></vk-textarea>"
+      },
+      {
+        "id": "search",
+        "tag": "vk-search",
+        "title": "Search",
+        "description": "Search input with icon, clear button, and debounced vk-search event.",
+        "attributes": [
+          {
+            "name": "placeholder",
+            "type": "string"
+          },
+          {
+            "name": "debounce",
+            "type": "number",
+            "default": "200"
+          }
+        ],
+        "events": [
+          {
+            "name": "vk-search",
+            "detail": "{ value: string }"
+          }
+        ],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Main content"
+          }
+        ],
+        "example": "<vk-search placeholder=\"Filter results…\"></vk-search>",
+        "demo": "<vk-search placeholder=\"Search components…\" style=\"max-width:320px\"></vk-search>"
+      },
+      {
+        "id": "slider",
+        "tag": "vk-slider",
+        "title": "Slider",
+        "description": "Numeric range input for tool parameters.",
+        "attributes": [
+          {
+            "name": "min",
+            "type": "number"
+          },
+          {
+            "name": "max",
+            "type": "number"
+          },
+          {
+            "name": "step",
+            "type": "number"
+          },
+          {
+            "name": "value",
+            "type": "number"
+          },
+          {
+            "name": "label",
+            "type": "string"
+          }
+        ],
+        "events": [
+          {
+            "name": "vk-change",
+            "detail": "{ value: number }"
+          }
+        ],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Main content"
+          }
+        ],
+        "example": "<vk-slider label=\"Opacity\" min=\"0\" max=\"100\" value=\"75\"></vk-slider>",
+        "demo": "<vk-slider label=\"Sample size\" min=\"10\" max=\"500\" step=\"10\" value=\"100\" style=\"max-width:320px\"></vk-slider>"
+      },
+      {
+        "id": "file-input",
+        "tag": "vk-file-input",
+        "title": "File Input",
+        "description": "Drag-and-drop file upload zone.",
+        "attributes": [
+          {
+            "name": "accept",
+            "type": "string"
+          },
+          {
+            "name": "multiple",
+            "type": "boolean"
+          },
+          {
+            "name": "label",
+            "type": "string"
+          }
+        ],
+        "events": [
+          {
+            "name": "vk-change",
+            "detail": "{ files: File[], file: File }"
+          }
+        ],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Main content"
+          }
+        ],
+        "example": "<vk-file-input accept=\".json,.csv\" label=\"Drop JSON or CSV\"></vk-file-input>",
+        "demo": "<vk-file-input accept=\".json\" label=\"Drop a JSON file\" style=\"max-width:360px\"></vk-file-input>",
+        "variantDemos": [
+          {
+            "label": "JSON / code",
+            "html": "<vk-file-input accept=\".json,.js\" label=\"Drop JSON or JavaScript\" style=\"max-width:360px\"></vk-file-input>"
+          },
+          {
+            "label": "images",
+            "html": "<vk-file-input accept=\"image/*\" label=\"Drop an image\" style=\"max-width:360px\"></vk-file-input>"
+          },
+          {
+            "label": "CSV / spreadsheet",
+            "html": "<vk-file-input accept=\".csv\" label=\"Drop a CSV file\" style=\"max-width:360px\"></vk-file-input>"
+          }
+        ]
+      },
+      {
+        "id": "copy",
+        "tag": "vk-copy",
+        "title": "Copy",
+        "description": "Copy-to-clipboard button with icon; switches to a checkmark when copied.",
+        "attributes": [
+          {
+            "name": "text",
+            "type": "string"
+          },
+          {
+            "name": "target",
+            "type": "string",
+            "description": "CSS selector"
+          },
+          {
+            "name": "label",
+            "type": "string"
+          },
+          {
+            "name": "icon-only",
+            "type": "boolean",
+            "description": "Icon button without visible label"
+          }
+        ],
+        "events": [
+          {
+            "name": "vk-copy",
+            "detail": "{ text: string }"
+          }
+        ],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Main content"
+          }
+        ],
+        "example": "<vk-copy text=\"npm run dev\" label=\"Copy command\"></vk-copy>",
+        "demo": "<vk-copy text=\"hello@viber-kit\" label=\"Copy\"></vk-copy>",
+        "variantDemos": [
+          {
+            "label": "with label",
+            "html": "<vk-copy text=\"npm run dev\" label=\"Copy command\"></vk-copy>"
+          },
+          {
+            "label": "icon only",
+            "html": "<vk-copy icon-only text=\"hello@viber-kit\"></vk-copy>"
+          }
+        ]
+      },
+      {
+        "id": "segmented",
+        "tag": "vk-segmented",
+        "title": "Segmented",
+        "description": "Single-select segmented control.",
+        "attributes": [
+          {
+            "name": "options",
+            "type": "string"
+          },
+          {
+            "name": "value",
+            "type": "string"
+          }
+        ],
+        "events": [
+          {
+            "name": "vk-change",
+            "detail": "{ value: string }"
+          }
+        ],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Main content"
+          }
+        ],
+        "example": "<vk-segmented options=\"Day,Week,Month\" value=\"Week\"></vk-segmented>",
+        "demo": "<vk-segmented options='[{\"label\":\"List\",\"value\":\"list\"},{\"label\":\"Grid\",\"value\":\"grid\"}]' value=\"list\"></vk-segmented>"
+      }
+    ]
+  },
+  {
+    "id": "data-display",
+    "label": "Data Display",
+    "description": "Cards, tables, stats, and structured content.",
+    "components": [
+      {
+        "id": "card",
+        "tag": "vk-card",
+        "title": "Card",
+        "description": "Content card with header, body, and footer slots.",
+        "attributes": [
+          {
+            "name": "variant",
+            "type": "string",
+            "values": [
+              "outlined",
+              "elevated",
+              "filled"
+            ]
+          },
+          {
+            "name": "padding",
+            "type": "string",
+            "default": "md",
+            "values": [
+              "none",
+              "sm",
+              "md",
+              "lg"
+            ]
+          },
+          {
+            "name": "hoverable",
+            "type": "boolean",
+            "description": "Lift on hover"
+          }
+        ],
+        "events": [],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Body"
+          },
+          {
+            "name": "header",
+            "description": "Card title area"
+          },
+          {
+            "name": "footer",
+            "description": "Actions area"
+          }
+        ],
+        "example": "<vk-card variant=\"elevated\" hoverable> <span slot=\"header\">Title</span> Card body content. <span slot=\"footer\"><vk-button size=\"sm\">Action</vk-button></span> </vk-card>",
+        "demo": "<vk-card variant=\"elevated\" padding=\"md\" style=\"max-width:320px\"><span slot=\"header\">Project</span>A compact elevated card.<span slot=\"footer\"><vk-button size=\"sm\">View</vk-button></span></vk-card>",
+        "variantDemos": [
+          {
+            "label": "outlined",
+            "html": "<vk-card padding=\"md\" style=\"max-width:280px\"><span slot=\"header\">Outlined</span>Header, body, and footer slots with consistent spacing.<span slot=\"footer\"><vk-button size=\"sm\" variant=\"ghost\">Cancel</vk-button><vk-button size=\"sm\">Save</vk-button></span></vk-card>"
+          },
+          {
+            "label": "elevated",
+            "html": "<vk-card variant=\"elevated\" padding=\"md\" hoverable style=\"max-width:280px\"><span slot=\"header\">Elevated</span>Hoverable elevated card.<span slot=\"footer\"><vk-button size=\"sm\">Open</vk-button></span></vk-card>"
+          }
+        ]
+      },
+      {
+        "id": "stat",
+        "tag": "vk-stat",
+        "title": "Stat",
+        "description": "KPI metric with optional trend and icon.",
+        "attributes": [
+          {
+            "name": "title",
+            "type": "string"
+          },
+          {
+            "name": "value",
+            "type": "string"
+          },
+          {
+            "name": "description",
+            "type": "string"
+          },
+          {
+            "name": "trend",
+            "type": "string",
+            "description": "e.g. +12.5% or -0.4%"
+          },
+          {
+            "name": "variant",
+            "type": "string",
+            "values": [
+              "outlined",
+              "elevated"
+            ]
+          }
+        ],
+        "events": [],
+        "slots": [
+          {
+            "name": "icon",
+            "description": "Leading icon or avatar"
+          }
+        ],
+        "example": "<vk-stat title=\"Revenue\" value=\"$48.2k\" trend=\"+12.5%\" description=\"vs last month\"> <vk-icon slot=\"icon\" name=\"dollar\" size=\"20\"></vk-icon> </vk-stat>",
+        "demo": "<vk-stat title=\"Users\" value=\"2,340\" trend=\"+4.1%\" description=\"this week\" style=\"max-width:260px\"></vk-stat>",
+        "variantDemos": [
+          {
+            "label": "outlined",
+            "html": "<vk-stat title=\"Revenue\" value=\"$48.2k\" trend=\"+12%\" description=\"vs last month\" style=\"max-width:260px\"></vk-stat>"
+          },
+          {
+            "label": "elevated",
+            "html": "<vk-stat variant=\"elevated\" title=\"Users\" value=\"2,340\" trend=\"+4%\" description=\"this week\" style=\"max-width:260px\"></vk-stat>"
+          }
+        ]
+      },
+      {
+        "id": "table",
+        "tag": "vk-table",
+        "title": "Table",
+        "description": "Data table from JSON columns and rows.",
+        "attributes": [
+          {
+            "name": "columns",
+            "type": "string",
+            "description": "Comma-separated column names"
+          },
+          {
+            "name": "rows",
+            "type": "string",
+            "description": "JSON array of row objects"
+          },
+          {
+            "name": "caption",
+            "type": "string"
+          },
+          {
+            "name": "striped",
+            "type": "boolean"
+          },
+          {
+            "name": "hover",
+            "type": "boolean"
+          }
+        ],
+        "events": [
+          {
+            "name": "vk-sort",
+            "detail": "{ key: string, dir: \"asc\"|\"desc\" }"
+          }
+        ],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Main content"
+          }
+        ],
+        "example": "<vk-table striped hover columns=\"Name,Role\" rows='[{\"Name\":\"Ada\",\"Role\":\"Engineer\"}]'> </vk-table>",
+        "demo": "<vk-table striped columns=\"Name,Status\" rows='[{\"Name\":\"Alice\",\"Status\":\"Active\"},{\"Name\":\"Bob\",\"Status\":\"Away\"}]'></vk-table>"
+      },
+      {
+        "id": "accordion",
+        "tag": "vk-accordion",
+        "title": "Accordion",
+        "description": "Expandable sections with animated panels.",
+        "attributes": [
+          {
+            "name": "multiple",
+            "type": "boolean",
+            "description": "Allow multiple open items"
+          }
+        ],
+        "events": [
+          {
+            "name": "vk-open",
+            "detail": "{ index: number }"
+          },
+          {
+            "name": "vk-close",
+            "detail": "{ index: number }"
+          }
+        ],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Child divs with summary attribute"
+          }
+        ],
+        "example": "<vk-accordion> <div summary=\"Question one?\">Answer one.</div> <div summary=\"Question two?\" open>Answer two.</div> </vk-accordion>",
+        "demo": "<vk-accordion><div summary=\"What is Viber Kit?\">Vanilla web components.</div><div summary=\"Theming?\">CSS custom properties.</div></vk-accordion>"
+      },
+      {
+        "id": "collapse",
+        "tag": "vk-collapse",
+        "title": "Collapse",
+        "description": "Single collapsible panel.",
+        "attributes": [
+          {
+            "name": "open",
+            "type": "boolean"
+          },
+          {
+            "name": "summary",
+            "type": "string"
+          }
+        ],
+        "events": [
+          {
+            "name": "vk-open",
+            "detail": "{}"
+          },
+          {
+            "name": "vk-close",
+            "detail": "{}"
+          }
+        ],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Main content"
+          }
+        ],
+        "example": "<vk-collapse summary=\"Details\" open>Hidden content here.</vk-collapse>"
+      },
+      {
+        "id": "list",
+        "tag": "vk-list",
+        "title": "List",
+        "description": "Styled ordered or unordered list wrapper.",
+        "attributes": [
+          {
+            "name": "variant",
+            "type": "string",
+            "values": [
+              "unordered",
+              "ordered"
+            ]
+          },
+          {
+            "name": "spacing",
+            "type": "string",
+            "values": [
+              "sm",
+              "md",
+              "lg"
+            ]
+          }
+        ],
+        "events": [],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Main content"
+          }
+        ],
+        "example": "<vk-list variant=\"unordered\"> <li>First</li> <li>Second</li> </vk-list>",
+        "variantDemos": [
+          {
+            "label": "unordered",
+            "html": "<vk-list variant=\"unordered\"><li>Alpha</li><li>Beta</li><li>Gamma</li></vk-list>"
+          },
+          {
+            "label": "ordered",
+            "html": "<vk-list variant=\"ordered\"><li>Step one</li><li>Step two</li><li>Step three</li></vk-list>"
+          }
+        ]
+      },
+      {
+        "id": "carousel",
+        "tag": "vk-carousel",
+        "title": "Carousel",
+        "description": "Slide carousel with prev/next and dots.",
+        "attributes": [
+          {
+            "name": "current",
+            "type": "number",
+            "default": "0"
+          },
+          {
+            "name": "hide-controls",
+            "type": "boolean"
+          }
+        ],
+        "events": [],
+        "slots": [
+          {
+            "name": "slide-N",
+            "description": "One slot per child (auto-assigned)"
+          }
+        ],
+        "example": "<vk-carousel style=\"aspect-ratio:16/9\"> <div>Slide 1</div> <div>Slide 2</div> </vk-carousel>"
+      },
+      {
+        "id": "timeline",
+        "tag": "vk-timeline",
+        "title": "Timeline",
+        "description": "Vertical or horizontal timeline from JSON items.",
+        "attributes": [
+          {
+            "name": "items",
+            "type": "string",
+            "description": "JSON array of { time, title, desc }"
+          },
+          {
+            "name": "orientation",
+            "type": "string",
+            "values": [
+              "vertical",
+              "horizontal"
+            ]
+          }
+        ],
+        "events": [],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Main content"
+          }
+        ],
+        "example": "<vk-timeline items='[{\"time\":\"10:00\",\"title\":\"Start\",\"desc\":\"Kickoff\"}]'></vk-timeline>"
+      },
+      {
+        "id": "skeleton",
+        "tag": "vk-skeleton",
+        "title": "Skeleton",
+        "description": "Loading placeholder shimmer.",
+        "attributes": [
+          {
+            "name": "variant",
+            "type": "string",
+            "values": [
+              "text",
+              "circle",
+              "rect",
+              "card"
+            ]
+          },
+          {
+            "name": "lines",
+            "type": "number",
+            "description": "Lines for text/card variant"
+          }
+        ],
+        "events": [],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Main content"
+          }
+        ],
+        "example": "<vk-skeleton variant=\"card\" lines=\"3\"></vk-skeleton>",
+        "demo": "<vk-skeleton variant=\"text\" lines=\"3\" style=\"max-width:280px\"></vk-skeleton>",
+        "variantDemos": [
+          {
+            "label": "text",
+            "html": "<vk-skeleton variant=\"text\" lines=\"3\" style=\"max-width:280px\"></vk-skeleton>"
+          },
+          {
+            "label": "circle",
+            "html": "<vk-skeleton variant=\"circle\" style=\"width:48px;height:48px\"></vk-skeleton>"
+          },
+          {
+            "label": "rect",
+            "html": "<vk-skeleton variant=\"rect\" style=\"width:100%;height:80px;max-width:280px\"></vk-skeleton>"
+          },
+          {
+            "label": "card",
+            "html": "<vk-skeleton variant=\"card\" lines=\"3\" style=\"max-width:280px\"></vk-skeleton>"
+          }
+        ]
+      },
+      {
+        "id": "kanban",
+        "tag": "vk-kanban",
+        "title": "Kanban",
+        "description": "Drag-and-drop kanban board.",
+        "attributes": [
+          {
+            "name": "columns",
+            "type": "string",
+            "description": "Comma-separated column names"
+          }
+        ],
+        "events": [
+          {
+            "name": "vk-add",
+            "detail": "{ title: string }"
+          },
+          {
+            "name": "vk-move",
+            "detail": "{}"
+          }
+        ],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Main content"
+          }
+        ],
+        "example": "<vk-kanban columns=\"Todo,Doing,Done\"></vk-kanban>"
+      },
+      {
+        "id": "empty",
+        "tag": "vk-empty",
+        "title": "Empty",
+        "description": "Placeholder when lists or tables have no data.",
+        "attributes": [
+          {
+            "name": "title",
+            "type": "string"
+          },
+          {
+            "name": "description",
+            "type": "string"
+          }
+        ],
+        "events": [],
+        "slots": [
+          {
+            "name": "icon"
+          },
+          {
+            "name": "actions",
+            "description": "CTA buttons"
+          }
+        ],
+        "example": "<vk-empty title=\"No results\" description=\"Try adjusting your filters.\"></vk-empty>",
+        "demo": "<vk-empty title=\"No data yet\" description=\"Upload a file or paste JSON to get started.\"><vk-button slot=\"actions\" size=\"sm\">Add item</vk-button></vk-empty>"
+      },
+      {
+        "id": "description-list",
+        "tag": "vk-description-list",
+        "title": "Description List",
+        "description": "Key–value metadata display from JSON or slotted pairs.",
+        "attributes": [
+          {
+            "name": "items",
+            "type": "string",
+            "description": "JSON array of { term, detail }"
+          },
+          {
+            "name": "layout",
+            "type": "string",
+            "values": [
+              "horizontal",
+              "vertical"
+            ]
+          },
+          {
+            "name": "bordered",
+            "type": "boolean"
+          }
+        ],
+        "events": [],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Main content"
+          }
+        ],
+        "example": "<vk-description-list items='[{\"term\":\"Status\",\"detail\":\"Active\"}]'></vk-description-list>",
+        "demo": "<vk-description-list bordered items='[{\"term\":\"Model\",\"detail\":\"gpt-4\"},{\"term\":\"Tokens\",\"detail\":\"1,240\"},{\"term\":\"Latency\",\"detail\":\"820ms\"}]' style=\"max-width:360px\"></vk-description-list>"
+      },
+      {
+        "id": "json",
+        "tag": "vk-json",
+        "title": "Json",
+        "description": "Collapsible JSON tree viewer with copy button.",
+        "attributes": [
+          {
+            "name": "data",
+            "type": "string",
+            "description": "JSON string"
+          }
+        ],
+        "events": [],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Main content"
+          }
+        ],
+        "example": "<vk-json data='{\"name\":\"Ada\",\"roles\":[\"eng\",\"lead\"]}'></vk-json>",
+        "demo": "<vk-json data='{\"status\":\"ok\",\"count\":42,\"items\":[\"alpha\",\"beta\"]}' style=\"max-width:400px\"></vk-json>"
+      },
+      {
+        "id": "comparison",
+        "tag": "vk-comparison",
+        "title": "Comparison",
+        "description": "Feature matrix with check/cross cells.",
+        "attributes": [
+          {
+            "name": "columns",
+            "type": "string"
+          },
+          {
+            "name": "rows",
+            "type": "string"
+          }
+        ],
+        "events": [],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Main content"
+          }
+        ],
+        "example": "<vk-comparison columns='[\"A\",\"B\"]' rows='[{\"label\":\"Feature\",\"values\":[true,false]}]'></vk-comparison>",
+        "demo": "<vk-comparison columns='[\"Plan A\",\"Plan B\"]' rows='[{\"label\":\"API access\",\"values\":[true,true]},{\"label\":\"SSO\",\"values\":[false,true]}]' style=\"max-width:400px\"></vk-comparison>"
+      },
+      {
+        "id": "tree",
+        "tag": "vk-tree",
+        "title": "Tree",
+        "description": "Expandable tree from JSON nodes.",
+        "attributes": [
+          {
+            "name": "data",
+            "type": "string",
+            "description": "JSON tree nodes"
+          }
+        ],
+        "events": [
+          {
+            "name": "vk-select",
+            "detail": "{ label: string }"
+          }
+        ],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Main content"
+          }
+        ],
+        "example": "<vk-tree data='[{\"label\":\"src\",\"children\":[{\"label\":\"app.js\"}]}]'></vk-tree>",
+        "demo": "<vk-tree data='[{\"label\":\"Research\",\"open\":true,\"children\":[{\"label\":\"Sources\"},{\"label\":\"Notes\"}]},{\"label\":\"Draft\"}]' style=\"max-width:280px\"></vk-tree>"
+      },
+      {
+        "id": "pinboard",
+        "tag": "vk-pinboard",
+        "title": "Pinboard",
+        "description": "Sticky-note board for brainstorming. Theme-aware note colors with pin accents.",
+        "attributes": [
+          {
+            "name": "notes",
+            "type": "string",
+            "description": "JSON array of { text, color?, rotate? }. color: yellow|green|blue|pink|orange|purple or any CSS color."
+          }
+        ],
+        "events": [],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Main content"
+          }
+        ],
+        "example": "<vk-pinboard notes='[{\"text\":\"Idea one\"},{\"text\":\"Idea two\"}]'></vk-pinboard>",
+        "demo": "<vk-pinboard notes='[{\"text\":\"Hypothesis A\",\"color\":\"yellow\"},{\"text\":\"Follow up with user\",\"color\":\"blue\"},{\"text\":\"Compare vendors\",\"color\":\"green\"}]'></vk-pinboard>",
+        "variantDemos": [
+          {
+            "label": "default",
+            "html": "<vk-pinboard notes='[{\"text\":\"Ship MVP\",\"color\":\"yellow\"},{\"text\":\"User interviews\",\"color\":\"blue\"},{\"text\":\"Pricing test\",\"color\":\"green\"}]'></vk-pinboard>"
+          },
+          {
+            "label": "mixed-tones",
+            "html": "<vk-pinboard notes='[{\"text\":\"Risk: scope creep\",\"color\":\"pink\"},{\"text\":\"Launch checklist\",\"color\":\"purple\"},{\"text\":\"Beta feedback\",\"color\":\"orange\"},{\"text\":\"Docs pass\",\"color\":\"blue\"}]'></vk-pinboard>"
+          }
+        ]
+      },
+      {
+        "id": "metric-row",
+        "tag": "vk-metric-row",
+        "title": "Metric Row",
+        "description": "Row of KPI stats from JSON.",
+        "attributes": [
+          {
+            "name": "stats",
+            "type": "string"
+          },
+          {
+            "name": "columns",
+            "type": "number"
+          }
+        ],
+        "events": [],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Main content"
+          }
+        ],
+        "example": "<vk-metric-row stats='[{\"title\":\"Users\",\"value\":\"2.4k\",\"trend\":\"+4%\"}]'></vk-metric-row>",
+        "demo": "<vk-metric-row stats='[{\"title\":\"Requests\",\"value\":\"12.4k\",\"trend\":\"+8%\"},{\"title\":\"Errors\",\"value\":\"0.2%\",\"trend\":\"-0.1%\"},{\"title\":\"Latency\",\"value\":\"142ms\"}]'></vk-metric-row>"
+      }
+    ]
+  },
+  {
+    "id": "feedback",
+    "label": "Feedback",
+    "description": "Alerts, progress, and status indicators.",
+    "components": [
+      {
+        "id": "alert",
+        "tag": "vk-alert",
+        "title": "Alert",
+        "description": "Inline alert banner with semantic variants.",
+        "attributes": [
+          {
+            "name": "variant",
+            "type": "string",
+            "default": "info",
+            "values": [
+              "info",
+              "success",
+              "warning",
+              "danger"
+            ]
+          },
+          {
+            "name": "dismissible",
+            "type": "boolean"
+          }
+        ],
+        "events": [
+          {
+            "name": "vk-dismiss",
+            "detail": "{}"
+          }
+        ],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Main content"
+          }
+        ],
+        "example": "<vk-alert variant=\"success\" dismissible>Saved successfully.</vk-alert>",
+        "demo": "<vk-stack gap=\"sm\"><vk-alert variant=\"info\">Informational message.</vk-alert><vk-alert variant=\"warning\">Trial ending soon.</vk-alert></vk-stack>",
+        "variantDemos": [
+          {
+            "label": "info",
+            "html": "<vk-alert variant=\"info\">Heads up — informational.</vk-alert>"
+          },
+          {
+            "label": "success",
+            "html": "<vk-alert variant=\"success\">Saved successfully.</vk-alert>"
+          },
+          {
+            "label": "warning",
+            "html": "<vk-alert variant=\"warning\">Trial ending soon.</vk-alert>"
+          },
+          {
+            "label": "danger",
+            "html": "<vk-alert variant=\"danger\">Something went wrong.</vk-alert>"
+          },
+          {
+            "label": "dismissible",
+            "html": "<vk-alert variant=\"success\" dismissible>Dismissible success alert.</vk-alert>"
+          }
+        ]
+      },
+      {
+        "id": "badge",
+        "tag": "vk-badge",
+        "title": "Badge",
+        "description": "Small status label or count.",
+        "attributes": [
+          {
+            "name": "variant",
+            "type": "string",
+            "values": [
+              "primary",
+              "success",
+              "warning",
+              "danger",
+              "info",
+              "neutral"
+            ]
+          },
+          {
+            "name": "size",
+            "type": "string",
+            "values": [
+              "sm",
+              "md",
+              "lg"
+            ]
+          },
+          {
+            "name": "solid",
+            "type": "boolean",
+            "description": "Solid background"
+          },
+          {
+            "name": "dot",
+            "type": "boolean",
+            "description": "Show status dot"
+          }
+        ],
+        "events": [],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Main content"
+          }
+        ],
+        "example": "<vk-badge variant=\"success\" dot>Online</vk-badge>",
+        "demo": "<div style=\"display:flex;gap:0.5rem;flex-wrap:wrap\"><vk-badge variant=\"primary\">New</vk-badge><vk-badge variant=\"danger\" solid>3</vk-badge></div>",
+        "variantDemos": [
+          {
+            "label": "soft tints",
+            "html": "<div style=\"display:flex;gap:0.5rem;flex-wrap:wrap\"><vk-badge variant=\"primary\">primary</vk-badge><vk-badge variant=\"success\">success</vk-badge><vk-badge variant=\"warning\">warning</vk-badge><vk-badge variant=\"danger\">danger</vk-badge><vk-badge variant=\"info\">info</vk-badge><vk-badge variant=\"neutral\">neutral</vk-badge></div>"
+          },
+          {
+            "label": "solid",
+            "html": "<div style=\"display:flex;gap:0.5rem;flex-wrap:wrap\"><vk-badge variant=\"primary\" solid>primary</vk-badge><vk-badge variant=\"success\" solid>success</vk-badge><vk-badge variant=\"warning\" solid>warning</vk-badge><vk-badge variant=\"danger\" solid>danger</vk-badge><vk-badge variant=\"info\" solid>info</vk-badge><vk-badge variant=\"neutral\" solid>neutral</vk-badge></div>"
+          },
+          {
+            "label": "dot indicator",
+            "html": "<div style=\"display:flex;gap:0.5rem;flex-wrap:wrap\"><vk-badge variant=\"success\" dot>Online</vk-badge><vk-badge variant=\"warning\" dot>Away</vk-badge><vk-badge variant=\"danger\" solid>3</vk-badge></div>"
+          },
+          {
+            "label": "sizes",
+            "html": "<div style=\"display:flex;gap:0.5rem;align-items:center\"><vk-badge size=\"sm\">Small</vk-badge><vk-badge>Medium</vk-badge><vk-badge size=\"lg\">Large</vk-badge></div>"
+          }
+        ]
+      },
+      {
+        "id": "toast",
+        "tag": "vk-toast",
+        "title": "Toast",
+        "description": "Toast notification container. Call .show() on the element.",
+        "attributes": [
+          {
+            "name": "position",
+            "type": "string",
+            "values": [
+              "top-right",
+              "top-left",
+              "bottom-right",
+              "bottom-left"
+            ]
+          }
+        ],
+        "events": [
+          {
+            "name": "vk-show",
+            "detail": "{ message, variant }"
+          },
+          {
+            "name": "vk-dismiss",
+            "detail": "{}"
+          }
+        ],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Main content"
+          }
+        ],
+        "example": "<vk-toast id=\"toast\"></vk-toast> <script> document.getElementById(\"toast\").show(\"Done!\", { variant: \"success\" }); </script>",
+        "demo": "<vk-button id=\"docsToastBtn\" size=\"sm\">Show toast</vk-button><vk-toast id=\"docsToast\" position=\"bottom-right\"></vk-toast>",
+        "init": "toast",
+        "variantDemos": [
+          {
+            "label": "variants",
+            "html": "<div style=\"display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.75rem\"><vk-button class=\"docs-toast-trigger\" data-variant=\"info\" size=\"sm\" variant=\"secondary\">info</vk-button><vk-button class=\"docs-toast-trigger\" data-variant=\"success\" size=\"sm\" variant=\"secondary\">success</vk-button><vk-button class=\"docs-toast-trigger\" data-variant=\"warning\" size=\"sm\" variant=\"secondary\">warning</vk-button><vk-button class=\"docs-toast-trigger\" data-variant=\"danger\" size=\"sm\" variant=\"danger\">danger</vk-button></div><vk-toast id=\"docsToast\" position=\"bottom-right\"></vk-toast>"
+          }
+        ]
+      },
+      {
+        "id": "progress",
+        "tag": "vk-progress",
+        "title": "Progress",
+        "description": "Progress bar with optional label.",
+        "attributes": [
+          {
+            "name": "value",
+            "type": "number",
+            "default": "0"
+          },
+          {
+            "name": "max",
+            "type": "number",
+            "default": "100"
+          },
+          {
+            "name": "label",
+            "type": "string"
+          },
+          {
+            "name": "indeterminate",
+            "type": "boolean"
+          }
+        ],
+        "events": [],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Main content"
+          }
+        ],
+        "example": "<vk-progress value=\"65\" label=\"Uploading\"></vk-progress>",
+        "demo": "<vk-progress value=\"65\" label=\"Uploading\" style=\"max-width:280px\"></vk-progress>",
+        "variantDemos": [
+          {
+            "label": "determinate",
+            "html": "<vk-progress value=\"65\" label=\"Uploading\" style=\"max-width:280px\"></vk-progress>"
+          },
+          {
+            "label": "indeterminate",
+            "html": "<vk-progress indeterminate style=\"max-width:280px\"></vk-progress>"
+          }
+        ]
+      },
+      {
+        "id": "spinner",
+        "tag": "vk-spinner",
+        "title": "Spinner",
+        "description": "Loading spinner indicator.",
+        "attributes": [
+          {
+            "name": "size",
+            "type": "string",
+            "values": [
+              "sm",
+              "md",
+              "lg",
+              "xl"
+            ]
+          },
+          {
+            "name": "color",
+            "type": "string",
+            "values": [
+              "primary",
+              "success",
+              "warning",
+              "danger"
+            ]
+          },
+          {
+            "name": "overlay",
+            "type": "boolean",
+            "description": "Full-area overlay mode"
+          }
+        ],
+        "events": [],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Main content"
+          }
+        ],
+        "example": "<vk-spinner></vk-spinner> <vk-spinner size=\"sm\" color=\"success\"></vk-spinner>",
+        "demo": "<div style=\"display:flex;gap:1rem;align-items:center\"><vk-spinner></vk-spinner><vk-spinner size=\"sm\" color=\"success\"></vk-spinner></div>",
+        "variantDemos": [
+          {
+            "label": "default",
+            "html": "<vk-spinner></vk-spinner>"
+          },
+          {
+            "label": "primary",
+            "html": "<vk-spinner color=\"primary\"></vk-spinner>"
+          },
+          {
+            "label": "success",
+            "html": "<vk-spinner color=\"success\"></vk-spinner>"
+          },
+          {
+            "label": "warning",
+            "html": "<vk-spinner color=\"warning\"></vk-spinner>"
+          },
+          {
+            "label": "danger",
+            "html": "<vk-spinner color=\"danger\"></vk-spinner>"
+          },
+          {
+            "label": "sizes",
+            "html": "<div style=\"display:flex;gap:1rem;align-items:center\"><vk-spinner size=\"sm\"></vk-spinner><vk-spinner size=\"md\"></vk-spinner><vk-spinner size=\"lg\"></vk-spinner><vk-spinner size=\"xl\"></vk-spinner></div>"
+          }
+        ]
+      },
+      {
+        "id": "tooltip",
+        "tag": "vk-tooltip",
+        "title": "Tooltip",
+        "description": "Tooltip on hover and keyboard focus.",
+        "attributes": [
+          {
+            "name": "label",
+            "type": "string",
+            "description": "Tooltip text"
+          },
+          {
+            "name": "position",
+            "type": "string",
+            "values": [
+              "top",
+              "bottom",
+              "left",
+              "right"
+            ]
+          }
+        ],
+        "events": [],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Trigger element"
+          }
+        ],
+        "example": "<vk-tooltip label=\"Helpful tip\" position=\"top\"> <vk-button variant=\"ghost\">Hover me</vk-button> </vk-tooltip>",
+        "demo": "<vk-tooltip label=\"Tooltip on hover\" position=\"top\"><vk-button variant=\"ghost\">Hover me</vk-button></vk-tooltip>",
+        "variantDemos": [
+          {
+            "label": "top",
+            "html": "<vk-tooltip label=\"Tooltip on top\" position=\"top\"><vk-button variant=\"ghost\" size=\"sm\">top</vk-button></vk-tooltip>"
+          },
+          {
+            "label": "bottom",
+            "html": "<vk-tooltip label=\"Tooltip on bottom\" position=\"bottom\"><vk-button variant=\"ghost\" size=\"sm\">bottom</vk-button></vk-tooltip>"
+          },
+          {
+            "label": "left",
+            "html": "<vk-tooltip label=\"Tooltip on left\" position=\"left\"><vk-button variant=\"ghost\" size=\"sm\">left</vk-button></vk-tooltip>"
+          },
+          {
+            "label": "right",
+            "html": "<vk-tooltip label=\"Tooltip on right\" position=\"right\"><vk-button variant=\"ghost\" size=\"sm\">right</vk-button></vk-tooltip>"
+          }
+        ]
+      },
+      {
+        "id": "callout",
+        "tag": "vk-callout",
+        "title": "Callout",
+        "description": "Neutral aside box for tips and research notes.",
+        "attributes": [
+          {
+            "name": "variant",
+            "type": "string",
+            "values": [
+              "note",
+              "tip",
+              "important"
+            ]
+          },
+          {
+            "name": "title",
+            "type": "string"
+          }
+        ],
+        "events": [],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Main content"
+          }
+        ],
+        "example": "<vk-callout variant=\"tip\" title=\"Tip\">Use vk-json to inspect API responses.</vk-callout>",
+        "demo": "<vk-callout variant=\"note\" title=\"Research note\">Summarize findings here — lighter than vk-alert.</vk-callout>",
+        "variantDemos": [
+          {
+            "label": "note",
+            "html": "<vk-callout variant=\"note\" title=\"Note\">General research note.</vk-callout>"
+          },
+          {
+            "label": "tip",
+            "html": "<vk-callout variant=\"tip\" title=\"Tip\">Helpful shortcut or hint.</vk-callout>"
+          },
+          {
+            "label": "important",
+            "html": "<vk-callout variant=\"important\" title=\"Important\">Critical finding.</vk-callout>"
+          }
+        ]
+      },
+      {
+        "id": "tag",
+        "tag": "vk-tag",
+        "title": "Tag",
+        "description": "Filter chip with optional remove and click events.",
+        "attributes": [
+          {
+            "name": "variant",
+            "type": "string",
+            "values": [
+              "neutral",
+              "primary",
+              "success",
+              "warning",
+              "danger"
+            ]
+          },
+          {
+            "name": "removable",
+            "type": "boolean"
+          },
+          {
+            "name": "clickable",
+            "type": "boolean"
+          },
+          {
+            "name": "value",
+            "type": "string"
+          }
+        ],
+        "events": [
+          {
+            "name": "vk-remove",
+            "detail": "{ value: string }"
+          },
+          {
+            "name": "vk-click",
+            "detail": "{ value: string }"
+          }
+        ],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Main content"
+          }
+        ],
+        "example": "<vk-tag removable value=\"draft\">Draft</vk-tag>",
+        "demo": "<vk-stack direction=\"row\" gap=\"sm\" wrap><vk-tag removable>React</vk-tag><vk-tag removable variant=\"primary\">TypeScript</vk-tag><vk-tag clickable variant=\"success\">+ Add</vk-tag></vk-stack>"
+      },
+      {
+        "id": "meter",
+        "tag": "vk-meter",
+        "title": "Meter",
+        "description": "Threshold-aware gauge for quotas, confidence, and KPIs. Colors adapt to low/high/optimum zones.",
+        "attributes": [
+          {
+            "name": "value",
+            "type": "number"
+          },
+          {
+            "name": "min",
+            "type": "number"
+          },
+          {
+            "name": "max",
+            "type": "number"
+          },
+          {
+            "name": "low",
+            "type": "number",
+            "description": "Lower threshold (default 25% of range)"
+          },
+          {
+            "name": "high",
+            "type": "number",
+            "description": "Upper threshold (default 75% of range)"
+          },
+          {
+            "name": "optimum",
+            "type": "number",
+            "description": "Ideal value; drives auto coloring"
+          },
+          {
+            "name": "label",
+            "type": "string"
+          },
+          {
+            "name": "variant",
+            "type": "string",
+            "values": [
+              "primary",
+              "success",
+              "warning",
+              "danger"
+            ],
+            "description": "Override auto zone color"
+          },
+          {
+            "name": "size",
+            "type": "string",
+            "values": [
+              "sm",
+              "md",
+              "lg"
+            ]
+          },
+          {
+            "name": "show-markers",
+            "type": "boolean",
+            "description": "Show low/high threshold ticks"
+          }
+        ],
+        "events": [],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Main content"
+          }
+        ],
+        "example": "<vk-meter label=\"Quota\" value=\"72\" min=\"0\" max=\"100\"></vk-meter>",
+        "demo": "<vk-meter label=\"Confidence\" value=\"85\" min=\"0\" max=\"100\" show-markers style=\"max-width:280px\"></vk-meter>",
+        "variantDemos": [
+          {
+            "label": "confidence",
+            "html": "<vk-meter label=\"Confidence\" value=\"85\" min=\"0\" max=\"100\" show-markers style=\"max-width:280px\"></vk-meter>"
+          },
+          {
+            "label": "quota",
+            "html": "<vk-meter label=\"Storage used\" value=\"72\" min=\"0\" max=\"100\" low=\"60\" high=\"85\" optimum=\"0\" show-markers style=\"max-width:280px\"></vk-meter>"
+          },
+          {
+            "label": "sizes",
+            "html": "<div style=\"display:flex;flex-direction:column;gap:1rem;max-width:280px\"><vk-meter label=\"Small\" value=\"40\" size=\"sm\"></vk-meter><vk-meter label=\"Medium\" value=\"55\" size=\"md\"></vk-meter><vk-meter label=\"Large\" value=\"70\" size=\"lg\"></vk-meter></div>"
+          }
+        ]
+      },
+      {
+        "id": "log",
+        "tag": "vk-log",
+        "title": "Log",
+        "description": "Console-style log viewer with level colors.",
+        "attributes": [
+          {
+            "name": "lines",
+            "type": "string",
+            "description": "JSON array of { message, level }"
+          }
+        ],
+        "events": [],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Main content"
+          }
+        ],
+        "example": "<vk-log lines='[{\"level\":\"info\",\"message\":\"Ready\"}]'></vk-log>",
+        "demo": "<vk-log lines='[{\"level\":\"info\",\"message\":\"Server started\"},{\"level\":\"warn\",\"message\":\"Deprecated API\"},{\"level\":\"error\",\"message\":\"Request failed\"}]' style=\"max-width:480px\"></vk-log>"
+      }
+    ]
+  },
+  {
+    "id": "overlay",
+    "label": "Overlay",
+    "description": "Modals, drawers, and popovers.",
+    "components": [
+      {
+        "id": "modal",
+        "tag": "vk-modal",
+        "title": "Modal",
+        "description": "Dialog modal with focus trap and backdrop.",
+        "attributes": [
+          {
+            "name": "open",
+            "type": "boolean"
+          },
+          {
+            "name": "max-width",
+            "type": "string",
+            "description": "CSS max-width"
+          }
+        ],
+        "events": [
+          {
+            "name": "vk-open",
+            "detail": "{}"
+          },
+          {
+            "name": "vk-close",
+            "detail": "{}"
+          }
+        ],
+        "slots": [
+          {
+            "name": "title",
+            "description": "Dialog title"
+          },
+          {
+            "name": "(default)",
+            "description": "Body content"
+          },
+          {
+            "name": "footer",
+            "description": "Action buttons"
+          }
+        ],
+        "example": "<vk-button id=\"openModal\">Open</vk-button> <vk-modal id=\"modal\"> <span slot=\"title\">Confirm</span> Are you sure? </vk-modal>",
+        "demo": "<vk-button id=\"docsModalOpen\" size=\"sm\">Open modal</vk-button><vk-modal id=\"docsModal\"><span slot=\"title\">Delete project</span>This action cannot be undone.<span slot=\"footer\"><vk-button variant=\"danger\" size=\"sm\" id=\"docsModalClose\">Confirm</vk-button></span></vk-modal>",
+        "init": "modal"
+      },
+      {
+        "id": "drawer",
+        "tag": "vk-drawer",
+        "title": "Drawer",
+        "description": "Side drawer panel.",
+        "attributes": [
+          {
+            "name": "open",
+            "type": "boolean"
+          },
+          {
+            "name": "side",
+            "type": "string",
+            "values": [
+              "left",
+              "right"
+            ]
+          },
+          {
+            "name": "width",
+            "type": "string",
+            "default": "360px"
+          }
+        ],
+        "events": [
+          {
+            "name": "vk-open",
+            "detail": "{}"
+          },
+          {
+            "name": "vk-close",
+            "detail": "{}"
+          }
+        ],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Main content"
+          }
+        ],
+        "example": "<vk-drawer side=\"right\" open>Drawer content</vk-drawer>",
+        "demo": "<vk-button id=\"docsDrawerOpen\" size=\"sm\">Open drawer</vk-button><vk-drawer id=\"docsDrawer\" side=\"right\"><span slot=\"header\">Settings</span>Drawer content goes here.</vk-drawer>",
+        "init": "drawer",
+        "variantDemos": [
+          {
+            "label": "right",
+            "html": "<vk-button id=\"docsDrawerOpen\" size=\"sm\">Open drawer</vk-button><vk-drawer id=\"docsDrawer\" side=\"right\"><span slot=\"header\">Settings</span>Right-side drawer.</vk-drawer>"
+          },
+          {
+            "label": "left",
+            "html": "<vk-button id=\"docsDrawerLeftOpen\" size=\"sm\">Open left</vk-button><vk-drawer id=\"docsDrawerLeft\" side=\"left\"><span slot=\"header\">Navigation</span>Left-side drawer.</vk-drawer>"
+          }
+        ]
+      },
+      {
+        "id": "popover",
+        "tag": "vk-popover",
+        "title": "Popover",
+        "description": "Floating popover anchored to trigger.",
+        "attributes": [
+          {
+            "name": "open",
+            "type": "boolean"
+          },
+          {
+            "name": "placement",
+            "type": "string",
+            "values": [
+              "top",
+              "bottom",
+              "left",
+              "right"
+            ]
+          },
+          {
+            "name": "trigger",
+            "type": "string",
+            "values": [
+              "click",
+              "hover"
+            ]
+          }
+        ],
+        "events": [
+          {
+            "name": "vk-open",
+            "detail": "{}"
+          },
+          {
+            "name": "vk-close",
+            "detail": "{}"
+          }
+        ],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Trigger"
+          },
+          {
+            "name": "content",
+            "description": "Popover body"
+          }
+        ],
+        "example": "<vk-popover placement=\"bottom\" trigger=\"click\"> <vk-button slot=\"trigger\">Menu</vk-button> <div slot=\"content\">Popover content</div> </vk-popover>",
+        "demo": "<vk-popover placement=\"bottom\" trigger=\"click\"><vk-button slot=\"trigger\" size=\"sm\">Popover</vk-button><div slot=\"content\" style=\"padding:0.5rem\">Floating content</div></vk-popover>",
+        "variantDemos": [
+          {
+            "label": "click",
+            "html": "<vk-popover placement=\"bottom\" trigger=\"click\"><vk-button slot=\"trigger\" size=\"sm\">Click</vk-button><div slot=\"content\" style=\"padding:0.5rem\">Click-triggered popover</div></vk-popover>"
+          },
+          {
+            "label": "hover",
+            "html": "<vk-popover placement=\"top\" trigger=\"hover\"><vk-button slot=\"trigger\" size=\"sm\" variant=\"ghost\">Hover</vk-button><div slot=\"content\" style=\"padding:0.5rem\">Hover-triggered popover</div></vk-popover>"
+          }
+        ]
+      },
+      {
+        "id": "drawer-sidebar",
+        "tag": "vk-drawer-sidebar",
+        "title": "Drawer Sidebar",
+        "description": "Persistent or overlay sidebar navigation.",
+        "attributes": [
+          {
+            "name": "open",
+            "type": "boolean"
+          },
+          {
+            "name": "mode",
+            "type": "string",
+            "values": [
+              "push",
+              "overlay"
+            ]
+          },
+          {
+            "name": "side",
+            "type": "string",
+            "values": [
+              "left",
+              "right"
+            ]
+          },
+          {
+            "name": "width",
+            "type": "string"
+          }
+        ],
+        "events": [
+          {
+            "name": "vk-open",
+            "detail": "{}"
+          },
+          {
+            "name": "vk-close",
+            "detail": "{}"
+          }
+        ],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Main content"
+          }
+        ],
+        "example": "<vk-drawer-sidebar mode=\"push\" side=\"left\">Nav items</vk-drawer-sidebar>",
+        "iframeDemo": "./demos/drawer-sidebar.html"
+      }
+    ]
+  },
+  {
+    "id": "navigation",
+    "label": "Navigation",
+    "description": "Tabs, menus, and wayfinding.",
+    "components": [
+      {
+        "id": "tabs",
+        "tag": "vk-tabs",
+        "title": "Tabs",
+        "description": "Tabbed panels with underline or pill variant.",
+        "attributes": [
+          {
+            "name": "labels",
+            "type": "string",
+            "description": "Comma-separated tab labels"
+          },
+          {
+            "name": "active",
+            "type": "number",
+            "default": "0"
+          },
+          {
+            "name": "variant",
+            "type": "string",
+            "values": [
+              "underline",
+              "pills"
+            ]
+          }
+        ],
+        "events": [
+          {
+            "name": "vk-change",
+            "detail": "{ index: number }"
+          }
+        ],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Main content"
+          }
+        ],
+        "example": "<vk-tabs labels=\"Overview,Settings\" variant=\"pills\"> <div>Tab one</div> <div>Tab two</div> </vk-tabs>",
+        "demo": "<vk-tabs labels=\"Preview,Code\" variant=\"pills\"><div>Preview panel</div><div><vk-code>npm i</vk-code></div></vk-tabs>",
+        "variantDemos": [
+          {
+            "label": "underline",
+            "html": "<vk-tabs labels=\"One,Two,Three\" variant=\"underline\"><div>Panel 1</div><div>Panel 2</div><div>Panel 3</div></vk-tabs>"
+          },
+          {
+            "label": "pills",
+            "html": "<vk-tabs labels=\"Preview,Code,Settings\" variant=\"pills\"><div>Preview</div><div>Code</div><div>Settings</div></vk-tabs>"
+          }
+        ]
+      },
+      {
+        "id": "breadcrumb",
+        "tag": "vk-breadcrumb",
+        "title": "Breadcrumb",
+        "description": "Breadcrumb trail from pipe-delimited items.",
+        "attributes": [
+          {
+            "name": "items",
+            "type": "string",
+            "description": "Label|href pairs: Home|/, Page|/page"
+          }
+        ],
+        "events": [],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Main content"
+          }
+        ],
+        "example": "<vk-breadcrumb items=\"Home|/, Docs|/docs, Button\"></vk-breadcrumb>",
+        "demo": "<vk-breadcrumb items=\"Home|/, Components|#, Button\"></vk-breadcrumb>"
+      },
+      {
+        "id": "pagination",
+        "tag": "vk-pagination",
+        "title": "Pagination",
+        "description": "Page number pagination control.",
+        "attributes": [
+          {
+            "name": "total",
+            "type": "number",
+            "description": "Total pages"
+          },
+          {
+            "name": "current",
+            "type": "number",
+            "default": "1"
+          },
+          {
+            "name": "siblings",
+            "type": "number",
+            "description": "Pages shown each side"
+          }
+        ],
+        "events": [
+          {
+            "name": "vk-change",
+            "detail": "{ page: number }"
+          }
+        ],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Main content"
+          }
+        ],
+        "example": "<vk-pagination total=\"10\" current=\"3\" siblings=\"1\"></vk-pagination>",
+        "demo": "<vk-pagination total=\"8\" current=\"2\"></vk-pagination>"
+      },
+      {
+        "id": "steps",
+        "tag": "vk-steps",
+        "title": "Steps",
+        "description": "Multi-step progress indicator.",
+        "attributes": [
+          {
+            "name": "labels",
+            "type": "string",
+            "description": "Comma-separated step labels"
+          },
+          {
+            "name": "current",
+            "type": "number",
+            "default": "0"
+          },
+          {
+            "name": "orientation",
+            "type": "string",
+            "values": [
+              "horizontal",
+              "vertical"
+            ]
+          }
+        ],
+        "events": [],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Main content"
+          }
+        ],
+        "example": "<vk-steps labels=\"Account,Profile,Done\" current=\"1\"></vk-steps>",
+        "demo": "<vk-steps labels=\"Cart,Pay,Ship\" current=\"1\"></vk-steps>"
+      },
+      {
+        "id": "menu",
+        "tag": "vk-menu",
+        "title": "Menu",
+        "description": "Dropdown menu with keyboard navigation.",
+        "attributes": [
+          {
+            "name": "open",
+            "type": "boolean"
+          },
+          {
+            "name": "placement",
+            "type": "string",
+            "values": [
+              "bottom",
+              "top"
+            ]
+          }
+        ],
+        "events": [
+          {
+            "name": "vk-select",
+            "detail": "{ text: string }"
+          }
+        ],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Main content"
+          }
+        ],
+        "example": "<vk-menu> <vk-button slot=\"trigger\">Actions</vk-button> <div class=\"item\">Edit</div> <div class=\"item\">Delete</div> </vk-menu>"
+      },
+      {
+        "id": "sidebar",
+        "tag": "vk-sidebar",
+        "title": "Sidebar",
+        "description": "Collapsible sidebar navigation shell.",
+        "attributes": [
+          {
+            "name": "collapsed",
+            "type": "boolean"
+          }
+        ],
+        "events": [
+          {
+            "name": "vk-toggle",
+            "detail": "{ collapsed: boolean }"
+          }
+        ],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Navigation links"
+          }
+        ],
+        "example": "<vk-sidebar> <a href=\"#\">Dashboard</a> </vk-sidebar>"
+      },
+      {
+        "id": "navbar",
+        "tag": "vk-navbar",
+        "title": "Navbar",
+        "description": "Top navigation bar with mobile menu.",
+        "attributes": [
+          {
+            "name": "mobile-open",
+            "type": "boolean"
+          }
+        ],
+        "events": [],
+        "slots": [
+          {
+            "name": "brand",
+            "description": "Logo / brand"
+          },
+          {
+            "name": "(default)",
+            "description": "Nav links"
+          }
+        ],
+        "example": "<vk-navbar brand-href=\"/\"> <span slot=\"brand\">App</span> <a href=\"#\">Home</a> </vk-navbar>"
+      }
+    ]
+  },
+  {
+    "id": "media",
+    "label": "Media",
+    "description": "Icons, images, and avatars.",
+    "components": [
+      {
+        "id": "icon",
+        "tag": "vk-icon",
+        "title": "Icon",
+        "description": "SVG icon from the built-in sprite.",
+        "attributes": [
+          {
+            "name": "name",
+            "type": "string",
+            "description": "Icon name (search, user, moon, …)"
+          },
+          {
+            "name": "size",
+            "type": "string|number",
+            "default": "24"
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "description": "Accessible label (omit for decorative)"
+          }
+        ],
+        "events": [],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Main content"
+          }
+        ],
+        "example": "<vk-icon name=\"search\" size=\"24\"></vk-icon>",
+        "demo": "<div style=\"display:flex;gap:0.75rem\"><vk-icon name=\"search\" size=\"24\"></vk-icon><vk-icon name=\"user\" size=\"24\"></vk-icon><vk-icon name=\"settings\" size=\"24\"></vk-icon></div>"
+      },
+      {
+        "id": "image",
+        "tag": "vk-image",
+        "title": "Image",
+        "description": "Image with lazy loading, ratio, and fallback.",
+        "attributes": [
+          {
+            "name": "src",
+            "type": "string"
+          },
+          {
+            "name": "alt",
+            "type": "string"
+          },
+          {
+            "name": "ratio",
+            "type": "number",
+            "description": "Aspect ratio width/height"
+          },
+          {
+            "name": "fit",
+            "type": "string",
+            "values": [
+              "cover",
+              "contain",
+              "fill"
+            ]
+          },
+          {
+            "name": "lazy",
+            "type": "boolean"
+          }
+        ],
+        "events": [],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Main content"
+          }
+        ],
+        "example": "<vk-image src=\"/photo.jpg\" alt=\"Landscape\" ratio=\"1.6\" lazy></vk-image>",
+        "demo": "<vk-image ratio=\"1.6\" src=\"https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=400&h=250&q=80\" alt=\"Mountains\" style=\"max-width:280px\"></vk-image>"
+      },
+      {
+        "id": "avatar",
+        "tag": "vk-avatar",
+        "title": "Avatar",
+        "description": "User avatar with initials, image, or status.",
+        "attributes": [
+          {
+            "name": "src",
+            "type": "string"
+          },
+          {
+            "name": "initials",
+            "type": "string"
+          },
+          {
+            "name": "size",
+            "type": "string|number",
+            "values": [
+              "sm",
+              "md",
+              "lg"
+            ]
+          },
+          {
+            "name": "square",
+            "type": "boolean"
+          },
+          {
+            "name": "status",
+            "type": "string",
+            "values": [
+              "online",
+              "away",
+              "offline",
+              "busy"
+            ]
+          }
+        ],
+        "events": [],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Main content"
+          }
+        ],
+        "example": "<vk-avatar initials=\"AB\" status=\"online\"></vk-avatar>",
+        "demo": "<div style=\"display:flex;gap:0.5rem\"><vk-avatar initials=\"AB\" status=\"online\"></vk-avatar><vk-avatar initials=\"CD\" size=\"lg\"></vk-avatar></div>",
+        "variantDemos": [
+          {
+            "label": "initials",
+            "html": "<div style=\"display:flex;gap:0.5rem\"><vk-avatar initials=\"AB\"></vk-avatar><vk-avatar initials=\"CD\" square></vk-avatar></div>"
+          },
+          {
+            "label": "online",
+            "html": "<vk-avatar initials=\"AB\" status=\"online\"></vk-avatar>"
+          },
+          {
+            "label": "away",
+            "html": "<vk-avatar initials=\"CD\" status=\"away\"></vk-avatar>"
+          },
+          {
+            "label": "offline",
+            "html": "<vk-avatar initials=\"EF\" status=\"offline\"></vk-avatar>"
+          },
+          {
+            "label": "busy",
+            "html": "<vk-avatar initials=\"GH\" status=\"busy\"></vk-avatar>"
+          },
+          {
+            "label": "sizes",
+            "html": "<div style=\"display:flex;gap:0.5rem;align-items:center\"><vk-avatar initials=\"S\" size=\"sm\"></vk-avatar><vk-avatar initials=\"M\"></vk-avatar><vk-avatar initials=\"L\" size=\"lg\"></vk-avatar></div>"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "charts",
+    "label": "Charts",
+    "description": "Data visualization with ECharts.",
+    "components": [
+      {
+        "id": "chart",
+        "tag": "vk-chart",
+        "title": "Chart",
+        "description": "Bar, line, area, and pie charts powered by ECharts.",
+        "attributes": [
+          {
+            "name": "type",
+            "type": "string",
+            "values": [
+              "bar",
+              "line",
+              "area",
+              "pie"
+            ]
+          },
+          {
+            "name": "data",
+            "type": "string",
+            "description": "JSON chart data"
+          },
+          {
+            "name": "height",
+            "type": "number",
+            "default": "300"
+          },
+          {
+            "name": "theme",
+            "type": "string",
+            "description": "ECharts theme override"
+          }
+        ],
+        "events": [],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Main content"
+          }
+        ],
+        "example": "<vk-chart type=\"bar\" height=\"260\" data='{\"labels\":[\"A\",\"B\"],\"datasets\":[{\"label\":\"Sales\",\"values\":[10,20]}]}'> </vk-chart>",
+        "demo": "<vk-chart type=\"bar\" height=\"220\" data='{\"labels\":[\"Jan\",\"Feb\",\"Mar\"],\"datasets\":[{\"label\":\"Revenue\",\"values\":[120,190,150]}]}' style=\"max-width:360px\"></vk-chart>",
+        "variantDemos": [
+          {
+            "label": "bar",
+            "html": "<vk-chart type=\"bar\" height=\"200\" data='{\"labels\":[\"A\",\"B\",\"C\"],\"datasets\":[{\"label\":\"Series\",\"values\":[12,28,19]}]}' style=\"max-width:340px\"></vk-chart>"
+          },
+          {
+            "label": "line",
+            "html": "<vk-chart type=\"line\" height=\"200\" data='{\"labels\":[\"A\",\"B\",\"C\"],\"datasets\":[{\"label\":\"Series\",\"values\":[12,28,19]}]}' style=\"max-width:340px\"></vk-chart>"
+          },
+          {
+            "label": "area",
+            "html": "<vk-chart type=\"area\" height=\"200\" data='{\"labels\":[\"A\",\"B\",\"C\"],\"datasets\":[{\"label\":\"Series\",\"values\":[12,28,19]}]}' style=\"max-width:340px\"></vk-chart>"
+          },
+          {
+            "label": "pie",
+            "html": "<vk-chart type=\"pie\" height=\"200\" data='{\"labels\":[\"A\",\"B\",\"C\"],\"datasets\":[{\"label\":\"Series\",\"values\":[12,28,19]}]}' style=\"max-width:340px\"></vk-chart>"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "communication",
+    "label": "Communication",
+    "description": "Chat and messaging UI.",
+    "components": [
+      {
+        "id": "chat-bubble",
+        "tag": "vk-chat-bubble",
+        "title": "Chat Bubble",
+        "description": "Individual chat message bubble.",
+        "attributes": [
+          {
+            "name": "side",
+            "type": "string",
+            "default": "left",
+            "values": [
+              "left",
+              "right"
+            ]
+          },
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "time",
+            "type": "string"
+          },
+          {
+            "name": "status",
+            "type": "string",
+            "values": [
+              "sent",
+              "delivered",
+              "read"
+            ]
+          },
+          {
+            "name": "variant",
+            "type": "string",
+            "values": [
+              "filled",
+              "outlined"
+            ]
+          }
+        ],
+        "events": [],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Message text"
+          },
+          {
+            "name": "avatar",
+            "description": "Custom avatar"
+          }
+        ],
+        "example": "<vk-chat-bubble name=\"Ada\" time=\"9:02 AM\">Hello!</vk-chat-bubble> <vk-chat-bubble side=\"right\" status=\"read\">Hi there</vk-chat-bubble>",
+        "demo": "<vk-chat-bubble name=\"Ada\" time=\"9:00\">Hey, docs look great!</vk-chat-bubble><vk-chat-bubble side=\"right\" time=\"9:01\" status=\"read\">Thanks!</vk-chat-bubble>",
+        "variantDemos": [
+          {
+            "label": "filled · left",
+            "html": "<vk-chat-bubble name=\"Ada\" time=\"9:00 AM\">Message from the left.</vk-chat-bubble>"
+          },
+          {
+            "label": "filled · right",
+            "html": "<vk-chat-bubble side=\"right\" time=\"9:01 AM\" status=\"read\">Reply on the right.</vk-chat-bubble>"
+          },
+          {
+            "label": "outlined · right",
+            "html": "<vk-chat-bubble side=\"right\" variant=\"outlined\" time=\"9:02 AM\" status=\"delivered\">Outlined variant.</vk-chat-bubble>"
+          },
+          {
+            "label": "status indicators",
+            "html": "<div style=\"display:flex;flex-direction:column;gap:0.25rem\"><vk-chat-bubble side=\"right\" status=\"sent\" time=\"9:00\">Sent</vk-chat-bubble><vk-chat-bubble side=\"right\" status=\"delivered\" time=\"9:01\">Delivered</vk-chat-bubble><vk-chat-bubble side=\"right\" status=\"read\" time=\"9:02\">Read</vk-chat-bubble></div>"
+          }
+        ]
+      },
+      {
+        "id": "chat-history",
+        "tag": "vk-chat-history",
+        "title": "Chat History",
+        "description": "Full chat thread with header and input.",
+        "attributes": [
+          {
+            "name": "name",
+            "type": "string",
+            "default": "Chat"
+          },
+          {
+            "name": "presence",
+            "type": "string"
+          },
+          {
+            "name": "variant",
+            "type": "string",
+            "values": [
+              "outlined",
+              "elevated"
+            ]
+          },
+          {
+            "name": "no-input",
+            "type": "boolean"
+          },
+          {
+            "name": "no-header",
+            "type": "boolean"
+          }
+        ],
+        "events": [
+          {
+            "name": "vk-send",
+            "detail": "{ text: string }"
+          }
+        ],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "vk-chat-bubble children"
+          }
+        ],
+        "example": "<vk-chat-history name=\"Team\"> <vk-chat-bubble name=\"Ada\">Hello</vk-chat-bubble> </vk-chat-history>",
+        "init": "chat",
+        "variantDemos": [
+          {
+            "label": "outlined",
+            "html": "<vk-chat-history id=\"docsChatOutlined\" name=\"Support\" presence=\"Online\" style=\"height:240px;max-width:360px\"><vk-chat-bubble name=\"Bot\">Hello!</vk-chat-bubble></vk-chat-history>"
+          },
+          {
+            "label": "elevated",
+            "html": "<vk-chat-history id=\"docsChatElevated\" name=\"Team\" variant=\"elevated\" presence=\"3 online\" style=\"height:240px;max-width:360px\"><vk-chat-bubble name=\"Ada\">Standup at 10?</vk-chat-bubble></vk-chat-history>"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "date",
+    "label": "Date",
+    "description": "Date picking and calendars.",
+    "components": [
+      {
+        "id": "calendar",
+        "tag": "vk-calendar",
+        "title": "Calendar",
+        "description": "Date picker calendar with keyboard navigation.",
+        "attributes": [
+          {
+            "name": "value",
+            "type": "string",
+            "description": "ISO date YYYY-MM-DD"
+          },
+          {
+            "name": "min",
+            "type": "string"
+          },
+          {
+            "name": "max",
+            "type": "string"
+          },
+          {
+            "name": "range",
+            "type": "boolean",
+            "description": "Range selection mode"
+          }
+        ],
+        "events": [
+          {
+            "name": "vk-change",
+            "detail": "{ value: string }"
+          }
+        ],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Main content"
+          }
+        ],
+        "example": "<vk-calendar value=\"2026-06-20\"></vk-calendar>",
+        "demo": "<vk-calendar style=\"max-width:320px\"></vk-calendar>"
+      },
+      {
+        "id": "date-range",
+        "tag": "vk-date-range",
+        "title": "Date Range",
+        "description": "Range picker built on vk-calendar — click start, then end.",
+        "attributes": [
+          {
+            "name": "start",
+            "type": "string",
+            "description": "ISO start date (YYYY-MM-DD)"
+          },
+          {
+            "name": "end",
+            "type": "string",
+            "description": "ISO end date (YYYY-MM-DD)"
+          },
+          {
+            "name": "label",
+            "type": "string"
+          },
+          {
+            "name": "min",
+            "type": "string",
+            "description": "Earliest selectable date"
+          },
+          {
+            "name": "max",
+            "type": "string",
+            "description": "Latest selectable date"
+          }
+        ],
+        "events": [
+          {
+            "name": "vk-change",
+            "detail": "{ start: string, end: string }"
+          }
+        ],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Main content"
+          }
+        ],
+        "example": "<vk-date-range label=\"Period\" start=\"2026-01-01\" end=\"2026-06-30\"></vk-date-range>",
+        "demo": "<vk-date-range label=\"Filter range\" start=\"2026-06-01\" end=\"2026-06-20\"></vk-date-range>"
+      }
+    ]
+  },
+  {
+    "id": "editor",
+    "label": "Editor",
+    "description": "Inline editing.",
+    "components": [
+      {
+        "id": "editable",
+        "tag": "vk-editable",
+        "title": "Editable",
+        "description": "Click-to-edit inline text field.",
+        "attributes": [
+          {
+            "name": "value",
+            "type": "string"
+          },
+          {
+            "name": "editing",
+            "type": "boolean"
+          }
+        ],
+        "events": [
+          {
+            "name": "vk-edit-start",
+            "detail": "{}"
+          },
+          {
+            "name": "vk-save",
+            "detail": "{ value: string }"
+          },
+          {
+            "name": "vk-cancel",
+            "detail": "{}"
+          }
+        ],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Main content"
+          }
+        ],
+        "example": "<vk-editable value=\"Click to edit\"></vk-editable>",
+        "demo": "<vk-editable value=\"Click to edit this text\"></vk-editable>"
+      }
+    ]
+  }
+];
+
+/** @returns {DocCategory|undefined} */
+export function getCategory(id) {
+  return DOC_CATEGORIES.find((c) => c.id === id);
+}
+
+/** @returns {DocComponent|undefined} */
+export function getComponent(categoryId, componentId) {
+  return getCategory(categoryId)?.components.find((c) => c.id === componentId);
+}
+
+export function getAllComponents() {
+  return DOC_CATEGORIES.flatMap((cat) =>
+    cat.components.map((comp) => ({ ...comp, categoryId: cat.id, categoryLabel: cat.label }))
+  );
+}
+
+export function getComponentCount() {
+  return 82;
+}
