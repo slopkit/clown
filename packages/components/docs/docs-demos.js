@@ -184,7 +184,7 @@ export const DOC_DEMOS = {
     ]
   },
   "form": {
-    "demo": "<vk-form id=\"docsForm\" style=\"max-width:320px\"><vk-input label=\"Email\" name=\"email\" type=\"email\" required></vk-input><vk-button type=\"submit\" style=\"margin-top:0.5rem\">Submit</vk-button></vk-form>",
+    "demo": "<vk-form id=\"docsForm\" style=\"max-width:320px\"><vk-input label=\"Email\" name=\"email\" type=\"email\" required></vk-input><vk-button type=\"submit\" style=\"margin-top:0.5rem\">Submit</vk-button></vk-form><vk-toast id=\"docsFormToast\" position=\"bottom-right\"></vk-toast>",
     "init": "form"
   },
   "fieldset": {

@@ -128,6 +128,33 @@ const styles = `
   }
 `;
 
+/** @returns {'success' | 'warning' | 'danger'} */
+function meterZone(value, low, high, optimum) {
+  let category;
+  if (optimum < low) {
+    if (value <= low) category = 'danger';
+    else if (value <= high) category = 'warning';
+    else category = 'success';
+  } else if (optimum > high) {
+    if (value >= high) category = 'danger';
+    else if (value >= low) category = 'warning';
+    else category = 'success';
+  } else if (value <= low || value >= high) {
+    category = 'danger';
+  } else if (value === optimum) {
+    category = 'success';
+  } else {
+    category = 'warning';
+  }
+  return category;
+}
+
+function pct(value, min, max) {
+  const span = max - min;
+  if (span <= 0) return 0;
+  return Math.min(100, Math.max(0, ((value - min) / span) * 100));
+}
+
 /**
  * @vk-component
  * Threshold-aware gauge for quotas, confidence, and KPIs. Colors adapt to low/high/optimum zones.

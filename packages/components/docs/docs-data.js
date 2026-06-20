@@ -8,7 +8,7 @@
 /** @typedef {{ name: string, type?: string, default?: string, description?: string, values?: string[] }} DocAttr */
 /** @typedef {{ name: string, detail?: string }} DocEvent */
 /** @typedef {{ name: string, description?: string }} DocSlot */
-/** @typedef {{ id: string, tag: string, title: string, description: string, attributes?: DocAttr[], events?: DocEvent[], slots?: DocSlot[], example: string, demo?: string, init?: string, iframeDemo?: string, variantDemos?: { label: string, html: string }[] }} DocComponent */
+/** @typedef {{ id: string, tag: string, title: string, description: string, modulePath?: string, moduleDir?: string, attributes?: DocAttr[], events?: DocEvent[], slots?: DocSlot[], example: string, demo?: string, init?: string, iframeDemo?: string, variantDemos?: { label: string, html: string }[] }} DocComponent */
 /** @typedef {{ id: string, label: string, description: string, components: DocComponent[] }} DocCategory */
 
 /** @type {DocCategory[]} */
@@ -48,7 +48,9 @@ export const DOC_CATEGORIES = [
             "description": "Page content"
           }
         ],
-        "example": "<vk-container size=\"lg\"> <p>Centered content</p> </vk-container>"
+        "example": "<vk-container size=\"lg\"> <p>Centered content</p> </vk-container>",
+        "modulePath": "layout/vk-container.js",
+        "moduleDir": "layout"
       },
       {
         "id": "row",
@@ -104,6 +106,8 @@ export const DOC_CATEGORIES = [
           }
         ],
         "example": "<vk-row gap=\"md\"> <vk-col ratio=\"1\">Half</vk-col> <vk-col ratio=\"1\">Half</vk-col> </vk-row> <vk-row gap=\"md\"> <vk-col ratio=\"1\">One third</vk-col> <vk-col ratio=\"1\">One third</vk-col> <vk-col ratio=\"1\">One third</vk-col> </vk-row> <vk-row gap=\"md\"> <vk-col ratio=\"1\">Full width</vk-col> </vk-row>",
+        "modulePath": "layout/vk-row.js",
+        "moduleDir": "layout",
         "demo": "<vk-stack gap=\"md\"><vk-row gap=\"md\"><vk-col ratio=\"1\"><vk-card padding=\"sm\">Half</vk-card></vk-col><vk-col ratio=\"1\"><vk-card padding=\"sm\">Half</vk-card></vk-col></vk-row><vk-row gap=\"md\"><vk-col ratio=\"1\"><vk-card padding=\"sm\">⅓</vk-card></vk-col><vk-col ratio=\"1\"><vk-card padding=\"sm\">⅓</vk-card></vk-col><vk-col ratio=\"1\"><vk-card padding=\"sm\">⅓</vk-card></vk-col></vk-row><vk-row gap=\"md\"><vk-col ratio=\"99\"><vk-card padding=\"sm\">Wide (99)</vk-card></vk-col><vk-col ratio=\"34\"><vk-card padding=\"sm\">Narrow (34)</vk-card></vk-col></vk-row></vk-stack>"
       },
       {
@@ -132,6 +136,8 @@ export const DOC_CATEGORIES = [
           }
         ],
         "example": "<vk-row gap=\"md\"> <vk-col ratio=\"99\">Main</vk-col> <vk-col ratio=\"34\">Sidebar</vk-col> </vk-row>",
+        "modulePath": "layout/vk-col.js",
+        "moduleDir": "layout",
         "demo": "<vk-row gap=\"md\"><vk-col ratio=\"99\"><vk-card padding=\"sm\">Main (99)</vk-card></vk-col><vk-col ratio=\"34\"><vk-card padding=\"sm\">Sidebar (34)</vk-card></vk-col></vk-row>"
       },
       {
@@ -200,6 +206,8 @@ export const DOC_CATEGORIES = [
           }
         ],
         "example": "<vk-stack gap=\"sm\"> <vk-button>First</vk-button> <vk-button variant=\"secondary\">Second</vk-button> </vk-stack> <vk-stack direction=\"row\" gap=\"sm\" align=\"center\"> <vk-button size=\"sm\">Copy</vk-button> <vk-button size=\"sm\" variant=\"secondary\">Paste</vk-button> </vk-stack>",
+        "modulePath": "layout/vk-stack.js",
+        "moduleDir": "layout",
         "demo": "<vk-stack direction=\"row\" gap=\"sm\" align=\"center\" wrap><vk-button size=\"sm\">Save</vk-button><vk-button size=\"sm\" variant=\"secondary\">Cancel</vk-button><vk-button size=\"sm\" variant=\"ghost\">Reset</vk-button></vk-stack>",
         "variantDemos": [
           {
@@ -248,6 +256,8 @@ export const DOC_CATEGORIES = [
           }
         ],
         "example": "<vk-divider>Section</vk-divider>",
+        "modulePath": "layout/vk-divider.js",
+        "moduleDir": "layout",
         "variantDemos": [
           {
             "label": "solid",
@@ -292,6 +302,8 @@ export const DOC_CATEGORIES = [
           }
         ],
         "example": "<vk-split resizable><div slot=\"start\">Before</div><div slot=\"end\">After</div></vk-split>",
+        "modulePath": "layout/vk-split.js",
+        "moduleDir": "layout",
         "demo": "<vk-split resizable style=\"--vk-split-height:12rem;max-width:480px\"><vk-card slot=\"start\" padding=\"sm\">Panel A</vk-card><vk-card slot=\"end\" padding=\"sm\">Panel B</vk-card></vk-split>",
         "variantDemos": [
           {
@@ -329,6 +341,8 @@ export const DOC_CATEGORIES = [
           }
         ],
         "example": "<vk-page-header title=\"Research Dashboard\" description=\"Compare findings.\"><vk-button slot=\"actions\" size=\"sm\">Export</vk-button></vk-page-header>",
+        "modulePath": "layout/vk-page-header.js",
+        "moduleDir": "layout",
         "demo": "<vk-page-header title=\"Idea Explorer\" description=\"Quick prototype for visualizing concepts.\"><vk-button slot=\"actions\" size=\"sm\" variant=\"secondary\">Share</vk-button><vk-button slot=\"actions\" size=\"sm\">Save</vk-button></vk-page-header>"
       },
       {
@@ -363,6 +377,8 @@ export const DOC_CATEGORIES = [
           }
         ],
         "example": "<vk-toolbar sticky><vk-button slot=\"start\" size=\"sm\">Back</vk-button><vk-button slot=\"end\" size=\"sm\">Save</vk-button></vk-toolbar>",
+        "modulePath": "layout/vk-toolbar.js",
+        "moduleDir": "layout",
         "demo": "<vk-toolbar><span slot=\"start\" style=\"font-weight:600\">Tool</span><vk-button slot=\"end\" size=\"sm\" variant=\"secondary\">Reset</vk-button><vk-button slot=\"end\" size=\"sm\">Run</vk-button></vk-toolbar>"
       },
       {
@@ -384,6 +400,8 @@ export const DOC_CATEGORIES = [
           }
         ],
         "example": "<vk-filter-bar><vk-search slot=\"search\"></vk-search><vk-tag slot=\"tags\" removable>Active</vk-tag></vk-filter-bar>",
+        "modulePath": "layout/vk-filter-bar.js",
+        "moduleDir": "layout",
         "demo": "<vk-filter-bar style=\"max-width:520px\"><vk-search slot=\"search\" placeholder=\"Filter…\"></vk-search><vk-tag slot=\"tags\" removable>2026</vk-tag><vk-button slot=\"actions\" size=\"sm\" variant=\"ghost\">Clear</vk-button></vk-filter-bar>"
       }
     ]
@@ -432,7 +450,9 @@ export const DOC_CATEGORIES = [
             "description": "Main content"
           }
         ],
-        "example": "<vk-heading level=\"1\">Page title</vk-heading>"
+        "example": "<vk-heading level=\"1\">Page title</vk-heading>",
+        "modulePath": "typography/vk-heading.js",
+        "moduleDir": "typography"
       },
       {
         "id": "text",
@@ -494,7 +514,9 @@ export const DOC_CATEGORIES = [
             "description": "Main content"
           }
         ],
-        "example": "<vk-text size=\"lg\" weight=\"medium\">Lead paragraph</vk-text>"
+        "example": "<vk-text size=\"lg\" weight=\"medium\">Lead paragraph</vk-text>",
+        "modulePath": "typography/vk-text.js",
+        "moduleDir": "typography"
       },
       {
         "id": "code",
@@ -524,6 +546,8 @@ export const DOC_CATEGORIES = [
           }
         ],
         "example": "<vk-code>npm install</vk-code> <vk-code block theme=\"dark\">const x = 1;</vk-code>",
+        "modulePath": "typography/vk-code.js",
+        "moduleDir": "typography",
         "demo": "<vk-code>npm run dev</vk-code><vk-code block theme=\"dark\" style=\"margin-top:0.5rem;display:block\">const app = \"viber-kit\";</vk-code>",
         "variantDemos": [
           {
@@ -557,7 +581,9 @@ export const DOC_CATEGORIES = [
             "description": "Attribution"
           }
         ],
-        "example": "<vk-blockquote> Design is how it works. <span slot=\"cite\">Steve Jobs</span> </vk-blockquote>"
+        "example": "<vk-blockquote> Design is how it works. <span slot=\"cite\">Steve Jobs</span> </vk-blockquote>",
+        "modulePath": "typography/vk-blockquote.js",
+        "moduleDir": "typography"
       },
       {
         "id": "source-code",
@@ -598,6 +624,8 @@ export const DOC_CATEGORIES = [
           }
         ],
         "example": "<vk-source-code lang=\"html\" linenumbers>&lt;vk-button variant=\"primary\"&gt;Save&lt;/vk-button&gt;</vk-source-code>",
+        "modulePath": "typography/vk-source-code.js",
+        "moduleDir": "typography",
         "demo": "<vk-source-code lang=\"html\" linenumbers code=\"<vk-card padding='md'>\n  <span slot='header'>Title</span>\n  Card body\n</vk-card>\"></vk-source-code>",
         "variantDemos": [
           {
@@ -637,6 +665,8 @@ export const DOC_CATEGORIES = [
           }
         ],
         "example": "<vk-markdown content=\"# Title\\n\\nParagraph with **bold** and `code`.\"></vk-markdown>",
+        "modulePath": "typography/vk-markdown.js",
+        "moduleDir": "typography",
         "demo": "<vk-markdown prose content=\"# Research Summary\\n\\n- Finding one\\n- Finding two\\n\\n> Key takeaway\"></vk-markdown>"
       },
       {
@@ -674,6 +704,8 @@ export const DOC_CATEGORIES = [
           }
         ],
         "example": "<vk-link href=\"https://example.com\" external>Documentation</vk-link>",
+        "modulePath": "typography/vk-link.js",
+        "moduleDir": "typography",
         "demo": "<vk-link href=\"https://example.com\" external>Read the source</vk-link>"
       },
       {
@@ -699,6 +731,8 @@ export const DOC_CATEGORIES = [
           }
         ],
         "example": "<vk-highlight text=\"Hello world\" query=\"world\"></vk-highlight>",
+        "modulePath": "typography/vk-highlight.js",
+        "moduleDir": "typography",
         "demo": "<vk-highlight text=\"Filter results by keyword in this sentence.\" query=\"keyword\"></vk-highlight>"
       },
       {
@@ -736,6 +770,8 @@ export const DOC_CATEGORIES = [
           }
         ],
         "example": "<vk-citation title=\"Paper Title\" author=\"Ada Lovelace\" url=\"https://example.com\" date=\"2026\"></vk-citation>",
+        "modulePath": "typography/vk-citation.js",
+        "moduleDir": "typography",
         "demo": "<vk-citation title=\"Design Systems Handbook\" author=\"Team\" url=\"https://example.com\" date=\"2026-01-15\"></vk-citation>"
       },
       {
@@ -769,6 +805,8 @@ export const DOC_CATEGORIES = [
           }
         ],
         "example": "<vk-diff before=\"line one\" after=\"line two\"></vk-diff>",
+        "modulePath": "data-display/vk-diff.js",
+        "moduleDir": "data-display",
         "demo": "<vk-diff before=\"const x = 1;\nconst y = 2;\" after=\"const x = 1;\nconst y = 3;\" style=\"max-width:480px\"></vk-diff>",
         "variantDemos": [
           {
@@ -853,6 +891,8 @@ export const DOC_CATEGORIES = [
           }
         ],
         "example": "<vk-button variant=\"primary\">Save</vk-button> <vk-button variant=\"danger\" size=\"sm\">Delete</vk-button>",
+        "modulePath": "forms/vk-button.js",
+        "moduleDir": "forms",
         "demo": "<div style=\"display:flex;gap:0.5rem;flex-wrap:wrap\"><vk-button>Primary</vk-button><vk-button variant=\"secondary\">Secondary</vk-button><vk-button variant=\"subtle\">Subtle</vk-button><vk-button loading>Loading</vk-button></div>",
         "variantDemos": [
           {
@@ -944,6 +984,8 @@ export const DOC_CATEGORIES = [
           }
         ],
         "example": "<vk-input label=\"Email\" type=\"email\" placeholder=\"you@example.com\" hint=\"We never share your email\"></vk-input>",
+        "modulePath": "forms/vk-input.js",
+        "moduleDir": "forms",
         "demo": "<vk-input label=\"Name\" placeholder=\"Enter your name\" style=\"max-width:320px\"></vk-input>"
       },
       {
@@ -991,6 +1033,8 @@ export const DOC_CATEGORIES = [
           }
         ],
         "example": "<vk-select label=\"Role\" options='[{\"label\":\"Engineer\",\"value\":\"eng\"},{\"label\":\"Designer\",\"value\":\"des\"}]'></vk-select>",
+        "modulePath": "forms/vk-select.js",
+        "moduleDir": "forms",
         "demo": "<vk-select label=\"Role\" options=\"Engineer,Designer,PM\" style=\"max-width:280px\"></vk-select>"
       },
       {
@@ -1025,6 +1069,8 @@ export const DOC_CATEGORIES = [
           }
         ],
         "example": "<vk-checkbox checked>Subscribe to newsletter</vk-checkbox>",
+        "modulePath": "forms/vk-checkbox.js",
+        "moduleDir": "forms",
         "variantDemos": [
           {
             "label": "vertical",
@@ -1077,6 +1123,8 @@ export const DOC_CATEGORIES = [
           }
         ],
         "example": "<vk-radio name=\"plan\" value=\"monthly\" checked>Monthly</vk-radio> <vk-radio name=\"plan\" value=\"yearly\">Yearly</vk-radio>",
+        "modulePath": "forms/vk-radio.js",
+        "moduleDir": "forms",
         "variantDemos": [
           {
             "label": "vertical",
@@ -1123,7 +1171,9 @@ export const DOC_CATEGORIES = [
             "description": "Label text"
           }
         ],
-        "example": "<vk-switch checked>Notifications</vk-switch>"
+        "example": "<vk-switch checked>Notifications</vk-switch>",
+        "modulePath": "forms/vk-switch.js",
+        "moduleDir": "forms"
       },
       {
         "id": "form",
@@ -1148,7 +1198,9 @@ export const DOC_CATEGORIES = [
           }
         ],
         "example": "<vk-form id=\"myForm\"> <vk-input label=\"Name\" name=\"name\" required></vk-input> <vk-button type=\"submit\">Submit</vk-button> </vk-form>",
-        "demo": "<vk-form id=\"docsForm\" style=\"max-width:320px\"><vk-input label=\"Email\" name=\"email\" type=\"email\" required></vk-input><vk-button type=\"submit\" style=\"margin-top:0.5rem\">Submit</vk-button></vk-form>",
+        "modulePath": "forms/vk-form.js",
+        "moduleDir": "forms",
+        "demo": "<vk-form id=\"docsForm\" style=\"max-width:320px\"><vk-input label=\"Email\" name=\"email\" type=\"email\" required></vk-input><vk-button type=\"submit\" style=\"margin-top:0.5rem\">Submit</vk-button></vk-form><vk-toast id=\"docsFormToast\" position=\"bottom-right\"></vk-toast>",
         "init": "form"
       },
       {
@@ -1192,7 +1244,9 @@ export const DOC_CATEGORIES = [
             "description": "Main content"
           }
         ],
-        "example": "<vk-rating value=\"3.5\" show-value></vk-rating>"
+        "example": "<vk-rating value=\"3.5\" show-value></vk-rating>",
+        "modulePath": "forms/vk-rating.js",
+        "moduleDir": "forms"
       },
       {
         "id": "fieldset",
@@ -1222,6 +1276,8 @@ export const DOC_CATEGORIES = [
           }
         ],
         "example": "<vk-fieldset label=\"Shipping address\" description=\"Where should we send your order?\"> <vk-input label=\"Street\" name=\"street\"></vk-input> <vk-select label=\"Country\" name=\"country\" options=\"US,CA,UK\"></vk-select> </vk-fieldset> <vk-fieldset label=\"Notifications\"> <vk-switch checked>Email updates</vk-switch> <vk-checkbox>SMS alerts</vk-checkbox> </vk-fieldset>",
+        "modulePath": "forms/vk-fieldset.js",
+        "moduleDir": "forms",
         "demo": "<vk-stack gap=\"lg\" style=\"max-width:440px\"><vk-fieldset label=\"Shipping address\" description=\"Where should we send your order?\"><vk-input label=\"Street\" name=\"street\" placeholder=\"123 Main St\"></vk-input><vk-row gap=\"sm\"><vk-col ratio=\"1\"><vk-input label=\"City\" name=\"city\"></vk-input></vk-col><vk-col ratio=\"1\"><vk-input label=\"Postal code\" name=\"zip\"></vk-input></vk-col></vk-row><vk-select label=\"Country\" options=\"United States,Canada,United Kingdom\"></vk-select><vk-textarea label=\"Delivery notes\" rows=\"2\" placeholder=\"Gate code, buzzer, etc.\"></vk-textarea></vk-fieldset><vk-fieldset label=\"Delivery options\" description=\"Choose how you'd like to receive updates.\"><vk-switch checked>Send tracking updates</vk-switch><vk-checkbox checked>SMS notifications</vk-checkbox><vk-checkbox>Leave package at door</vk-checkbox></vk-fieldset></vk-stack>",
         "variantDemos": [
           {
@@ -1262,6 +1318,8 @@ export const DOC_CATEGORIES = [
           }
         ],
         "example": "<vk-item-group direction=\"horizontal\"> <vk-button size=\"sm\" variant=\"secondary\">Left</vk-button> <vk-button size=\"sm\" variant=\"secondary\">Right</vk-button> </vk-item-group>",
+        "modulePath": "forms/vk-item-group.js",
+        "moduleDir": "forms",
         "variantDemos": [
           {
             "label": "horizontal · buttons",
@@ -1355,6 +1413,8 @@ export const DOC_CATEGORIES = [
           }
         ],
         "example": "<vk-textarea label=\"Notes\" rows=\"5\" placeholder=\"Enter research notes…\"></vk-textarea>",
+        "modulePath": "forms/vk-textarea.js",
+        "moduleDir": "forms",
         "demo": "<vk-textarea label=\"Prompt\" rows=\"4\" placeholder=\"Describe your idea…\" style=\"max-width:420px\"></vk-textarea>"
       },
       {
@@ -1398,6 +1458,8 @@ export const DOC_CATEGORIES = [
           }
         ],
         "example": "<vk-search placeholder=\"Filter results…\"></vk-search>",
+        "modulePath": "forms/vk-search.js",
+        "moduleDir": "forms",
         "demo": "<vk-search placeholder=\"Search components…\" style=\"max-width:320px\"></vk-search>"
       },
       {
@@ -1444,6 +1506,8 @@ export const DOC_CATEGORIES = [
           }
         ],
         "example": "<vk-slider label=\"Opacity\" min=\"0\" max=\"100\" value=\"75\"></vk-slider>",
+        "modulePath": "forms/vk-slider.js",
+        "moduleDir": "forms",
         "demo": "<vk-slider label=\"Sample size\" min=\"10\" max=\"500\" step=\"10\" value=\"100\" style=\"max-width:320px\"></vk-slider>"
       },
       {
@@ -1482,6 +1546,8 @@ export const DOC_CATEGORIES = [
           }
         ],
         "example": "<vk-file-input accept=\".json,.csv\" label=\"Drop JSON or CSV\"></vk-file-input>",
+        "modulePath": "forms/vk-file-input.js",
+        "moduleDir": "forms",
         "demo": "<vk-file-input accept=\".json\" label=\"Drop a JSON file\" style=\"max-width:360px\"></vk-file-input>",
         "variantDemos": [
           {
@@ -1536,6 +1602,8 @@ export const DOC_CATEGORIES = [
           }
         ],
         "example": "<vk-copy text=\"npm run dev\" label=\"Copy command\"></vk-copy>",
+        "modulePath": "forms/vk-copy.js",
+        "moduleDir": "forms",
         "demo": "<vk-copy text=\"hello@viber-kit\" label=\"Copy\"></vk-copy>",
         "variantDemos": [
           {
@@ -1576,6 +1644,8 @@ export const DOC_CATEGORIES = [
           }
         ],
         "example": "<vk-segmented options=\"Day,Week,Month\" value=\"Week\"></vk-segmented>",
+        "modulePath": "forms/vk-segmented.js",
+        "moduleDir": "forms",
         "demo": "<vk-segmented options='[{\"label\":\"List\",\"value\":\"list\"},{\"label\":\"Grid\",\"value\":\"grid\"}]' value=\"list\"></vk-segmented>"
       }
     ]
@@ -1633,6 +1703,8 @@ export const DOC_CATEGORIES = [
           }
         ],
         "example": "<vk-card variant=\"elevated\" hoverable> <span slot=\"header\">Title</span> Card body content. <span slot=\"footer\"><vk-button size=\"sm\">Action</vk-button></span> </vk-card>",
+        "modulePath": "data-display/vk-card.js",
+        "moduleDir": "data-display",
         "demo": "<vk-card variant=\"elevated\" padding=\"md\" style=\"max-width:320px\"><span slot=\"header\">Project</span>A compact elevated card.<span slot=\"footer\"><vk-button size=\"sm\">View</vk-button></span></vk-card>",
         "variantDemos": [
           {
@@ -1689,6 +1761,8 @@ export const DOC_CATEGORIES = [
           }
         ],
         "example": "<vk-stat title=\"Revenue\" value=\"$48.2k\" trend=\"+12.5%\" description=\"vs last month\"> <vk-icon slot=\"icon\" name=\"dollar\" size=\"20\"></vk-icon> </vk-stat>",
+        "modulePath": "data-display/vk-stat.js",
+        "moduleDir": "data-display",
         "demo": "<vk-stat title=\"Users\" value=\"2,340\" trend=\"+4.1%\" description=\"this week\" style=\"max-width:260px\"></vk-stat>",
         "variantDemos": [
           {
@@ -1743,6 +1817,8 @@ export const DOC_CATEGORIES = [
           }
         ],
         "example": "<vk-table striped hover columns=\"Name,Role\" rows='[{\"Name\":\"Ada\",\"Role\":\"Engineer\"}]'> </vk-table>",
+        "modulePath": "data-display/vk-table.js",
+        "moduleDir": "data-display",
         "demo": "<vk-table striped columns=\"Name,Status\" rows='[{\"Name\":\"Alice\",\"Status\":\"Active\"},{\"Name\":\"Bob\",\"Status\":\"Away\"}]'></vk-table>"
       },
       {
@@ -1774,6 +1850,8 @@ export const DOC_CATEGORIES = [
           }
         ],
         "example": "<vk-accordion> <div summary=\"Question one?\">Answer one.</div> <div summary=\"Question two?\" open>Answer two.</div> </vk-accordion>",
+        "modulePath": "data-display/vk-accordion.js",
+        "moduleDir": "data-display",
         "demo": "<vk-accordion><div summary=\"What is Viber Kit?\">Vanilla web components.</div><div summary=\"Theming?\">CSS custom properties.</div></vk-accordion>"
       },
       {
@@ -1807,7 +1885,9 @@ export const DOC_CATEGORIES = [
             "description": "Main content"
           }
         ],
-        "example": "<vk-collapse summary=\"Details\" open>Hidden content here.</vk-collapse>"
+        "example": "<vk-collapse summary=\"Details\" open>Hidden content here.</vk-collapse>",
+        "modulePath": "data-display/vk-collapse.js",
+        "moduleDir": "data-display"
       },
       {
         "id": "list",
@@ -1845,6 +1925,8 @@ export const DOC_CATEGORIES = [
           }
         ],
         "example": "<vk-list variant=\"unordered\"> <li>First</li> <li>Second</li> </vk-list>",
+        "modulePath": "data-display/vk-list.js",
+        "moduleDir": "data-display",
         "variantDemos": [
           {
             "label": "unordered",
@@ -1879,7 +1961,9 @@ export const DOC_CATEGORIES = [
             "description": "One slot per child (auto-assigned)"
           }
         ],
-        "example": "<vk-carousel style=\"aspect-ratio:16/9\"> <div>Slide 1</div> <div>Slide 2</div> </vk-carousel>"
+        "example": "<vk-carousel style=\"aspect-ratio:16/9\"> <div>Slide 1</div> <div>Slide 2</div> </vk-carousel>",
+        "modulePath": "data-display/vk-carousel.js",
+        "moduleDir": "data-display"
       },
       {
         "id": "timeline",
@@ -1916,7 +2000,9 @@ export const DOC_CATEGORIES = [
             "description": "Main content"
           }
         ],
-        "example": "<vk-timeline items='[{\"time\":\"10:00\",\"title\":\"Start\",\"desc\":\"Kickoff\"}]'></vk-timeline>"
+        "example": "<vk-timeline items='[{\"time\":\"10:00\",\"title\":\"Start\",\"desc\":\"Kickoff\"}]'></vk-timeline>",
+        "modulePath": "data-display/vk-timeline.js",
+        "moduleDir": "data-display"
       },
       {
         "id": "skeleton",
@@ -1952,6 +2038,8 @@ export const DOC_CATEGORIES = [
           }
         ],
         "example": "<vk-skeleton variant=\"card\" lines=\"3\"></vk-skeleton>",
+        "modulePath": "data-display/vk-skeleton.js",
+        "moduleDir": "data-display",
         "demo": "<vk-skeleton variant=\"text\" lines=\"3\" style=\"max-width:280px\"></vk-skeleton>",
         "variantDemos": [
           {
@@ -2000,7 +2088,9 @@ export const DOC_CATEGORIES = [
             "description": "Main content"
           }
         ],
-        "example": "<vk-kanban columns=\"Todo,Doing,Done\"></vk-kanban>"
+        "example": "<vk-kanban columns=\"Todo,Doing,Done\"></vk-kanban>",
+        "modulePath": "data-display/vk-kanban.js",
+        "moduleDir": "data-display"
       },
       {
         "id": "empty",
@@ -2028,6 +2118,8 @@ export const DOC_CATEGORIES = [
           }
         ],
         "example": "<vk-empty title=\"No results\" description=\"Try adjusting your filters.\"></vk-empty>",
+        "modulePath": "data-display/vk-empty.js",
+        "moduleDir": "data-display",
         "demo": "<vk-empty title=\"No data yet\" description=\"Upload a file or paste JSON to get started.\"><vk-button slot=\"actions\" size=\"sm\">Add item</vk-button></vk-empty>"
       },
       {
@@ -2062,6 +2154,8 @@ export const DOC_CATEGORIES = [
           }
         ],
         "example": "<vk-description-list items='[{\"term\":\"Status\",\"detail\":\"Active\"}]'></vk-description-list>",
+        "modulePath": "data-display/vk-description-list.js",
+        "moduleDir": "data-display",
         "demo": "<vk-description-list bordered items='[{\"term\":\"Model\",\"detail\":\"gpt-4\"},{\"term\":\"Tokens\",\"detail\":\"1,240\"},{\"term\":\"Latency\",\"detail\":\"820ms\"}]' style=\"max-width:360px\"></vk-description-list>"
       },
       {
@@ -2084,6 +2178,8 @@ export const DOC_CATEGORIES = [
           }
         ],
         "example": "<vk-json data='{\"name\":\"Ada\",\"roles\":[\"eng\",\"lead\"]}'></vk-json>",
+        "modulePath": "data-display/vk-json.js",
+        "moduleDir": "data-display",
         "demo": "<vk-json data='{\"status\":\"ok\",\"count\":42,\"items\":[\"alpha\",\"beta\"]}' style=\"max-width:400px\"></vk-json>"
       },
       {
@@ -2109,6 +2205,8 @@ export const DOC_CATEGORIES = [
           }
         ],
         "example": "<vk-comparison columns='[\"A\",\"B\"]' rows='[{\"label\":\"Feature\",\"values\":[true,false]}]'></vk-comparison>",
+        "modulePath": "data-display/vk-comparison.js",
+        "moduleDir": "data-display",
         "demo": "<vk-comparison columns='[\"Plan A\",\"Plan B\"]' rows='[{\"label\":\"API access\",\"values\":[true,true]},{\"label\":\"SSO\",\"values\":[false,true]}]' style=\"max-width:400px\"></vk-comparison>"
       },
       {
@@ -2136,6 +2234,8 @@ export const DOC_CATEGORIES = [
           }
         ],
         "example": "<vk-tree data='[{\"label\":\"src\",\"children\":[{\"label\":\"app.js\"}]}]'></vk-tree>",
+        "modulePath": "navigation/vk-tree.js",
+        "moduleDir": "navigation",
         "demo": "<vk-tree data='[{\"label\":\"Research\",\"open\":true,\"children\":[{\"label\":\"Sources\"},{\"label\":\"Notes\"}]},{\"label\":\"Draft\"}]' style=\"max-width:280px\"></vk-tree>"
       },
       {
@@ -2158,6 +2258,8 @@ export const DOC_CATEGORIES = [
           }
         ],
         "example": "<vk-pinboard notes='[{\"text\":\"Idea one\"},{\"text\":\"Idea two\"}]'></vk-pinboard>",
+        "modulePath": "data-display/vk-pinboard.js",
+        "moduleDir": "data-display",
         "demo": "<vk-pinboard notes='[{\"text\":\"Hypothesis A\",\"color\":\"yellow\"},{\"text\":\"Follow up with user\",\"color\":\"blue\"},{\"text\":\"Compare vendors\",\"color\":\"green\"}]'></vk-pinboard>",
         "variantDemos": [
           {
@@ -2193,6 +2295,8 @@ export const DOC_CATEGORIES = [
           }
         ],
         "example": "<vk-metric-row stats='[{\"title\":\"Users\",\"value\":\"2.4k\",\"trend\":\"+4%\"}]'></vk-metric-row>",
+        "modulePath": "data-display/vk-metric-row.js",
+        "moduleDir": "data-display",
         "demo": "<vk-metric-row stats='[{\"title\":\"Requests\",\"value\":\"12.4k\",\"trend\":\"+8%\"},{\"title\":\"Errors\",\"value\":\"0.2%\",\"trend\":\"-0.1%\"},{\"title\":\"Latency\",\"value\":\"142ms\"}]'></vk-metric-row>"
       }
     ]
@@ -2237,6 +2341,8 @@ export const DOC_CATEGORIES = [
           }
         ],
         "example": "<vk-alert variant=\"success\" dismissible>Saved successfully.</vk-alert>",
+        "modulePath": "feedback/vk-alert.js",
+        "moduleDir": "feedback",
         "demo": "<vk-stack gap=\"sm\"><vk-alert variant=\"info\">Informational message.</vk-alert><vk-alert variant=\"warning\">Trial ending soon.</vk-alert></vk-stack>",
         "variantDemos": [
           {
@@ -2307,6 +2413,8 @@ export const DOC_CATEGORIES = [
           }
         ],
         "example": "<vk-badge variant=\"success\" dot>Online</vk-badge>",
+        "modulePath": "feedback/vk-badge.js",
+        "moduleDir": "feedback",
         "demo": "<div style=\"display:flex;gap:0.5rem;flex-wrap:wrap\"><vk-badge variant=\"primary\">New</vk-badge><vk-badge variant=\"danger\" solid>3</vk-badge></div>",
         "variantDemos": [
           {
@@ -2361,6 +2469,8 @@ export const DOC_CATEGORIES = [
           }
         ],
         "example": "<vk-toast id=\"toast\"></vk-toast> <script> document.getElementById(\"toast\").show(\"Done!\", { variant: \"success\" }); </script>",
+        "modulePath": "feedback/vk-toast.js",
+        "moduleDir": "feedback",
         "demo": "<vk-button id=\"docsToastBtn\" size=\"sm\">Show toast</vk-button><vk-toast id=\"docsToast\" position=\"bottom-right\"></vk-toast>",
         "init": "toast",
         "variantDemos": [
@@ -2411,6 +2521,8 @@ export const DOC_CATEGORIES = [
           }
         ],
         "example": "<vk-progress value=\"65\" label=\"Uploading\"></vk-progress>",
+        "modulePath": "feedback/vk-progress.js",
+        "moduleDir": "feedback",
         "demo": "<vk-progress value=\"65\" label=\"Uploading\" style=\"max-width:280px\"></vk-progress>",
         "variantDemos": [
           {
@@ -2467,6 +2579,8 @@ export const DOC_CATEGORIES = [
           }
         ],
         "example": "<vk-spinner></vk-spinner> <vk-spinner size=\"sm\" color=\"success\"></vk-spinner>",
+        "modulePath": "feedback/vk-spinner.js",
+        "moduleDir": "feedback",
         "demo": "<div style=\"display:flex;gap:1rem;align-items:center\"><vk-spinner></vk-spinner><vk-spinner size=\"sm\" color=\"success\"></vk-spinner></div>",
         "variantDemos": [
           {
@@ -2533,6 +2647,8 @@ export const DOC_CATEGORIES = [
           }
         ],
         "example": "<vk-tooltip label=\"Helpful tip\" position=\"top\"> <vk-button variant=\"ghost\">Hover me</vk-button> </vk-tooltip>",
+        "modulePath": "feedback/vk-tooltip.js",
+        "moduleDir": "feedback",
         "demo": "<vk-tooltip label=\"Tooltip on hover\" position=\"top\"><vk-button variant=\"ghost\">Hover me</vk-button></vk-tooltip>",
         "variantDemos": [
           {
@@ -2581,6 +2697,8 @@ export const DOC_CATEGORIES = [
           }
         ],
         "example": "<vk-callout variant=\"tip\" title=\"Tip\">Use vk-json to inspect API responses.</vk-callout>",
+        "modulePath": "feedback/vk-callout.js",
+        "moduleDir": "feedback",
         "demo": "<vk-callout variant=\"note\" title=\"Research note\">Summarize findings here — lighter than vk-alert.</vk-callout>",
         "variantDemos": [
           {
@@ -2644,6 +2762,8 @@ export const DOC_CATEGORIES = [
           }
         ],
         "example": "<vk-tag removable value=\"draft\">Draft</vk-tag>",
+        "modulePath": "feedback/vk-tag.js",
+        "moduleDir": "feedback",
         "demo": "<vk-stack direction=\"row\" gap=\"sm\" wrap><vk-tag removable>React</vk-tag><vk-tag removable variant=\"primary\">TypeScript</vk-tag><vk-tag clickable variant=\"success\">+ Add</vk-tag></vk-stack>"
       },
       {
@@ -2717,6 +2837,8 @@ export const DOC_CATEGORIES = [
           }
         ],
         "example": "<vk-meter label=\"Quota\" value=\"72\" min=\"0\" max=\"100\"></vk-meter>",
+        "modulePath": "feedback/vk-meter.js",
+        "moduleDir": "feedback",
         "demo": "<vk-meter label=\"Confidence\" value=\"85\" min=\"0\" max=\"100\" show-markers style=\"max-width:280px\"></vk-meter>",
         "variantDemos": [
           {
@@ -2753,6 +2875,8 @@ export const DOC_CATEGORIES = [
           }
         ],
         "example": "<vk-log lines='[{\"level\":\"info\",\"message\":\"Ready\"}]'></vk-log>",
+        "modulePath": "feedback/vk-log.js",
+        "moduleDir": "feedback",
         "demo": "<vk-log lines='[{\"level\":\"info\",\"message\":\"Server started\"},{\"level\":\"warn\",\"message\":\"Deprecated API\"},{\"level\":\"error\",\"message\":\"Request failed\"}]' style=\"max-width:480px\"></vk-log>"
       }
     ]
@@ -2803,6 +2927,8 @@ export const DOC_CATEGORIES = [
           }
         ],
         "example": "<vk-button id=\"openModal\">Open</vk-button> <vk-modal id=\"modal\"> <span slot=\"title\">Confirm</span> Are you sure? </vk-modal>",
+        "modulePath": "overlay/vk-modal.js",
+        "moduleDir": "overlay",
         "demo": "<vk-button id=\"docsModalOpen\" size=\"sm\">Open modal</vk-button><vk-modal id=\"docsModal\"><span slot=\"title\">Delete project</span>This action cannot be undone.<span slot=\"footer\"><vk-button variant=\"danger\" size=\"sm\" id=\"docsModalClose\">Confirm</vk-button></span></vk-modal>",
         "init": "modal"
       },
@@ -2847,6 +2973,8 @@ export const DOC_CATEGORIES = [
           }
         ],
         "example": "<vk-drawer side=\"right\" open>Drawer content</vk-drawer>",
+        "modulePath": "overlay/vk-drawer.js",
+        "moduleDir": "overlay",
         "demo": "<vk-button id=\"docsDrawerOpen\" size=\"sm\">Open drawer</vk-button><vk-drawer id=\"docsDrawer\" side=\"right\"><span slot=\"header\">Settings</span>Drawer content goes here.</vk-drawer>",
         "init": "drawer",
         "variantDemos": [
@@ -2910,6 +3038,8 @@ export const DOC_CATEGORIES = [
           }
         ],
         "example": "<vk-popover placement=\"bottom\" trigger=\"click\"> <vk-button slot=\"trigger\">Menu</vk-button> <div slot=\"content\">Popover content</div> </vk-popover>",
+        "modulePath": "overlay/vk-popover.js",
+        "moduleDir": "overlay",
         "demo": "<vk-popover placement=\"bottom\" trigger=\"click\"><vk-button slot=\"trigger\" size=\"sm\">Popover</vk-button><div slot=\"content\" style=\"padding:0.5rem\">Floating content</div></vk-popover>",
         "variantDemos": [
           {
@@ -2970,6 +3100,8 @@ export const DOC_CATEGORIES = [
           }
         ],
         "example": "<vk-drawer-sidebar mode=\"push\" side=\"left\">Nav items</vk-drawer-sidebar>",
+        "modulePath": "overlay/vk-drawer-sidebar.js",
+        "moduleDir": "overlay",
         "iframeDemo": "./demos/drawer-sidebar.html"
       }
     ]
@@ -3017,6 +3149,8 @@ export const DOC_CATEGORIES = [
           }
         ],
         "example": "<vk-tabs labels=\"Overview,Settings\" variant=\"pills\"> <div>Tab one</div> <div>Tab two</div> </vk-tabs>",
+        "modulePath": "navigation/vk-tabs.js",
+        "moduleDir": "navigation",
         "demo": "<vk-tabs labels=\"Preview,Code\" variant=\"pills\"><div>Preview panel</div><div><vk-code>npm i</vk-code></div></vk-tabs>",
         "variantDemos": [
           {
@@ -3049,6 +3183,8 @@ export const DOC_CATEGORIES = [
           }
         ],
         "example": "<vk-breadcrumb items=\"Home|/, Docs|/docs, Button\"></vk-breadcrumb>",
+        "modulePath": "navigation/vk-breadcrumb.js",
+        "moduleDir": "navigation",
         "demo": "<vk-breadcrumb items=\"Home|/, Components|#, Button\"></vk-breadcrumb>"
       },
       {
@@ -3086,6 +3222,8 @@ export const DOC_CATEGORIES = [
           }
         ],
         "example": "<vk-pagination total=\"10\" current=\"3\" siblings=\"1\"></vk-pagination>",
+        "modulePath": "navigation/vk-pagination.js",
+        "moduleDir": "navigation",
         "demo": "<vk-pagination total=\"8\" current=\"2\"></vk-pagination>"
       },
       {
@@ -3125,6 +3263,8 @@ export const DOC_CATEGORIES = [
           }
         ],
         "example": "<vk-steps labels=\"Account,Profile,Done\" current=\"1\"></vk-steps>",
+        "modulePath": "navigation/vk-steps.js",
+        "moduleDir": "navigation",
         "demo": "<vk-steps labels=\"Cart,Pay,Ship\" current=\"1\"></vk-steps>"
       },
       {
@@ -3158,7 +3298,9 @@ export const DOC_CATEGORIES = [
             "description": "Main content"
           }
         ],
-        "example": "<vk-menu> <vk-button slot=\"trigger\">Actions</vk-button> <div class=\"item\">Edit</div> <div class=\"item\">Delete</div> </vk-menu>"
+        "example": "<vk-menu> <vk-button slot=\"trigger\">Actions</vk-button> <div class=\"item\">Edit</div> <div class=\"item\">Delete</div> </vk-menu>",
+        "modulePath": "navigation/vk-menu.js",
+        "moduleDir": "navigation"
       },
       {
         "id": "sidebar",
@@ -3183,7 +3325,9 @@ export const DOC_CATEGORIES = [
             "description": "Navigation links"
           }
         ],
-        "example": "<vk-sidebar> <a href=\"#\">Dashboard</a> </vk-sidebar>"
+        "example": "<vk-sidebar> <a href=\"#\">Dashboard</a> </vk-sidebar>",
+        "modulePath": "navigation/vk-sidebar.js",
+        "moduleDir": "navigation"
       },
       {
         "id": "navbar",
@@ -3207,7 +3351,9 @@ export const DOC_CATEGORIES = [
             "description": "Nav links"
           }
         ],
-        "example": "<vk-navbar brand-href=\"/\"> <span slot=\"brand\">App</span> <a href=\"#\">Home</a> </vk-navbar>"
+        "example": "<vk-navbar brand-href=\"/\"> <span slot=\"brand\">App</span> <a href=\"#\">Home</a> </vk-navbar>",
+        "modulePath": "navigation/vk-navbar.js",
+        "moduleDir": "navigation"
       }
     ]
   },
@@ -3246,6 +3392,8 @@ export const DOC_CATEGORIES = [
           }
         ],
         "example": "<vk-icon name=\"search\" size=\"24\"></vk-icon>",
+        "modulePath": "media/vk-icon.js",
+        "moduleDir": "media",
         "demo": "<div style=\"display:flex;gap:0.75rem\"><vk-icon name=\"search\" size=\"24\"></vk-icon><vk-icon name=\"user\" size=\"24\"></vk-icon><vk-icon name=\"settings\" size=\"24\"></vk-icon></div>"
       },
       {
@@ -3289,6 +3437,8 @@ export const DOC_CATEGORIES = [
           }
         ],
         "example": "<vk-image src=\"/photo.jpg\" alt=\"Landscape\" ratio=\"1.6\" lazy></vk-image>",
+        "modulePath": "media/vk-image.js",
+        "moduleDir": "media",
         "demo": "<vk-image ratio=\"1.6\" src=\"https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=400&h=250&q=80\" alt=\"Mountains\" style=\"max-width:280px\"></vk-image>"
       },
       {
@@ -3341,6 +3491,8 @@ export const DOC_CATEGORIES = [
           }
         ],
         "example": "<vk-avatar initials=\"AB\" status=\"online\"></vk-avatar>",
+        "modulePath": "media/vk-avatar.js",
+        "moduleDir": "media",
         "demo": "<div style=\"display:flex;gap:0.5rem\"><vk-avatar initials=\"AB\" status=\"online\"></vk-avatar><vk-avatar initials=\"CD\" size=\"lg\"></vk-avatar></div>",
         "variantDemos": [
           {
@@ -3420,6 +3572,8 @@ export const DOC_CATEGORIES = [
           }
         ],
         "example": "<vk-chart type=\"bar\" height=\"260\" data='{\"labels\":[\"A\",\"B\"],\"datasets\":[{\"label\":\"Sales\",\"values\":[10,20]}]}'> </vk-chart>",
+        "modulePath": "charts/vk-chart.js",
+        "moduleDir": "charts",
         "demo": "<vk-chart type=\"bar\" height=\"220\" data='{\"labels\":[\"Jan\",\"Feb\",\"Mar\"],\"datasets\":[{\"label\":\"Revenue\",\"values\":[120,190,150]}]}' style=\"max-width:360px\"></vk-chart>",
         "variantDemos": [
           {
@@ -3504,6 +3658,8 @@ export const DOC_CATEGORIES = [
           }
         ],
         "example": "<vk-chat-bubble name=\"Ada\" time=\"9:02 AM\">Hello!</vk-chat-bubble> <vk-chat-bubble side=\"right\" status=\"read\">Hi there</vk-chat-bubble>",
+        "modulePath": "communication/vk-chat-bubble.js",
+        "moduleDir": "communication",
         "demo": "<vk-chat-bubble name=\"Ada\" time=\"9:00\">Hey, docs look great!</vk-chat-bubble><vk-chat-bubble side=\"right\" time=\"9:01\" status=\"read\">Thanks!</vk-chat-bubble>",
         "variantDemos": [
           {
@@ -3569,6 +3725,8 @@ export const DOC_CATEGORIES = [
           }
         ],
         "example": "<vk-chat-history name=\"Team\"> <vk-chat-bubble name=\"Ada\">Hello</vk-chat-bubble> </vk-chat-history>",
+        "modulePath": "communication/vk-chat-history.js",
+        "moduleDir": "communication",
         "init": "chat",
         "variantDemos": [
           {
@@ -3626,6 +3784,8 @@ export const DOC_CATEGORIES = [
           }
         ],
         "example": "<vk-calendar value=\"2026-06-20\"></vk-calendar>",
+        "modulePath": "date/vk-calendar.js",
+        "moduleDir": "date",
         "demo": "<vk-calendar style=\"max-width:320px\"></vk-calendar>"
       },
       {
@@ -3672,6 +3832,8 @@ export const DOC_CATEGORIES = [
           }
         ],
         "example": "<vk-date-range label=\"Period\" start=\"2026-01-01\" end=\"2026-06-30\"></vk-date-range>",
+        "modulePath": "date/vk-date-range.js",
+        "moduleDir": "date",
         "demo": "<vk-date-range label=\"Filter range\" start=\"2026-06-01\" end=\"2026-06-20\"></vk-date-range>"
       }
     ]
@@ -3717,6 +3879,8 @@ export const DOC_CATEGORIES = [
           }
         ],
         "example": "<vk-editable value=\"Click to edit\"></vk-editable>",
+        "modulePath": "editor/vk-editable.js",
+        "moduleDir": "editor",
         "demo": "<vk-editable value=\"Click to edit this text\"></vk-editable>"
       }
     ]

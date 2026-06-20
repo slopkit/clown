@@ -41,6 +41,23 @@ function prettifyExample(html) {
   return s.replace(/>\s*</g, '>\n<');
 }
 
+/** @param {{ modulePath?: string, moduleDir?: string, tag: string }} comp */
+function renderImportExample(comp) {
+  const dir = comp.moduleDir || 'forms';
+  const path = comp.modulePath || `${dir}/${comp.tag}.js`;
+  const dirLabel = dir.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+  return [
+    '// All components',
+    "import '@viber-kit/vk-all.js';",
+    '',
+    `// ${dirLabel} category`,
+    `import '@viber-kit/${dir}/vk-all.js';`,
+    '',
+    '// This component only',
+    `import '@viber-kit/${path}';`,
+  ].join('\n');
+}
+
 /* ------------------------------------------------------------------ *
  * Theme selector
  * ------------------------------------------------------------------ */
@@ -76,8 +93,9 @@ function applySavedTheme(id) {
 const demoInits = {
   form(container) {
     const form = container.querySelector('#docsForm');
+    const toast = container.querySelector('#docsFormToast');
     form?.addEventListener('vk-submit', () => {
-      window.docsToast?.show('Form submitted', { variant: 'success' });
+      toast?.show('Form submitted', { variant: 'success' });
     });
   },
   toast(container) {
@@ -262,6 +280,10 @@ function renderComponentPage(categoryId, componentId) {
 
     <section class="docs-section">
       <h2 class="docs-h2">Example</h2>
+      <h3 class="docs-h3">Import</h3>
+      <p class="docs-example-note">Pick one import below. Requires an importmap and <code>viber-kit.css</code> — see <a href="#/" data-nav>Overview</a>.</p>
+      <vk-source-code lang="javascript" linenumbers id="docsImport">${esc(renderImportExample(comp))}</vk-source-code>
+      <h3 class="docs-h3">Markup</h3>
       <vk-source-code lang="html" linenumbers id="docsExample">${esc(prettifyExample(comp.example))}</vk-source-code>
     </section>
   `;

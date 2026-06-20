@@ -81,6 +81,8 @@ export function buildDocCatalog({ pkgRoot, categories, demos = {} }) {
         console.warn(`warn: ${tag} @category=${doc.category} listed under ${cat.id}`);
       }
       const comp = docBlockToComponent(tag, doc);
+      comp.modulePath = rel;
+      comp.moduleDir = rel.split('/')[0];
       const extra = demos[comp.id];
       if (extra) Object.assign(comp, extra);
       return comp;

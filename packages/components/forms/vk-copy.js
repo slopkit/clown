@@ -2,6 +2,8 @@ import { VkBase } from '../core/vk-base.js';
 import { escapeHtml } from '../core/vk-utils.js';
 import '../media/vk-icon.js';
 
+const COPIED_LABEL = 'Copied!';
+
 const styles = `
   :host { display: inline-block; }
   button {
@@ -10,6 +12,7 @@ const styles = `
     border-radius: var(--vk-radius-md); background: var(--vk-color-surface);
     font-family: var(--vk-font-family); font-size: var(--vk-font-size-xs);
     color: var(--vk-color-text-secondary); cursor: pointer; line-height: 1;
+    white-space: nowrap;
     transition: background var(--vk-transition-fast), color var(--vk-transition-fast), border-color var(--vk-transition-fast);
   }
   :host([icon-only]) button {
@@ -24,7 +27,15 @@ const styles = `
     border-color: var(--vk-color-success);
   }
   button:focus-visible { outline: none; box-shadow: var(--vk-shadow-focus); }
-  .label { line-height: 1.2; }
+  vk-icon { flex-shrink: 0; }
+  .label {
+    display: inline-grid;
+    line-height: 1.2;
+  }
+  .label > span { grid-area: 1 / 1; }
+  .label-copied { visibility: hidden; }
+  button.copied .label-default { visibility: hidden; }
+  button.copied .label-copied { visibility: visible; }
 `;
 
 /**
@@ -65,18 +76,14 @@ export class VkCopy extends VkBase {
 
   _setCopiedState(btn, copied) {
     const icon = btn.querySelector('vk-icon');
-    const labelEl = btn.querySelector('.label');
     if (copied) {
       btn.classList.add('copied');
       if (icon) icon.setAttribute('name', 'check');
-      if (labelEl) labelEl.textContent = 'Copied!';
-      btn.setAttribute('aria-label', 'Copied!');
+      btn.setAttribute('aria-label', COPIED_LABEL);
     } else {
       btn.classList.remove('copied');
       if (icon) icon.setAttribute('name', 'copy');
-      const label = this.getAttribute('label') || this._defaultLabel();
-      if (labelEl) labelEl.textContent = this.hasAttribute('icon-only') ? '' : label;
-      btn.setAttribute('aria-label', label);
+      btn.setAttribute('aria-label', this.getAttribute('label') || this._defaultLabel());
     }
   }
 
@@ -106,7 +113,7 @@ export class VkCopy extends VkBase {
       <style>${styles}</style>
       <button type="button" part="button" aria-label="${escapeHtml(label)}">
         <vk-icon name="copy" size="16" aria-hidden="true"></vk-icon>
-        ${showLabel ? `<span class="label" part="label">${escapeHtml(label)}</span>` : ''}
+        ${showLabel ? `<span class="label" part="label"><span class="label-default">${escapeHtml(label)}</span><span class="label-copied" aria-hidden="true">${COPIED_LABEL}</span></span>` : ''}
       </button>
     `;
   }
