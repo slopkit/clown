@@ -111,7 +111,8 @@ export const DOC_CATEGORIES_META = [
       "vk-popover",
       "vk-dock",
       "vk-drawer-sidebar",
-      "vk-confirm"
+      "vk-confirm",
+      "vk-form-dialog"
     ]
   },
   {

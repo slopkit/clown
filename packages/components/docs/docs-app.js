@@ -236,6 +236,23 @@ const demoInits = {
       });
     });
   },
+  formDialog(container) {
+    const open = container.querySelector('#docsFormDialogOpen');
+    const dlg = container.querySelector('#docsFormDialog');
+    const status = container.querySelector('#docsFormDialogStatus');
+    open?.addEventListener('click', () => { if (dlg) dlg.open = true; });
+    dlg?.addEventListener('vk-submit', (e) => {
+      if (status) status.textContent = `Saved: ${e.detail.data?.name ?? 'OK'}`;
+      dlg.submitting = true;
+      window.setTimeout(() => {
+        dlg.submitting = false;
+        dlg.open = false;
+      }, 700);
+    });
+    dlg?.addEventListener('vk-cancel', () => {
+      if (status) status.textContent = 'Cancelled';
+    });
+  },
   lightbox(container) {
     const open = container.querySelector('#docsLightboxOpen');
     const lb = container.querySelector('#docsLightbox');

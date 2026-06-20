@@ -664,6 +664,10 @@ export const DOC_DEMOS = {
       }
     ]
   },
+  "form-dialog": {
+    "demo": "<vk-button id=\"docsFormDialogOpen\" size=\"sm\">Edit profile</vk-button><span id=\"docsFormDialogStatus\" style=\"margin-left:0.5rem;font-size:var(--vk-font-size-sm);color:var(--vk-color-text-muted)\"></span><vk-form-dialog id=\"docsFormDialog\" title=\"Edit profile\" description=\"Update your public profile details.\"><vk-input label=\"Display name\" name=\"name\" required value=\"Alex Chen\"></vk-input><vk-input label=\"Email\" name=\"email\" type=\"email\" required value=\"alex@example.com\"></vk-input></vk-form-dialog>",
+    "init": "formDialog"
+  },
   "drawer": {
     "demo": "<vk-button id=\"docsDrawerOpen\" size=\"sm\">Open drawer</vk-button><vk-drawer id=\"docsDrawer\" side=\"right\"><span slot=\"header\">Settings</span>Drawer content goes here.</vk-drawer>",
     "init": "drawer",

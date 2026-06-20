@@ -10,3 +10,4 @@ Modals, drawers, and popovers.
 - vk-dock.md
 - vk-drawer-sidebar.md
 - vk-confirm.md
+- vk-form-dialog.md

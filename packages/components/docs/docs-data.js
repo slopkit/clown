@@ -3715,6 +3715,90 @@ export const DOC_CATEGORIES = [
             "html": "<vk-button size=\"sm\">Save changes</vk-button><span id=\"docsConfirmDefaultStatus\" style=\"margin-left:0.5rem;font-size:var(--vk-font-size-sm);color:var(--vk-color-text-muted)\"></span><vk-confirm title=\"Save changes?\" message=\"Your edits will be published.\" confirm-label=\"Save\"></vk-confirm>"
           }
         ]
+      },
+      {
+        "id": "form-dialog",
+        "tag": "vk-form-dialog",
+        "title": "Form Dialog",
+        "description": "Form dialog preset with validation, built-in actions, and submit loading state.",
+        "attributes": [
+          {
+            "name": "open",
+            "type": "boolean"
+          },
+          {
+            "name": "title",
+            "type": "string"
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "description": "Supporting text below the title"
+          },
+          {
+            "name": "cancel-label",
+            "type": "string",
+            "default": "Cancel"
+          },
+          {
+            "name": "submit-label",
+            "type": "string",
+            "default": "Save"
+          },
+          {
+            "name": "submitting",
+            "type": "boolean",
+            "description": "Disables actions and shows loading on submit"
+          },
+          {
+            "name": "dismissible",
+            "type": "boolean",
+            "default": "true",
+            "description": "Close on backdrop click and Escape"
+          },
+          {
+            "name": "max-width",
+            "type": "string",
+            "default": "480px"
+          }
+        ],
+        "events": [
+          {
+            "name": "vk-open",
+            "detail": "{}"
+          },
+          {
+            "name": "vk-close",
+            "detail": "{}"
+          },
+          {
+            "name": "vk-cancel",
+            "detail": "{}"
+          },
+          {
+            "name": "vk-submit",
+            "detail": "{ data: Record<string, unknown> }"
+          },
+          {
+            "name": "vk-error",
+            "detail": "{ errors: string[] }"
+          }
+        ],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Form fields (e.g. vk-input, vk-select)"
+          },
+          {
+            "name": "actions",
+            "description": "Optional footer actions (replaces default Cancel/Save buttons)"
+          }
+        ],
+        "example": "<vk-button id=\"openProfile\">Edit profile</vk-button> <vk-form-dialog id=\"profileDialog\" title=\"Edit profile\" description=\"Update your public profile details.\"> <vk-input label=\"Display name\" name=\"name\" required value=\"Alex\"></vk-input> <vk-input label=\"Email\" name=\"email\" type=\"email\" required value=\"alex@example.com\"></vk-input> </vk-form-dialog>",
+        "modulePath": "overlay/vk-form-dialog.js",
+        "moduleDir": "overlay",
+        "demo": "<vk-button id=\"docsFormDialogOpen\" size=\"sm\">Edit profile</vk-button><span id=\"docsFormDialogStatus\" style=\"margin-left:0.5rem;font-size:var(--vk-font-size-sm);color:var(--vk-color-text-muted)\"></span><vk-form-dialog id=\"docsFormDialog\" title=\"Edit profile\" description=\"Update your public profile details.\"><vk-input label=\"Display name\" name=\"name\" required value=\"Alex Chen\"></vk-input><vk-input label=\"Email\" name=\"email\" type=\"email\" required value=\"alex@example.com\"></vk-input></vk-form-dialog>",
+        "init": "formDialog"
       }
     ]
   },
@@ -4838,5 +4922,5 @@ export function getAllComponents() {
 }
 
 export function getComponentCount() {
-  return 94;
+  return 95;
 }
