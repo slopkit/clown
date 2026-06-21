@@ -2,20 +2,21 @@
 
 data-display · `packages/components/data-display/vk-timeline.js`
 
-Vertical or horizontal timeline from JSON items.
+Staged or flat vertical/horizontal timeline with numbered nodes, connectors, and icon cards.
 
 ## attrs
-items: string — JSON array of { time, title, desc }
+stages: string — JSON array of { step, title, desc?, items?: [{ step, icon?, title, desc? }] }
+items: string — JSON array of flat { step, icon?, title, desc? } (single-level, no phases)
 orientation: vertical|horizontal
-variant: string
-size: string
+node-align: auto|center|start — Vertical flat node alignment to card (auto centers short cards, starts long ones)
+size: md|sm
 
 ## slots
-default — Main content
+default — Stage elements (`step`, `title`, `desc`) with nested sub-steps, or flat item elements
 
 ## example
 
-<vk-timeline items='[{"time":"10:00","title":"Start","desc":"Kickoff"}]'></vk-timeline>
+<vk-timeline items='[{"step":"1","icon":"edit","title":"Brief","desc":"Share context"},{"step":"2","icon":"rocket","title":"Launch","desc":"Ship to production"}]'></vk-timeline>
 
 ## mentions
 
