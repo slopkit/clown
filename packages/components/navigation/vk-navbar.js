@@ -1,7 +1,9 @@
 import { VkBase } from '../core/vk-base.js';
-import { escapeHtml } from '../core/vk-utils.js';
+import { escapeHtml, readBreakpoint } from '../core/vk-utils.js';
 
-const styles = `
+function getStyles() {
+  const bpMd = readBreakpoint('--vk-breakpoint-md', '768px');
+  return `
   :host {
     display: block;
     font-family: var(--vk-font-family);
@@ -54,7 +56,7 @@ const styles = `
   }
   .hamburger:focus-visible { outline: none; box-shadow: var(--vk-shadow-focus); }
 
-  @container (max-width: 768px) {
+  @container (max-width: ${bpMd}) {
     .nav { display: none; }
     .hamburger { display: block; }
     :host([mobile-open]) .nav {
@@ -76,6 +78,7 @@ const styles = `
     }
   }
 `;
+}
 
 /**
  * @vk-component
@@ -130,7 +133,7 @@ export class VkNavbar extends VkBase {
   render() {
     const navId = (this._navId ||= `vk-navbar-nav-${Math.random().toString(36).slice(2, 9)}`);
     this._shadow.innerHTML = `
-      <style>${styles}</style>
+      <style>${getStyles()}</style>
       <div class="inner">
         <a class="brand" part="brand" href="${escapeHtml(this.getAttribute('brand-href') || '/')}">
           <slot name="brand">Viber Kit</slot>

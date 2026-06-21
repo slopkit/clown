@@ -28,6 +28,7 @@ export const TOKEN_GROUPS = [
     label: 'Brand',
     tokens: [
       { name: '--vk-color-primary', label: 'Primary', type: 'color' },
+      { name: '--vk-color-accent', label: 'Accent', type: 'color' },
       { name: '--vk-color-primary-hover', label: 'Primary hover', type: 'color' },
       { name: '--vk-color-primary-active', label: 'Primary active', type: 'color' },
       { name: '--vk-color-primary-light', label: 'Primary tint', type: 'color' },
@@ -93,15 +94,11 @@ export const TOKEN_GROUPS = [
   },
   {
     id: 'spacing',
-    label: 'Spacing & radius',
+    label: 'Spacing',
     tokens: [
       { name: '--vk-spacing-sm', label: 'Spacing sm', type: 'length' },
       { name: '--vk-spacing-md', label: 'Spacing md', type: 'length' },
       { name: '--vk-spacing-lg', label: 'Spacing lg', type: 'length' },
-      { name: '--vk-radius-sm', label: 'Radius sm', type: 'length' },
-      { name: '--vk-radius-md', label: 'Radius md', type: 'length' },
-      { name: '--vk-radius-lg', label: 'Radius lg', type: 'length' },
-      { name: '--vk-radius-xl', label: 'Radius xl', type: 'length' },
     ],
   },
 ];

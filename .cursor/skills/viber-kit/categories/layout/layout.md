@@ -5,6 +5,7 @@ Grid, stacks, and page containers.
 `packages/components/layout/` · docs: `packages/components/docs/index.html#/layout`
 
 - vk-container.md
+- vk-scroll-strip.md
 - vk-row.md
 - vk-col.md
 - vk-stack.md

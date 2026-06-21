@@ -11,7 +11,7 @@ unpinned: bool — — explicit unpinned state (overrides default)
 placement: left|right = right
 width: num = 400 — — panel width in px
 mode: push|overlay — — auto-derived from pinned + breakpoint when omitted
-breakpoint: num = 1024
+breakpoint: num = --vk-breakpoint-lg — (1024)
 push-target: string = document — — CSS selector for push reflow target
 resizable: bool = true
 min-width: num = 280

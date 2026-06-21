@@ -6,7 +6,7 @@ Proportional column for use inside vk-row. Width is relative to sibling ratios (
 
 ## attrs
 ratio: num = 1 — Proportional weight (any positive number)
-ratio-sm: num — Ratio override below 640px row width (container query)
+ratio-sm: num — Ratio override below --vk-breakpoint-sm row width (container query)
 
 ## slots
 default — Main content

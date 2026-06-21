@@ -1,6 +1,9 @@
 import { VkBase } from '../core/vk-base.js';
+import { readBreakpoint } from '../core/vk-utils.js';
 
-const styles = `
+function getStyles() {
+  const bpXs = readBreakpoint('--vk-breakpoint-xs', '480px');
+  return `
   :host {
     display: block;
     container-type: inline-size;
@@ -17,10 +20,11 @@ const styles = `
   :host([size="xl"]) { max-width: var(--vk-container-max-xl); }
   :host([fluid]) { max-width: 100%; }
 
-  @container (max-width: 480px) {
+  @container (max-width: ${bpXs}) {
     :host { padding-left: var(--vk-spacing-sm); padding-right: var(--vk-spacing-sm); }
   }
 `;
+}
 
 /**
  * @vk-component
@@ -43,7 +47,7 @@ export class VkContainer extends VkBase {
 
   render() {
     this._shadow.innerHTML = `
-      <style>${styles}</style>
+      <style>${getStyles()}</style>
       <slot></slot>
     `;
   }

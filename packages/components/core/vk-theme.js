@@ -29,6 +29,18 @@ themeStyles.textContent = `
     --vk-color-primary-light:  #ecedfb;
     --vk-color-primary-subtle: #f5f5fd;
     --vk-color-on-primary:     #ffffff;
+    --vk-color-accent:         #8b5cf6;
+
+    /* Brand gradients — primary → accent for visible multi-color presets */
+    --vk-gradient-brand-end: var(--vk-color-accent);
+    --vk-gradient-display: linear-gradient(120deg, var(--vk-color-primary), var(--vk-color-accent));
+    --vk-gradient-display-vertical: linear-gradient(180deg, var(--vk-color-primary), var(--vk-color-accent));
+    --vk-gradient-display-diagonal: linear-gradient(135deg, var(--vk-color-primary), var(--vk-color-accent));
+
+    /* Theme behavior flags (apply to both light & dark; 1 = on, 0 = off) */
+    --vk-theme-atmosphere: 1;
+    --vk-theme-grid: 1;
+    --vk-theme-glass: 1;
 
     /* Semantic surfaces & text */
     --vk-color-surface:        var(--vk-neutral-0);
@@ -149,10 +161,17 @@ themeStyles.textContent = `
     --vk-duration-slow: 360ms;
 
     /* Layout */
-    --vk-container-max-sm: 640px;
-    --vk-container-max-md: 768px;
-    --vk-container-max-lg: 1024px;
-    --vk-container-max-xl: 1280px;
+    --vk-breakpoint-xs: 480px;
+    --vk-breakpoint-sm: 640px;
+    --vk-breakpoint-md: 768px;
+    --vk-breakpoint-lg: 1024px;
+    --vk-breakpoint-xl: 1280px;
+    --vk-breakpoint-sidebar: 880px;
+
+    --vk-container-max-sm: var(--vk-breakpoint-sm);
+    --vk-container-max-md: var(--vk-breakpoint-md);
+    --vk-container-max-lg: var(--vk-breakpoint-lg);
+    --vk-container-max-xl: var(--vk-breakpoint-xl);
   }
 
   /* ==================================================================== *
@@ -167,6 +186,11 @@ themeStyles.textContent = `
     --vk-color-primary-light:  #24244a;
     --vk-color-primary-subtle: #1a1a33;
     --vk-color-on-primary:     #ffffff;
+    --vk-color-accent:         #a78bfa;
+    --vk-gradient-brand-end: var(--vk-color-accent);
+    --vk-gradient-display: linear-gradient(120deg, var(--vk-color-primary), var(--vk-color-accent));
+    --vk-gradient-display-vertical: linear-gradient(180deg, var(--vk-color-primary), var(--vk-color-accent));
+    --vk-gradient-display-diagonal: linear-gradient(135deg, var(--vk-color-primary), var(--vk-color-accent));
 
     --vk-color-surface:        #14181f;
     --vk-color-surface-alt:    #1a1f29;
@@ -220,6 +244,11 @@ themeStyles.textContent = `
       --vk-color-primary-light:  #24244a;
       --vk-color-primary-subtle: #1a1a33;
       --vk-color-on-primary:     #ffffff;
+      --vk-color-accent:         #a78bfa;
+      --vk-gradient-brand-end: var(--vk-color-accent);
+      --vk-gradient-display: linear-gradient(120deg, var(--vk-color-primary), var(--vk-color-accent));
+      --vk-gradient-display-vertical: linear-gradient(180deg, var(--vk-color-primary), var(--vk-color-accent));
+      --vk-gradient-display-diagonal: linear-gradient(135deg, var(--vk-color-primary), var(--vk-color-accent));
 
       --vk-color-surface:        #14181f;
       --vk-color-surface-alt:    #1a1f29;

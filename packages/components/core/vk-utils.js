@@ -43,3 +43,38 @@ export function escapeHtml(value) {
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
 }
+
+/** Read a resolved --vk-breakpoint-* length from :root (or an element). */
+export function readBreakpoint(token, fallback, el = document.documentElement) {
+  return getComputedStyle(el).getPropertyValue(token).trim() || fallback;
+}
+
+/** @param {string} token --vk-breakpoint-* custom property on :root */
+export function matchBreakpoint(token = '--vk-breakpoint-sidebar', fallback = '880px') {
+  const px = readBreakpoint(token, fallback);
+  return window.matchMedia(`(max-width: ${px})`);
+}
+
+/** Toggle html[data-vk-bp-*] attributes from breakpoint tokens. */
+export function syncBreakpointAttributes(tokens) {
+  const root = document.documentElement;
+  for (const [attr, { token, fallback }] of Object.entries(tokens)) {
+    root.toggleAttribute(attr, matchBreakpoint(token, fallback).matches);
+  }
+}
+
+/** Keep html[data-vk-bp-*] in sync on viewport changes. Returns cleanup. */
+export function watchBreakpointAttributes(tokens) {
+  const lists = Object.values(tokens).map(({ token, fallback }) => matchBreakpoint(token, fallback));
+  const sync = () => syncBreakpointAttributes(tokens);
+  sync();
+  lists.forEach((mq) => mq.addEventListener('change', sync));
+  return () => lists.forEach((mq) => mq.removeEventListener('change', sync));
+}
+
+export const VK_BREAKPOINT_ATTRS = {
+  'data-vk-bp-xs': { token: '--vk-breakpoint-xs', fallback: '480px' },
+  'data-vk-bp-sm': { token: '--vk-breakpoint-sm', fallback: '640px' },
+  'data-vk-bp-md': { token: '--vk-breakpoint-md', fallback: '768px' },
+  'data-vk-bp-sidebar': { token: '--vk-breakpoint-sidebar', fallback: '880px' },
+};

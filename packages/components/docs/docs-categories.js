@@ -6,6 +6,7 @@ export const DOC_CATEGORIES_META = [
     "description": "Grid, stacks, and page containers.",
     "tags": [
       "vk-container",
+      "vk-scroll-strip",
       "vk-row",
       "vk-col",
       "vk-stack",
@@ -56,7 +57,8 @@ export const DOC_CATEGORIES_META = [
       "vk-slider",
       "vk-file-input",
       "vk-copy",
-      "vk-segmented"
+      "vk-segmented",
+      "vk-color-picker"
     ]
   },
   {

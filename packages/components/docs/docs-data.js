@@ -53,6 +53,70 @@ export const DOC_CATEGORIES = [
         "moduleDir": "layout"
       },
       {
+        "id": "scroll-strip",
+        "tag": "vk-scroll-strip",
+        "title": "Scroll Strip",
+        "description": "Horizontal scroll region with edge fades, arrow controls, and optional fixed side content.",
+        "attributes": [
+          {
+            "name": "gutter",
+            "type": "string",
+            "default": "reserve",
+            "values": [
+              "reserve",
+              "active",
+              "none"
+            ],
+            "description": "Viewport inset for scroll controls: reserve keeps both gutters while overflow exists; active insets only where an arrow is shown; none overlays content (use for tabs)"
+          }
+        ],
+        "events": [],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Scrollable row content"
+          },
+          {
+            "name": "start",
+            "description": "Fixed content on the left, outside the scroll area"
+          },
+          {
+            "name": "end",
+            "description": "Fixed content on the right, outside the scroll area"
+          },
+          {
+            "name": "scroll-start",
+            "description": "Custom left scroll control (defaults to chevron button)"
+          },
+          {
+            "name": "scroll-end",
+            "description": "Custom right scroll control (defaults to chevron button)"
+          }
+        ],
+        "example": "<vk-scroll-strip style=\"--vk-scroll-fade-start: var(--vk-color-surface-alt); --vk-scroll-fade-end: var(--vk-color-surface-alt)\"><vk-stack direction=\"row\" gap=\"xs\" nowrap>...</vk-stack></vk-scroll-strip>",
+        "modulePath": "layout/vk-scroll-strip.js",
+        "moduleDir": "layout",
+        "demo": "<vk-scroll-strip style=\"max-width:280px;--vk-scroll-fade:var(--vk-color-surface)\"><vk-stack direction=\"row\" gap=\"xs\" nowrap><vk-button size=\"sm\">Overview</vk-button><vk-button size=\"sm\" variant=\"secondary\">Analytics</vk-button><vk-button size=\"sm\" variant=\"secondary\">Reports</vk-button><vk-button size=\"sm\" variant=\"secondary\">Settings</vk-button><vk-button size=\"sm\" variant=\"secondary\">Integrations</vk-button><vk-button size=\"sm\" variant=\"secondary\">Billing</vk-button><vk-button size=\"sm\" variant=\"secondary\">Team</vk-button></vk-stack></vk-scroll-strip>",
+        "variantDemos": [
+          {
+            "label": "chip row",
+            "html": "<vk-scroll-strip style=\"max-width:240px;--vk-scroll-fade:var(--vk-color-surface-alt)\"><vk-stack direction=\"row\" gap=\"xs\" nowrap><vk-tag>Design</vk-tag><vk-tag>Engineering</vk-tag><vk-tag>Product</vk-tag><vk-tag>Marketing</vk-tag><vk-tag>Sales</vk-tag><vk-tag>Support</vk-tag><vk-tag>Legal</vk-tag></vk-stack></vk-scroll-strip>"
+          },
+          {
+            "label": "side content",
+            "html": "<vk-scroll-strip style=\"max-width:360px;--vk-scroll-fade-start:var(--vk-color-surface-sunken);--vk-scroll-fade-end:var(--vk-color-surface-sunken);--vk-scroll-control-bg-start:var(--vk-color-surface-sunken);--vk-scroll-control-bg-end:var(--vk-color-surface-sunken)\"><vk-text slot=\"start\" size=\"sm\" weight=\"medium\">Tags</vk-text><vk-stack direction=\"row\" gap=\"xs\" nowrap><vk-tag>Design</vk-tag><vk-tag>Engineering</vk-tag><vk-tag>Product</vk-tag><vk-tag>Marketing</vk-tag><vk-tag>Sales</vk-tag><vk-tag>Support</vk-tag><vk-tag>Legal</vk-tag><vk-tag>Ops</vk-tag></vk-stack><vk-button slot=\"end\" size=\"sm\" variant=\"ghost\">Clear</vk-button></vk-scroll-strip>"
+          },
+          {
+            "label": "custom controls",
+            "html": "<vk-scroll-strip style=\"max-width:300px;--vk-scroll-fade-start:var(--vk-color-primary-subtle);--vk-scroll-fade-end:var(--vk-color-primary-subtle);--vk-scroll-control-size-start:2rem;--vk-scroll-control-size-end:2rem;--vk-scroll-control-bg-start:var(--vk-color-primary-subtle);--vk-scroll-control-bg-end:var(--vk-color-primary-subtle);--vk-scroll-control-bg-hover-start:color-mix(in srgb,var(--vk-color-primary) 16%,transparent);--vk-scroll-control-bg-hover-end:color-mix(in srgb,var(--vk-color-primary) 16%,transparent);--vk-scroll-control-color-start:var(--vk-color-primary);--vk-scroll-control-color-end:var(--vk-color-primary)\"><vk-button slot=\"scroll-start\" size=\"sm\" variant=\"ghost\" aria-label=\"Scroll backward\">←</vk-button><vk-stack direction=\"row\" gap=\"xs\" nowrap><vk-button size=\"sm\">Jan</vk-button><vk-button size=\"sm\" variant=\"secondary\">Feb</vk-button><vk-button size=\"sm\" variant=\"secondary\">Mar</vk-button><vk-button size=\"sm\" variant=\"secondary\">Apr</vk-button><vk-button size=\"sm\" variant=\"secondary\">May</vk-button><vk-button size=\"sm\" variant=\"secondary\">Jun</vk-button></vk-stack><vk-button slot=\"scroll-end\" size=\"sm\" variant=\"ghost\" aria-label=\"Scroll forward\">→</vk-button></vk-scroll-strip>"
+          },
+          {
+            "label": "gutter none",
+            "html": "<vk-scroll-strip gutter=\"none\" style=\"max-width:240px;--vk-scroll-fade:var(--vk-color-surface-alt)\"><vk-stack direction=\"row\" gap=\"xs\" nowrap><vk-tag>Design</vk-tag><vk-tag>Engineering</vk-tag><vk-tag>Product</vk-tag><vk-tag>Marketing</vk-tag><vk-tag>Sales</vk-tag><vk-tag>Support</vk-tag><vk-tag>Legal</vk-tag></vk-stack></vk-scroll-strip>"
+          }
+        ]
+      },
+      {
         "id": "row",
         "tag": "vk-row",
         "title": "Row",
@@ -96,6 +160,11 @@ export const DOC_CATEGORIES = [
             "name": "wrap",
             "type": "boolean",
             "description": "Allow columns to wrap to the next line"
+          },
+          {
+            "name": "stack-sm",
+            "type": "boolean",
+            "description": "Stack columns vertically when row is narrower than --vk-breakpoint-sm"
           }
         ],
         "events": [],
@@ -125,7 +194,7 @@ export const DOC_CATEGORIES = [
           {
             "name": "ratio-sm",
             "type": "number",
-            "description": "Ratio override below 640px row width (container query)"
+            "description": "Ratio override below --vk-breakpoint-sm row width (container query)"
           }
         ],
         "events": [],
@@ -1886,6 +1955,57 @@ export const DOC_CATEGORIES = [
         "modulePath": "forms/vk-segmented.js",
         "moduleDir": "forms",
         "demo": "<vk-segmented options='[{\"label\":\"List\",\"value\":\"list\"},{\"label\":\"Grid\",\"value\":\"grid\"}]' value=\"list\"></vk-segmented>"
+      },
+      {
+        "id": "color-picker",
+        "tag": "vk-color-picker",
+        "title": "Color Picker",
+        "description": "Color picker with a saturation/value field, hue slider, and hex entry in a popover.",
+        "attributes": [
+          {
+            "name": "value",
+            "type": "string",
+            "description": "— hex color (e.g. #3b82f6)"
+          },
+          {
+            "name": "disabled",
+            "type": "boolean"
+          },
+          {
+            "name": "size",
+            "type": "string",
+            "values": [
+              "sm",
+              "md",
+              "lg"
+            ]
+          },
+          {
+            "name": "show-value",
+            "type": "boolean",
+            "description": "— show the hex value next to the swatch"
+          },
+          {
+            "name": "swatches",
+            "type": "string",
+            "description": "— comma-separated preset hex colors"
+          }
+        ],
+        "events": [
+          {
+            "name": "vk-input",
+            "detail": "{ value: string } — fires continuously while dragging"
+          },
+          {
+            "name": "vk-change",
+            "detail": "{ value: string } — fires when a color is committed"
+          }
+        ],
+        "slots": [],
+        "example": "<vk-color-picker value=\"#6d28d9\" show-value></vk-color-picker>",
+        "modulePath": "forms/vk-color-picker.js",
+        "moduleDir": "forms",
+        "demo": "<vk-color-picker value=\"#6d28d9\" show-value swatches=\"#6d28d9,#2563eb,#059669,#d97706,#dc2626,#0f172a\"></vk-color-picker>"
       }
     ]
   },
@@ -2036,11 +2156,27 @@ export const DOC_CATEGORIES = [
           },
           {
             "name": "striped",
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Alternate row background stripes"
+          },
+          {
+            "name": "striped-cols",
+            "type": "boolean",
+            "description": "Alternate column background stripes"
           },
           {
             "name": "hover",
             "type": "boolean"
+          },
+          {
+            "name": "sortable",
+            "type": "boolean",
+            "description": "Clickable column headers with sort affordance"
+          },
+          {
+            "name": "stack-sm",
+            "type": "boolean",
+            "description": "Stack rows as labeled cards when narrower than --vk-table-stack-bp"
           }
         ],
         "events": [
@@ -2055,10 +2191,28 @@ export const DOC_CATEGORIES = [
             "description": "Main content"
           }
         ],
-        "example": "<vk-table striped hover columns=\"Name,Role\" rows='[{\"Name\":\"Ada\",\"Role\":\"Engineer\"}]'> </vk-table>",
+        "example": "<vk-table striped striped-cols hover stack-sm columns=\"Name,Role\" rows='[{\"Name\":\"Ada\",\"Role\":\"Engineer\"}]'> </vk-table>",
         "modulePath": "data-display/vk-table.js",
         "moduleDir": "data-display",
-        "demo": "<vk-table striped columns=\"Name,Status\" rows='[{\"Name\":\"Alice\",\"Status\":\"Active\"},{\"Name\":\"Bob\",\"Status\":\"Away\"}]'></vk-table>"
+        "demo": "<vk-table sortable striped striped-cols columns=\"Name,Status\" rows='[{\"Name\":\"Alice\",\"Status\":\"Active\"},{\"Name\":\"Bob\",\"Status\":\"Away\"}]'></vk-table>",
+        "variantDemos": [
+          {
+            "label": "default",
+            "html": "<vk-table sortable striped striped-cols columns=\"Name,Status\" rows='[{\"Name\":\"Alice\",\"Status\":\"Active\"},{\"Name\":\"Bob\",\"Status\":\"Away\"}]'></vk-table>"
+          },
+          {
+            "label": "stack-sm",
+            "html": "<vk-table stack-sm striped-cols columns=\"Name,Type,Default\" rows='[{\"Name\":\"variant\",\"Type\":\"string\",\"Default\":\"primary\"},{\"Name\":\"size\",\"Type\":\"string\",\"Default\":\"md\"}]' style=\"max-width:360px\"></vk-table>"
+          },
+          {
+            "label": "rows only",
+            "html": "<vk-table striped columns=\"Name,Status\" rows='[{\"Name\":\"Alice\",\"Status\":\"Active\"},{\"Name\":\"Bob\",\"Status\":\"Away\"}]'></vk-table>"
+          },
+          {
+            "label": "cols only",
+            "html": "<vk-table striped-cols columns=\"Name,Type,Default\" rows='[{\"Name\":\"variant\",\"Type\":\"string\",\"Default\":\"primary\"},{\"Name\":\"size\",\"Type\":\"string\",\"Default\":\"md\"}]'></vk-table>"
+          }
+        ]
       },
       {
         "id": "accordion",
@@ -3499,7 +3653,8 @@ export const DOC_CATEGORIES = [
           {
             "name": "breakpoint",
             "type": "number",
-            "default": "1024"
+            "default": "--vk-breakpoint-lg",
+            "description": "(1024)"
           },
           {
             "name": "push-target",
@@ -3861,6 +4016,10 @@ export const DOC_CATEGORIES = [
           {
             "label": "pills",
             "html": "<vk-tabs labels=\"Preview,Code,Settings\" variant=\"pills\"><div>Preview</div><div>Code</div><div>Settings</div></vk-tabs>"
+          },
+          {
+            "label": "scrollable",
+            "html": "<vk-tabs labels=\"Overview,Analytics,Reports,Settings,Integrations,Billing,Team,Audit\" variant=\"underline\" style=\"max-width:280px\"><div>Overview</div><div>Analytics</div><div>Reports</div><div>Settings</div><div>Integrations</div><div>Billing</div><div>Team</div><div>Audit</div></vk-tabs>"
           }
         ]
       },
@@ -4922,5 +5081,5 @@ export function getAllComponents() {
 }
 
 export function getComponentCount() {
-  return 95;
+  return 97;
 }

@@ -35,7 +35,7 @@ const styles = `
     bottom: 0;
     width: var(--vk-dock-panel-width, 400px) !important;
     min-width: var(--vk-dock-min-width, 280px) !important;
-    max-width: var(--vk-dock-max-width, 640px) !important;
+    max-width: var(--vk-dock-max-width, var(--vk-breakpoint-sm)) !important;
     pointer-events: auto;
     transform: none;
   }
@@ -62,7 +62,7 @@ const styles = `
   :host([open][data-mode="push"][data-push-contained]) .panel {
     width: var(--vk-dock-panel-width, 400px);
     min-width: var(--vk-dock-min-width, 280px);
-    max-width: min(var(--vk-dock-max-width, 640px), 100%);
+    max-width: min(var(--vk-dock-max-width, var(--vk-breakpoint-sm)), 100%);
     flex-shrink: 0;
     height: 100%;
   }
@@ -149,7 +149,7 @@ const styles = `
   :host([open][data-mode="overlay"]) .panel {
     width: var(--vk-dock-panel-width, 400px);
     min-width: var(--vk-dock-min-width, 280px);
-    max-width: min(var(--vk-dock-max-width, 640px), 100%);
+    max-width: min(var(--vk-dock-max-width, var(--vk-breakpoint-sm)), 100%);
     flex-shrink: 0;
   }
 
@@ -255,7 +255,7 @@ const styles = `
  * @attr placement string values=left|right default=right
  * @attr width number default=400 — panel width in px
  * @attr mode string values=push|overlay — auto-derived from pinned + breakpoint when omitted
- * @attr breakpoint number default=1024
+ * @attr breakpoint number default=--vk-breakpoint-lg (1024)
  * @attr push-target string default=document — CSS selector for push reflow target
  * @attr resizable boolean default=true
  * @attr min-width number default=280
@@ -344,8 +344,14 @@ export class VkDock extends VkBase {
   }
 
   get breakpoint() {
-    const n = parseInt(this.getAttribute('breakpoint') || '1024', 10);
-    return Number.isFinite(n) ? n : 1024;
+    const attr = this.getAttribute('breakpoint');
+    if (attr != null && attr !== '') {
+      const n = parseInt(attr, 10);
+      if (Number.isFinite(n)) return n;
+    }
+    const token = getComputedStyle(this).getPropertyValue('--vk-breakpoint-lg').trim();
+    const fromToken = parseInt(token, 10);
+    return Number.isFinite(fromToken) && fromToken > 0 ? fromToken : 1024;
   }
 
   /** Viewport width used for pin/push eligibility (parent frame when same-origin iframe). */

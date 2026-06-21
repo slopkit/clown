@@ -16,3 +16,4 @@ import './vk-slider.js';
 import './vk-file-input.js';
 import './vk-copy.js';
 import './vk-segmented.js';
+import './vk-color-picker.js';

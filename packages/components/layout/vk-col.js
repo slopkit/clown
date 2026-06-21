@@ -1,6 +1,9 @@
 import { VkBase } from '../core/vk-base.js';
+import { readBreakpoint } from '../core/vk-utils.js';
 
-const styles = `
+function getStyles() {
+  const bpSm = readBreakpoint('--vk-breakpoint-sm', '640px');
+  return `
   :host {
     display: block;
     box-sizing: border-box;
@@ -8,12 +11,13 @@ const styles = `
     flex: var(--vk-col-ratio, 1) 1 0%;
   }
 
-  @container (max-width: 640px) {
+  @container (max-width: ${bpSm}) {
     :host([ratio-sm]) {
       flex: var(--vk-col-ratio-sm, var(--vk-col-ratio, 1)) 1 0%;
     }
   }
 `;
+}
 
 function parseRatio(value, fallback = 1) {
   const n = parseFloat(value);
@@ -26,7 +30,7 @@ function parseRatio(value, fallback = 1) {
  * Proportional column for use inside vk-row. Width is relative to sibling ratios (e.g. ratio="99" and ratio="34" → 99:34 split).
  * @category layout
  * @attr ratio number default=1 - Proportional weight (any positive number)
- * @attr ratio-sm number - Ratio override below 640px row width (container query)
+ * @attr ratio-sm number - Ratio override below --vk-breakpoint-sm row width (container query)
  * @slot default - Main content
  * @example <vk-row gap="md"> <vk-col ratio="99">Main</vk-col> <vk-col ratio="34">Sidebar</vk-col> </vk-row>
  */
@@ -61,7 +65,7 @@ export class VkCol extends VkBase {
   render() {
     this._syncRatio();
     this._shadow.innerHTML = `
-      <style>${styles}</style>
+      <style>${getStyles()}</style>
       <slot></slot>
     `;
   }

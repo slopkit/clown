@@ -1,5 +1,6 @@
 import { VkBase } from '../core/vk-base.js';
 import { escapeHtml } from '../core/vk-utils.js';
+import '../layout/vk-scroll-strip.js';
 
 const styles = `
   :host {
@@ -8,14 +9,19 @@ const styles = `
     font-family: var(--vk-font-family);
   }
 
+  vk-scroll-strip {
+    display: block;
+    width: 100%;
+  }
+
   .tablist {
     display: flex;
     gap: 0.25rem;
     border-bottom: 1px solid var(--vk-color-border);
-    overflow-x: auto;
-    scrollbar-width: none;
+    width: max-content;
+    min-width: 100%;
+    box-sizing: border-box;
   }
-  .tablist::-webkit-scrollbar { display: none; }
 
   .tab {
     position: relative;
@@ -223,6 +229,12 @@ export class VkTabs extends VkBase {
     return Math.min(Math.max(0, idx), count - 1);
   }
 
+  _scrollFade() {
+    if (this.embedded) return 'var(--vk-color-surface-alt)';
+    if (this.variant === 'pills') return 'var(--vk-color-surface-sunken)';
+    return 'var(--vk-color-surface)';
+  }
+
   handleEvent(e) {
     if (e.type === 'click') {
       const tab = e.target.closest('.tab');
@@ -286,15 +298,16 @@ export class VkTabs extends VkBase {
     const labelList = labels.split(',').map(l => l.trim()).filter(Boolean);
     const active = this._clampIndex(parseInt(this.getAttribute('active')) || 0);
     const children = Array.from(this.children);
+    const fade = this._scrollFade();
 
-    let tabHtml = '<div class="tablist" role="tablist" part="tablist">';
+    let tabHtml = `<vk-scroll-strip gutter="none" part="scroll-strip" style="--vk-scroll-fade: ${fade}"><div class="tablist" role="tablist" part="tablist">`;
     const tabCount = Math.max(labelList.length, children.length);
     for (let i = 0; i < tabCount; i++) {
       const label = labelList[i] || `Tab ${i + 1}`;
       const isActive = i === active;
       tabHtml += `<button class="tab ${isActive ? 'active' : ''}" part="tab${isActive ? ' tab-active' : ''}" data-index="${i}" id="${uid}-tab-${i}" role="tab" type="button" aria-selected="${isActive}" aria-controls="${uid}-panel-${i}" tabindex="${isActive ? 0 : -1}">${escapeHtml(label)}</button>`;
     }
-    tabHtml += '</div>';
+    tabHtml += '</div></vk-scroll-strip>';
 
     let panelHtml = '<div class="panels" part="panels">';
     children.forEach((child, i) => {

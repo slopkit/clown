@@ -9,15 +9,27 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Geist:wght@300..700&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../viber-kit.css">
+  <script src="../core/vk-breakpoints-init.js"></script>
+  <script src="../core/vk-theme-boot.js"></script>
 
   <script type="importmap">
   { "imports": { "@viber-kit/": "../" } }
   </script>
 
+  <!-- Render-block the component bundle and shared chrome so first paint waits
+       until every custom element (incl. the site header) is defined;
+       the browser holds the previous page until then. -->
+  <script type="module" src="../vk-all.js" blocking="render"></script>
+  <script type="module" src="../core/vk-site-chrome.js" blocking="render"></script>
+
   <style>
-    :root { --vk-font-display: 'Bricolage Grotesque', 'Geist', system-ui, sans-serif; }
+    :root { --vk-font-display: 'Bricolage Grotesque', 'Geist', system-ui, sans-serif; --docs-topbar-height: 3.25rem; }
     *, *::before, *::after { box-sizing: border-box; }
-    html, body { height: 100%; margin: 0; }
+    html, body {
+      height: 100%;
+      margin: 0;
+      overflow-x: clip;
+    }
     body {
       font-family: var(--vk-font-family);
       background: var(--vk-color-surface);
@@ -31,47 +43,15 @@
       grid-template-columns: 260px 1fr;
       grid-template-rows: auto 1fr;
       min-height: 100vh;
+      width: 100%;
+      min-width: 0;
     }
 
-    .docs-topbar {
+    #siteHeader {
       grid-column: 1 / -1;
-      display: flex;
-      align-items: center;
-      gap: var(--vk-spacing-sm);
-      padding: var(--vk-spacing-sm) var(--vk-spacing-md);
-      border-bottom: 1px solid var(--vk-color-border);
-      background: color-mix(in srgb, var(--vk-color-surface) 88%, transparent);
-      backdrop-filter: blur(12px);
       position: sticky;
       top: 0;
       z-index: 50;
-    }
-    .docs-brand {
-      font-family: var(--vk-font-display);
-      font-weight: 700;
-      font-size: var(--vk-font-size-base);
-      margin-right: auto;
-      display: flex;
-      align-items: center;
-      gap: var(--vk-spacing-md);
-    }
-    .docs-brand a {
-      color: var(--vk-color-text-muted);
-      text-decoration: none;
-      font-weight: 500;
-      font-size: var(--vk-font-size-sm);
-    }
-    .docs-brand a:hover { color: var(--vk-color-primary); }
-
-    .docs-theme-select {
-      font: inherit;
-      font-size: var(--vk-font-size-sm);
-      padding: 0.35rem 0.6rem;
-      border-radius: var(--vk-radius-md);
-      border: 1px solid var(--vk-color-border-strong);
-      background: var(--vk-color-surface);
-      color: var(--vk-color-text);
-      max-width: 160px;
     }
 
     .docs-search-btn {
@@ -176,8 +156,12 @@
 
     .docs-main {
       overflow-y: auto;
+      overflow-x: clip;
       padding: var(--vk-spacing-xl) var(--vk-spacing-2xl);
       max-width: 920px;
+      width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
     }
 
     .docs-breadcrumb {
@@ -268,6 +252,11 @@
     }
     .docs-demo-gallery > vk-panel {
       width: 100%;
+      min-width: 0;
+    }
+
+    .docs-demo-gallery vk-tabs {
+      max-width: 100%;
     }
 
     /* Demo panes: stretch block content full width; center compact widgets */
@@ -323,30 +312,17 @@
       border-radius: 0;
     }
 
-    .docs-table-wrap { overflow-x: auto; margin-bottom: var(--vk-spacing-md); }
-    .docs-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: var(--vk-font-size-sm);
+    .docs-section vk-table {
+      display: block;
+      margin-bottom: var(--vk-spacing-lg);
     }
-    .docs-table th {
-      text-align: left;
-      padding: 0.5rem 0.75rem;
-      background: var(--vk-color-surface-alt);
-      border-bottom: 1px solid var(--vk-color-border);
-      font-weight: var(--vk-font-weight-semibold);
-      color: var(--vk-color-text-secondary);
+
+    .docs-section vk-table[stack-sm] {
+      --vk-table-first-col-width: 8.5rem;
     }
-    .docs-table td {
-      padding: 0.5rem 0.75rem;
-      border-bottom: 1px solid var(--vk-color-border);
-      vertical-align: top;
-    }
-    .docs-table td:first-child {
-      font-family: var(--vk-font-mono);
-      font-size: var(--vk-font-size-xs);
-      color: var(--vk-color-primary);
-      white-space: nowrap;
+
+    html[data-vk-bp-sidebar] .docs-section vk-table[stack-sm] {
+      --vk-table-stack-bp: 1200px;
     }
 
     .docs-card-grid {
@@ -410,37 +386,153 @@
     }
     .docs-quickstart { margin-top: var(--vk-spacing-2xl); }
 
-    @media (max-width: 800px) {
-      .docs-shell { grid-template-columns: 1fr; }
-      .docs-sidebar {
-        border-right: none;
-        border-bottom: 1px solid var(--vk-color-border);
-        max-height: 40vh;
-      }
-      .docs-main { padding: var(--vk-spacing-lg); }
+    .docs-nav-toggle {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 2.25rem;
+      height: 2.25rem;
+      padding: 0;
+      border: 1px solid var(--vk-color-border-strong);
+      border-radius: var(--vk-radius-md);
+      background: var(--vk-color-surface);
+      color: var(--vk-color-text);
+      cursor: pointer;
+      flex-shrink: 0;
     }
+    .docs-nav-toggle:hover { background: var(--vk-color-surface-hover); }
+    .docs-nav-toggle:focus-visible {
+      outline: none;
+      box-shadow: var(--vk-shadow-focus);
+    }
+    .docs-nav-toggle svg { display: block; }
+
+    .docs-nav-backdrop {
+      display: none;
+    }
+
+    .docs-main vk-source-code,
+    .docs-example-pane vk-source-code {
+      display: block;
+      max-width: 100%;
+      min-width: 0;
+    }
+
+    body.docs-nav-open { overflow: hidden; }
+
+    html[data-vk-bp-sidebar] .docs-shell {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+      }
+
+    html[data-vk-bp-sidebar] .docs-nav-toggle { display: inline-flex; }
+
+    html[data-vk-bp-sidebar] .docs-search-btn {
+      padding: 0.35rem 0.5rem;
+    }
+    html[data-vk-bp-sidebar] .docs-search-btn span:not(.docs-search-kbd):not(:first-child) { display: none; }
+    html[data-vk-bp-sidebar] .docs-search-kbd { display: none; }
+
+    html[data-vk-bp-sidebar] .docs-nav-backdrop {
+      display: block;
+      position: fixed;
+      inset: 0;
+      z-index: 39;
+      background: var(--vk-color-overlay);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--vk-duration-base) var(--vk-ease);
+    }
+    html[data-vk-bp-sidebar] .docs-nav-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    html[data-vk-bp-sidebar] .docs-sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: min(88vw, 300px);
+      max-height: none;
+      z-index: 40;
+      transform: translateX(-100%);
+      visibility: hidden;
+      transition:
+        transform var(--vk-duration-base) var(--vk-ease-out),
+        visibility 0s linear var(--vk-duration-base);
+      border-right: 1px solid var(--vk-color-border);
+      border-bottom: none;
+      box-shadow: var(--vk-shadow-xl);
+      padding-top: calc(var(--docs-topbar-height, 3rem) + var(--vk-spacing-sm));
+    }
+    html[data-vk-bp-sidebar] .docs-sidebar.open {
+      transform: translateX(0);
+      visibility: visible;
+      transition:
+        transform var(--vk-duration-base) var(--vk-ease-out),
+        visibility 0s;
+    }
+
+    html[data-vk-bp-sidebar] .docs-main {
+      flex: 1;
+      padding: var(--vk-spacing-md);
+      max-width: none;
+      width: 100%;
+      min-width: 0;
+    }
+
+    html[data-vk-bp-sidebar] .docs-page-header h1,
+    html[data-vk-bp-sidebar] .docs-home-header h1 {
+      font-size: var(--vk-font-size-xl);
+    }
+
+    html[data-vk-bp-sidebar] .docs-lead { max-width: none; }
+
+    html[data-vk-bp-sidebar] .docs-breadcrumb {
+      flex-wrap: wrap;
+      row-gap: 0.15rem;
+    }
+
+    html[data-vk-bp-sidebar] .docs-demo-iframe,
+    html[data-vk-bp-sidebar] .docs-demo-pane--iframe .docs-demo-iframe {
+      height: min(56vh, 420px);
+      min-height: 240px;
+    }
+
+    html[data-vk-bp-sidebar] .docs-card-grid {
+      grid-template-columns: 1fr;
+    }
+
+    html[data-vk-bp-sidebar] #docsExampleMount,
+    html[data-vk-bp-sidebar] .docs-example-pane,
+    html[data-vk-bp-sidebar] .docs-demo,
+    html[data-vk-bp-sidebar] .docs-demo-gallery vk-panel,
+    html[data-vk-bp-sidebar] .docs-demo-gallery vk-tabs {
+      max-width: 100%;
+      min-width: 0;
+    }
+
+    html[data-vk-bp-xs] .docs-demo { padding: var(--vk-spacing-md); }
+
   </style>
 </head>
 <body>
+  <div class="docs-nav-backdrop" id="docsNavBackdrop"></div>
   <div class="docs-shell">
-    <header class="docs-topbar">
-      <div class="docs-brand">
-        <span>Viber Kit Docs</span>
-        <a href="../index.html">Demo</a>
-        <a href="../theme-editor.html">Theme Editor</a>
-      </div>
-      <select class="docs-theme-select" id="themeSelect" aria-label="Saved theme">
-        <option value="">Default theme</option>
-      </select>
-      <button type="button" class="docs-search-btn" id="docsSearchBtn" aria-label="Search components">
+    <vk-site-header current="docs" base="../" id="siteHeader">
+      <button type="button" slot="start" class="docs-nav-toggle" id="docsNavToggle" aria-label="Open navigation" aria-expanded="false" aria-controls="docsSidebar">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <button type="button" slot="actions" class="docs-search-btn" id="docsSearchBtn" aria-label="Search components">
         <vk-icon name="search" aria-hidden="true"></vk-icon>
         <span>Search</span>
         <span class="docs-search-kbd" aria-hidden="true">⌘K</span>
       </button>
-      <vk-button size="sm" variant="ghost" id="themeModeBtn"><span id="themeModeLabel">Dark</span></vk-button>
-    </header>
+    </vk-site-header>
 
-    <aside class="docs-sidebar">
+    <aside class="docs-sidebar" id="docsSidebar">
       <a class="docs-nav-home" href="#/" data-nav>Overview</a>
       <nav id="docsNav"></nav>
     </aside>
@@ -452,6 +544,7 @@
 
   <script type="module">
     import '@viber-kit/vk-all.js';
+    import '@viber-kit/core/vk-site-chrome.js';
     import { initDocs } from './docs-app.js';
     initDocs();
   </script>

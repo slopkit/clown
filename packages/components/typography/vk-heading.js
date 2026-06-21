@@ -1,6 +1,9 @@
 import { VkBase } from '../core/vk-base.js';
+import { readBreakpoint } from '../core/vk-utils.js';
 
-const styles = `
+function getStyles() {
+  const bpXs = readBreakpoint('--vk-breakpoint-xs', '480px');
+  return `
   :host {
     display: block;
     font-family: var(--vk-font-display);
@@ -39,11 +42,12 @@ const styles = `
   :host([color="secondary"]) { color: var(--vk-color-text-secondary); }
   :host([color="muted"])     { color: var(--vk-color-text-muted); }
 
-  @container (max-width: 480px) {
+  @container (max-width: ${bpXs}) {
     :host([level="1"]) { font-size: var(--vk-font-size-3xl); }
     :host([level="2"]) { font-size: var(--vk-font-size-2xl); }
   }
 `;
+}
 
 /**
  * @vk-component
@@ -71,7 +75,7 @@ export class VkHeading extends VkBase {
   render() {
     const lvl = Math.min(6, Math.max(1, parseInt(this.level, 10) || 1));
     this._shadow.innerHTML = `
-      <style>${styles}</style>
+      <style>${getStyles()}</style>
       <h${lvl} part="heading"><slot></slot></h${lvl}>
     `;
   }

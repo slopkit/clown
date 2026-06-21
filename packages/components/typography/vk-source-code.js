@@ -10,6 +10,8 @@ const styles = `
     font-family: var(--vk-font-mono);
     font-size: var(--vk-font-size-sm);
     margin: var(--vk-spacing-md) 0;
+    max-width: 100%;
+    min-width: 0;
   }
 
   vk-panel {

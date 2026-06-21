@@ -1,7 +1,21 @@
 import { VkBase } from '../core/vk-base.js';
+import { readBreakpoint } from '../core/vk-utils.js';
 
-const styles = `
+function getStyles() {
+  const bpSm = readBreakpoint('--vk-breakpoint-sm', '640px');
+  return `
   :host {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    /* Establish a query container so both the row's own stack-sm and child
+       <vk-col ratio-sm> respond to the row's width. The flex layout lives on an
+       inner .row element (a descendant of this container) because an element
+       cannot respond to its own @container query. */
+    container-type: inline-size;
+  }
+
+  .row {
     display: flex;
     flex-direction: row;
     flex-wrap: nowrap;
@@ -9,22 +23,26 @@ const styles = `
     gap: var(--vk-gap, var(--vk-spacing-md));
     width: 100%;
     box-sizing: border-box;
-    /* Query container so child <vk-col ratio-sm> responds to row width. */
-    container-type: inline-size;
   }
 
-  :host([wrap]) { flex-wrap: wrap; }
+  :host([wrap]) .row { flex-wrap: wrap; }
 
-  :host([align="start"])   { align-items: flex-start; }
-  :host([align="center"])  { align-items: center; }
-  :host([align="end"])     { align-items: flex-end; }
-  :host([align="stretch"]) { align-items: stretch; }
+  @container (max-width: ${bpSm}) {
+    :host([stack-sm]) .row {
+      flex-direction: column;
+    }
+  }
 
-  :host([justify="start"])   { justify-content: flex-start; }
-  :host([justify="center"])  { justify-content: center; }
-  :host([justify="end"])     { justify-content: flex-end; }
-  :host([justify="between"]) { justify-content: space-between; }
-  :host([justify="around"])  { justify-content: space-around; }
+  :host([align="start"])   .row { align-items: flex-start; }
+  :host([align="center"])  .row { align-items: center; }
+  :host([align="end"])     .row { align-items: flex-end; }
+  :host([align="stretch"]) .row { align-items: stretch; }
+
+  :host([justify="start"])   .row { justify-content: flex-start; }
+  :host([justify="center"])  .row { justify-content: center; }
+  :host([justify="end"])     .row { justify-content: flex-end; }
+  :host([justify="between"]) .row { justify-content: space-between; }
+  :host([justify="around"])  .row { justify-content: space-around; }
 
   :host([gap="xs"])   { --vk-gap: var(--vk-spacing-xs); }
   :host([gap="sm"])   { --vk-gap: var(--vk-spacing-sm); }
@@ -34,6 +52,7 @@ const styles = `
   :host([gap="2xl"])  { --vk-gap: var(--vk-spacing-2xl); }
   :host([gap="none"]) { --vk-gap: 0; }
 `;
+}
 
 /**
  * @vk-component
@@ -43,12 +62,13 @@ const styles = `
  * @attr align string values=start|center|end|stretch
  * @attr justify string values=start|center|end|between|around
  * @attr wrap boolean - Allow columns to wrap to the next line
+ * @attr stack-sm boolean - Stack columns vertically when row is narrower than --vk-breakpoint-sm
  * @slot default - Main content
  * @example <vk-row gap="md"> <vk-col ratio="1">Half</vk-col> <vk-col ratio="1">Half</vk-col> </vk-row> <vk-row gap="md"> <vk-col ratio="1">One third</vk-col> <vk-col ratio="1">One third</vk-col> <vk-col ratio="1">One third</vk-col> </vk-row> <vk-row gap="md"> <vk-col ratio="1">Full width</vk-col> </vk-row>
  */
 export class VkRow extends VkBase {
   static tag = 'vk-row';
-  static observedAttributes = ['align', 'justify', 'gap', 'wrap'];
+  static observedAttributes = ['align', 'justify', 'gap', 'wrap', 'stack-sm'];
 
   get align() { return this.getAttribute('align') || 'stretch'; }
   set align(v) { this.setAttribute('align', v); }
@@ -62,10 +82,13 @@ export class VkRow extends VkBase {
   get wrap() { return this.hasAttribute('wrap'); }
   set wrap(v) { this.toggleAttribute('wrap', v); }
 
+  get stackSm() { return this.hasAttribute('stack-sm'); }
+  set stackSm(v) { this.toggleAttribute('stack-sm', v); }
+
   render() {
     this._shadow.innerHTML = `
-      <style>${styles}</style>
-      <slot></slot>
+      <style>${getStyles()}</style>
+      <div class="row" part="row"><slot></slot></div>
     `;
   }
 }

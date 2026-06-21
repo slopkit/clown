@@ -13,6 +13,8 @@
        the :not(:defined) cloak. Linking it synchronously here is the
        library's FOUC-free setup — no per-page token inlining required. -->
   <link rel="stylesheet" href="./viber-kit.css">
+  <script src="./core/vk-breakpoints-init.js"></script>
+  <script src="./core/vk-theme-boot.js"></script>
 
   <script type="importmap">
   {
@@ -21,6 +23,14 @@
     }
   }
   </script>
+
+  <!-- Render-block the component bundle AND the shared chrome so the page's
+       first paint waits until every custom element — including the site header
+       and footer — is defined. The browser holds the previous page on screen
+       until then, so navigation never flashes half-upgraded components (paired
+       with @view-transition in viber-kit.css for a native cross-fade). -->
+  <script type="module" src="./vk-all.js" blocking="render"></script>
+  <script type="module" src="./core/vk-site-chrome.js" blocking="render"></script>
   <style>
     /* Tokens, dark mode, and the anti-FOUC cloak all come from the linked
        viber-kit.css above. Here we only override the display font for the
@@ -45,17 +55,19 @@
       -webkit-font-smoothing: antialiased;
       text-rendering: optimizeLegibility;
       transition: background var(--vk-transition-base), color var(--vk-transition-base);
+      overflow-x: clip;
     }
 
-    /* Atmospheric background: soft indigo glow + subtle grid */
+    /* Atmospheric background: soft brand glow + subtle grid */
     body::before {
       content: '';
       position: fixed;
       inset: 0;
       z-index: -2;
       background:
-        radial-gradient(60rem 40rem at 80% -10%, color-mix(in srgb, var(--vk-color-primary) 14%, transparent), transparent 70%),
-        radial-gradient(50rem 40rem at -10% 10%, color-mix(in srgb, var(--vk-color-info) 10%, transparent), transparent 70%);
+        radial-gradient(60rem 40rem at 80% -10%, color-mix(in srgb, var(--vk-color-primary) 26%, transparent), transparent 72%),
+        radial-gradient(50rem 40rem at -10% 10%, color-mix(in srgb, var(--vk-color-accent) 22%, transparent), transparent 72%);
+      opacity: var(--vk-theme-atmosphere, 1);
       pointer-events: none;
     }
     body::after {
@@ -67,55 +79,19 @@
         linear-gradient(to right, color-mix(in srgb, var(--vk-color-text) 4%, transparent) 1px, transparent 1px),
         linear-gradient(to bottom, color-mix(in srgb, var(--vk-color-text) 4%, transparent) 1px, transparent 1px);
       background-size: 44px 44px;
+      opacity: var(--vk-theme-grid, 1);
       mask-image: radial-gradient(circle at 50% 0%, #000, transparent 75%);
       -webkit-mask-image: radial-gradient(circle at 50% 0%, #000, transparent 75%);
       pointer-events: none;
     }
 
-    .topbar {
+    .site-header {
       position: sticky;
       top: 0;
       z-index: 100;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: var(--vk-spacing-md) var(--vk-spacing-xl);
-      background: color-mix(in srgb, var(--vk-color-surface) 72%, transparent);
-      backdrop-filter: blur(14px) saturate(160%);
-      -webkit-backdrop-filter: blur(14px) saturate(160%);
-      border-bottom: 1px solid var(--vk-color-border);
     }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: var(--vk-spacing-sm);
-      font-family: var(--vk-font-display);
-      font-weight: 700;
-      font-size: var(--vk-font-size-lg);
-      letter-spacing: var(--vk-tracking-tight);
-    }
-    .brand .dot {
-      width: 1.6rem; height: 1.6rem; border-radius: var(--vk-radius-md);
-      background: linear-gradient(135deg, var(--vk-color-primary), color-mix(in srgb, var(--vk-color-primary) 50%, var(--vk-color-info)));
-      box-shadow: var(--vk-shadow-sm), inset 0 1px 0 rgba(255,255,255,0.3);
-    }
-    .topbar-actions { display: flex; align-items: center; gap: var(--vk-spacing-sm); }
-    .theme-toggle {
-      display: inline-flex; align-items: center; gap: var(--vk-spacing-xs);
-      background: var(--vk-color-surface);
-      border: 1px solid var(--vk-color-border-strong);
-      color: var(--vk-color-text);
-      padding: 0.45rem 0.8rem;
-      border-radius: var(--vk-radius-md);
-      cursor: pointer;
-      font: inherit;
-      font-size: var(--vk-font-size-sm);
-      font-weight: var(--vk-font-weight-medium);
-      box-shadow: var(--vk-shadow-xs);
-      transition: background var(--vk-transition-fast), border-color var(--vk-transition-fast), transform var(--vk-transition-fast);
-    }
-    .theme-toggle:hover { background: var(--vk-color-surface-hover); }
-    .theme-toggle:active { transform: translateY(0.5px); }
+    body[data-preview] .site-header,
+    body[data-preview] .site-footer { display: none; }
 
     .hero {
       max-width: 960px;
@@ -145,7 +121,7 @@
       margin-bottom: var(--vk-spacing-md);
     }
     .hero h1 .grad {
-      background: linear-gradient(120deg, var(--vk-color-primary), color-mix(in srgb, var(--vk-color-primary) 40%, var(--vk-color-info)));
+      background: var(--vk-gradient-display);
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
@@ -186,7 +162,7 @@
       content: '';
       width: 0.4rem; height: 1.1em;
       border-radius: var(--vk-radius-full);
-      background: linear-gradient(var(--vk-color-primary), color-mix(in srgb, var(--vk-color-primary) 50%, var(--vk-color-info)));
+      background: var(--vk-gradient-display-vertical);
     }
     .demo-row {
       display: flex;
@@ -245,20 +221,49 @@
       letter-spacing: var(--vk-tracking-snug);
       margin-bottom: var(--vk-spacing-md);
     }
+
+    html[data-vk-bp-sidebar] .hero {
+      padding: var(--vk-spacing-2xl) var(--vk-spacing-md) var(--vk-spacing-lg);
+    }
+    html[data-vk-bp-sidebar] .page {
+      padding: var(--vk-spacing-lg) var(--vk-spacing-md) var(--vk-spacing-2xl);
+      width: 100%;
+      max-width: none;
+    }
+    html[data-vk-bp-sidebar] .demo-section {
+      margin: var(--vk-spacing-md) 0;
+      padding: var(--vk-spacing-md);
+      border-radius: var(--vk-radius-xl);
+    }
+    html[data-vk-bp-sidebar] .chart-grid {
+      grid-template-columns: 1fr;
+    }
+    html[data-vk-bp-sidebar] .chat-demo-grid {
+      grid-template-columns: 1fr;
+    }
+    html[data-vk-bp-sidebar] .demo-row vk-progress {
+      max-width: 100%;
+      width: 100% !important;
+    }
+    html[data-vk-bp-sidebar] .demo-row [style*="width"] {
+      max-width: 100%;
+      flex: 1 1 100%;
+    }
+    html[data-vk-bp-sidebar] .demo-scroll-x {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      max-width: 100%;
+    }
+    html[data-vk-bp-sidebar] vk-chat-history {
+      max-width: 100%;
+      min-width: 0;
+    }
+
+    html[data-vk-bp-xs] .hero h1 { font-size: clamp(2rem, 11vw, 2.5rem); }
   </style>
 </head>
 <body>
-  <div class="topbar">
-    <div class="brand"><span class="dot"></span> Viber Kit</div>
-    <div class="topbar-actions">
-      <vk-badge variant="neutral" dot>v0.1</vk-badge>
-      <a href="./docs/index.html" class="theme-toggle" style="text-decoration:none">Docs</a>
-      <a href="./theme-editor.html" class="theme-toggle" style="text-decoration:none">Theme Editor</a>
-      <button class="theme-toggle" onclick="toggleTheme()">
-        <span id="theme-label">Dark</span>
-      </button>
-    </div>
-  </div>
+  <vk-site-header current="demo" base="./" class="site-header"></vk-site-header>
 
   <div class="hero">
     <span class="eyebrow">Web Components · No Build Step</span>
@@ -304,12 +309,12 @@
 
   <section class="demo-section">
     <h2>Stats</h2>
-    <vk-row gap="md">
+    <vk-row gap="md" stack-sm>
       <vk-col ratio="1"><vk-stat title="Total Revenue" value="$48.2k" trend="+12.5%" description="vs. last month"></vk-stat></vk-col>
       <vk-col ratio="1"><vk-stat title="Active Users" value="2,340" trend="+4.1%" description="vs. last week"></vk-stat></vk-col>
       <vk-col ratio="1"><vk-stat title="Churn" value="1.8%" trend="-0.4%" description="vs. last month"></vk-stat></vk-col>
     </vk-row>
-    <vk-row gap="md" style="margin-top: var(--vk-spacing-md);">
+    <vk-row gap="md" stack-sm style="margin-top: var(--vk-spacing-md);">
       <vk-col ratio="1">
         <vk-stat title="Total Revenue" value="$48.2k" trend="+12.5%" description="vs. last month">
           <vk-icon slot="icon" name="dollar" size="20"></vk-icon>
@@ -330,7 +335,7 @@
 
   <section class="demo-section">
     <h2>Data Display</h2>
-    <vk-row gap="md">
+    <vk-row gap="md" stack-sm>
       <vk-col ratio="1">
         <vk-card variant="elevated" padding="lg" hoverable>
           <span slot="header">Project Atlas</span>
@@ -339,7 +344,7 @@
         </vk-card>
       </vk-col>
       <vk-col ratio="1">
-        <vk-table striped hover
+        <vk-table sortable striped hover
           columns="Name,Role,Status"
           rows='[{"Name":"Alice","Role":"Engineer","Status":"Active"},{"Name":"Bob","Role":"Designer","Status":"Away"},{"Name":"Carol","Role":"PM","Status":"Active"}]'>
         </vk-table>
@@ -418,8 +423,12 @@
       <div>Settings panel.</div>
     </vk-tabs>
     <vk-breadcrumb items="Home|/, Products|/products, Current Page" style="margin-top:var(--vk-spacing-lg)"></vk-breadcrumb>
-    <vk-pagination total="10" current="3" siblings="2" style="margin-top:var(--vk-spacing-md)"></vk-pagination>
-    <vk-steps labels="Account,Profile,Review,Done" current="2" style="margin-top:var(--vk-spacing-lg)"></vk-steps>
+    <div class="demo-scroll-x" style="margin-top:var(--vk-spacing-md)">
+      <vk-pagination total="10" current="3" siblings="2"></vk-pagination>
+    </div>
+    <div class="demo-scroll-x" style="margin-top:var(--vk-spacing-lg)">
+      <vk-steps labels="Account,Profile,Review,Done" current="2"></vk-steps>
+    </div>
   </section>
 
   <section class="demo-section">
@@ -529,31 +538,37 @@
 
   </div><!-- .page -->
 
+  <vk-site-footer base="./" class="site-footer"></vk-site-footer>
+
   <vk-toast id="vkToast" position="bottom-right"></vk-toast>
 
   <script type="module">
     import '@viber-kit/vk-all.js';
-    import { setTheme, getTheme } from '@viber-kit/core/vk-theme.js';
+    import '@viber-kit/core/vk-site-chrome.js';
+    import { applyGlobalTheme } from '@viber-kit/core/vk-site-chrome.js';
 
     // No FOUC cloak needed here: viber-kit.css provides tokens at first
     // paint and hides components until they upgrade (:not(:defined)).
 
-    window.vkToast = document.getElementById('vkToast');
+    const isPreview = new URLSearchParams(location.search).has('theme-preview');
 
-    const label = () => {
-      const el = document.getElementById('theme-label');
-      if (el) el.textContent = getTheme() === 'dark' ? 'Light' : 'Dark';
-    };
-    label();
+    // When this page is the theme editor's live preview, the editor drives the
+    // theme via postMessage and the shared site chrome is hidden.
+    if (isPreview) {
+      document.body.dataset.preview = '';
+    } else {
+      applyGlobalTheme();
+    }
 
-    window.toggleTheme = () => {
-      setTheme(getTheme() === 'dark' ? 'light' : 'dark');
-      label();
-      // Charts use a baked-in ECharts theme, so re-render them on toggle.
+    // Charts bake in an ECharts theme, so re-render them when the global
+    // theme (palette or color mode) changes from the shared header.
+    document.addEventListener('vk-theme-changed', () => {
       document.querySelectorAll('vk-chart').forEach((c) => {
         if (typeof c._renderChart === 'function' && c._loaded) c._renderChart();
       });
-    };
+    });
+
+    window.vkToast = document.getElementById('vkToast');
 
     document.getElementById('demoForm').addEventListener('vk-submit', (e) => {
       window.vkToast.show('Form submitted', { variant: 'success' });

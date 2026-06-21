@@ -1,11 +1,13 @@
 import { VkBase } from '../core/vk-base.js';
 import { animateOverlayClose, CLOSING_ATTR, resolveOpenAttributeChange } from '../core/vk-overlay-motion.js';
-import { debounce, escapeHtml } from '../core/vk-utils.js';
+import { debounce, escapeHtml, readBreakpoint } from '../core/vk-utils.js';
 import '../media/vk-icon.js';
 
 const SEARCH_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>';
 
-const styles = `
+function getStyles() {
+  const bpSm = readBreakpoint('--vk-breakpoint-sm', '640px');
+  return `
   :host {
     display: none;
     position: fixed;
@@ -19,6 +21,23 @@ const styles = `
   :host([open]),
   :host([data-closing]) {
     display: flex;
+  }
+
+  @media (max-width: ${bpSm}) {
+    :host([open]),
+    :host([data-closing]) {
+      padding: var(--vk-spacing-md);
+      align-items: stretch;
+    }
+
+    .panel {
+      max-width: none;
+    }
+
+    .footer {
+      flex-wrap: wrap;
+      gap: var(--vk-spacing-xs);
+    }
   }
 
   .backdrop {
@@ -184,6 +203,7 @@ const styles = `
     line-height: 1.2;
   }
 `;
+}
 
 /**
  * @vk-component
@@ -503,7 +523,7 @@ export class VkCommandPalette extends VkBase {
 
   render() {
     this._shadow.innerHTML = `
-      <style>${styles}</style>
+      <style>${getStyles()}</style>
       <div class="backdrop" part="backdrop"></div>
       <div class="panel" part="panel" role="dialog" aria-modal="true" aria-label="Command palette">
         <div class="search-row">

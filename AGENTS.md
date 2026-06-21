@@ -4,27 +4,27 @@
 - Split large component work across parallel subagents (per component, roughly five at a time); use multitasking mode when available
 - FOUC prevention must be library-level (e.g., `viber-kit.css`), not demo-only fixes in `index.html`
 - Charts must use transparent backgrounds and inherit colors from Viber Kit design tokens, not ECharts built-in themes
-- Docs pages should show every variant for components with multiple variants (variant demo galleries)
-- Docs demos that affect page chrome or full-page layout (drawer-sidebar, dock push, overlay) run in iframes; HTML under `docs/demos/` must use `../../viber-kit.css` and `@viber-kit/` → `../../` in the importmap
+- Docs: variant demo galleries for multi-variant components; live demo above example (raw `vk-tabs`, three import paths); iframe demos for page-chrome effects (`docs/demos/` uses `../../viber-kit.css`, `@viber-kit/` → `../../`)
 - Accessibility styles used inside Shadow DOM (e.g., `.sr-only`) must be defined in each component's shadow styles, not only in global CSS
 - High visual polish is expected for component redesigns; research modern design-system patterns when improving aesthetics
 - Keep Viber Kit agent skills only under `.cursor/skills/viber-kit/` with tree `categories/{category}.md` and `categories/{category}/{component}.md`
-- Docs: live demo above example; example uses raw `vk-tabs` (HTML + import) synced to the active variant and showing all three import paths (`vk-all.js`, `{category}.js`, individual file)
-- Grouped items in `vk-item-group` should lose border radius and shadow on interior edges so the group reads as one unit
+- Breakpoints must be configurable via CSS variables (`--vk-breakpoint-*`); do not hardcode breakpoint values in components
+- Responsive table stacking is a `vk-table` concern (e.g. `stack-sm`), not docs/page-level dual markup or alternate components
+- An element cannot respond to its own `@container` query (container queries only style descendants). For self-responsive components, put `container-type` on `:host` but the responsive layout on an inner wrapper element (e.g. `vk-row` flexes an inner `.row`, not `:host`); `vk-table` instead toggles a JS-set `data-stacked` attribute
+- Theme editor: the shared header picker controls the global theme everywhere (chrome included, like demo/docs), so the editor chrome respects the global palette + color mode; editing tokens / picking sidebar presets changes only the live preview and the working theme, captured against a clean base (the editor strips the global override before `captureCurrentTheme()` so exports stay complete)
 - Keep `.gitignore` minimal; do not ignore `.idea` (JetBrains project settings manage their own ignore)
 
 ## Learned Workspace Facts
 
-- Viber Kit is an AI-first web component library (~95 `vk-*` components) for static HTML pages with no build step
-- Stack: Custom Elements v1, open Shadow DOM, CSS custom properties, ES modules via importmap
+- Viber Kit is an AI-first web component library (~97 `vk-*` components) for static HTML pages with no build step
+- Stack: Custom Elements v1, open Shadow DOM, CSS custom properties, ES modules via importmap (`@viber-kit/{category}.js` + individual `@viber-kit/{category}/vk-*.js`)
 - Dev server: `node serve.js packages/components` → http://localhost:8080/
-- FOUC prevention: link `viber-kit.css` before scripts; `vk-theme.js` skips runtime injection when the CSS sentinel is present
-- Interactive docs live at `packages/components/docs/index.html` with hash routing; demo markup/variants in `docs/docs-demos.js`, mount/init in `docs/docs-app.js`
-- `vk-item-group` syncs `data-vk-group-item` / `data-vk-group-dir` on slotted children; grouped styling reaches shadow internals via `vk-group-item-styles.js`
+- FOUC prevention: link `viber-kit.css` before scripts; `vk-theme.js` skips runtime injection when the CSS sentinel is present. The active global theme is painted before first paint by `core/vk-theme-boot.js` — a synchronous classic `<script>` in `<head>` (after breakpoints-init) that reads `vk-color-mode` and a cached override CSS string `vk-global-theme-css` from `localStorage`; the header (`vk-site-chrome.js`) and `applyGlobalTheme()` keep that cache fresh via `themeOverrideCss()`. The boot script skips when `?theme-preview` is in the URL (editor drives that iframe via postMessage)
+- Breakpoints: `--vk-breakpoint-*` tokens; `core/vk-breakpoints-init.js` syncs `html[data-vk-bp-*]` because CSS variables are unreliable in `@media`/`@container`
+- The three pages (demo `index.html`, docs, theme editor) share chrome via `core/vk-site-chrome.js` (`vk-site-header`/`vk-site-footer`, global palette picker + color-mode toggle); global theme persists in `localStorage` (`vk-color-mode`, `vk-global-palette`) and re-applies on load via `applyGlobalTheme()`. Docs (`packages/components/docs/index.html`) use hash routing (`docs-demos.js` variants, `docs-app.js` mount/init); API tables use `vk-table stack-sm`; mobile nav is off-canvas below the sidebar breakpoint
+- `vk-item-group` syncs `data-vk-group-item` / `data-vk-group-dir` on slotted children; grouped styling via `vk-group-item-styles.js` with interior edges losing radius/shadow so the group reads as one unit
 - Motion: `--vk-duration-*` / `--vk-transition-*` tokens; overlay exit animations via `core/vk-overlay-motion.js` (`data-closing`, `prefers-reduced-motion`)
-- Phase 3c agent-oriented components precede Agent Skills work (see `plan.md`); `node rebuild.js` regenerates `docs-data.js` and agent skills from `@vk-component` doc blocks
-- Category ES module bundles: `@viber-kit/{category}.js` plus individual `@viber-kit/{category}/vk-*.js` imports
+- `node rebuild.js` regenerates `docs-data.js` and agent skills from `@vk-component` doc blocks; internal chrome components (`vk-site-*`) are excluded from the generated catalog/docs/skills by omitting them from `docs-categories.js` (use plain comments, not `@vk-component`)
 - `vk-col` uses ratio-based `ratio` attribute (not fixed span) for proportional column widths inside `vk-row`
 - Maps are split: `vk-chart-map` (ECharts, charts category) and `vk-map` (Leaflet, media category)
-- Variant demo galleries use `vk-panel` + `vk-tabs`; overlays/toggles must not full `render()` on `open`/`pressed` changes (use `resolveOpenAttributeChange` / targeted DOM updates)
-- Agent UI additions: `vk-dock` (push/overlay, pin, resize), `vk-toggle-button`, `vk-resize-handle`; `vk-popover` supports programmatic anchoring; dock push applies `.vk-dock-push` to one target (prefer `body`)
+- `vk-scroll-strip` — reusable horizontal scroll wrapper (`start`/`end` fixed slots, `scroll-start`/`scroll-end` controls); `gutter="reserve|active|none"` controls viewport inset (`none` for tabs); per-side fade/bg via `--vk-scroll-fade-start|end`, `--vk-scroll-control-bg-start|end`, etc.; used by `vk-tabs`

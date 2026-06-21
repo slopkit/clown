@@ -1,3 +1,4 @@
+import './vk-scroll-strip.js';
 import './vk-container.js';
 import './vk-row.js';
 import './vk-col.js';

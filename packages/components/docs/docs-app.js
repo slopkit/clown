@@ -4,13 +4,13 @@ import {
   getComponent,
   getComponentCount,
 } from './docs-data.js';
+import { getTheme } from '../core/vk-theme.js';
 import {
-  listSavedThemes,
-  loadTheme,
-  applyThemeOverrides,
-  clearThemeOverrides,
-} from '../core/vk-theme-editor.js';
-import { setTheme, getTheme, toggleTheme } from '../core/vk-theme.js';
+  applyGlobalTheme,
+  getGlobalPalette,
+  paletteToTheme,
+} from '../core/vk-site-chrome.js';
+import { matchBreakpoint, VK_BREAKPOINT_ATTRS, watchBreakpointAttributes } from '../core/vk-utils.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
 
@@ -163,34 +163,6 @@ function renderImportExample(comp) {
     '// This component only',
     `import '@viber-kit/${path}';`,
   ].join('\n');
-}
-
-/* ------------------------------------------------------------------ *
- * Theme selector
- * ------------------------------------------------------------------ */
-
-function renderThemeSelect() {
-  const sel = $('#themeSelect');
-  if (!sel) return;
-  const themes = listSavedThemes();
-  sel.innerHTML =
-    '<option value="">Default theme</option>' +
-    themes.map((t) => `<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('');
-
-  const active = localStorage.getItem('viber-kit-themes');
-  try {
-    const { activeId } = JSON.parse(active || '{}');
-    if (activeId) sel.value = activeId;
-  } catch { /* ignore */ }
-}
-
-function applySavedTheme(id) {
-  if (!id) {
-    clearThemeOverrides();
-    return;
-  }
-  const theme = loadTheme(id);
-  if (theme) applyThemeOverrides({ light: theme.light, dark: theme.dark });
 }
 
 /* ------------------------------------------------------------------ *
@@ -404,16 +376,9 @@ const demoInits = {
 };
 
 function getActiveThemeOverrides() {
-  try {
-    const raw = localStorage.getItem('viber-kit-themes');
-    if (!raw) return null;
-    const { activeId, themes } = JSON.parse(raw);
-    const theme = themes?.find((t) => t.id === activeId);
-    if (!theme) return null;
-    return { light: theme.light, dark: theme.dark };
-  } catch {
-    return null;
-  }
+  // Resolve the persisted global palette (preset or saved theme) so demo
+  // iframes mirror the site-wide theme. Empty maps clear any prior override.
+  return paletteToTheme(getGlobalPalette()) || { light: {}, dark: {} };
 }
 
 function syncDemoIframeTheme(iframe) {
@@ -564,25 +529,23 @@ function mountDemo(comp, container) {
  * Renderers
  * ------------------------------------------------------------------ */
 
+function jsonAttr(value) {
+  return JSON.stringify(value).replace(/'/g, '&#39;');
+}
+
 function renderApiTable(title, rows, columns) {
   if (!rows?.length) return '';
-  const head = columns.map((c) => `<th>${esc(c)}</th>`).join('');
-  const body = rows.map((row) =>
-    `<tr>${columns.map((col) => {
+  const tableRows = rows.map((row) => {
+    const obj = {};
+    columns.forEach((col) => {
       const key = col.toLowerCase();
-      let val = row[key] ?? row[col] ?? '';
-      if (key === 'values' && Array.isArray(val)) val = val.join(', ');
-      return `<td>${esc(val)}</td>`;
-    }).join('')}</tr>`
-  ).join('');
+      obj[col] = String(row[key] ?? row[col] ?? '—');
+    });
+    return obj;
+  });
   return `
     <h3 class="docs-h3">${esc(title)}</h3>
-    <div class="docs-table-wrap">
-      <table class="docs-table">
-        <thead><tr>${head}</tr></thead>
-        <tbody>${body}</tbody>
-      </table>
-    </div>`;
+    <vk-table stack-sm striped-cols columns="${esc(columns.join(','))}" rows='${jsonAttr(tableRows)}'></vk-table>`;
 }
 
 function renderComponentPage(categoryId, componentId) {
@@ -745,12 +708,8 @@ function render() {
   if (component && category) renderComponentPage(category, component);
   else if (category) renderCategoryPage(category);
   else renderHome();
-  window.scrollTo(0, 0);
-}
-
-function updateThemeLabel() {
-  const el = $('#themeModeLabel');
-  if (el) el.textContent = getTheme() === 'dark' ? 'Light' : 'Dark';
+  const main = $('#docsMain');
+  main?.scrollTo(0, 0);
 }
 
 /* ------------------------------------------------------------------ *
@@ -853,20 +812,68 @@ function initComponentSearch() {
   });
 }
 
-export function initDocs() {
-  renderThemeSelect();
+function initMobileNav() {
+  const toggle = $('#docsNavToggle');
+  const sidebar = $('#docsSidebar');
+  const backdrop = $('#docsNavBackdrop');
+  if (!toggle || !sidebar) return;
 
-  const sel = $('#themeSelect');
-  if (sel?.value) applySavedTheme(sel.value);
+  const mq = matchBreakpoint('--vk-breakpoint-sidebar');
 
-  sel?.addEventListener('change', (e) => {
-    applySavedTheme(e.target.value);
-    syncAllDemoIframes();
+  const close = () => {
+    sidebar.classList.remove('open');
+    backdrop?.classList.remove('open');
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.setAttribute('aria-label', 'Open navigation');
+    sidebar.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('docs-nav-open');
+  };
+
+  const open = () => {
+    if (!mq.matches) return;
+    sidebar.classList.add('open');
+    backdrop?.classList.add('open');
+    toggle.setAttribute('aria-expanded', 'true');
+    toggle.setAttribute('aria-label', 'Close navigation');
+    sidebar.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('docs-nav-open');
+  };
+
+  if (mq.matches) sidebar.setAttribute('aria-hidden', 'true');
+
+  toggle.addEventListener('click', () => {
+    sidebar.classList.contains('open') ? close() : open();
   });
 
-  $('#themeModeBtn')?.addEventListener('click', () => {
-    toggleTheme();
-    updateThemeLabel();
+  backdrop?.addEventListener('click', close);
+
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('[data-nav]')) close();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && sidebar.classList.contains('open')) {
+      e.preventDefault();
+      close();
+    }
+  });
+
+  mq.addEventListener('change', (e) => {
+    if (!e.matches) {
+      close();
+      sidebar.removeAttribute('aria-hidden');
+    } else {
+      sidebar.setAttribute('aria-hidden', 'true');
+    }
+  });
+}
+
+export function initDocs() {
+  applyGlobalTheme();
+
+  // The shared header drives the global theme; mirror its changes into charts
+  // and the embedded demo iframes.
+  document.addEventListener('vk-theme-changed', () => {
     document.querySelectorAll('vk-chart').forEach((c) => {
       if (typeof c._renderChart === 'function' && c._loaded) c._renderChart();
     });
@@ -891,6 +898,7 @@ export function initDocs() {
   });
 
   render();
-  updateThemeLabel();
+  watchBreakpointAttributes(VK_BREAKPOINT_ATTRS);
   initComponentSearch();
+  initMobileNav();
 }

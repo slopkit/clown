@@ -9,6 +9,7 @@ gap: xs|sm|md|lg|xl|2xl = md
 align: start|center|end|stretch
 justify: start|center|end|between|around
 wrap: bool — Allow columns to wrap to the next line
+stack-sm: bool — Stack columns vertically when row is narrower than --vk-breakpoint-sm
 
 ## slots
 default — Main content

@@ -1,20 +1,15 @@
 import { VkBase } from '../core/vk-base.js';
+import { readBreakpoint } from '../core/vk-utils.js';
 
-const FOCUSABLE = [
-  'a[href]',
-  'button:not([disabled])',
-  'textarea:not([disabled])',
-  'input:not([disabled])',
-  'select:not([disabled])',
-  '[tabindex]:not([tabindex="-1"])'
-].join(',');
-
-const styles = `
+function getStyles() {
+  const bpMd = readBreakpoint('--vk-breakpoint-md', '768px');
+  return `
   :host {
     display: block;
     position: relative;
     height: 100%;
     font-family: var(--vk-font-family);
+    container-type: inline-size;
   }
 
   .sidebar {
@@ -86,7 +81,7 @@ const styles = `
   :host([mode="push"]:not([side="right"])) .sidebar { left: 0; }
   :host([mode="push"][side="right"]) .sidebar { right: 0; left: auto; }
 
-  @container (max-width: 768px) {
+  @container (max-width: ${bpMd}) {
     :host([mode="push"]) {
       padding-left: 0 !important;
       padding-right: 0 !important;
@@ -140,6 +135,16 @@ const styles = `
     padding: var(--vk-spacing-sm);
   }
 `;
+}
+
+const FOCUSABLE = [
+  'a[href]',
+  'button:not([disabled])',
+  'textarea:not([disabled])',
+  'input:not([disabled])',
+  'select:not([disabled])',
+  '[tabindex]:not([tabindex="-1"])'
+].join(',');
 
 /**
  * @vk-component
@@ -283,7 +288,7 @@ export class VkDrawerSidebar extends VkBase {
     this.style.setProperty('--vk-sidebar-width', this.width);
     const isOverlay = this.mode === 'overlay';
     this._shadow.innerHTML = `
-      <style>${styles}</style>
+      <style>${getStyles()}</style>
       <div class="backdrop" part="backdrop"></div>
       <div
         class="sidebar ${this.open ? 'visible' : ''}"
