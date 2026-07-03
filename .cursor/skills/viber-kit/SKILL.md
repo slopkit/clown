@@ -62,8 +62,8 @@ Category lists: `categories/{id}/{id}.md` · Component API: `categories/{id}/vk-
 - **feedback** (10): `categories/feedback/`
 - **overlay** (4): `categories/overlay/`
 - **navigation** (7): `categories/navigation/`
-- **media** (4): `categories/media/`
-- **charts** (1): `categories/charts/`
+- **media** (6): `categories/media/`
+- **charts** (3): `categories/charts/`
 - **communication** (2): `categories/communication/`
 - **date** (2): `categories/date/`
 - **editor** (1): `categories/editor/`

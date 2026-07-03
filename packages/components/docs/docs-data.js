@@ -8,7 +8,7 @@
 /** @typedef {{ name: string, type?: string, default?: string, description?: string, values?: string[] }} DocAttr */
 /** @typedef {{ name: string, detail?: string }} DocEvent */
 /** @typedef {{ name: string, description?: string }} DocSlot */
-/** @typedef {{ id: string, tag: string, title: string, description: string, modulePath?: string, moduleDir?: string, attributes?: DocAttr[], events?: DocEvent[], slots?: DocSlot[], example: string, demo?: string, init?: string, iframeDemo?: string, variantDemos?: { label: string, html?: string, iframe?: string }[] }} DocComponent */
+/** @typedef {{ id: string, tag: string, title: string, description: string, modulePath?: string, moduleDir?: string, attributes?: DocAttr[], events?: DocEvent[], slots?: DocSlot[], example: string, demo?: string, init?: string, iframeDemo?: string, links?: { label: string, href: string }[], variantDemos?: { label: string, html?: string, iframe?: string }[] }} DocComponent */
 /** @typedef {{ id: string, label: string, description: string, components: DocComponent[] }} DocCategory */
 
 /** @type {DocCategory[]} */
@@ -2431,7 +2431,7 @@ export const DOC_CATEGORIES = [
           },
           {
             "label": "horizontal · flat",
-            "html": "<vk-timeline orientation=\"horizontal\" style=\"max-width:720px\" items='[{\"step\":\"1\",\"icon\":\"edit\",\"title\":\"Brief\",\"desc\":\"Share context in plain language.\"},{\"step\":\"2\",\"icon\":\"message\",\"title\":\"Q&amp;A\",\"desc\":\"Async follow-up questions.\"},{\"step\":\"3\",\"icon\":\"video\",\"title\":\"Scoping call\",\"desc\":\"Half-hour video call to align.\"},{\"step\":\"4\",\"icon\":\"rocket\",\"title\":\"Launch\",\"desc\":\"Deploy and hand off access.\"}]'></vk-timeline>"
+            "html": "<vk-timeline orientation=\"horizontal\" style=\"max-width:720px\" items='[{\"step\":\"1\",\"icon\":\"edit\",\"title\":\"Brief\",\"desc\":\"Share context in plain language.\"},{\"step\":\"2\",\"icon\":\"message\",\"title\":\"Q&amp;A\",\"desc\":\"Async follow-up questions.\"},{\"step\":\"3\",\"icon\":\"video\",\"title\":\"Scoping call\",\"desc\":\"Half-hour video call to align.\"}]'></vk-timeline>"
           },
           {
             "label": "horizontal · process",
@@ -4630,7 +4630,7 @@ export const DOC_CATEGORIES = [
   {
     "id": "charts",
     "label": "Charts",
-    "description": "Data visualization with ECharts.",
+    "description": "Data visualization with ECharts and Mermaid diagrams.",
     "components": [
       {
         "id": "chart",
@@ -4755,6 +4755,101 @@ export const DOC_CATEGORIES = [
           {
             "label": "France · regions",
             "html": "<vk-chart-map region=\"France\" height=\"260\" data='[{\"name\":\"Brittany\",\"value\":80},{\"name\":\"Ile-de-France\",\"value\":100}]' style=\"max-width:480px\"></vk-chart-map>"
+          }
+        ]
+      },
+      {
+        "id": "mermaid",
+        "tag": "vk-mermaid",
+        "title": "Mermaid",
+        "description": "Mermaid diagrams rendered with Craft's beautiful-mermaid library.",
+        "attributes": [
+          {
+            "name": "content",
+            "type": "string",
+            "description": "Mermaid diagram source"
+          },
+          {
+            "name": "theme",
+            "type": "string",
+            "default": "auto",
+            "values": [
+              "auto",
+              "zinc-light",
+              "zinc-dark",
+              "tokyo-night",
+              "tokyo-night-storm",
+              "tokyo-night-light",
+              "catppuccin-mocha",
+              "catppuccin-latte",
+              "nord",
+              "nord-light",
+              "dracula",
+              "github-light",
+              "github-dark",
+              "solarized-light",
+              "solarized-dark",
+              "one-dark"
+            ],
+            "description": "Built-in theme or auto (Viber Kit tokens)"
+          },
+          {
+            "name": "mode",
+            "type": "string",
+            "default": "svg",
+            "values": [
+              "svg",
+              "ascii"
+            ]
+          },
+          {
+            "name": "plain",
+            "type": "boolean",
+            "description": "ASCII mode: use plain ASCII box drawing instead of Unicode"
+          },
+          {
+            "name": "interactive",
+            "type": "boolean",
+            "description": "Enable hover tooltips on XY charts"
+          }
+        ],
+        "events": [],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Mermaid source when content attribute is omitted"
+          }
+        ],
+        "example": "<vk-mermaid content=\"graph TD&#10;  A[Start] --> B{Decision}&#10;  B -->|Yes| C[Done]&#10;  B -->|No| D[Retry]\"></vk-mermaid>",
+        "modulePath": "charts/vk-mermaid.js",
+        "moduleDir": "charts",
+        "demo": "<vk-mermaid style=\"max-width:520px\" content=\"graph TD\\n  A[Request] --> B{Valid?}\\n  B -->|Yes| C[Process]\\n  B -->|No| D[Reject]\\n  C --> E[Response]\"></vk-mermaid>",
+        "links": [
+          {
+            "label": "Mermaid syntax",
+            "href": "https://mermaid.ai/open-source/intro/index.html"
+          },
+          {
+            "label": "Beautiful Mermaid",
+            "href": "https://agents.craft.do/mermaid"
+          }
+        ],
+        "variantDemos": [
+          {
+            "label": "sequence",
+            "html": "<vk-mermaid style=\"max-width:520px\" content=\"sequenceDiagram\\n  Alice->>Bob: Hello\\n  Bob-->>Alice: Hi there\"></vk-mermaid>"
+          },
+          {
+            "label": "tokyo-night",
+            "html": "<vk-mermaid theme=\"tokyo-night\" style=\"max-width:520px\" content=\"stateDiagram-v2\\n  [*] --> Idle\\n  Idle --> Processing: start\\n  Processing --> Complete\\n  Complete --> [*]\"></vk-mermaid>"
+          },
+          {
+            "label": "ascii · unicode",
+            "html": "<vk-mermaid mode=\"ascii\" style=\"max-width:520px\" content=\"graph LR\\n  A --> B --> C\"></vk-mermaid>"
+          },
+          {
+            "label": "ascii · plain",
+            "html": "<vk-mermaid mode=\"ascii\" plain style=\"max-width:520px\" content=\"graph LR\\n  A --> B --> C\"></vk-mermaid>"
           }
         ]
       }
@@ -5112,5 +5207,5 @@ export function getAllComponents() {
 }
 
 export function getComponentCount() {
-  return 97;
+  return 98;
 }

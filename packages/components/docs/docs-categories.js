@@ -148,10 +148,11 @@ export const DOC_CATEGORIES_META = [
   {
     "id": "charts",
     "label": "Charts",
-    "description": "Data visualization with ECharts.",
+    "description": "Data visualization with ECharts and Mermaid diagrams.",
     "tags": [
       "vk-chart",
-      "vk-chart-map"
+      "vk-chart-map",
+      "vk-mermaid"
     ]
   },
   {

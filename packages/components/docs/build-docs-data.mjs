@@ -39,7 +39,7 @@ const out = `/**
 /** @typedef {{ name: string, type?: string, default?: string, description?: string, values?: string[] }} DocAttr */
 /** @typedef {{ name: string, detail?: string }} DocEvent */
 /** @typedef {{ name: string, description?: string }} DocSlot */
-/** @typedef {{ id: string, tag: string, title: string, description: string, modulePath?: string, moduleDir?: string, attributes?: DocAttr[], events?: DocEvent[], slots?: DocSlot[], example: string, demo?: string, init?: string, iframeDemo?: string, variantDemos?: { label: string, html?: string, iframe?: string }[] }} DocComponent */
+/** @typedef {{ id: string, tag: string, title: string, description: string, modulePath?: string, moduleDir?: string, attributes?: DocAttr[], events?: DocEvent[], slots?: DocSlot[], example: string, demo?: string, init?: string, iframeDemo?: string, links?: { label: string, href: string }[], variantDemos?: { label: string, html?: string, iframe?: string }[] }} DocComponent */
 /** @typedef {{ id: string, label: string, description: string, components: DocComponent[] }} DocCategory */
 
 /** @type {DocCategory[]} */

@@ -16,10 +16,9 @@
   { "imports": { "@viber-kit/": "../" } }
   </script>
 
-  <!-- Render-block the component bundle and shared chrome so first paint waits
-       until every custom element (incl. the site header) is defined;
-       the browser holds the previous page until then. -->
-  <script type="module" src="../vk-all.js" blocking="render"></script>
+  <!-- Render-block shared chrome + header slot icons; component modules load
+       lazily via docs-app.js (category barrels per route). -->
+  <script type="module" src="./docs-shell.js" blocking="render"></script>
   <script type="module" src="../core/vk-site-chrome.js" blocking="render"></script>
 
   <style>
@@ -199,6 +198,13 @@
       font-size: var(--vk-font-size-base);
       max-width: 52ch;
       margin: var(--vk-spacing-sm) 0 0;
+    }
+    .docs-resource-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--vk-spacing-sm) var(--vk-spacing-md);
+      margin-top: var(--vk-spacing-md);
+      font-size: var(--vk-font-size-sm);
     }
 
     .docs-section { margin-bottom: var(--vk-spacing-2xl); }
@@ -543,7 +549,6 @@
   <vk-command-palette id="docsComponentSearch" placeholder="Search components…"></vk-command-palette>
 
   <script type="module">
-    import '@viber-kit/vk-all.js';
     import '@viber-kit/core/vk-site-chrome.js';
     import { initDocs } from './docs-app.js';
     initDocs();

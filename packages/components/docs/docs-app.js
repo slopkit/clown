@@ -4,6 +4,7 @@ import {
   getComponent,
   getComponentCount,
 } from './docs-data.js';
+import { ensureComponent, ensureDocsShell } from './docs-loader.js';
 import { getTheme } from '../core/vk-theme.js';
 import {
   applyGlobalTheme,
@@ -548,6 +549,14 @@ function renderApiTable(title, rows, columns) {
     <vk-table stack-sm striped-cols columns="${esc(columns.join(','))}" rows='${jsonAttr(tableRows)}'></vk-table>`;
 }
 
+function renderResourceLinks(links) {
+  if (!links?.length) return '';
+  return `
+    <div class="docs-resource-links">
+      ${links.map((l) => `<vk-link href="${esc(l.href)}" external>${esc(l.label)}</vk-link>`).join('')}
+    </div>`;
+}
+
 function renderComponentPage(categoryId, componentId) {
   const cat = getCategory(categoryId);
   const comp = getComponent(categoryId, componentId);
@@ -592,6 +601,7 @@ function renderComponentPage(categoryId, componentId) {
       <code class="docs-tag">${esc(comp.tag)}</code>
       <h1>${esc(comp.title)}</h1>
       <p class="docs-lead">${esc(comp.description)}</p>
+      ${renderResourceLinks(comp.links)}
     </header>
 
     <section class="docs-section">
@@ -705,11 +715,19 @@ function highlightNav(categoryId, componentId) {
 
 function render() {
   const { category, component } = parseRoute();
-  if (component && category) renderComponentPage(category, component);
-  else if (category) renderCategoryPage(category);
-  else renderHome();
-  const main = $('#docsMain');
-  main?.scrollTo(0, 0);
+  if (component && category) {
+    const comp = getComponent(category, component);
+    return ensureComponent(comp, category).then(() => {
+      renderComponentPage(category, component);
+    });
+  }
+  return ensureDocsShell().then(() => {
+    if (category) renderCategoryPage(category);
+    else renderHome();
+  }).then(() => {
+    const main = $('#docsMain');
+    main?.scrollTo(0, 0);
+  });
 }
 
 /* ------------------------------------------------------------------ *
@@ -890,15 +908,18 @@ export function initDocs() {
     }
   });
 
-  window.addEventListener('hashchange', render);
+  window.addEventListener('hashchange', () => { render().catch(console.error); });
   document.addEventListener('click', (e) => {
     if (e.target.closest('[data-nav]')) {
-      requestAnimationFrame(render);
+      requestAnimationFrame(() => { render().catch(console.error); });
     }
   });
 
-  render();
-  watchBreakpointAttributes(VK_BREAKPOINT_ATTRS);
-  initComponentSearch();
-  initMobileNav();
+  render()
+    .catch(console.error)
+    .finally(() => {
+      watchBreakpointAttributes(VK_BREAKPOINT_ATTRS);
+      initComponentSearch();
+      initMobileNav();
+    });
 }

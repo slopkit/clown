@@ -26,5 +26,5 @@
 - Motion: `--vk-duration-*` / `--vk-transition-*` tokens; overlay exit animations via `core/vk-overlay-motion.js` (`data-closing`, `prefers-reduced-motion`)
 - `node rebuild.js` regenerates `docs-data.js` and agent skills from `@vk-component` doc blocks; internal chrome components (`vk-site-*`) are excluded from the generated catalog/docs/skills by omitting them from `docs-categories.js` (use plain comments, not `@vk-component`)
 - `vk-col` uses ratio-based `ratio` attribute (not fixed span) for proportional column widths inside `vk-row`
-- Maps are split: `vk-chart-map` (ECharts, charts category) and `vk-map` (Leaflet, media category)
+- Maps are split: `vk-chart-map` (ECharts, charts category) and `vk-map` (Leaflet, media category); `vk-mermaid` (charts category) renders diagrams via Craft's [beautiful-mermaid](https://agents.craft.do/mermaid) (lazy-loaded from CDN)
 - `vk-scroll-strip` — reusable horizontal scroll wrapper (`start`/`end` fixed slots, `scroll-start`/`scroll-end` controls); `gutter="reserve|active|none"` controls viewport inset (`none` for tabs); per-side fade/bg via `--vk-scroll-fade-start|end`, `--vk-scroll-control-bg-start|end`, etc.; used by `vk-tabs`

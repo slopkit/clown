@@ -386,6 +386,14 @@
         </vk-chart>
       </div>
     </div>
+    <div class="chart-card" style="margin-top: var(--vk-spacing-md); max-width: 560px;">
+      <h3>Mermaid — Request flow</h3>
+      <vk-mermaid>graph TD
+  A[Request] --> B{Valid?}
+  B -->|Yes| C[Process]
+  B -->|No| D[Reject]
+  C --> E[Response]</vk-mermaid>
+    </div>
   </section>
 
   <section class="demo-section">

@@ -874,6 +874,31 @@ export const DOC_DEMOS = {
       }
     ]
   },
+  "mermaid": {
+    "demo": "<vk-mermaid style=\"max-width:520px\" content=\"graph TD\\n  A[Request] --> B{Valid?}\\n  B -->|Yes| C[Process]\\n  B -->|No| D[Reject]\\n  C --> E[Response]\"></vk-mermaid>",
+    "links": [
+      { "label": "Mermaid syntax", "href": "https://mermaid.ai/open-source/intro/index.html" },
+      { "label": "Beautiful Mermaid", "href": "https://agents.craft.do/mermaid" }
+    ],
+    "variantDemos": [
+      {
+        "label": "sequence",
+        "html": "<vk-mermaid style=\"max-width:520px\" content=\"sequenceDiagram\\n  Alice->>Bob: Hello\\n  Bob-->>Alice: Hi there\"></vk-mermaid>"
+      },
+      {
+        "label": "tokyo-night",
+        "html": "<vk-mermaid theme=\"tokyo-night\" style=\"max-width:520px\" content=\"stateDiagram-v2\\n  [*] --> Idle\\n  Idle --> Processing: start\\n  Processing --> Complete\\n  Complete --> [*]\"></vk-mermaid>"
+      },
+      {
+        "label": "ascii · unicode",
+        "html": "<vk-mermaid mode=\"ascii\" style=\"max-width:520px\" content=\"graph LR\\n  A --> B --> C\"></vk-mermaid>"
+      },
+      {
+        "label": "ascii · plain",
+        "html": "<vk-mermaid mode=\"ascii\" plain style=\"max-width:520px\" content=\"graph LR\\n  A --> B --> C\"></vk-mermaid>"
+      }
+    ]
+  },
   "chart-map": {
     "demo": "<vk-chart-map region=\"France\" height=\"280\" markers='[{\"lng\":2.3522,\"lat\":48.8566,\"label\":\"Paris\"}]' style=\"max-width:480px\"></vk-chart-map>",
     "variantDemos": [

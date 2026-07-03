@@ -327,7 +327,7 @@
   vk-button, vk-toggle-button, vk-input, vk-select, vk-checkbox, vk-radio, vk-switch,
   vk-form, vk-rating, vk-fieldset, vk-item-group,
   vk-textarea, vk-search, vk-combobox, vk-slider, vk-file-input, vk-copy, vk-segmented,
-  vk-icon, vk-image, vk-avatar, vk-audio, vk-lightbox, vk-chart,
+  vk-icon, vk-image, vk-avatar, vk-audio, vk-lightbox, vk-chart, vk-mermaid,
   vk-chat-bubble, vk-chat-history, vk-calendar, vk-date-range, vk-heatmap, vk-editable,
   vk-resize-handle
 ):not(:defined) {
