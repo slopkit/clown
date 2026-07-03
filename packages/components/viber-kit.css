@@ -7,9 +7,8 @@
  *
  * Because a stylesheet <link> is render-blocking, the design tokens below
  * are available on the very first paint (correct background / text / fonts),
- * and the `:not(:defined)` cloak hides components until their custom-element
- * definitions upgrade — eliminating the flash of unstyled content that an
- * importmap + ES-module library would otherwise produce.
+ * and tiered `:not(:defined)` rules keep content readable while hiding
+ * interactive components until their custom-element definitions upgrade.
  *
  * The token values here are the single source of truth and mirror the
  * runtime injection in core/vk-theme.js (which is skipped when this file
@@ -308,38 +307,399 @@
 }
 
 /* ====================================================================== *
- * Anti-FOUC cloak
+ * Site chrome (internal — demo / docs / editor)
  *
- * Until each custom element is upgraded (`:defined`), hide its raw,
- * unstyled light-DOM so it never flashes. `:where()` keeps specificity at
- * 0 so your own styles always win once components are defined.
+ * Reserve header height before the custom element upgrades so the layout
+ * never collapses to zero and jumps when the shadow bar paints. Paired with
+ * `view-transition-name` on `<vk-site-header>` for stable MPA navigation.
  * ====================================================================== */
+
+vk-site-header:not(:defined) {
+  display: block;
+  min-height: 3.25rem;
+}
+
+/* ====================================================================== *
+ * Anti-FOUC cloak (tiered)
+ *
+ * Content-bearing components stay readable when undefined (no JS yet) —
+ * slotted text inherits design tokens from :root. Interactive controls and
+ * overlays stay hidden until upgraded so broken UI never flashes.
+ *
+ * Authors may set `class="no-js"` on `<html>` server-side (or use the
+ * `<noscript>` override in getting-started) for the same content-visible
+ * tier without relying on `:not(:defined)`.
+ *
+ * `:where()` keeps specificity at 0 so your own styles win once defined.
+ * ====================================================================== */
+
+/* --- Tier 1: content-visible (undefined + html.no-js) ----------------- */
 :where(
-  vk-container, vk-row, vk-col, vk-stack, vk-divider,
+  vk-container, vk-row, vk-col, vk-stack, vk-divider, vk-scroll-strip,
   vk-page-header, vk-split, vk-toolbar, vk-filter-bar,
   vk-text, vk-heading, vk-code, vk-blockquote, vk-source-code,
-  vk-markdown, vk-citation, vk-link, vk-highlight,
-  vk-card, vk-table, vk-accordion, vk-collapse, vk-carousel, vk-list,
-  vk-stat, vk-timeline, vk-kanban, vk-skeleton,
-  vk-empty, vk-description-list, vk-json, vk-diff, vk-comparison, vk-pinboard, vk-metric-row,
-  vk-alert, vk-badge, vk-progress, vk-spinner, vk-callout, vk-tag, vk-log, vk-meter,
-  vk-tabs, vk-navbar, vk-breadcrumb, vk-pagination, vk-sidebar, vk-steps, vk-menu, vk-tree, vk-command-palette,
+  vk-markdown, vk-citation, vk-link, vk-highlight, vk-diff,
+  vk-card, vk-list, vk-stat, vk-timeline, vk-empty, vk-description-list,
+  vk-json, vk-comparison, vk-pinboard, vk-metric-row, vk-panel,
+  vk-alert, vk-badge, vk-callout, vk-tag, vk-log, vk-meter, vk-progress,
+  vk-chat-bubble, vk-chat-history
+):not(:defined),
+html.no-js :where(
+  vk-container, vk-row, vk-col, vk-stack, vk-divider, vk-scroll-strip,
+  vk-page-header, vk-split, vk-toolbar, vk-filter-bar,
+  vk-text, vk-heading, vk-code, vk-blockquote, vk-source-code,
+  vk-markdown, vk-citation, vk-link, vk-highlight, vk-diff,
+  vk-card, vk-list, vk-stat, vk-timeline, vk-empty, vk-description-list,
+  vk-json, vk-comparison, vk-pinboard, vk-metric-row, vk-panel,
+  vk-alert, vk-badge, vk-callout, vk-tag, vk-log, vk-meter, vk-progress,
+  vk-chat-bubble, vk-chat-history
+) {
+  visibility: visible;
+  color: var(--vk-color-text);
+  font-family: var(--vk-font-family);
+  font-size: var(--vk-font-size-base);
+  line-height: var(--vk-line-height);
+}
+
+/* Readable fallbacks for common content tags (undefined / no-js only) */
+:where(vk-text, vk-heading, vk-code, vk-blockquote, vk-link, vk-citation):not(:defined),
+html.no-js :where(vk-text, vk-heading, vk-code, vk-blockquote, vk-link, vk-citation) {
+  display: block;
+}
+
+:where(vk-heading):not(:defined),
+html.no-js vk-heading {
+  font-family: var(--vk-font-display);
+  font-weight: var(--vk-font-weight-bold);
+  line-height: var(--vk-line-height-tight);
+  letter-spacing: var(--vk-tracking-tight);
+  margin: 0 0 var(--vk-spacing-sm);
+}
+:where(vk-heading[level="1"]):not(:defined), html.no-js vk-heading[level="1"] { font-size: var(--vk-font-size-4xl); }
+:where(vk-heading[level="2"]):not(:defined), html.no-js vk-heading[level="2"] { font-size: var(--vk-font-size-3xl); }
+:where(vk-heading[level="3"]):not(:defined), html.no-js vk-heading[level="3"] { font-size: var(--vk-font-size-2xl); }
+:where(vk-heading[level="4"]):not(:defined), html.no-js vk-heading[level="4"] { font-size: var(--vk-font-size-xl); }
+:where(vk-heading[level="5"]):not(:defined), html.no-js vk-heading[level="5"] { font-size: var(--vk-font-size-lg); }
+:where(vk-heading[level="6"]):not(:defined), html.no-js vk-heading[level="6"] {
+  font-size: var(--vk-font-size-base);
+  text-transform: uppercase;
+  letter-spacing: var(--vk-tracking-wide);
+}
+:where(vk-heading:not([level])):not(:defined), html.no-js vk-heading:not([level]) { font-size: var(--vk-font-size-3xl); }
+
+:where(vk-text):not(:defined), html.no-js vk-text { margin-bottom: var(--vk-spacing-md); }
+:where(vk-text[color="secondary"], vk-text[color="muted"]):not(:defined),
+html.no-js vk-text[color="secondary"], html.no-js vk-text[color="muted"] {
+  color: var(--vk-color-text-secondary);
+}
+:where(vk-link):not(:defined), html.no-js vk-link {
+  display: inline;
+  color: var(--vk-color-primary);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+:where(vk-code):not(:defined), html.no-js vk-code {
+  display: inline;
+  font-family: var(--vk-font-mono);
+  font-size: 0.92em;
+  padding: 0.12em 0.35em;
+  border-radius: var(--vk-radius-sm);
+  background: var(--vk-color-surface-sunken);
+  border: 1px solid var(--vk-color-border);
+}
+
+:where(vk-blockquote):not(:defined), html.no-js vk-blockquote {
+  margin: 0 0 var(--vk-spacing-md);
+  padding: var(--vk-spacing-sm) var(--vk-spacing-md);
+  border-left: 3px solid var(--vk-color-primary);
+  color: var(--vk-color-text-secondary);
+}
+
+:where(vk-card):not(:defined), html.no-js vk-card {
+  display: block;
+  padding: var(--vk-spacing-lg);
+  background: var(--vk-color-surface);
+  border: 1px solid var(--vk-color-border);
+  border-radius: var(--vk-radius-lg);
+  box-shadow: var(--vk-shadow-xs);
+  color: var(--vk-color-text-secondary);
+}
+
+:where(vk-alert):not(:defined), html.no-js vk-alert {
+  display: block;
+  padding: 0.875rem 1rem;
+  border-radius: var(--vk-radius-md);
+  font-size: var(--vk-font-size-sm);
+  background: var(--vk-color-info-light);
+  color: var(--vk-color-info-text);
+  border: 1px solid color-mix(in srgb, var(--vk-color-info) 30%, transparent);
+}
+:where(vk-alert[variant="success"]):not(:defined), html.no-js vk-alert[variant="success"] {
+  background: var(--vk-color-success-light);
+  color: var(--vk-color-success-text);
+  border-color: color-mix(in srgb, var(--vk-color-success) 30%, transparent);
+}
+:where(vk-alert[variant="warning"]):not(:defined), html.no-js vk-alert[variant="warning"] {
+  background: var(--vk-color-warning-light);
+  color: var(--vk-color-warning-text);
+  border-color: color-mix(in srgb, var(--vk-color-warning) 30%, transparent);
+}
+:where(vk-alert[variant="danger"]):not(:defined), html.no-js vk-alert[variant="danger"] {
+  background: var(--vk-color-danger-light);
+  color: var(--vk-color-danger-text);
+  border-color: color-mix(in srgb, var(--vk-color-danger) 30%, transparent);
+}
+
+:where(vk-badge, vk-tag):not(:defined), html.no-js vk-badge, html.no-js vk-tag {
+  display: inline;
+  font-size: var(--vk-font-size-xs);
+  font-weight: var(--vk-font-weight-medium);
+  padding: 0.32em 0.6em;
+  border-radius: var(--vk-radius-full);
+  background: var(--vk-color-primary-light);
+  color: var(--vk-color-primary);
+}
+
+:where(vk-container):not(:defined), html.no-js vk-container {
+  display: block;
+  width: 100%;
+  max-width: var(--vk-container-max-lg, var(--vk-breakpoint-lg));
+  margin-inline: auto;
+  padding-inline: var(--vk-spacing-md);
+}
+
+:where(vk-row):not(:defined), html.no-js vk-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--vk-spacing-md);
+}
+:where(vk-col):not(:defined), html.no-js vk-col {
+  display: block;
+  flex: 1 1 0;
+  min-width: 0;
+}
+:where(vk-stack):not(:defined), html.no-js vk-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--vk-spacing-md);
+}
+:where(vk-stack[direction="row"]):not(:defined), html.no-js vk-stack[direction="row"] {
+  flex-direction: row;
+}
+:where(vk-divider):not(:defined), html.no-js vk-divider {
+  display: block;
+  border: none;
+  border-top: 1px solid var(--vk-color-border);
+  margin: var(--vk-spacing-md) 0;
+}
+
+/* --- Tier 2: interactive — hidden until defined ----------------------- */
+:where(
+  vk-table, vk-accordion, vk-collapse, vk-carousel, vk-kanban, vk-skeleton, vk-tree,
+  vk-tabs, vk-navbar, vk-breadcrumb, vk-pagination, vk-sidebar, vk-steps, vk-menu,
   vk-button, vk-toggle-button, vk-input, vk-select, vk-checkbox, vk-radio, vk-switch,
   vk-form, vk-rating, vk-fieldset, vk-item-group,
   vk-textarea, vk-search, vk-combobox, vk-slider, vk-file-input, vk-copy, vk-segmented,
-  vk-icon, vk-image, vk-avatar, vk-audio, vk-lightbox, vk-chart, vk-mermaid,
-  vk-chat-bubble, vk-chat-history, vk-calendar, vk-date-range, vk-heatmap, vk-editable,
-  vk-resize-handle
-):not(:defined) {
-  visibility: hidden;
-}
-
-/* Overlays / floating components must take no space and never reveal
- * slotted contents before their `display:none` host style applies. */
-:where(
-  vk-modal, vk-drawer, vk-drawer-sidebar, vk-popover, vk-dock, vk-tooltip, vk-toast, vk-confirm, vk-lightbox, vk-command-palette
+  vk-color-picker,
+  vk-icon, vk-image, vk-avatar, vk-audio, vk-map, vk-chart, vk-chart-map, vk-mermaid,
+  vk-calendar, vk-date-range, vk-heatmap, vk-editable, vk-resize-handle,
+  vk-spinner
 ):not(:defined) {
   display: none !important;
+}
+
+/* --- Tier 3: overlays — no space, never reveal slotted content -------- */
+:where(
+  vk-modal, vk-drawer, vk-drawer-sidebar, vk-popover, vk-dock,
+  vk-tooltip, vk-toast, vk-confirm, vk-lightbox, vk-command-palette, vk-form-dialog
+):not(:defined) {
+  display: none !important;
+}
+
+/* ====================================================================== *
+ * Static CSS primitives (optional progressive enhancement)
+ *
+ * Class-based styling that mirrors presentational components — readable
+ * without JS. Pair with vk-* tags when modules load, or use classes alone.
+ * ====================================================================== */
+
+.vk-text {
+  font-family: var(--vk-font-family);
+  font-size: var(--vk-font-size-base);
+  line-height: var(--vk-line-height);
+  color: var(--vk-color-text);
+  margin: 0 0 var(--vk-spacing-md);
+}
+.vk-text--secondary { color: var(--vk-color-text-secondary); }
+.vk-text--muted { color: var(--vk-color-text-muted); }
+.vk-text--sm { font-size: var(--vk-font-size-sm); }
+.vk-text--lg { font-size: var(--vk-font-size-lg); }
+
+.vk-heading {
+  font-family: var(--vk-font-display);
+  font-weight: var(--vk-font-weight-bold);
+  line-height: var(--vk-line-height-tight);
+  letter-spacing: var(--vk-tracking-tight);
+  color: var(--vk-color-text);
+  margin: 0 0 var(--vk-spacing-sm);
+}
+.vk-heading[data-level="1"], .vk-heading--1 { font-size: var(--vk-font-size-4xl); }
+.vk-heading[data-level="2"], .vk-heading--2 { font-size: var(--vk-font-size-3xl); }
+.vk-heading[data-level="3"], .vk-heading--3 { font-size: var(--vk-font-size-2xl); }
+.vk-heading[data-level="4"], .vk-heading--4 { font-size: var(--vk-font-size-xl); }
+.vk-heading[data-level="5"], .vk-heading--5 { font-size: var(--vk-font-size-lg); }
+.vk-heading[data-level="6"], .vk-heading--6 {
+  font-size: var(--vk-font-size-base);
+  text-transform: uppercase;
+  letter-spacing: var(--vk-tracking-wide);
+}
+
+.vk-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  padding: 0.5rem 0.95rem;
+  border: 1px solid transparent;
+  border-radius: var(--vk-radius-md);
+  font-family: var(--vk-font-family);
+  font-size: var(--vk-font-size-sm);
+  font-weight: var(--vk-font-weight-medium);
+  line-height: 1.4;
+  text-decoration: none;
+  cursor: pointer;
+  background: var(--vk-color-primary);
+  color: var(--vk-color-on-primary);
+  box-shadow: var(--vk-shadow-xs);
+  transition:
+    background var(--vk-transition-fast),
+    border-color var(--vk-transition-fast),
+    box-shadow var(--vk-transition-fast);
+}
+.vk-btn:hover { background: var(--vk-color-primary-hover); }
+.vk-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--vk-shadow-focus);
+}
+.vk-btn--secondary {
+  background: var(--vk-color-surface);
+  color: var(--vk-color-text);
+  border-color: var(--vk-color-border-strong);
+}
+.vk-btn--secondary:hover { background: var(--vk-color-surface-hover); }
+.vk-btn--ghost {
+  background: transparent;
+  color: var(--vk-color-text);
+  border-color: transparent;
+  box-shadow: none;
+}
+.vk-btn--ghost:hover { background: var(--vk-color-surface-hover); }
+.vk-btn--danger {
+  background: var(--vk-color-danger);
+  color: #fff;
+  border-color: transparent;
+}
+.vk-btn--danger:hover { background: var(--vk-color-danger-hover); }
+.vk-btn--sm { padding: 0.3rem 0.7rem; font-size: var(--vk-font-size-xs); }
+.vk-btn--lg { padding: 0.7rem 1.35rem; font-size: var(--vk-font-size-base); }
+
+.vk-card {
+  display: block;
+  background: var(--vk-color-surface);
+  border: 1px solid var(--vk-color-border);
+  border-radius: var(--vk-radius-lg);
+  box-shadow: var(--vk-shadow-xs);
+  overflow: clip;
+}
+.vk-card__body {
+  padding: var(--vk-spacing-lg);
+  color: var(--vk-color-text-secondary);
+  font-family: var(--vk-font-family);
+  font-size: var(--vk-font-size-base);
+  line-height: var(--vk-line-height);
+}
+.vk-card__header {
+  padding: var(--vk-spacing-lg) var(--vk-spacing-lg) var(--vk-spacing-sm);
+  font-family: var(--vk-font-display);
+  font-weight: var(--vk-font-weight-semibold);
+  font-size: var(--vk-font-size-lg);
+  color: var(--vk-color-text);
+}
+
+.vk-badge {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--vk-font-family);
+  font-size: var(--vk-font-size-xs);
+  font-weight: var(--vk-font-weight-medium);
+  letter-spacing: var(--vk-tracking-wide);
+  line-height: 1;
+  padding: 0.32em 0.6em;
+  border-radius: var(--vk-radius-full);
+  background: var(--vk-color-primary-light);
+  color: var(--vk-color-primary);
+  white-space: nowrap;
+}
+.vk-badge--success { background: var(--vk-color-success-light); color: var(--vk-color-success-text); }
+.vk-badge--warning { background: var(--vk-color-warning-light); color: var(--vk-color-warning-text); }
+.vk-badge--danger { background: var(--vk-color-danger-light); color: var(--vk-color-danger-text); }
+.vk-badge--neutral {
+  background: var(--vk-color-surface-sunken);
+  color: var(--vk-color-text-secondary);
+  border: 1px solid var(--vk-color-border);
+}
+
+.vk-alert {
+  display: flex;
+  gap: var(--vk-spacing-sm);
+  padding: 0.875rem 1rem;
+  border-radius: var(--vk-radius-md);
+  font-family: var(--vk-font-family);
+  font-size: var(--vk-font-size-sm);
+  line-height: 1.55;
+  background: var(--vk-color-info-light);
+  color: var(--vk-color-info-text);
+  border: 1px solid color-mix(in srgb, var(--vk-color-info) 30%, transparent);
+  box-shadow: inset 3px 0 0 0 var(--vk-color-info);
+}
+.vk-alert--success {
+  background: var(--vk-color-success-light);
+  color: var(--vk-color-success-text);
+  border-color: color-mix(in srgb, var(--vk-color-success) 30%, transparent);
+  box-shadow: inset 3px 0 0 0 var(--vk-color-success);
+}
+.vk-alert--warning {
+  background: var(--vk-color-warning-light);
+  color: var(--vk-color-warning-text);
+  border-color: color-mix(in srgb, var(--vk-color-warning) 30%, transparent);
+  box-shadow: inset 3px 0 0 0 var(--vk-color-warning);
+}
+.vk-alert--danger {
+  background: var(--vk-color-danger-light);
+  color: var(--vk-color-danger-text);
+  border-color: color-mix(in srgb, var(--vk-color-danger) 30%, transparent);
+  box-shadow: inset 3px 0 0 0 var(--vk-color-danger);
+}
+
+.vk-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--vk-spacing-md);
+}
+.vk-stack--row { flex-direction: row; flex-wrap: wrap; }
+.vk-stack--sm { gap: var(--vk-spacing-sm); }
+.vk-stack--lg { gap: var(--vk-spacing-lg); }
+
+.vk-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--vk-spacing-md);
+  width: 100%;
+}
+.vk-col {
+  flex: 1 1 0;
+  min-width: 0;
 }
 
 /* ====================================================================== *
@@ -350,11 +710,11 @@
  * blink, worst for buttons against a dark surface. The fix is two-fold and
  * needs no JS cloak:
  *
- *   1. Each page render-blocks the component bundle in <head>
- *      (`<script type="module" src=".../vk-all.js" blocking="render">`), so the
- *      new page's first paint is deferred until every element is defined. The
- *      browser keeps the previous page on screen until then (paint holding),
- *      so navigation goes straight from the old page to a fully-formed new one.
+ *   1. Pages that need blink-free chrome render-block only the shared header
+ *      (`<script type="module" src=".../vk-site-chrome.js" blocking="render">`,
+ *      before any catalog import). `<vk-site-header>` uses
+ *      `view-transition-name: vk-site-header` so MPA navigation keeps the bar
+ *      stable while the page body cross-fades.
  *
  *   2. `@view-transition` opts every same-origin navigation into a native
  *      cross-document View Transition (a smooth cross-fade by default) in

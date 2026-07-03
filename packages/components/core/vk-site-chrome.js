@@ -123,7 +123,7 @@ function swatchDots(theme, mode, max = 5) {
     .join('');
 }
 
-/* ================================================================== *
+/* ------------------------------------------------------------------ *
  * <vk-site-header>
  * ================================================================== */
 
@@ -140,6 +140,7 @@ export class VkSiteHeader extends VkBase {
     /** When false, selecting a palette only emits `vk-theme-select` (no global apply). */
     this.applyOnSelect = true;
     this._open = false;
+    this._shellReady = false;
     this._current = getGlobalPalette();
     this._onDocClick = (e) => {
       if (!this._open) return;
@@ -184,12 +185,36 @@ export class VkSiteHeader extends VkBase {
   }
 
   attributeChangedCallback() {
-    if (this._shadow.childElementCount) this.render();
+    if (this._shellReady) this.render();
   }
 
-  _navLink(id, label, href) {
-    const active = this.current === id ? ' aria-current="page"' : '';
-    return `<a class="vk-sc-nav-link" data-page="${id}" href="${esc(this.base + href)}"${active}>${esc(label)}</a>`;
+  // Template POC: clone shell once, bind listeners once.
+  _ensureShell() {
+    if (this._shellReady) return;
+    this._shadow.appendChild(document.importNode(getSiteHeaderTemplate().content, true));
+    this._shellReady = true;
+    this.$('#paletteBtn').addEventListener('click', () => this._toggle());
+    this.$('#modeBtn').addEventListener('click', () => this._cycleMode());
+    this.$$('.seg button').forEach((b) =>
+      b.addEventListener('click', () => this._applyMode(b.dataset.mode)),
+    );
+  }
+
+  _updateShell() {
+    const brand = this.$('.brand');
+    if (brand) brand.href = this.base + 'index.html';
+    const sub = this.$('.brand-sub');
+    if (sub) sub.textContent = this._subtitle();
+    const paths = {
+      demo: 'index.html',
+      docs: 'docs/index.html',
+      editor: 'theme-editor.html',
+    };
+    this.$$('.vk-sc-nav-link').forEach((a) => {
+      const id = a.dataset.page;
+      if (paths[id]) a.href = this.base + paths[id];
+      a.toggleAttribute('aria-current', this.current === id ? 'page' : false);
+    });
   }
 
   _currentPaletteName() {
@@ -201,59 +226,8 @@ export class VkSiteHeader extends VkBase {
   }
 
   render() {
-    const mode = getGlobalMode();
-    this._shadow.innerHTML = `
-      <style>${VkSiteHeader.styles}</style>
-      <header class="bar" part="bar">
-        <div class="lead">
-          <slot name="start"></slot>
-          <a class="brand" href="${esc(this.base + 'index.html')}" aria-label="Viber Kit home">
-            <span class="brand-mark" aria-hidden="true">VK</span>
-            <span class="brand-text">
-              <span class="brand-title">Viber Kit</span>
-              <span class="brand-sub">${esc(this._subtitle())}</span>
-            </span>
-          </a>
-          <nav class="nav" aria-label="Primary">
-            ${this._navLink('demo', 'About', 'index.html')}
-            ${this._navLink('docs', 'Docs', 'docs/index.html')}
-            ${this._navLink('editor', 'Theme Editor', 'theme-editor.html')}
-          </nav>
-        </div>
-        <div class="actions">
-          <slot name="actions"></slot>
-          <button type="button" class="theme-btn" id="paletteBtn" aria-haspopup="dialog" aria-expanded="false">
-            <span class="theme-btn-dots" id="paletteDots"></span>
-            <span class="theme-btn-name" id="paletteName"></span>
-            <svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-          </button>
-          <button type="button" class="mode-btn" id="modeBtn" aria-label="Toggle color mode">
-            <svg class="ico-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
-            <svg class="ico-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
-          </button>
-        </div>
-      </header>
-      <div class="panel" id="palettePanel" role="dialog" aria-label="Choose theme" hidden>
-        <div class="panel-section">
-          <p class="panel-label">Appearance</p>
-          <div class="seg" role="group" aria-label="Color mode">
-            <button type="button" data-mode="light" aria-pressed="${mode === 'light'}">Light</button>
-            <button type="button" data-mode="dark" aria-pressed="${mode === 'dark'}">Dark</button>
-            <button type="button" data-mode="auto" aria-pressed="${mode === 'auto'}">System</button>
-          </div>
-        </div>
-        <div class="panel-section">
-          <p class="panel-label">Theme</p>
-          <div class="list" id="paletteList"></div>
-        </div>
-      </div>
-    `;
-
-    this.$('#paletteBtn').addEventListener('click', () => this._toggle());
-    this.$('#modeBtn').addEventListener('click', () => this._cycleMode());
-    this.$$('.seg button').forEach((b) =>
-      b.addEventListener('click', () => this._applyMode(b.dataset.mode)),
-    );
+    this._ensureShell();
+    this._updateShell();
     this._renderList();
     this._syncPaletteUi();
     this._syncModeUi();
@@ -414,6 +388,7 @@ VkSiteHeader.styles = `
   :host {
     display: block;
     --vk-sc-h: 3.25rem;
+    view-transition-name: vk-site-header;
   }
   * { box-sizing: border-box; }
   .bar {
@@ -620,6 +595,60 @@ VkSiteHeader.styles = `
     .nav { display: none; }
   }
 `;
+
+// Template POC: module-level shell; clone once per instance, then mutate live DOM.
+let siteHeaderTemplate;
+function getSiteHeaderTemplate() {
+  if (!siteHeaderTemplate) {
+    siteHeaderTemplate = document.createElement('template');
+    siteHeaderTemplate.innerHTML = `
+      <style>${VkSiteHeader.styles}</style>
+      <header class="bar" part="bar">
+        <div class="lead">
+          <slot name="start"></slot>
+          <a class="brand" href="#" aria-label="Viber Kit home">
+            <span class="brand-mark" aria-hidden="true">VK</span>
+            <span class="brand-text">
+              <span class="brand-title">Viber Kit</span>
+              <span class="brand-sub"></span>
+            </span>
+          </a>
+          <nav class="nav" aria-label="Primary">
+            <a class="vk-sc-nav-link" data-page="demo" href="#">About</a>
+            <a class="vk-sc-nav-link" data-page="docs" href="#">Docs</a>
+            <a class="vk-sc-nav-link" data-page="editor" href="#">Theme Editor</a>
+          </nav>
+        </div>
+        <div class="actions">
+          <slot name="actions"></slot>
+          <button type="button" class="theme-btn" id="paletteBtn" aria-haspopup="dialog" aria-expanded="false">
+            <span class="theme-btn-dots" id="paletteDots"></span>
+            <span class="theme-btn-name" id="paletteName"></span>
+            <svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <button type="button" class="mode-btn" id="modeBtn" aria-label="Toggle color mode">
+            <svg class="ico-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+            <svg class="ico-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          </button>
+        </div>
+      </header>
+      <div class="panel" id="palettePanel" role="dialog" aria-label="Choose theme" hidden>
+        <div class="panel-section">
+          <p class="panel-label">Appearance</p>
+          <div class="seg" role="group" aria-label="Color mode">
+            <button type="button" data-mode="light" aria-pressed="false">Light</button>
+            <button type="button" data-mode="dark" aria-pressed="false">Dark</button>
+            <button type="button" data-mode="auto" aria-pressed="false">System</button>
+          </div>
+        </div>
+        <div class="panel-section">
+          <p class="panel-label">Theme</p>
+          <div class="list" id="paletteList"></div>
+        </div>
+      </div>`;
+  }
+  return siteHeaderTemplate;
+}
 
 /* ================================================================== *
  * <vk-site-footer>

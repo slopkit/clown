@@ -24,12 +24,9 @@
   }
   </script>
 
-  <!-- Render-block the component bundle AND the shared chrome so the page's
-       first paint waits until every custom element — including the site header
-       and footer — is defined. The browser holds the previous page on screen
-       until then, so navigation never flashes half-upgraded components (paired
-       with @view-transition in viber-kit.css for a native cross-fade). -->
-  <script type="module" src="./vk-all.js" blocking="render"></script>
+  <!-- Render-block shared chrome first so the header paints at a stable height.
+       The full catalog loads at end of body; tier-2 cloak hides interactive
+       vk-* tags until vk-all.js defines them. -->
   <script type="module" src="./core/vk-site-chrome.js" blocking="render"></script>
   <style>
     /* Tokens, dark mode, and the anti-FOUC cloak all come from the linked

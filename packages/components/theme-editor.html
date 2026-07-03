@@ -16,11 +16,9 @@
   { "imports": { "@viber-kit/": "./" } }
   </script>
 
-  <!-- Render-block the component bundle and shared chrome so first paint waits
-       until every custom element (incl. the site header) is defined;
-       the browser holds the previous page until then. -->
-  <script type="module" src="./vk-all.js" blocking="render"></script>
+  <!-- Render-block chrome first, then the full catalog (preview uses every category). -->
   <script type="module" src="./core/vk-site-chrome.js" blocking="render"></script>
+  <script type="module" src="./vk-all.js" blocking="render"></script>
 
   <style>
     :root { --vk-font-display: 'Bricolage Grotesque', 'Geist', system-ui, sans-serif; }

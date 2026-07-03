@@ -5,8 +5,13 @@
  *   node rebuild.js
  *
  * Steps:
- *   1. docs-data.js  — interactive docs API catalog
- *   2. agent skills  — .cursor/skills/viber-kit/categories/…/*.md
+ *   1. component sidecars — *.shell.js / *.styles.js from optional sidecar files
+ *   2. docs-data.js  — interactive docs API catalog
+ *   3. agent skills  — .cursor/skills/viber-kit/categories/…/*.md
+ *
+ * Future (Phase 3): static per-component HTML pages — see
+ * packages/components/docs/static-pages.md. Planned hook:
+ *   node rebuild.js --static-docs  →  build-static-docs.mjs
  */
 import { spawnSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
@@ -16,6 +21,7 @@ const root = dirname(fileURLToPath(import.meta.url));
 
 /** @type {{ name: string, script: string }[]} */
 const STEPS = [
+  { name: 'component sidecars', script: 'packages/components/build-component-sidecars.mjs' },
   { name: 'docs (docs-data.js)', script: 'packages/components/docs/build-docs-data.mjs' },
   { name: 'agent skills', script: '.cursor/skills/viber-kit/scripts/sync-skills.mjs' },
 ];

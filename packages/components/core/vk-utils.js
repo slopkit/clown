@@ -44,6 +44,36 @@ export function escapeHtml(value) {
     .replace(/'/g, '&#39;');
 }
 
+/** @template POC — parse HTML into a cached <template> (once per key). */
+export function cachedTemplate(key, html) {
+  cachedTemplate._cache ??= new Map();
+  if (!cachedTemplate._cache.has(key)) {
+    const el = document.createElement('template');
+    el.innerHTML = html;
+    cachedTemplate._cache.set(key, el);
+  }
+  return cachedTemplate._cache.get(key);
+}
+
+/** Clone a cached template into shadow root on first mount only. */
+export function mountShadowOnce(shadow, key, html) {
+  if (shadow.firstElementChild) return false;
+  shadow.append(document.importNode(cachedTemplate(key, html).content, true));
+  return true;
+}
+
+/** Apply sidecar CSS to an open shadow root via an injected <style> tag. */
+export function adoptShadowStyles(shadow, cssText) {
+  if (!cssText) return;
+  let el = shadow.querySelector('style[data-vk-adopted]');
+  if (!el) {
+    el = document.createElement('style');
+    el.setAttribute('data-vk-adopted', '');
+    shadow.prepend(el);
+  }
+  el.textContent = cssText;
+}
+
 /** Read a resolved --vk-breakpoint-* length from :root (or an element). */
 export function readBreakpoint(token, fallback, el = document.documentElement) {
   return getComputedStyle(el).getPropertyValue(token).trim() || fallback;

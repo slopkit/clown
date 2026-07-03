@@ -1,5 +1,7 @@
 import { VkBase } from '../core/vk-base.js';
-import { escapeHtml } from '../core/vk-utils.js';
+import { adoptShadowStyles } from '../core/vk-utils.js';
+import { shellHtml } from './vk-table.shell.js';
+import { cssText } from './vk-table.styles.js';
 
 const STACK_ATTRS = [
   'data-vk-bp-xs',
@@ -8,185 +10,15 @@ const STACK_ATTRS = [
   'data-vk-bp-sidebar',
 ];
 
-const styles = `
-  :host {
-    display: block;
-    width: 100%;
-    overflow-x: auto;
-    color: var(--vk-color-text);
-    border: 1px solid var(--vk-color-border);
-    border-radius: var(--vk-radius-sm);
-    box-shadow: var(--vk-shadow-xs);
-    --vk-table-stack-bp: var(--vk-breakpoint-sm, 640px);
-    --vk-table-stack-label-width: minmax(5.25rem, 36%);
-    --vk-table-row-stripe: color-mix(in srgb, var(--vk-color-surface-alt) 38%, var(--vk-color-surface));
-    --vk-table-col-stripe: color-mix(in srgb, var(--vk-color-surface-alt) 30%, var(--vk-color-surface));
+// Sidecar shell: cloned once per instance, then live DOM is mutated on render.
+let tableTemplate;
+function getTableTemplate() {
+  if (!tableTemplate) {
+    tableTemplate = document.createElement('template');
+    tableTemplate.innerHTML = shellHtml;
   }
-
-  table {
-    width: 100%;
-    border-collapse: collapse;
-    table-layout: var(--vk-table-layout, auto);
-    font-family: var(--vk-font-family);
-    font-size: var(--vk-font-size-sm);
-  }
-
-  :host(:not([data-stacked])) th:first-child,
-  :host(:not([data-stacked])) td:first-child {
-    width: var(--vk-table-first-col-width);
-    min-width: var(--vk-table-first-col-width);
-    word-break: break-word;
-  }
-
-  :host(:not([data-stacked])) th:not(:first-child),
-  :host(:not([data-stacked])) td:not(:first-child) {
-    width: auto;
-    white-space: normal;
-  }
-
-  caption {
-    text-align: left;
-    padding: 0.75rem var(--vk-spacing-md);
-    font-size: var(--vk-font-size-sm);
-    font-weight: var(--vk-font-weight-medium);
-    color: var(--vk-color-text-secondary);
-    border-bottom: 1px solid var(--vk-color-border);
-  }
-
-  th {
-    background: var(--vk-color-surface-sunken);
-    color: var(--vk-color-text);
-    font-weight: var(--vk-font-weight-semibold);
-    font-size: var(--vk-font-size-xs);
-    letter-spacing: var(--vk-tracking-wide);
-    text-transform: uppercase;
-    text-align: left;
-    padding: 0.8rem var(--vk-spacing-md);
-    border-bottom: 1px solid var(--vk-color-border-strong);
-    white-space: nowrap;
-  }
-
-  :host([sortable]) th {
-    padding: 0;
-  }
-
-  .sort-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--vk-spacing-xs);
-    width: 100%;
-    padding: 0.75rem var(--vk-spacing-md);
-    font: inherit;
-    letter-spacing: inherit;
-    text-transform: inherit;
-    color: inherit;
-    background: transparent;
-    border: none;
-    text-align: left;
-    cursor: pointer;
-    user-select: none;
-    transition: color var(--vk-transition-fast);
-  }
-  .sort-btn:hover { color: var(--vk-color-primary); }
-  .sort-btn:focus-visible {
-    outline: none;
-    box-shadow: var(--vk-shadow-focus);
-    border-radius: var(--vk-radius-xs);
-  }
-  .sort {
-    color: var(--vk-color-text-muted);
-    font-size: 0.7em;
-    opacity: 0;
-    transition: opacity var(--vk-transition-fast);
-  }
-  .sort-btn:hover .sort { opacity: 0.5; }
-  th[aria-sort="ascending"] .sort,
-  th[aria-sort="descending"] .sort { opacity: 1; color: var(--vk-color-primary); }
-
-  td {
-    padding: 0.75rem var(--vk-spacing-md);
-    border-bottom: 1px solid var(--vk-color-border);
-    color: var(--vk-color-text);
-    transition: background var(--vk-transition-fast);
-  }
-  tbody tr:last-child td { border-bottom: none; }
-
-  :host([striped]) tbody tr:nth-child(even) td {
-    background: var(--vk-table-row-stripe);
-  }
-
-  :host([striped-cols]) thead th:nth-child(even) {
-    background: color-mix(in srgb, var(--vk-color-surface-alt) 50%, var(--vk-color-surface-sunken));
-  }
-
-  :host([striped-cols]) tbody td:nth-child(even) {
-    background: var(--vk-table-col-stripe);
-  }
-
-  :host([striped][striped-cols]) tbody tr:nth-child(even) td:nth-child(even) {
-    background: color-mix(in srgb, var(--vk-color-surface-alt) 46%, var(--vk-color-surface));
-  }
-
-  :host([hover]) tbody tr:hover td {
-    background: var(--vk-color-surface-hover);
-  }
-
-  :host([stack-sm][data-stacked]) {
-    overflow-x: visible;
-    border: none;
-    box-shadow: none;
-    border-radius: 0;
-  }
-
-  :host([stack-sm][data-stacked]) thead {
-    display: none;
-  }
-
-  :host([stack-sm][data-stacked]) tbody tr {
-    display: block;
-    margin-bottom: var(--vk-spacing-md);
-    border: 1px solid var(--vk-color-border);
-    border-radius: var(--vk-radius-sm);
-    background: var(--vk-color-surface);
-    overflow: hidden;
-  }
-
-  :host([stack-sm][data-stacked]) tbody tr:last-child {
-    margin-bottom: 0;
-  }
-
-  :host([stack-sm][data-stacked]) td {
-    display: grid;
-    grid-template-columns: var(--vk-table-stack-label-width) 1fr;
-    gap: 0.25rem 0.65rem;
-    padding: 0.5rem var(--vk-spacing-md);
-    border-bottom: 1px solid var(--vk-color-border);
-    white-space: normal;
-    background: transparent;
-  }
-
-  :host([stack-sm][data-stacked]) tbody tr td:last-child {
-    border-bottom: none;
-  }
-
-  :host([stack-sm][data-stacked]) td::before {
-    content: attr(data-label);
-    font-weight: var(--vk-font-weight-semibold);
-    font-size: var(--vk-font-size-xs);
-    letter-spacing: var(--vk-tracking-wide);
-    text-transform: uppercase;
-    color: var(--vk-color-text-muted);
-  }
-
-  :host([stack-sm][data-stacked]) td:first-child {
-    font-family: var(--vk-font-mono);
-    font-size: var(--vk-font-size-xs);
-  }
-
-  :host([stack-sm][data-stacked][hover]) tbody tr:hover td {
-    background: var(--vk-color-surface-hover);
-  }
-`;
+  return tableTemplate;
+}
 
 /**
  * @vk-component
@@ -323,7 +155,87 @@ export class VkTable extends VkBase {
     });
   }
 
+  _ensureTable() {
+    if (this._tableReady) return;
+    adoptShadowStyles(this._shadow, cssText);
+    this._shadow.appendChild(document.importNode(getTableTemplate().content, true));
+    this._tableReady = true;
+    this._els = {
+      caption: this.$('caption'),
+      thead: this.$('thead'),
+      theadRow: this.$('thead tr'),
+      tbody: this.$('tbody'),
+      slotRow: this.$('[data-slot-row]'),
+      slotCell: this.$('[data-slot-row] td'),
+    };
+  }
+
+  _updateCaption(text) {
+    const { caption } = this._els;
+    if (text) {
+      caption.hidden = false;
+      caption.textContent = text;
+    } else {
+      caption.hidden = true;
+      caption.textContent = '';
+    }
+  }
+
+  _updateHeader(colList) {
+    const { thead, theadRow } = this._els;
+    thead.hidden = !colList.length;
+    theadRow.replaceChildren();
+    colList.forEach(col => {
+      const th = document.createElement('th');
+      th.scope = 'col';
+      if (this.sortable) {
+        const sortVal = this._sortDir[col] === 'asc' ? 'ascending'
+          : this._sortDir[col] === 'desc' ? 'descending' : 'none';
+        const arrow = this._sortDir[col] === 'desc' ? '\u25BC' : '\u25B2';
+        th.setAttribute('aria-sort', sortVal);
+        const btn = document.createElement('button');
+        btn.className = 'sort-btn';
+        btn.type = 'button';
+        btn.dataset.key = col;
+        const label = document.createElement('span');
+        label.textContent = col;
+        const sort = document.createElement('span');
+        sort.className = 'sort';
+        sort.setAttribute('aria-hidden', 'true');
+        sort.textContent = arrow;
+        btn.append(label, sort);
+        th.append(btn);
+      } else {
+        th.textContent = col;
+      }
+      theadRow.append(th);
+    });
+  }
+
+  _updateBody(colList, rowData) {
+    const { tbody, slotRow, slotCell } = this._els;
+    tbody.querySelectorAll('tr:not([data-slot-row])').forEach(tr => tr.remove());
+    if (rowData.length) {
+      slotRow.hidden = true;
+      rowData.forEach(row => {
+        const tr = document.createElement('tr');
+        colList.forEach(col => {
+          const td = document.createElement('td');
+          td.dataset.label = col;
+          td.textContent = row[col] ?? '';
+          tr.append(td);
+        });
+        tbody.append(tr);
+      });
+    } else {
+      slotRow.hidden = false;
+      slotCell.colSpan = colList.length || 1;
+    }
+  }
+
   render() {
+    this._ensureTable();
+
     const columns = this.getAttribute('columns') || '';
     const colList = columns.split(',').map(c => c.trim()).filter(Boolean);
     const rows = this.getAttribute('rows') || '';
@@ -332,48 +244,9 @@ export class VkTable extends VkBase {
     try { rowData = JSON.parse(rows); } catch { rowData = []; }
     if (!Array.isArray(rowData)) rowData = [];
 
-    let html = `<style>${styles}</style><table>`;
-
-    if (caption) {
-      html += `<caption>${escapeHtml(caption)}</caption>`;
-    }
-
-    if (colList.length) {
-      html += '<thead><tr>';
-      colList.forEach(col => {
-        if (this.sortable) {
-          const sortVal = this._sortDir[col] === 'asc' ? 'ascending'
-            : this._sortDir[col] === 'desc' ? 'descending' : 'none';
-          const arrow = this._sortDir[col] === 'desc' ? '\u25BC' : '\u25B2';
-          html += `<th scope="col" aria-sort="${sortVal}">` +
-            `<button class="sort-btn" type="button" data-key="${escapeHtml(col)}">` +
-            `<span>${escapeHtml(col)}</span>` +
-            `<span class="sort" aria-hidden="true">${arrow}</span>` +
-            `</button></th>`;
-        } else {
-          html += `<th scope="col">${escapeHtml(col)}</th>`;
-        }
-      });
-      html += '</tr></thead>';
-    }
-
-    if (rowData.length) {
-      html += '<tbody>';
-      rowData.forEach(row => {
-        html += '<tr>';
-        colList.forEach(col => {
-          html += `<td data-label="${escapeHtml(col)}">${escapeHtml(row[col] ?? '')}</td>`;
-        });
-        html += '</tr>';
-      });
-      html += '</tbody>';
-    } else {
-      const span = colList.length || 1;
-      html += `<tbody><tr><td colspan="${span}"><slot></slot></td></tr></tbody>`;
-    }
-
-    html += '</table>';
-    this._shadow.innerHTML = html;
+    this._updateCaption(caption);
+    this._updateHeader(colList);
+    this._updateBody(colList, rowData);
   }
 }
 

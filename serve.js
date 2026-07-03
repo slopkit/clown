@@ -2,9 +2,12 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const { pathToFileURL } = require('url');
 
 const PORT = process.env.PORT || 8080;
 const BASE = path.resolve(process.argv[2] || '.');
+const REPO_ROOT = __dirname;
+const COMPONENTS_ROOT = path.join(REPO_ROOT, 'packages/components');
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -22,26 +25,130 @@ const MIME = {
   '.woff': 'font/woff',
 };
 
+/** @type {Promise<{ buildComponentSidecars: Function, needsSidecarRebuild: Function, isSidecarSource: Function } | null>} */
+let sidecarApi = null;
+function loadSidecarApi() {
+  if (!sidecarApi) {
+    sidecarApi = import(pathToFileURL(
+      path.join(COMPONENTS_ROOT, 'build-component-sidecars.mjs'),
+    ).href);
+  }
+  return sidecarApi;
+}
+
+/** @type {Promise<void> | null} */
+let rebuildPending = null;
+
+/** @param {string} reason */
+function scheduleSidecarRebuild(reason) {
+  if (rebuildPending) return rebuildPending;
+  rebuildPending = new Promise((resolve) => {
+    setTimeout(async () => {
+      try {
+        const api = await loadSidecarApi();
+        const { touched, changes } = await api.buildComponentSidecars({ log: true });
+        if (touched) {
+          console.log(`  ↻ sidecars rebuilt (${reason})`);
+          for (const { rel, files } of changes) {
+            console.log(`    ${rel}: ${files.join(', ')}`);
+          }
+        }
+      } catch (err) {
+        console.error('  ✗ sidecar rebuild failed:', err.message);
+      } finally {
+        rebuildPending = null;
+        resolve();
+      }
+    }, 80);
+  });
+  return rebuildPending;
+}
+
+async function ensureSidecars(reason) {
+  const api = await loadSidecarApi();
+  if (await api.needsSidecarRebuild(COMPONENTS_ROOT)) {
+    await scheduleSidecarRebuild(reason);
+  }
+}
+
+/** @param {string} watchRoot */
+function watchSidecars(watchRoot) {
+  let watchDepth = 0;
+  const onEvent = (_event, filename) => {
+    if (!filename || !/\.(shell\.html|styles\.css)$/.test(filename)) return;
+    scheduleSidecarRebuild(`watch ${filename}`);
+  };
+
+  try {
+    fs.watch(watchRoot, { recursive: true }, onEvent);
+    watchDepth = 1;
+  } catch {
+    // recursive watch unsupported (some Linux setups) — fall back to shallow dirs
+  }
+
+  if (watchDepth) return;
+
+  /** @param {string} dir */
+  function watchDir(dir) {
+    try {
+      fs.watch(dir, onEvent);
+      for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+        if (ent.isDirectory() && !ent.name.startsWith('.')) {
+          watchDir(path.join(dir, ent.name));
+        }
+      }
+    } catch { /* ignore */ }
+  }
+  watchDir(watchRoot);
+}
+
 const server = http.createServer((req, res) => {
   let url = req.url.split('?')[0];
   if (url === '/') url = '/index.html';
 
   const filePath = path.join(BASE, url);
 
-  fs.readFile(filePath, (err, data) => {
-    if (err) {
-      res.writeHead(404, { 'Content-Type': 'text/plain' });
-      res.end('404 Not Found');
-      return;
-    }
-    const ext = path.extname(filePath);
-    res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream' });
-    res.end(data);
-  });
+  const serve = () => {
+    fs.readFile(filePath, (err, data) => {
+      if (err) {
+        res.writeHead(404, { 'Content-Type': 'text/plain' });
+        res.end('404 Not Found');
+        return;
+      }
+      const ext = path.extname(filePath);
+      res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream' });
+      res.end(data);
+    });
+  };
+
+  // Rebuild generated sidecar modules before serving them (or their sources).
+  if (/\.(shell|styles)\.(js|html|css)$/.test(url)) {
+    ensureSidecars(`request ${path.basename(url)}`).then(serve).catch(serve);
+    return;
+  }
+
+  serve();
 });
 
-server.listen(PORT, () => {
-  console.log(`\n  Viber Kit dev server running\n`);
-  console.log(`  Local:   http://localhost:${PORT}/`);
-  console.log(`  Dir:     ${BASE}\n`);
+server.on('error', (err) => {
+  if (err.code === 'EADDRINUSE') {
+    console.error(`\n  ✗ Port ${PORT} is already in use.\n`);
+  } else {
+    console.error('\n  ✗ Server error:', err.message, '\n');
+  }
+  process.exit(1);
 });
+
+(async () => {
+  await ensureSidecars('startup');
+  if (fs.existsSync(COMPONENTS_ROOT)) {
+    watchSidecars(COMPONENTS_ROOT);
+  }
+
+  server.listen(PORT, () => {
+    console.log('\n  Viber Kit dev server running\n');
+    console.log(`  Local:   http://localhost:${PORT}/`);
+    console.log(`  Dir:     ${BASE}`);
+    console.log('  Sidecars: auto-rebuild on change\n');
+  });
+})();
