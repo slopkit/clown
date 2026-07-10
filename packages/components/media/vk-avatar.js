@@ -5,8 +5,9 @@ const styles = `
   :host {
     display: inline-flex;
     position: relative;
-    width: var(--vk-avatar-size, 40px);
-    height: var(--vk-avatar-size, 40px);
+    --vk-avatar-size-auth: 40px;
+    width: var(--vk-avatar-size, var(--vk-avatar-size-auth));
+    height: var(--vk-avatar-size, var(--vk-avatar-size-auth));
     border-radius: var(--vk-avatar-radius, var(--vk-radius-full));
     overflow: hidden;
     flex-shrink: 0;
@@ -17,12 +18,12 @@ const styles = `
     border-radius: var(--vk-avatar-radius, var(--vk-radius-md));
   }
 
-  :host([size="xs"]) { --vk-avatar-size: 24px; }
-  :host([size="sm"]) { --vk-avatar-size: 32px; }
-  :host([size="md"]) { --vk-avatar-size: 40px; }
-  :host([size="lg"]) { --vk-avatar-size: 56px; }
-  :host([size="xl"]) { --vk-avatar-size: 72px; }
-  :host([size="2xl"]) { --vk-avatar-size: 96px; }
+  :host([size="xs"]) { --vk-avatar-size-auth: 24px; }
+  :host([size="sm"]) { --vk-avatar-size-auth: 32px; }
+  :host([size="md"]) { --vk-avatar-size-auth: 40px; }
+  :host([size="lg"]) { --vk-avatar-size-auth: 56px; }
+  :host([size="xl"]) { --vk-avatar-size-auth: 72px; }
+  :host([size="2xl"]) { --vk-avatar-size-auth: 96px; }
 
   img {
     width: 100%;

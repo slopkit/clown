@@ -515,6 +515,63 @@ export const DOC_CATEGORIES = [
         "modulePath": "layout/vk-filter-bar.js",
         "moduleDir": "layout",
         "demo": "<vk-filter-bar style=\"max-width:520px\"><vk-search slot=\"search\" placeholder=\"Filter…\"></vk-search><vk-tag slot=\"tags\" removable>2026</vk-tag><vk-button slot=\"actions\" size=\"sm\" variant=\"ghost\">Clear</vk-button></vk-filter-bar>"
+      },
+      {
+        "id": "dashboard",
+        "tag": "vk-dashboard",
+        "title": "Dashboard",
+        "description": "CSS grid container for dashboard layouts.",
+        "attributes": [
+          {
+            "name": "columns",
+            "type": "number",
+            "description": "Grid column count (default 12)"
+          },
+          {
+            "name": "gap",
+            "type": "string",
+            "values": [
+              "none",
+              "xs",
+              "sm",
+              "md",
+              "lg"
+            ]
+          }
+        ],
+        "events": [],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Dashboard tiles"
+          }
+        ],
+        "example": "<vk-dashboard columns=\"12\" gap=\"sm\"><vk-dashboard-tile span=\"4\">...</vk-dashboard-tile></vk-dashboard>",
+        "modulePath": "layout/vk-dashboard.js",
+        "moduleDir": "layout"
+      },
+      {
+        "id": "dashboard-tile",
+        "tag": "vk-dashboard-tile",
+        "title": "Dashboard Tile",
+        "description": "Grid tile for vk-dashboard with column span control.",
+        "attributes": [
+          {
+            "name": "span",
+            "type": "number",
+            "description": "Columns to span (default 1)"
+          }
+        ],
+        "events": [],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Tile content (typically vk-card)"
+          }
+        ],
+        "example": "<vk-dashboard-tile span=\"4\"><vk-card>...</vk-card></vk-dashboard-tile>",
+        "modulePath": "layout/vk-dashboard-tile.js",
+        "moduleDir": "layout"
       }
     ]
   },
@@ -3396,6 +3453,60 @@ export const DOC_CATEGORIES = [
         ]
       },
       {
+        "id": "gauge",
+        "tag": "vk-gauge",
+        "title": "Gauge",
+        "description": "Circular radial gauge for percentages and quotas.",
+        "attributes": [
+          {
+            "name": "value",
+            "type": "number"
+          },
+          {
+            "name": "min",
+            "type": "number"
+          },
+          {
+            "name": "max",
+            "type": "number"
+          },
+          {
+            "name": "label",
+            "type": "string"
+          },
+          {
+            "name": "variant",
+            "type": "string",
+            "values": [
+              "primary",
+              "accent",
+              "success",
+              "warning",
+              "danger"
+            ]
+          },
+          {
+            "name": "size",
+            "type": "string",
+            "values": [
+              "sm",
+              "md",
+              "lg"
+            ]
+          },
+          {
+            "name": "duration",
+            "type": "number",
+            "description": "CSS transition duration in milliseconds (0 = instant)"
+          }
+        ],
+        "events": [],
+        "slots": [],
+        "example": "<vk-gauge value=\"68\" min=\"0\" max=\"100\" duration=\"1000\" variant=\"primary\"></vk-gauge>",
+        "modulePath": "feedback/vk-gauge.js",
+        "moduleDir": "feedback"
+      },
+      {
         "id": "log",
         "tag": "vk-log",
         "title": "Log",
@@ -4468,6 +4579,45 @@ export const DOC_CATEGORIES = [
         ]
       },
       {
+        "id": "system-logo",
+        "tag": "vk-system-logo",
+        "title": "System Logo",
+        "description": "Operating system and Linux distribution logo.",
+        "attributes": [
+          {
+            "name": "system",
+            "type": "string",
+            "description": "OS or distro name (e.g. macOS, Windows, Ubuntu 24.04, NixOS)"
+          },
+          {
+            "name": "size",
+            "type": "string|number",
+            "default": "24"
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "description": "Accessible label (defaults to resolved system name)"
+          }
+        ],
+        "events": [],
+        "slots": [],
+        "example": "<vk-system-logo system=\"Ubuntu\" size=\"32\"></vk-system-logo>\n<vk-system-logo system=\"NixOS\" size=\"24\" label=\"NixOS\"></vk-system-logo>",
+        "modulePath": "media/vk-system-logo.js",
+        "moduleDir": "media",
+        "demo": "<div style=\"display:flex;flex-wrap:wrap;gap:0.75rem;align-items:center\"><vk-system-logo system=\"macOS\" size=\"28\"></vk-system-logo><vk-system-logo system=\"Windows\" size=\"28\"></vk-system-logo><vk-system-logo system=\"NixOS\" size=\"28\"></vk-system-logo><vk-system-logo system=\"Arch Linux\" size=\"28\"></vk-system-logo><vk-system-logo system=\"Ubuntu\" size=\"28\"></vk-system-logo><vk-system-logo system=\"Debian\" size=\"28\"></vk-system-logo><vk-system-logo system=\"Fedora\" size=\"28\"></vk-system-logo><vk-system-logo system=\"openSUSE\" size=\"28\"></vk-system-logo></div>",
+        "variantDemos": [
+          {
+            "label": "version strings",
+            "html": "<div style=\"display:flex;gap:0.75rem;align-items:center\"><vk-system-logo system=\"Ubuntu 24.04 LTS\" size=\"28\"></vk-system-logo><vk-system-logo system=\"Debian 12\" size=\"28\"></vk-system-logo><vk-system-logo system=\"Windows 11\" size=\"28\"></vk-system-logo></div>"
+          },
+          {
+            "label": "sizes",
+            "html": "<div style=\"display:flex;gap:0.75rem;align-items:center\"><vk-system-logo system=\"NixOS\" size=\"20\"></vk-system-logo><vk-system-logo system=\"NixOS\" size=\"28\"></vk-system-logo><vk-system-logo system=\"NixOS\" size=\"40\"></vk-system-logo></div>"
+          }
+        ]
+      },
+      {
         "id": "map",
         "tag": "vk-map",
         "title": "Map",
@@ -5207,5 +5357,5 @@ export function getAllComponents() {
 }
 
 export function getComponentCount() {
-  return 98;
+  return 102;
 }

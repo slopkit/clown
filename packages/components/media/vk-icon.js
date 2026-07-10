@@ -40,6 +40,9 @@ const icons = {
   trending_up: '<polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/>',
   dollar: '<line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
   chart: '<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>',
+  circle: '<circle cx="12" cy="12" r="9"/>',
+  layers: '<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>',
+  swap: '<path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/>',
   bell: '<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>',
   file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>',
   file_image: '<rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>',
@@ -65,8 +68,9 @@ const iconStyles = `
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: var(--vk-icon-size, 24px);
-    height: var(--vk-icon-size, 24px);
+    --vk-icon-size-auth: 24px;
+    width: var(--vk-icon-size, var(--vk-icon-size-auth));
+    height: var(--vk-icon-size, var(--vk-icon-size-auth));
     color: inherit;
   }
 
@@ -114,7 +118,7 @@ export class VkIcon extends VkBase {
     // Bare numbers become px; otherwise honour authored CSS lengths (em, rem,
     // %, px, …). Anything else is rejected to avoid injecting into <style>.
     if (/^\d+(\.\d+)?$/.test(size)) return `${size}px`;
-    if (/^\d+(\.\d+)?(px|em|rem|%|vw|vh|ch|ex)$/.test(size)) return size;
+    if (/^\d+(\.\d+)?(px|em|rem|%|vw|vh|ch|ex|cqw|cqh|cqmin|cqi|cqb)$/.test(size)) return size;
     return '24px';
   }
 
@@ -140,18 +144,16 @@ export class VkIcon extends VkBase {
 
     this._applyA11y();
 
-    const hostSize = `<style>:host { --vk-icon-size: ${cssSize}; }</style>`;
+    this.style.setProperty('--vk-icon-size-auth', cssSize);
 
     if (hasSlot) {
       this._shadow.innerHTML = `
         <style>${iconStyles}</style>
-        ${hostSize}
         <slot></slot>
       `;
     } else {
       this._shadow.innerHTML = `
         <style>${iconStyles}</style>
-        ${hostSize}
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
           ${pathHtml}
         </svg>

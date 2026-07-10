@@ -143,6 +143,7 @@ export const DOC_CATEGORIES_META = [
       "vk-icon",
       "vk-image",
       "vk-avatar",
+      "vk-system-logo",
       "vk-map",
       "vk-lightbox",
       "vk-audio"

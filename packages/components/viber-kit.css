@@ -502,7 +502,7 @@ html.no-js vk-text[color="secondary"], html.no-js vk-text[color="muted"] {
   vk-form, vk-rating, vk-fieldset, vk-item-group,
   vk-textarea, vk-search, vk-combobox, vk-slider, vk-file-input, vk-copy, vk-segmented,
   vk-color-picker,
-  vk-icon, vk-image, vk-avatar, vk-audio, vk-map, vk-chart, vk-chart-map, vk-mermaid,
+  vk-icon, vk-image, vk-avatar, vk-system-logo, vk-audio, vk-map, vk-chart, vk-chart-map, vk-mermaid,
   vk-calendar, vk-date-range, vk-heatmap, vk-editable, vk-resize-handle,
   vk-spinner
 ):not(:defined) {

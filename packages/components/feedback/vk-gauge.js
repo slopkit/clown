@@ -18,16 +18,26 @@ const styles = `
     place-items: center;
     position: relative;
     font-family: var(--vk-font-family);
-    --vk-gauge-size: 72px;
-    --vk-gauge-ring: 8px;
+    --vk-gauge-size-auth: 72px;
+    --vk-gauge-ring: max(4px, calc(var(--vk-gauge-size, var(--vk-gauge-size-auth)) * 0.11));
     --vk-gauge-color: var(--vk-color-primary);
     --vk-gauge-track: var(--vk-color-surface-sunken);
     --vk-gauge-duration: 0ms;
   }
 
-  :host([size="sm"]) { --vk-gauge-size: 56px; --vk-gauge-ring: 6px; }
-  :host([size="md"]) { --vk-gauge-size: 72px; --vk-gauge-ring: 8px; }
-  :host([size="lg"]) { --vk-gauge-size: 96px; --vk-gauge-ring: 10px; }
+  :host([size="sm"]) { --vk-gauge-size-auth: 56px; }
+  :host([size="md"]) { --vk-gauge-size-auth: 72px; }
+  :host([size="lg"]) { --vk-gauge-size-auth: 96px; }
+
+  :host([fluid]) {
+    container-type: size;
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    aspect-ratio: 1;
+    --vk-gauge-size: min(100cqmin, 100%);
+  }
 
   :host([variant="accent"])  { --vk-gauge-color: var(--vk-color-accent); }
   :host([variant="success"]) { --vk-gauge-color: var(--vk-color-success); }
@@ -35,8 +45,8 @@ const styles = `
   :host([variant="danger"])  { --vk-gauge-color: var(--vk-color-danger); }
 
   .ring {
-    width: var(--vk-gauge-size);
-    height: var(--vk-gauge-size);
+    width: var(--vk-gauge-size, var(--vk-gauge-size-auth));
+    height: var(--vk-gauge-size, var(--vk-gauge-size-auth));
     display: grid;
     place-items: center;
     position: relative;
@@ -81,9 +91,9 @@ const styles = `
     box-shadow: var(--vk-shadow-inner);
     font-family: var(--vk-font-display);
     font-weight: var(--vk-font-weight-bold);
-    font-size: calc(var(--vk-gauge-size) * 0.22);
+    font-size: calc(var(--vk-gauge-size, var(--vk-gauge-size-auth)) * var(--vk-gauge-value-scale, 0.28));
     font-variant-numeric: tabular-nums;
-    color: var(--vk-color-text);
+    color: var(--vk-gauge-value-color, var(--vk-color-text));
     pointer-events: none;
   }
 
@@ -115,6 +125,7 @@ function fillPercent(value, min, max) {
  * @attr label string
  * @attr variant string values=primary|accent|success|warning|danger
  * @attr size string values=sm|md|lg
+ * @attr fluid boolean - Fill the parent box and scale with available space
  * @attr duration number - CSS transition duration in milliseconds (0 = instant)
  * @example <vk-gauge value="68" min="0" max="100" duration="1000" variant="primary"></vk-gauge>
  */

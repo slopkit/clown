@@ -348,19 +348,22 @@ export class VkChart extends VkBase {
     const series = datasets.map(ds => ({
       name: ds.label || ds.name || '',
       type: type === 'area' ? 'line' : type,
-      areaStyle: type === 'area' ? {} : undefined,
+      areaStyle: type === 'area' ? { opacity: 0.22 } : undefined,
       stack: ds.stack || undefined,
       data: ds.values || ds.data || [],
       smooth: ds.smooth ?? (type === 'area'),
+      showSymbol: ds.showSymbol ?? false,
+      emphasis: { disabled: true },
       itemStyle: ds.color ? { color: ds.color } : undefined,
     }));
 
     return {
-      tooltip: { trigger: 'axis' },
-      legend: { type: 'scroll', bottom: 0 },
-      grid: { left: '3%', right: '4%', bottom: '15%', containLabel: true },
-      xAxis: { type: 'category', data: labels },
-      yAxis: { type: 'value' },
+      tooltip: { show: false },
+      axisPointer: { show: false },
+      legend: { show: false },
+      grid: { left: 0, right: 0, top: 0, bottom: 0, containLabel: false },
+      xAxis: { type: 'category', data: labels, boundaryGap: false, show: false },
+      yAxis: { type: 'value', show: false },
       series
     };
   }

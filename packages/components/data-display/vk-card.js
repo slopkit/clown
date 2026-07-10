@@ -25,6 +25,20 @@ const styles = `
     border-color: var(--vk-color-border-strong);
   }
 
+  :host([fill]) {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    height: 100%;
+  }
+
+  :host([fill]) .body {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
   :host([padding="none"])  { --vk-card-pad: 0; }
   :host([padding="sm"])    { --vk-card-pad: var(--vk-spacing-md); }
   :host([padding="md"])    { --vk-card-pad: var(--vk-spacing-lg); }
@@ -86,6 +100,7 @@ function slotHasContent(slot) {
  * @attr variant string values=outlined|elevated|filled
  * @attr padding string values=none|sm|md|lg default=md
  * @attr hoverable boolean - Lift on hover
+ * @attr fill boolean - Stretch body to fill available card height
  * @slot default - Body
  * @slot header - Card title area
  * @slot footer - Actions area
