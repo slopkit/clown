@@ -16,6 +16,12 @@ const styles = `
     initial-value: 0%;
   }
 
+  @property --vk-gauge-value {
+    syntax: '<number>';
+    inherits: false;
+    initial-value: 0;
+  }
+
   :host {
     display: inline-grid;
     place-items: center;
@@ -26,7 +32,11 @@ const styles = `
     --vk-gauge-color: var(--vk-color-primary);
     --vk-gauge-track: var(--vk-color-surface-sunken);
     --vk-gauge-fill: 0%;
+    --vk-gauge-value: 0;
     --vk-gauge-duration: 0ms;
+    transition:
+      --vk-gauge-fill var(--vk-gauge-duration) var(--vk-ease-out, ease-out),
+      --vk-gauge-value var(--vk-gauge-duration) var(--vk-ease-out, ease-out);
   }
 
   :host([size="sm"]) { --vk-gauge-size: 56px; --vk-gauge-ring: 6px; }
@@ -49,15 +59,10 @@ const styles = `
       var(--vk-gauge-track) 0
     );
     box-shadow: var(--vk-shadow-inner);
-    transition: --vk-gauge-fill var(--vk-gauge-duration) var(--vk-ease-out, ease-out);
-  }
-
-  :host([data-animating="js"]) .ring {
-    transition: none;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .ring { transition: none; }
+    :host { transition: none; }
   }
 
   .inner {
@@ -73,6 +78,10 @@ const styles = `
     font-size: calc(var(--vk-gauge-size) * 0.22);
     font-variant-numeric: tabular-nums;
     color: var(--vk-color-text);
+  }
+
+  .inner::after {
+    content: round(var(--vk-gauge-value, 0), 1) '%';
   }
 
   .label {
@@ -93,15 +102,6 @@ function fillPercent(value, min, max) {
   return clamp(((value - min) / span) * 100, 0, 100);
 }
 
-function easeOutCubic(t) {
-  return 1 - (1 - t) ** 3;
-}
-
-function prefersReducedMotion() {
-  return typeof matchMedia === 'function'
-    && matchMedia('(prefers-reduced-motion: reduce)').matches;
-}
-
 /**
  * @vk-component
  * Circular radial gauge for percentages and quotas.
@@ -112,34 +112,20 @@ function prefersReducedMotion() {
  * @attr label string
  * @attr variant string values=primary|accent|success|warning|danger
  * @attr size string values=sm|md|lg
- * @attr duration number - Fill animation duration in milliseconds (0 = instant)
+ * @attr duration number - CSS transition duration in milliseconds (0 = instant)
  * @example <vk-gauge value="68" min="0" max="100" duration="1000" variant="primary"></vk-gauge>
  */
 export class VkGauge extends VkBase {
   static tag = 'vk-gauge';
   static observedAttributes = ['value', 'min', 'max', 'label', 'variant', 'size', 'duration', 'color'];
 
-  constructor() {
-    super();
-    this._displayPct = 0;
-    this._animFrame = 0;
-    this._animStart = 0;
-    this._animFrom = 0;
-    this._animTo = 0;
-  }
-
-  disconnectedCallback() {
-    this._cancelAnimation();
-    super.disconnectedCallback();
-  }
-
   connectedCallback() {
     if (!this.$('.ring')) {
       this._renderStatic();
     }
-    this._displayPct = this._targetPercent();
+    this._applyDuration();
     this._applyChrome();
-    this._updateFill(this._displayPct, false);
+    this._applyValue(false);
   }
 
   attributeChangedCallback(name, oldVal, newVal) {
@@ -150,8 +136,13 @@ export class VkGauge extends VkBase {
       return;
     }
 
-    if (name === 'value') {
-      this._animateTo(this._targetPercent());
+    if (name === 'duration') {
+      this._applyDuration();
+      return;
+    }
+
+    if (name === 'value' || name === 'min' || name === 'max') {
+      this._applyValue(true);
       return;
     }
 
@@ -172,78 +163,30 @@ export class VkGauge extends VkBase {
     return { min, max };
   }
 
-  _targetPercent() {
+  _applyDuration() {
+    this.style.setProperty('--vk-gauge-duration', `${this._durationMs()}ms`);
+  }
+
+  _applyValue(animate) {
     const { min, max } = this._bounds();
-    const value = Number(this.getAttribute('value') ?? 0);
-    return fillPercent(clamp(value, min, max), min, max);
-  }
+    const raw = Number(this.getAttribute('value') ?? 0);
+    const clamped = clamp(raw, min, max);
+    const pct = fillPercent(clamped, min, max);
 
-  _valueForPercent(pct) {
-    const { min, max } = this._bounds();
-    return min + ((max - min) * pct) / 100;
-  }
-
-  _cancelAnimation() {
-    if (this._animFrame) {
-      cancelAnimationFrame(this._animFrame);
-      this._animFrame = 0;
-    }
-    this.removeAttribute('data-animating');
-  }
-
-  _animateTo(targetPct) {
-    const duration = this._durationMs();
-
-    if (duration <= 0 || prefersReducedMotion()) {
-      this._cancelAnimation();
-      this._displayPct = targetPct;
-      this._updateFill(targetPct, false);
-      return;
+    if (!animate) {
+      this.style.setProperty('--vk-gauge-duration', '0ms');
     }
 
-    this._animFrom = this._displayPct;
-    this._animTo = targetPct;
-    if (Math.abs(this._animTo - this._animFrom) < 0.01) {
-      return;
-    }
-
-    this._cancelAnimation();
-    this.setAttribute('data-animating', 'js');
-    this._animStart = performance.now();
-
-    const step = (now) => {
-      const elapsed = now - this._animStart;
-      const t = Math.min(1, elapsed / duration);
-      this._displayPct = this._animFrom + (this._animTo - this._animFrom) * easeOutCubic(t);
-      this._updateFill(this._displayPct, true);
-
-      if (t < 1) {
-        this._animFrame = requestAnimationFrame(step);
-        return;
-      }
-
-      this._displayPct = this._animTo;
-      this._updateFill(this._displayPct, false);
-      this._cancelAnimation();
-    };
-
-    this._animFrame = requestAnimationFrame(step);
-  }
-
-  _updateFill(pct, animating) {
-    const rounded = Math.round(pct);
     this.style.setProperty('--vk-gauge-fill', `${pct}%`);
-    this.style.setProperty('--vk-gauge-duration', animating ? '0ms' : `${this._durationMs()}ms`);
-
-    const inner = this.$('.inner');
-    if (inner) {
-      inner.textContent = `${rounded}%`;
-    }
+    this.style.setProperty('--vk-gauge-value', String(pct));
 
     const ring = this.$('.ring');
     if (ring) {
-      const valueNow = this._valueForPercent(pct);
-      ring.setAttribute('aria-valuenow', String(Math.round(valueNow)));
+      ring.setAttribute('aria-valuenow', String(clamped));
+    }
+
+    if (!animate) {
+      this._applyDuration();
     }
   }
 
@@ -294,7 +237,7 @@ export class VkGauge extends VkBase {
     this._shadow.innerHTML = `
       <style>${styles}</style>
       <div class="ring" part="ring" role="meter">
-        <div class="inner" part="value">0%</div>
+        <div class="inner" part="value" aria-hidden="true"></div>
       </div>
       <div class="label" part="label" hidden></div>
     `;
