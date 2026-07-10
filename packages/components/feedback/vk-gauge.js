@@ -9,19 +9,10 @@ const VARIANT_COLORS = {
   danger: 'var(--vk-color-danger)',
 };
 
+const RADIUS = 42;
+const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
+
 const styles = `
-  @property --vk-gauge-fill {
-    syntax: '<percentage>';
-    inherits: false;
-    initial-value: 0%;
-  }
-
-  @property --vk-gauge-value {
-    syntax: '<number>';
-    inherits: false;
-    initial-value: 0;
-  }
-
   :host {
     display: inline-grid;
     place-items: center;
@@ -31,12 +22,7 @@ const styles = `
     --vk-gauge-ring: 8px;
     --vk-gauge-color: var(--vk-color-primary);
     --vk-gauge-track: var(--vk-color-surface-sunken);
-    --vk-gauge-fill: 0%;
-    --vk-gauge-value: 0;
     --vk-gauge-duration: 0ms;
-    transition:
-      --vk-gauge-fill var(--vk-gauge-duration) var(--vk-ease-out, ease-out),
-      --vk-gauge-value var(--vk-gauge-duration) var(--vk-ease-out, ease-out);
   }
 
   :host([size="sm"]) { --vk-gauge-size: 56px; --vk-gauge-ring: 6px; }
@@ -51,37 +37,54 @@ const styles = `
   .ring {
     width: var(--vk-gauge-size);
     height: var(--vk-gauge-size);
-    border-radius: var(--vk-radius-full);
     display: grid;
     place-items: center;
-    background: conic-gradient(
-      var(--vk-gauge-color) var(--vk-gauge-fill),
-      var(--vk-gauge-track) 0
-    );
-    box-shadow: var(--vk-shadow-inner);
+    position: relative;
+  }
+
+  .svg {
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+  }
+
+  .track,
+  .progress {
+    fill: none;
+    stroke-width: var(--vk-gauge-ring);
+    stroke-linecap: round;
+  }
+
+  .track {
+    stroke: var(--vk-gauge-track);
+  }
+
+  .progress {
+    stroke: var(--vk-gauge-color);
+    stroke-dasharray: ${CIRCUMFERENCE};
+    stroke-dashoffset: ${CIRCUMFERENCE};
+    transition: stroke-dashoffset var(--vk-gauge-duration) var(--vk-ease-out, ease-out);
   }
 
   @media (prefers-reduced-motion: reduce) {
-    :host { transition: none; }
+    .progress { transition: none; }
   }
 
   .inner {
-    width: calc(var(--vk-gauge-size) - var(--vk-gauge-ring) * 2);
-    height: calc(var(--vk-gauge-size) - var(--vk-gauge-ring) * 2);
+    position: absolute;
+    inset: var(--vk-gauge-ring);
     border-radius: var(--vk-radius-full);
     display: grid;
     place-items: center;
     background: var(--vk-color-surface);
     border: 1px solid var(--vk-color-border);
+    box-shadow: var(--vk-shadow-inner);
     font-family: var(--vk-font-display);
     font-weight: var(--vk-font-weight-bold);
     font-size: calc(var(--vk-gauge-size) * 0.22);
     font-variant-numeric: tabular-nums;
     color: var(--vk-color-text);
-  }
-
-  .inner::after {
-    content: round(var(--vk-gauge-value, 0), 1) '%';
+    pointer-events: none;
   }
 
   .label {
@@ -167,26 +170,39 @@ export class VkGauge extends VkBase {
     this.style.setProperty('--vk-gauge-duration', `${this._durationMs()}ms`);
   }
 
+  _dashOffset(percent) {
+    return CIRCUMFERENCE * (1 - percent / 100);
+  }
+
   _applyValue(animate) {
     const { min, max } = this._bounds();
     const raw = Number(this.getAttribute('value') ?? 0);
     const clamped = clamp(raw, min, max);
     const pct = fillPercent(clamped, min, max);
+    const rounded = Math.round(pct);
+    const offset = this._dashOffset(pct);
 
-    if (!animate) {
-      this.style.setProperty('--vk-gauge-duration', '0ms');
+    const progress = this.$('.progress');
+    const inner = this.$('.inner');
+    const ring = this.$('.ring');
+
+    if (progress) {
+      if (!animate) {
+        progress.style.transition = 'none';
+      }
+      progress.style.strokeDashoffset = String(offset);
+      if (!animate) {
+        progress.getBoundingClientRect();
+        progress.style.transition = '';
+      }
     }
 
-    this.style.setProperty('--vk-gauge-fill', `${pct}%`);
-    this.style.setProperty('--vk-gauge-value', String(pct));
+    if (inner) {
+      inner.textContent = `${rounded}%`;
+    }
 
-    const ring = this.$('.ring');
     if (ring) {
       ring.setAttribute('aria-valuenow', String(clamped));
-    }
-
-    if (!animate) {
-      this._applyDuration();
     }
   }
 
@@ -237,7 +253,11 @@ export class VkGauge extends VkBase {
     this._shadow.innerHTML = `
       <style>${styles}</style>
       <div class="ring" part="ring" role="meter">
-        <div class="inner" part="value" aria-hidden="true"></div>
+        <svg class="svg" part="svg" viewBox="0 0 100 100" aria-hidden="true">
+          <circle class="track" cx="50" cy="50" r="${RADIUS}"></circle>
+          <circle class="progress" cx="50" cy="50" r="${RADIUS}"></circle>
+        </svg>
+        <div class="inner" part="value">0%</div>
       </div>
       <div class="label" part="label" hidden></div>
     `;
