@@ -10,6 +10,12 @@ const VARIANT_COLORS = {
 };
 
 const styles = `
+  @property --vk-gauge-fill {
+    syntax: '<percentage>';
+    inherits: false;
+    initial-value: 0%;
+  }
+
   :host {
     display: inline-grid;
     place-items: center;
@@ -19,6 +25,8 @@ const styles = `
     --vk-gauge-ring: 8px;
     --vk-gauge-color: var(--vk-color-primary);
     --vk-gauge-track: var(--vk-color-surface-sunken);
+    --vk-gauge-fill: 0%;
+    --vk-gauge-duration: 0ms;
   }
 
   :host([size="sm"]) { --vk-gauge-size: 56px; --vk-gauge-ring: 6px; }
@@ -37,10 +45,19 @@ const styles = `
     display: grid;
     place-items: center;
     background: conic-gradient(
-      var(--vk-gauge-color) var(--vk-gauge-fill, 0%),
+      var(--vk-gauge-color) var(--vk-gauge-fill),
       var(--vk-gauge-track) 0
     );
     box-shadow: var(--vk-shadow-inner);
+    transition: --vk-gauge-fill var(--vk-gauge-duration) var(--vk-ease-out, ease-out);
+  }
+
+  :host([data-animating="js"]) .ring {
+    transition: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ring { transition: none; }
   }
 
   .inner {
@@ -76,6 +93,15 @@ function fillPercent(value, min, max) {
   return clamp(((value - min) / span) * 100, 0, 100);
 }
 
+function easeOutCubic(t) {
+  return 1 - (1 - t) ** 3;
+}
+
+function prefersReducedMotion() {
+  return typeof matchMedia === 'function'
+    && matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
 /**
  * @vk-component
  * Circular radial gauge for percentages and quotas.
@@ -86,19 +112,142 @@ function fillPercent(value, min, max) {
  * @attr label string
  * @attr variant string values=primary|accent|success|warning|danger
  * @attr size string values=sm|md|lg
- * @example <vk-gauge value="68" min="0" max="100" variant="primary"></vk-gauge>
+ * @attr duration number - Fill animation duration in milliseconds (0 = instant)
+ * @example <vk-gauge value="68" min="0" max="100" duration="1000" variant="primary"></vk-gauge>
  */
 export class VkGauge extends VkBase {
   static tag = 'vk-gauge';
-  static observedAttributes = ['value', 'min', 'max', 'label', 'variant', 'size'];
+  static observedAttributes = ['value', 'min', 'max', 'label', 'variant', 'size', 'duration', 'color'];
 
-  render() {
+  constructor() {
+    super();
+    this._displayPct = 0;
+    this._animFrame = 0;
+    this._animStart = 0;
+    this._animFrom = 0;
+    this._animTo = 0;
+  }
+
+  disconnectedCallback() {
+    this._cancelAnimation();
+    super.disconnectedCallback();
+  }
+
+  connectedCallback() {
+    if (!this.$('.ring')) {
+      this._renderStatic();
+    }
+    this._displayPct = this._targetPercent();
+    this._applyChrome();
+    this._updateFill(this._displayPct, false);
+  }
+
+  attributeChangedCallback(name, oldVal, newVal) {
+    if (oldVal === newVal) return;
+
+    if (!this.$('.ring')) {
+      this.connectedCallback();
+      return;
+    }
+
+    if (name === 'value') {
+      this._animateTo(this._targetPercent());
+      return;
+    }
+
+    this._applyChrome();
+    if (name === 'label') {
+      this._updateLabel();
+    }
+  }
+
+  _durationMs() {
+    const duration = Number(this.getAttribute('duration') ?? 0);
+    return Number.isFinite(duration) && duration > 0 ? duration : 0;
+  }
+
+  _bounds() {
     const min = Number(this.getAttribute('min') ?? 0);
     const max = Number(this.getAttribute('max') ?? 100);
+    return { min, max };
+  }
+
+  _targetPercent() {
+    const { min, max } = this._bounds();
     const value = Number(this.getAttribute('value') ?? 0);
-    const clamped = clamp(value, min, max);
-    const pct = Math.round(fillPercent(clamped, min, max));
-    const label = this.getAttribute('label') || '';
+    return fillPercent(clamp(value, min, max), min, max);
+  }
+
+  _valueForPercent(pct) {
+    const { min, max } = this._bounds();
+    return min + ((max - min) * pct) / 100;
+  }
+
+  _cancelAnimation() {
+    if (this._animFrame) {
+      cancelAnimationFrame(this._animFrame);
+      this._animFrame = 0;
+    }
+    this.removeAttribute('data-animating');
+  }
+
+  _animateTo(targetPct) {
+    const duration = this._durationMs();
+
+    if (duration <= 0 || prefersReducedMotion()) {
+      this._cancelAnimation();
+      this._displayPct = targetPct;
+      this._updateFill(targetPct, false);
+      return;
+    }
+
+    this._animFrom = this._displayPct;
+    this._animTo = targetPct;
+    if (Math.abs(this._animTo - this._animFrom) < 0.01) {
+      return;
+    }
+
+    this._cancelAnimation();
+    this.setAttribute('data-animating', 'js');
+    this._animStart = performance.now();
+
+    const step = (now) => {
+      const elapsed = now - this._animStart;
+      const t = Math.min(1, elapsed / duration);
+      this._displayPct = this._animFrom + (this._animTo - this._animFrom) * easeOutCubic(t);
+      this._updateFill(this._displayPct, true);
+
+      if (t < 1) {
+        this._animFrame = requestAnimationFrame(step);
+        return;
+      }
+
+      this._displayPct = this._animTo;
+      this._updateFill(this._displayPct, false);
+      this._cancelAnimation();
+    };
+
+    this._animFrame = requestAnimationFrame(step);
+  }
+
+  _updateFill(pct, animating) {
+    const rounded = Math.round(pct);
+    this.style.setProperty('--vk-gauge-fill', `${pct}%`);
+    this.style.setProperty('--vk-gauge-duration', animating ? '0ms' : `${this._durationMs()}ms`);
+
+    const inner = this.$('.inner');
+    if (inner) {
+      inner.textContent = `${rounded}%`;
+    }
+
+    const ring = this.$('.ring');
+    if (ring) {
+      const valueNow = this._valueForPercent(pct);
+      ring.setAttribute('aria-valuenow', String(Math.round(valueNow)));
+    }
+  }
+
+  _applyChrome() {
     const variant = this.getAttribute('variant') || 'primary';
     const customColor = this.getAttribute('color');
 
@@ -108,27 +257,51 @@ export class VkGauge extends VkBase {
       this.style.removeProperty('--vk-gauge-color');
     }
 
-    this.style.setProperty('--vk-gauge-fill', `${pct}%`);
+    this._updateLabel();
+    this._updateMeterMeta();
+  }
 
-    const labelHtml = label
-      ? `<div class="label" part="label">${escapeHtml(label)}</div>`
-      : '';
+  _updateLabel() {
+    const label = this.getAttribute('label') || '';
+    const labelEl = this.$('.label');
+    if (!labelEl) {
+      return;
+    }
 
+    if (label) {
+      labelEl.hidden = false;
+      labelEl.textContent = label;
+    } else {
+      labelEl.hidden = true;
+      labelEl.textContent = '';
+    }
+  }
+
+  _updateMeterMeta() {
+    const { min, max } = this._bounds();
+    const label = this.getAttribute('label') || 'Gauge';
+    const ring = this.$('.ring');
+    if (!ring) {
+      return;
+    }
+
+    ring.setAttribute('aria-valuemin', String(min));
+    ring.setAttribute('aria-valuemax', String(max));
+    ring.setAttribute('aria-label', label);
+  }
+
+  _renderStatic() {
     this._shadow.innerHTML = `
       <style>${styles}</style>
-      <div
-        class="ring"
-        part="ring"
-        role="meter"
-        aria-valuenow="${clamped}"
-        aria-valuemin="${min}"
-        aria-valuemax="${max}"
-        aria-label="${escapeHtml(label || 'Gauge')}"
-      >
-        <div class="inner" part="value">${pct}%</div>
+      <div class="ring" part="ring" role="meter">
+        <div class="inner" part="value">0%</div>
       </div>
-      ${labelHtml}
+      <div class="label" part="label" hidden></div>
     `;
+  }
+
+  render() {
+    this.connectedCallback();
   }
 }
 
