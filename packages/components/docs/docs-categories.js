@@ -15,7 +15,9 @@ export const DOC_CATEGORIES_META = [
       "vk-resize-handle",
       "vk-page-header",
       "vk-toolbar",
-      "vk-filter-bar"
+      "vk-filter-bar",
+      "vk-dashboard",
+      "vk-dashboard-tile"
     ]
   },
   {
@@ -100,6 +102,7 @@ export const DOC_CATEGORIES_META = [
       "vk-callout",
       "vk-tag",
       "vk-meter",
+      "vk-gauge",
       "vk-log"
     ]
   },

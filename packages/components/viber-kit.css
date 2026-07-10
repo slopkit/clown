@@ -336,22 +336,22 @@ vk-site-header:not(:defined) {
 /* --- Tier 1: content-visible (undefined + html.no-js) ----------------- */
 :where(
   vk-container, vk-row, vk-col, vk-stack, vk-divider, vk-scroll-strip,
-  vk-page-header, vk-split, vk-toolbar, vk-filter-bar,
+  vk-page-header, vk-split, vk-toolbar, vk-filter-bar, vk-dashboard, vk-dashboard-tile,
   vk-text, vk-heading, vk-code, vk-blockquote, vk-source-code,
   vk-markdown, vk-citation, vk-link, vk-highlight, vk-diff,
   vk-card, vk-list, vk-stat, vk-timeline, vk-empty, vk-description-list,
   vk-json, vk-comparison, vk-pinboard, vk-metric-row, vk-panel,
-  vk-alert, vk-badge, vk-callout, vk-tag, vk-log, vk-meter, vk-progress,
+  vk-alert, vk-badge, vk-callout, vk-tag, vk-log, vk-meter, vk-gauge, vk-progress,
   vk-chat-bubble, vk-chat-history
 ):not(:defined),
 html.no-js :where(
   vk-container, vk-row, vk-col, vk-stack, vk-divider, vk-scroll-strip,
-  vk-page-header, vk-split, vk-toolbar, vk-filter-bar,
+  vk-page-header, vk-split, vk-toolbar, vk-filter-bar, vk-dashboard, vk-dashboard-tile,
   vk-text, vk-heading, vk-code, vk-blockquote, vk-source-code,
   vk-markdown, vk-citation, vk-link, vk-highlight, vk-diff,
   vk-card, vk-list, vk-stat, vk-timeline, vk-empty, vk-description-list,
   vk-json, vk-comparison, vk-pinboard, vk-metric-row, vk-panel,
-  vk-alert, vk-badge, vk-callout, vk-tag, vk-log, vk-meter, vk-progress,
+  vk-alert, vk-badge, vk-callout, vk-tag, vk-log, vk-meter, vk-gauge, vk-progress,
   vk-chat-bubble, vk-chat-history
 ) {
   visibility: visible;
