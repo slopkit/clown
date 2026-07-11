@@ -515,63 +515,6 @@ export const DOC_CATEGORIES = [
         "modulePath": "layout/vk-filter-bar.js",
         "moduleDir": "layout",
         "demo": "<vk-filter-bar style=\"max-width:520px\"><vk-search slot=\"search\" placeholder=\"Filter…\"></vk-search><vk-tag slot=\"tags\" removable>2026</vk-tag><vk-button slot=\"actions\" size=\"sm\" variant=\"ghost\">Clear</vk-button></vk-filter-bar>"
-      },
-      {
-        "id": "dashboard",
-        "tag": "vk-dashboard",
-        "title": "Dashboard",
-        "description": "CSS grid container for dashboard layouts.",
-        "attributes": [
-          {
-            "name": "columns",
-            "type": "number",
-            "description": "Grid column count (default 12)"
-          },
-          {
-            "name": "gap",
-            "type": "string",
-            "values": [
-              "none",
-              "xs",
-              "sm",
-              "md",
-              "lg"
-            ]
-          }
-        ],
-        "events": [],
-        "slots": [
-          {
-            "name": "(default)",
-            "description": "Dashboard tiles"
-          }
-        ],
-        "example": "<vk-dashboard columns=\"12\" gap=\"sm\"><vk-dashboard-tile span=\"4\">...</vk-dashboard-tile></vk-dashboard>",
-        "modulePath": "layout/vk-dashboard.js",
-        "moduleDir": "layout"
-      },
-      {
-        "id": "dashboard-tile",
-        "tag": "vk-dashboard-tile",
-        "title": "Dashboard Tile",
-        "description": "Grid tile for vk-dashboard with column span control.",
-        "attributes": [
-          {
-            "name": "span",
-            "type": "number",
-            "description": "Columns to span (default 1)"
-          }
-        ],
-        "events": [],
-        "slots": [
-          {
-            "name": "(default)",
-            "description": "Tile content (typically vk-card)"
-          }
-        ],
-        "example": "<vk-dashboard-tile span=\"4\"><vk-card>...</vk-card></vk-dashboard-tile>",
-        "modulePath": "layout/vk-dashboard-tile.js",
-        "moduleDir": "layout"
       }
     ]
   },
@@ -2101,6 +2044,11 @@ export const DOC_CATEGORIES = [
             "name": "hoverable",
             "type": "boolean",
             "description": "Lift on hover"
+          },
+          {
+            "name": "fill",
+            "type": "boolean",
+            "description": "Stretch body to fill available card height"
           }
         ],
         "events": [],
@@ -3451,60 +3399,6 @@ export const DOC_CATEGORIES = [
             "html": "<div style=\"display:flex;flex-direction:column;gap:1rem;max-width:280px\"><vk-meter label=\"Small\" value=\"40\" size=\"sm\"></vk-meter><vk-meter label=\"Medium\" value=\"55\" size=\"md\"></vk-meter><vk-meter label=\"Large\" value=\"70\" size=\"lg\"></vk-meter></div>"
           }
         ]
-      },
-      {
-        "id": "gauge",
-        "tag": "vk-gauge",
-        "title": "Gauge",
-        "description": "Circular radial gauge for percentages and quotas.",
-        "attributes": [
-          {
-            "name": "value",
-            "type": "number"
-          },
-          {
-            "name": "min",
-            "type": "number"
-          },
-          {
-            "name": "max",
-            "type": "number"
-          },
-          {
-            "name": "label",
-            "type": "string"
-          },
-          {
-            "name": "variant",
-            "type": "string",
-            "values": [
-              "primary",
-              "accent",
-              "success",
-              "warning",
-              "danger"
-            ]
-          },
-          {
-            "name": "size",
-            "type": "string",
-            "values": [
-              "sm",
-              "md",
-              "lg"
-            ]
-          },
-          {
-            "name": "duration",
-            "type": "number",
-            "description": "CSS transition duration in milliseconds (0 = instant)"
-          }
-        ],
-        "events": [],
-        "slots": [],
-        "example": "<vk-gauge value=\"68\" min=\"0\" max=\"100\" duration=\"1000\" variant=\"primary\"></vk-gauge>",
-        "modulePath": "feedback/vk-gauge.js",
-        "moduleDir": "feedback"
       },
       {
         "id": "log",
@@ -5002,6 +4896,129 @@ export const DOC_CATEGORIES = [
             "html": "<vk-mermaid mode=\"ascii\" plain style=\"max-width:520px\" content=\"graph LR\\n  A --> B --> C\"></vk-mermaid>"
           }
         ]
+      },
+      {
+        "id": "gauge",
+        "tag": "vk-gauge",
+        "title": "Gauge",
+        "description": "Circular radial gauge for percentages and quotas.",
+        "attributes": [
+          {
+            "name": "value",
+            "type": "number"
+          },
+          {
+            "name": "min",
+            "type": "number"
+          },
+          {
+            "name": "max",
+            "type": "number"
+          },
+          {
+            "name": "label",
+            "type": "string"
+          },
+          {
+            "name": "variant",
+            "type": "string",
+            "values": [
+              "primary",
+              "accent",
+              "success",
+              "warning",
+              "danger"
+            ]
+          },
+          {
+            "name": "size",
+            "type": "string",
+            "values": [
+              "sm",
+              "md",
+              "lg"
+            ]
+          },
+          {
+            "name": "fluid",
+            "type": "boolean",
+            "description": "Fill the parent box and scale with available space"
+          },
+          {
+            "name": "duration",
+            "type": "number",
+            "description": "CSS transition duration in milliseconds (0 = instant)"
+          }
+        ],
+        "events": [],
+        "slots": [],
+        "example": "<vk-gauge value=\"68\" min=\"0\" max=\"100\" duration=\"1000\" variant=\"primary\"></vk-gauge>",
+        "modulePath": "charts/vk-gauge.js",
+        "moduleDir": "charts"
+      }
+    ]
+  },
+  {
+    "id": "dashboards",
+    "label": "Dashboards",
+    "description": "Grid layouts and tiles for dashboard pages.",
+    "components": [
+      {
+        "id": "dashboard",
+        "tag": "vk-dashboard",
+        "title": "Dashboard",
+        "description": "CSS grid container for dashboard layouts.",
+        "attributes": [
+          {
+            "name": "columns",
+            "type": "number",
+            "description": "Grid column count (default 12)"
+          },
+          {
+            "name": "gap",
+            "type": "string",
+            "values": [
+              "none",
+              "xs",
+              "sm",
+              "md",
+              "lg"
+            ]
+          }
+        ],
+        "events": [],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Dashboard tiles"
+          }
+        ],
+        "example": "<vk-dashboard columns=\"12\" gap=\"sm\"><vk-dashboard-tile span=\"4\">...</vk-dashboard-tile></vk-dashboard>",
+        "modulePath": "dashboards/vk-dashboard.js",
+        "moduleDir": "dashboards"
+      },
+      {
+        "id": "dashboard-tile",
+        "tag": "vk-dashboard-tile",
+        "title": "Dashboard Tile",
+        "description": "Grid tile for vk-dashboard with column span control.",
+        "attributes": [
+          {
+            "name": "span",
+            "type": "number",
+            "description": "Columns to span (default 1)"
+          }
+        ],
+        "events": [],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Tile content (typically vk-card)"
+          }
+        ],
+        "example": "<vk-dashboard-tile span=\"4\"><vk-card>...</vk-card></vk-dashboard-tile>",
+        "modulePath": "dashboards/vk-dashboard-tile.js",
+        "moduleDir": "dashboards"
       }
     ]
   },

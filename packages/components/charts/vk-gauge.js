@@ -118,7 +118,7 @@ function fillPercent(value, min, max) {
 /**
  * @vk-component
  * Circular radial gauge for percentages and quotas.
- * @category feedback
+ * @category charts
  * @attr value number
  * @attr min number
  * @attr max number

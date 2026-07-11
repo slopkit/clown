@@ -26,6 +26,7 @@ import './navigation.js';
 import './forms.js';
 import './media.js';
 import './charts.js';
+import './dashboards.js';
 import './communication.js';
 import './date.js';
 import './editor.js';

@@ -9,4 +9,3 @@ import './vk-callout.js';
 import './vk-tag.js';
 import './vk-log.js';
 import './vk-meter.js';
-import './vk-gauge.js';

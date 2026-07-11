@@ -15,9 +15,7 @@ export const DOC_CATEGORIES_META = [
       "vk-resize-handle",
       "vk-page-header",
       "vk-toolbar",
-      "vk-filter-bar",
-      "vk-dashboard",
-      "vk-dashboard-tile"
+      "vk-filter-bar"
     ]
   },
   {
@@ -102,7 +100,6 @@ export const DOC_CATEGORIES_META = [
       "vk-callout",
       "vk-tag",
       "vk-meter",
-      "vk-gauge",
       "vk-log"
     ]
   },
@@ -156,7 +153,17 @@ export const DOC_CATEGORIES_META = [
     "tags": [
       "vk-chart",
       "vk-chart-map",
-      "vk-mermaid"
+      "vk-mermaid",
+      "vk-gauge"
+    ]
+  },
+  {
+    "id": "dashboards",
+    "label": "Dashboards",
+    "description": "Grid layouts and tiles for dashboard pages.",
+    "tags": [
+      "vk-dashboard",
+      "vk-dashboard-tile"
     ]
   },
   {

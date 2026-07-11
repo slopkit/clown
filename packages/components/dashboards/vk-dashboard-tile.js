@@ -29,7 +29,7 @@ const styles = `
 /**
  * @vk-component
  * Grid tile for vk-dashboard with column span control.
- * @category layout
+ * @category dashboards
  * @attr span number - Columns to span (default 1)
  * @slot default - Tile content (typically vk-card)
  * @example <vk-dashboard-tile span="4"><vk-card>...</vk-card></vk-dashboard-tile>

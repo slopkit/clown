@@ -341,7 +341,7 @@ vk-site-header:not(:defined) {
   vk-markdown, vk-citation, vk-link, vk-highlight, vk-diff,
   vk-card, vk-list, vk-stat, vk-timeline, vk-empty, vk-description-list,
   vk-json, vk-comparison, vk-pinboard, vk-metric-row, vk-panel,
-  vk-alert, vk-badge, vk-callout, vk-tag, vk-log, vk-meter, vk-gauge, vk-progress,
+  vk-alert, vk-badge, vk-callout, vk-tag, vk-log, vk-meter, vk-progress,
   vk-chat-bubble, vk-chat-history
 ):not(:defined),
 html.no-js :where(
@@ -351,7 +351,7 @@ html.no-js :where(
   vk-markdown, vk-citation, vk-link, vk-highlight, vk-diff,
   vk-card, vk-list, vk-stat, vk-timeline, vk-empty, vk-description-list,
   vk-json, vk-comparison, vk-pinboard, vk-metric-row, vk-panel,
-  vk-alert, vk-badge, vk-callout, vk-tag, vk-log, vk-meter, vk-gauge, vk-progress,
+  vk-alert, vk-badge, vk-callout, vk-tag, vk-log, vk-meter, vk-progress,
   vk-chat-bubble, vk-chat-history
 ) {
   visibility: visible;
@@ -502,7 +502,7 @@ html.no-js vk-text[color="secondary"], html.no-js vk-text[color="muted"] {
   vk-form, vk-rating, vk-fieldset, vk-item-group,
   vk-textarea, vk-search, vk-combobox, vk-slider, vk-file-input, vk-copy, vk-segmented,
   vk-color-picker,
-  vk-icon, vk-image, vk-avatar, vk-system-logo, vk-audio, vk-map, vk-chart, vk-chart-map, vk-mermaid,
+  vk-icon, vk-image, vk-avatar, vk-system-logo, vk-audio, vk-map, vk-chart, vk-chart-map, vk-mermaid, vk-gauge,
   vk-calendar, vk-date-range, vk-heatmap, vk-editable, vk-resize-handle,
   vk-spinner
 ):not(:defined) {

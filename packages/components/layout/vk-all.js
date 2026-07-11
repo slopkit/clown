@@ -9,5 +9,3 @@ import './vk-split.js';
 import './vk-resize-handle.js';
 import './vk-toolbar.js';
 import './vk-filter-bar.js';
-import './vk-dashboard.js';
-import './vk-dashboard-tile.js';

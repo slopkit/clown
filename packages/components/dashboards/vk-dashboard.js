@@ -26,7 +26,7 @@ const styles = `
 /**
  * @vk-component
  * CSS grid container for dashboard layouts.
- * @category layout
+ * @category dashboards
  * @attr columns number - Grid column count (default 12)
  * @attr gap string values=none|xs|sm|md|lg
  * @slot default - Dashboard tiles
