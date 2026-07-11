@@ -15,7 +15,10 @@ export const DOC_CATEGORIES_META = [
       "vk-resize-handle",
       "vk-page-header",
       "vk-toolbar",
-      "vk-filter-bar"
+      "vk-filter-bar",
+      "vk-divider-grid",
+      "vk-divider-stack",
+      "vk-inset-cell"
     ]
   },
   {
@@ -82,7 +85,9 @@ export const DOC_CATEGORIES_META = [
       "vk-comparison",
       "vk-tree",
       "vk-pinboard",
-      "vk-metric-row"
+      "vk-metric-row",
+      "vk-metric-grid",
+      "vk-metric-cell"
     ]
   },
   {
@@ -153,6 +158,7 @@ export const DOC_CATEGORIES_META = [
     "tags": [
       "vk-chart",
       "vk-chart-map",
+      "vk-sparkline",
       "vk-mermaid",
       "vk-gauge"
     ]

@@ -2787,6 +2787,110 @@ export const DOC_CATEGORIES = [
         "modulePath": "data-display/vk-metric-row.js",
         "moduleDir": "data-display",
         "demo": "<vk-metric-row stats='[{\"title\":\"Requests\",\"value\":\"12.4k\",\"trend\":\"+8%\"},{\"title\":\"Errors\",\"value\":\"0.2%\",\"trend\":\"-0.1%\"},{\"title\":\"Latency\",\"value\":\"142ms\"}]'></vk-metric-row>"
+      },
+      {
+        "id": "metric-grid",
+        "tag": "vk-metric-grid",
+        "title": "Metric Grid",
+        "description": "Grid of metric cells with configurable rows and columns.",
+        "attributes": [
+          {
+            "name": "columns",
+            "type": "number",
+            "description": "Column count (default 1)"
+          },
+          {
+            "name": "rows",
+            "type": "number",
+            "description": "Row count (optional; auto when omitted)"
+          }
+        ],
+        "events": [],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "vk-metric-cell children"
+          }
+        ],
+        "example": "<vk-metric-grid columns=\"2\" rows=\"2\"><vk-metric-cell label=\"Used\" value=\"8.2 GiB\" icon=\"chart\" variant=\"success\"></vk-metric-cell></vk-metric-grid>",
+        "modulePath": "data-display/vk-metric-grid.js",
+        "moduleDir": "data-display",
+        "demo": "<vk-metric-grid columns=\"2\" rows=\"2\"><vk-metric-cell label=\"Used\" value=\"8.2 GiB\" icon=\"chart\" variant=\"success\"></vk-metric-cell><vk-metric-cell label=\"Free\" value=\"5.1 GiB\" icon=\"circle\" variant=\"info\"></vk-metric-cell><vk-metric-cell label=\"Cached\" value=\"2.4 GiB\" icon=\"layers\" variant=\"muted\"></vk-metric-cell><vk-metric-cell label=\"Swap\" value=\"0 B\" icon=\"swap\" variant=\"warning\"></vk-metric-cell></vk-metric-grid>",
+        "variantDemos": [
+          {
+            "label": "1×1",
+            "html": "<vk-metric-grid columns=\"1\" rows=\"1\"><vk-metric-cell label=\"Download\" value=\"42 Mb/s\" icon=\"download\" variant=\"info\"></vk-metric-cell></vk-metric-grid>"
+          },
+          {
+            "label": "3 columns",
+            "html": "<vk-metric-grid columns=\"3\"><vk-metric-cell label=\"1m\" value=\"0.42\"></vk-metric-cell><vk-metric-cell label=\"5m\" value=\"0.38\"></vk-metric-cell><vk-metric-cell label=\"15m\" value=\"0.35\"></vk-metric-cell></vk-metric-grid>"
+          }
+        ]
+      },
+      {
+        "id": "metric-cell",
+        "tag": "vk-metric-cell",
+        "title": "Metric Cell",
+        "description": "Metric cell with optional icon, label, and value.",
+        "attributes": [
+          {
+            "name": "label",
+            "type": "string"
+          },
+          {
+            "name": "value",
+            "type": "string"
+          },
+          {
+            "name": "icon",
+            "type": "string",
+            "description": "vk-icon name"
+          },
+          {
+            "name": "variant",
+            "type": "string",
+            "values": [
+              "primary",
+              "success",
+              "warning",
+              "danger",
+              "info",
+              "muted",
+              "accent"
+            ]
+          },
+          {
+            "name": "layout",
+            "type": "string",
+            "values": [
+              "compact",
+              "detailed",
+              "badge"
+            ],
+            "description": "Auto when omitted (icon → detailed, else compact)"
+          }
+        ],
+        "events": [],
+        "slots": [
+          {
+            "name": "icon",
+            "description": "Custom leading icon"
+          }
+        ],
+        "example": "<vk-metric-cell label=\"Download\" value=\"42 Mb/s\" icon=\"download\" variant=\"info\"></vk-metric-cell>",
+        "modulePath": "data-display/vk-metric-cell.js",
+        "moduleDir": "data-display",
+        "demo": "<vk-metric-cell label=\"Upload\" value=\"12 Mb/s\" icon=\"upload\" variant=\"success\"></vk-metric-cell>",
+        "variantDemos": [
+          {
+            "label": "compact",
+            "html": "<vk-metric-cell layout=\"compact\" label=\"15m\" value=\"0.35\"></vk-metric-cell>"
+          },
+          {
+            "label": "badge",
+            "html": "<vk-metric-cell layout=\"badge\" icon=\"activity\" variant=\"primary\" value=\"16\" label=\"cores\"></vk-metric-cell>"
+          }
+        ]
       }
     ]
   },
@@ -5374,5 +5478,5 @@ export function getAllComponents() {
 }
 
 export function getComponentCount() {
-  return 102;
+  return 104;
 }
