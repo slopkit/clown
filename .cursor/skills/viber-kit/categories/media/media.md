@@ -7,6 +7,7 @@ Icons, images, avatars, and maps.
 - vk-icon.md
 - vk-image.md
 - vk-avatar.md
+- vk-system-logo.md
 - vk-map.md
 - vk-lightbox.md
 - vk-audio.md

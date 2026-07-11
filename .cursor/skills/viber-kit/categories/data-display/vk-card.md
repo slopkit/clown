@@ -8,6 +8,7 @@ Content card with header, body, and footer slots.
 variant: outlined|elevated|filled
 padding: none|sm|md|lg = md
 hoverable: bool — Lift on hover
+fill: bool — Stretch body to fill available card height
 
 ## slots
 default — Body
