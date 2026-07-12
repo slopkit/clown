@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-vk-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -22,7 +22,48 @@
   <script type="module" src="../core/vk-site-chrome.js" blocking="render"></script>
 
   <style>
-    :root { --vk-font-display: 'Bricolage Grotesque', 'Geist', system-ui, sans-serif; --docs-topbar-height: 3.25rem; }
+    :root {
+      --vk-font-display: 'Bricolage Grotesque', 'Geist', system-ui, sans-serif;
+      --docs-topbar-height: 3.25rem;
+      --ui-primary: #6366f1;
+      --ui-secondary: #7c3aed;
+      --page-bg: #0a0c10;
+      --surface: #12151c;
+      --surface-border: #252a36;
+      --text: #e8e8ec;
+      --text-muted: #8b92a0;
+      color-scheme: dark;
+    }
+
+    :root,
+    [data-vk-theme="dark"],
+    :root:not([data-vk-theme="light"]) {
+      --vk-color-primary: var(--ui-primary);
+      --vk-color-primary-hover: #818cf8;
+      --vk-color-primary-light: color-mix(in srgb, var(--ui-primary) 18%, transparent);
+      --vk-color-primary-subtle: color-mix(in srgb, var(--ui-primary) 12%, var(--surface));
+      --vk-color-accent: var(--ui-secondary);
+      --vk-gradient-display: linear-gradient(120deg, var(--ui-primary), var(--ui-secondary));
+      --vk-color-text: var(--text);
+      --vk-color-text-secondary: var(--text-muted);
+      --vk-color-surface: var(--surface);
+      --vk-color-surface-alt: var(--page-bg);
+      --vk-color-surface-sunken: #0e1016;
+      --vk-color-border: var(--surface-border);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-vk-theme="light"]) {
+        --vk-color-primary: var(--ui-primary);
+        --vk-color-primary-hover: #818cf8;
+        --vk-color-accent: var(--ui-secondary);
+        --vk-color-text: var(--text);
+        --vk-color-text-secondary: var(--text-muted);
+        --vk-color-surface: var(--surface);
+        --vk-color-surface-alt: var(--page-bg);
+        --vk-color-border: var(--surface-border);
+      }
+    }
     *, *::before, *::after { box-sizing: border-box; }
     html, body {
       height: 100%;

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-vk-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -28,19 +28,49 @@
       --vk-font-display: 'Bricolage Grotesque', 'Geist', system-ui, sans-serif;
       --ui-primary: #6366f1;
       --ui-secondary: #7c3aed;
+      --page-bg: #0a0c10;
+      --surface: #12151c;
+      --surface-border: #252a36;
+      --text: #e8e8ec;
+      --text-muted: #8b92a0;
+      color-scheme: dark;
+    }
+
+    :root,
+    [data-vk-theme="dark"],
+    :root:not([data-vk-theme="light"]) {
+      --vk-color-primary: var(--ui-primary);
+      --vk-color-primary-hover: #818cf8;
+      --vk-color-primary-active: #6366f1;
+      --vk-color-primary-light: color-mix(in srgb, var(--ui-primary) 18%, transparent);
+      --vk-color-primary-subtle: color-mix(in srgb, var(--ui-primary) 12%, var(--surface));
+      --vk-color-accent: var(--ui-secondary);
+      --vk-gradient-brand-end: var(--ui-secondary);
+      --vk-gradient-display: linear-gradient(120deg, var(--ui-primary), var(--ui-secondary));
+      --vk-gradient-display-vertical: linear-gradient(180deg, var(--ui-primary), var(--ui-secondary));
+      --vk-gradient-display-diagonal: linear-gradient(135deg, var(--ui-primary), var(--ui-secondary));
+      --vk-color-text: var(--text);
+      --vk-color-text-secondary: var(--text-muted);
+      --vk-color-text-muted: color-mix(in srgb, var(--text-muted) 90%, transparent);
+      --vk-color-surface: var(--surface);
+      --vk-color-surface-alt: var(--page-bg);
+      --vk-color-surface-sunken: #0e1016;
+      --vk-color-surface-hover: color-mix(in srgb, var(--surface) 92%, var(--ui-primary) 8%);
+      --vk-color-border: var(--surface-border);
+      --vk-color-border-strong: color-mix(in srgb, var(--surface-border) 70%, var(--text));
     }
 
     @media (prefers-color-scheme: dark) {
-      :root {
+      :root:not([data-vk-theme="light"]) {
         --vk-color-primary: var(--ui-primary);
         --vk-color-primary-hover: #818cf8;
         --vk-color-accent: var(--ui-secondary);
-        --vk-color-text: #e8e8ec;
-        --vk-color-text-secondary: #8b92a0;
-        --vk-color-surface: #12151c;
-        --vk-color-surface-alt: #0a0c10;
+        --vk-color-text: var(--text);
+        --vk-color-text-secondary: var(--text-muted);
+        --vk-color-surface: var(--surface);
+        --vk-color-surface-alt: var(--page-bg);
         --vk-color-surface-sunken: #0e1016;
-        --vk-color-border: #252a36;
+        --vk-color-border: var(--surface-border);
       }
     }
 
@@ -476,7 +506,7 @@
     if (isPreview) {
       document.body.dataset.preview = '';
     } else {
-      applyGlobalTheme();
+      applyGlobalTheme({ palette: false });
     }
 
     document.addEventListener('vk-theme-changed', () => {
