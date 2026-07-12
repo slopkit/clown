@@ -156,13 +156,13 @@ function renderImportExample(comp) {
   const dirLabel = dir.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
   return [
     '// All components',
-    "import '@slopkit-ui/vk-all.js';",
+    "import '@slopkit/vk-all.js';",
     '',
     `// ${dirLabel} category`,
-    `import '@slopkit-ui/${dir}.js';`,
+    `import '@slopkit/${dir}.js';`,
     '',
     '// This component only',
-    `import '@slopkit-ui/${path}';`,
+    `import '@slopkit/${path}';`,
   ].join('\n');
 }
 
@@ -681,10 +681,10 @@ function renderHome() {
       <h2 class="docs-h2">Quick start</h2>
       <vk-source-code lang="html" wrap>${esc(`<link rel="stylesheet" href="slopkit-ui.css">
 <script type="importmap">
-{ "imports": { "@slopkit-ui/": "./" } }
+{ "imports": { "@slopkit/": "./" } }
 <\/script>
 <script type="module">
-  import '@slopkit-ui/vk-all.js';
+  import '@slopkit/vk-all.js';
 <\/script>
 
 <vk-button variant="primary">Hello</vk-button>`)}</vk-source-code>

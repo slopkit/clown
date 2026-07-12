@@ -136,21 +136,21 @@ slopkit-ui/
 <script type="importmap">
 {
   "imports": {
-    "@slopkit-ui/": "https://cdn.example.com/slopkit-ui/",
-    "@slopkit-ui/": "./packages/components/"
+    "@slopkit/": "https://ui.slopkit.dev/",
+    "@slopkit/": "./packages/components/"
   }
 }
 </script>
 <script type="module">
-  import '@slopkit-ui/layout/vk-container.js';
-  import '@slopkit-ui/forms/vk-button.js';
+  import '@slopkit/layout/vk-container.js';
+  import '@slopkit/forms/vk-button.js';
 </script>
 ```
 
 - **Self-hosted**: Point importmap base to local `./packages/components/`
 - **CDN**: Point importmap base to CDN URL
 - **Granular**: Import single files — tree-shaking is manual but explicit
-- **All-in-one**: `import '@slopkit-ui/vk-all.js'` registers every component
+- **All-in-one**: `import '@slopkit/vk-all.js'` registers every component
 
 ### Component Architecture
 
@@ -554,7 +554,7 @@ Custom SVG via slot (for multi-color / complex icons):
 | Charts | Apache ECharts wrapper |
 | Icons | SVG sprite + slot-based custom SVGs |
 | CSS framework | None (shadow DOM encapsulates each component) |
-| CDN | Importmap pointing to jsDelivr/unpkg |
+| Hosted | Importmap pointing to ui.slopkit.dev |
 | Testing | Manual (HTML demo pages) |
 | Accessibility | ARIA, keyboard nav, focus management |
 | Browser support | 2 most recent versions of Chrome, Firefox, Safari, Edge |

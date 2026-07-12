@@ -6,7 +6,7 @@
   <title>Drawer Sidebar Demo</title>
   <link rel="stylesheet" href="../../slopkit-ui.css">
   <script type="importmap">
-  { "imports": { "@slopkit-ui/": "../../" } }
+  { "imports": { "@slopkit/": "../../" } }
   </script>
   <style>
     *, *::before, *::after { box-sizing: border-box; }
@@ -114,9 +114,9 @@
   </div>
 
   <script type="module">
-    import '@slopkit-ui/vk-all.js';
-    import { applyThemeOverrides } from '@slopkit-ui/core/vk-theme-editor.js';
-    import { setTheme } from '@slopkit-ui/core/vk-theme.js';
+    import '@slopkit/vk-all.js';
+    import { applyThemeOverrides } from '@slopkit/core/vk-theme-editor.js';
+    import { setTheme } from '@slopkit/core/vk-theme.js';
 
     document.getElementById('overlayToggle')?.addEventListener('click', () => {
       document.getElementById('overlaySidebar')?.toggle();

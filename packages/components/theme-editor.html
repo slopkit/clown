@@ -13,7 +13,7 @@
   <script src="./core/vk-theme-boot.js"></script>
 
   <script type="importmap">
-  { "imports": { "@slopkit-ui/": "./" } }
+  { "imports": { "@slopkit/": "./" } }
   </script>
 
   <!-- Render-block chrome first, then the full catalog (preview uses every category). -->
@@ -494,9 +494,9 @@
   <vk-toast id="toast" position="bottom-right"></vk-toast>
 
   <script type="module">
-    import '@slopkit-ui/vk-all.js';
-    import '@slopkit-ui/core/vk-site-chrome.js';
-    import { applyGlobalTheme } from '@slopkit-ui/core/vk-site-chrome.js';
+    import '@slopkit/vk-all.js';
+    import '@slopkit/core/vk-site-chrome.js';
+    import { applyGlobalTheme } from '@slopkit/core/vk-site-chrome.js';
     import {
       TOKEN_GROUPS,
       clearThemeOverrides,
@@ -523,7 +523,7 @@
       normalizeThemeConfig,
       resolveThemeOverrides,
       CONFIG_TOKEN_NAMES,
-    } from '@slopkit-ui/core/vk-theme-editor.js';
+    } from '@slopkit/core/vk-theme-editor.js';
 
     /** Drop config-encoding tokens so `config` stays the single source of truth. */
     function stripConfigTokens(map) {

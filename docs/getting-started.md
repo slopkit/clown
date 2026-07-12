@@ -13,21 +13,22 @@ Copy the `packages/components/` directory into your project, then point the impo
 <script type="importmap">
 {
   "imports": {
-    "@slopkit-ui/": "./path/to/slopkit-ui/packages/components/"
+    "@slopkit/": "./path/to/slopkit-ui/packages/components/"
   }
 }
 </script>
 ```
 
-### CDN
+### Hosted
 
-Point to any CDN. Example with jsDelivr:
+Import from the SlopKit UI site at [ui.slopkit.dev](https://ui.slopkit.dev):
 
 ```html
+<link rel="stylesheet" href="https://ui.slopkit.dev/slopkit-ui.css">
 <script type="importmap">
 {
   "imports": {
-    "@slopkit-ui/": "https://cdn.jsdelivr.net/npm/@slopkit-ui/components/"
+    "@slopkit/": "https://ui.slopkit.dev/"
   }
 }
 </script>
@@ -41,7 +42,7 @@ stylesheet **synchronously in `<head>`, before anything else**:
 
 ```html
 <head>
-  <link rel="stylesheet" href="@slopkit-ui/slopkit-ui.css">
+  <link rel="stylesheet" href="@slopkit/slopkit-ui.css">
   <!-- ...importmap + module imports... -->
 </head>
 ```
@@ -59,8 +60,8 @@ sentinel) and skips its runtime token injection — the stylesheet is the single
 source of truth. If you omit the link, the tokens are still injected at runtime
 as a zero-config fallback (with a brief FOUC).
 
-> Using the CDN importmap above? Link the matching CSS:
-> `https://cdn.jsdelivr.net/npm/@slopkit-ui/components/slopkit-ui.css`
+> Using the hosted importmap above? Link the matching CSS:
+> `https://ui.slopkit.dev/slopkit-ui.css`
 
 ## Minimal head setup
 
@@ -68,18 +69,18 @@ Recommended order for any page:
 
 ```html
 <head>
-  <link rel="stylesheet" href="@slopkit-ui/slopkit-ui.css">
-  <script src="@slopkit-ui/core/vk-breakpoints-init.js"></script>
-  <script src="@slopkit-ui/core/vk-theme-boot.js"></script>
+  <link rel="stylesheet" href="@slopkit/slopkit-ui.css">
+  <script src="@slopkit/core/vk-breakpoints-init.js"></script>
+  <script src="@slopkit/core/vk-theme-boot.js"></script>
   <script type="importmap">
-  { "imports": { "@slopkit-ui/": "./path/to/components/" } }
+  { "imports": { "@slopkit/": "./path/to/components/" } }
   </script>
   <!-- Optional: render-block shared site chrome on demo/docs pages -->
-  <script type="module" src="@slopkit-ui/core/vk-site-chrome.js" blocking="render"></script>
+  <script type="module" src="@slopkit/core/vk-site-chrome.js" blocking="render"></script>
   <!-- Defer component modules — import only what the page needs -->
   <script type="module">
-    import '@slopkit-ui/layout.js';
-    import '@slopkit-ui/typography.js';
+    import '@slopkit/layout.js';
+    import '@slopkit/typography.js';
   </script>
 </head>
 ```
@@ -141,7 +142,7 @@ Use optional `.vk-*` classes from `slopkit-ui.css` for pages that must look
 on-brand without custom elements:
 
 ```html
-<link rel="stylesheet" href="@slopkit-ui/slopkit-ui.css">
+<link rel="stylesheet" href="@slopkit/slopkit-ui.css">
 
 <article class="vk-card">
   <header class="vk-card__header">
@@ -155,8 +156,8 @@ on-brand without custom elements:
 
 <!-- Optional: enhance with components when JS loads -->
 <script type="module">
-  import '@slopkit-ui/data-display/vk-card.js';
-  import '@slopkit-ui/forms/vk-button.js';
+  import '@slopkit/data-display/vk-card.js';
+  import '@slopkit/forms/vk-button.js';
 </script>
 ```
 
@@ -170,14 +171,14 @@ Available primitives include `.vk-text`, `.vk-heading` (+ `data-level`),
 
 ```html
 <!-- Optional render-blocking on full gallery pages only -->
-<script type="module" src="@slopkit-ui/vk-all.js" blocking="render"></script>
+<script type="module" src="@slopkit/vk-all.js" blocking="render"></script>
 ```
 
 Or deferred (faster first paint; brief upgrade flash on interactive widgets):
 
 ```html
 <script type="module">
-  import '@slopkit-ui/vk-all.js';
+  import '@slopkit/vk-all.js';
 </script>
 ```
 
@@ -185,8 +186,8 @@ Or deferred (faster first paint; brief upgrade flash on interactive widgets):
 
 ```html
 <script type="module">
-  import '@slopkit-ui/forms/vk-button.js';
-  import '@slopkit-ui/layout/vk-container.js';
+  import '@slopkit/forms/vk-button.js';
+  import '@slopkit/layout/vk-container.js';
 </script>
 ```
 
@@ -194,8 +195,8 @@ Or deferred (faster first paint; brief upgrade flash on interactive widgets):
 
 ```html
 <script type="module">
-  import '@slopkit-ui/forms.js';
-  import '@slopkit-ui/layout.js';
+  import '@slopkit/forms.js';
+  import '@slopkit/layout.js';
 </script>
 ```
 
@@ -208,7 +209,7 @@ Override the theme:
 
 ```html
 <script type="module">
-  import { setTheme } from '@slopkit-ui/core/vk-theme.js';
+  import { setTheme } from '@slopkit/core/vk-theme.js';
   setTheme('dark');
   setTheme('light');
   setTheme('auto'); // back to system preference

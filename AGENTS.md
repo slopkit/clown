@@ -4,7 +4,7 @@
 - Split large component work across parallel subagents (per component, roughly five at a time); use multitasking mode when available
 - FOUC prevention must be library-level (e.g., `slopkit-ui.css`), not demo-only fixes in `index.html`
 - Charts must use transparent backgrounds and inherit colors from SlopKit UI design tokens, not ECharts built-in themes
-- Docs: variant demo galleries for multi-variant components; live demo above example (raw `vk-tabs`, three import paths); iframe demos for page-chrome effects (`docs/demos/` uses `../../slopkit-ui.css`, `@slopkit-ui/` → `../../`)
+- Docs: variant demo galleries for multi-variant components; live demo above example (raw `vk-tabs`, three import paths); iframe demos for page-chrome effects (`docs/demos/` uses `../../slopkit-ui.css`, `@slopkit/` → `../../`)
 - Accessibility styles used inside Shadow DOM (e.g., `.sr-only`) must be defined in each component's shadow styles, not only in global CSS
 - High visual polish is expected for component redesigns; research modern design-system patterns when improving aesthetics
 - Keep SlopKit UI agent skills only under `.cursor/skills/slopkit-ui/` with tree `categories/{category}.md` and `categories/{category}/{component}.md`
@@ -17,7 +17,7 @@
 ## Learned Workspace Facts
 
 - SlopKit UI is an AI-first web component library (~97 `vk-*` components) for static HTML pages with no build step
-- Stack: Custom Elements v1, open Shadow DOM, CSS custom properties, ES modules via importmap (`@slopkit-ui/{category}.js` + individual `@slopkit-ui/{category}/vk-*.js`)
+- Stack: Custom Elements v1, open Shadow DOM, CSS custom properties, ES modules via importmap (`@slopkit/{category}.js` + individual `@slopkit/{category}/vk-*.js`)
 - Dev server: `node serve.js packages/components` → http://localhost:8080/
 - FOUC prevention: link `slopkit-ui.css` before scripts; `vk-theme.js` skips runtime injection when the CSS sentinel is present. The active global theme is painted before first paint by `core/vk-theme-boot.js` — a synchronous classic `<script>` in `<head>` (after breakpoints-init) that reads `vk-color-mode` and a cached override CSS string `vk-global-theme-css` from `localStorage`; the header (`vk-site-chrome.js`) and `applyGlobalTheme()` keep that cache fresh via `themeOverrideCss()`. The boot script skips when `?theme-preview` is in the URL (editor drives that iframe via postMessage)
 - Breakpoints: `--vk-breakpoint-*` tokens; `core/vk-breakpoints-init.js` syncs `html[data-vk-bp-*]` because CSS variables are unreliable in `@media`/`@container`

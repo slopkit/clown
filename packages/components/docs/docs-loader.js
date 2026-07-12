@@ -18,7 +18,7 @@ const loadedCategories = new Set();
 export function ensureCategory(categoryId) {
   if (!categoryId || loadedCategories.has(categoryId)) return Promise.resolve();
   loadedCategories.add(categoryId);
-  return import(`@slopkit-ui/${categoryId}.js`);
+  return import(`@slopkit/${categoryId}.js`);
 }
 
 export function ensureDocsShell() {

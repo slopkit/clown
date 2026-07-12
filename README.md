@@ -8,7 +8,7 @@ Web components (Custom Elements v1), vanilla CSS/JS, no build step.
 - **Web Components** — autonomous custom elements with Shadow DOM encapsulation
 - **No Build Step** — raw ES modules loaded via importmap
 - **Granular Imports** — import everything or a single component
-- **Granular CDN** — works from any CDN (jsDelivr, unpkg) or self-hosted
+- **Hosted ESM** — import from [ui.slopkit.dev](https://ui.slopkit.dev) or self-host
 - **Theme System** — CSS custom properties, light/dark mode, full customization
 - **Container Queries** — responsive by default
 - **Accessible** — ARIA, keyboard navigation, focus management
@@ -33,19 +33,19 @@ Works on Linux, macOS, and Windows.
 <head>
   <!-- Link first to prevent FOUC: provides tokens + cloaks components
        until they upgrade. See docs/getting-started.md. -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@slopkit-ui/components/slopkit-ui.css">
+  <link rel="stylesheet" href="https://ui.slopkit.dev/slopkit-ui.css">
 
   <script type="importmap">
   {
     "imports": {
-      "@slopkit-ui/": "https://cdn.jsdelivr.net/npm/@slopkit-ui/components/"
+      "@slopkit/": "https://ui.slopkit.dev/"
     }
   }
   </script>
 </head>
 <body>
   <script type="module">
-    import '@slopkit-ui/vk-all.js';
+    import '@slopkit/vk-all.js';
   </script>
 </body>
 </html>
@@ -57,7 +57,7 @@ Or self-hosted:
 <script type="importmap">
 {
   "imports": {
-    "@slopkit-ui/": "./packages/components/"
+    "@slopkit/": "./packages/components/"
   }
 }
 </script>

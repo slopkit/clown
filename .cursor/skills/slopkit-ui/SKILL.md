@@ -36,11 +36,11 @@ Each component skill file ends with a **mentions** line (same codes as before).
 
 ```html
 <link rel="stylesheet" href="packages/components/slopkit-ui.css">
-<script type="importmap">{ "imports": { "@slopkit-ui/": "./packages/components/" } }</script>
-<script type="module">import '@slopkit-ui/vk-all.js';</script>
+<script type="importmap">{ "imports": { "@slopkit/": "./packages/components/" } }</script>
+<script type="module">import '@slopkit/vk-all.js';</script>
 ```
 
-Self-hosted paths above; CDN: point `@slopkit-ui/` at published package root. Link CSS **before** scripts (FOUC cloak).
+Self-hosted paths above; hosted: point `@slopkit/` at `https://ui.slopkit.dev/`. Link CSS **before** scripts (FOUC cloak).
 
 ## Markup rules
 

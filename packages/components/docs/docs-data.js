@@ -813,7 +813,7 @@ export const DOC_CATEGORIES = [
           },
           {
             "label": "javascript",
-            "html": "<vk-source-code lang=\"js\" linenumbers>import \"@slopkit-ui/vk-all.js\";\n\nconst btn = document.querySelector(\"vk-button\");\nbtn.addEventListener(\"click\", () => console.log(\"clicked\"));</vk-source-code>"
+            "html": "<vk-source-code lang=\"js\" linenumbers>import \"@slopkit/vk-all.js\";\n\nconst btn = document.querySelector(\"vk-button\");\nbtn.addEventListener(\"click\", () => console.log(\"clicked\"));</vk-source-code>"
           },
           {
             "label": "json",
