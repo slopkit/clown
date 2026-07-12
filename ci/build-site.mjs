@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
- * Assemble GitLab Pages artifact from packages/components/.
- * Output: public/ (site root → ui.slopkit.dev)
+ * Assemble the static site artifact from packages/components/.
+ * Output: public/ (served at ui.slopkit.dev via SlopKit Push)
  */
-import { cpSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -30,6 +30,4 @@ mkdirSync(dest, { recursive: true });
 
 cpSync(src, dest, { recursive: true, filter: shouldCopy });
 
-writeFileSync(join(dest, 'CNAME'), 'ui.slopkit.dev\n');
-
-console.log(`Pages artifact → ${dest}`);
+console.log(`Site artifact → ${dest}`);

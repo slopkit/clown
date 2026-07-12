@@ -1,0 +1,5 @@
+.git
+.push
+public
+node_modules
+packages/components/node_modules

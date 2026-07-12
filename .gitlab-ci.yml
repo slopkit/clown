@@ -1,12 +1,17 @@
 # SlopKit UI — GitLab CI/CD
 #
-# Pages:     https://ui.slopkit.dev (GitLab Pages + custom domain, main only)
-# MR previews: GitLab Pages parallel deployment at $CI_PAGES_URL (path mr-<iid>)
+# Site:     https://ui.slopkit.dev (SlopKit Push → k3s, main only)
 # Local npm: GitLab project registry on default-branch pushes
 # Public npm: manual job on version tags (set NPM_TOKEN in CI/CD variables)
 #
 # Required CI/CD variables:
 #   NPM_TOKEN — npmjs.com automation token (protected; manual publish job only)
+
+include:
+  - component: $CI_SERVER_FQDN/slopkit/push/deploy@1.0.6
+    inputs:
+      deploy_nix: deploy.nix
+      push_root_domain: slopkit.dev
 
 stages:
   - build
@@ -16,6 +21,7 @@ stages:
 variables:
   NODE_VERSION: "24"
   PKG_DIR: packages/components
+  DOCKER_REGISTRY: $CI_REGISTRY_IMAGE
 
 default:
   image: node:${NODE_VERSION}-alpine
@@ -25,15 +31,6 @@ default:
   script:
     - node rebuild.js
 
-.build_pages:
-  script:
-    - node rebuild.js
-    - node ci/build-pages.mjs
-  artifacts:
-    paths:
-      - public
-    expire_in: 7 days
-
 rebuild:
   extends: .rebuild
   stage: build
@@ -42,45 +39,14 @@ rebuild:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
     - if: $CI_COMMIT_TAG
 
-create-pages:
-  extends: .build_pages
+deploy:
+  extends: .push:deploy
   stage: deploy
-  pages:
-    # The folder that contains the files to be exposed at the Page URL
-    publish: public
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
   environment:
     name: production
     url: https://ui.slopkit.dev
-  rules:
-    # This ensures that only pushes to the default branch will trigger a pages deploy
-    - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
-
-create-pages:review:
-  extends: .build_pages
-  stage: deploy
-  pages:
-    publish: public
-    path_prefix: "mr-$CI_MERGE_REQUEST_IID"
-  environment:
-    name: review/mr-$CI_MERGE_REQUEST_IID
-    url: $CI_PAGES_URL
-    auto_stop_in: 1 week
-    on_stop: stop:review
-  rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-
-stop:review:
-  stage: deploy
-  variables:
-    GIT_STRATEGY: none
-  script:
-    - echo "Review environment stopped for MR !$CI_MERGE_REQUEST_IID ($CI_COMMIT_REF_SLUG)"
-  environment:
-    name: review/mr-$CI_MERGE_REQUEST_IID
-    action: stop
-  rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-      when: manual
 
 .npm_publish_setup:
   before_script:
