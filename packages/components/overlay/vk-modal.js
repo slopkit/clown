@@ -55,7 +55,7 @@ const styles = `
     display: flex;
     flex-direction: column;
     z-index: 1;
-    overflow: clip;
+    overflow: visible;
   }
 
   :host([open]):not([data-closing]) .panel {
@@ -119,6 +119,7 @@ const styles = `
 
   .body {
     padding: 0 var(--vk-spacing-lg);
+    overflow-x: visible;
     overflow-y: auto;
     flex: 1;
     color: var(--vk-color-text-secondary);
