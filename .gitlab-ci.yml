@@ -95,10 +95,9 @@ publish:local:
       BASE=$(node -e "const fs=require('node:fs'); console.log(JSON.parse(fs.readFileSync('package.json','utf8')).version.replace(/-dev.*/,''))")
       npm version "${BASE}-dev.${CI_PIPELINE_IID}" --no-git-tag-version --allow-same-version
     - |
-      {
-        echo "@slopkit:registry=${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/npm/"
-        echo "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/npm/:_authToken=${CI_JOB_TOKEN}"
-      } > .npmrc
+      REGISTRY="${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/npm/"
+      npm config set "@slopkit:registry" "${REGISTRY}" --location=project
+      npm config set "${REGISTRY}:_authToken" "${CI_JOB_TOKEN}" --location=project
     - |
       REGISTRY="${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/npm/"
       VERSION=$(node -e "const fs=require('node:fs'); console.log(JSON.parse(fs.readFileSync('package.json','utf8')).version)")
@@ -115,7 +114,7 @@ publish:npm:
   script:
     - TAG="${CI_COMMIT_TAG#v}"
     - npm version "$TAG" --no-git-tag-version --allow-same-version
-    - echo "//registry.npmjs.org/:_authToken=${NPM_TOKEN}" > .npmrc
+    - npm config set //registry.npmjs.org/:_authToken "${NPM_TOKEN}" --location=project
     - npm publish --access public --registry https://registry.npmjs.org
   rules:
     - if: $CI_COMMIT_TAG =~ /^v?[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9.]+)?$/
@@ -132,10 +131,9 @@ publish:local-release:
     - TAG="${CI_COMMIT_TAG#v}"
     - npm version "$TAG" --no-git-tag-version --allow-same-version
     - |
-      {
-        echo "@slopkit:registry=${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/npm/"
-        echo "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/npm/:_authToken=${CI_JOB_TOKEN}"
-      } > .npmrc
+      REGISTRY="${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/npm/"
+      npm config set "@slopkit:registry" "${REGISTRY}" --location=project
+      npm config set "${REGISTRY}:_authToken" "${CI_JOB_TOKEN}" --location=project
     - npm publish --registry "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/npm/"
   rules:
     - if: $CI_COMMIT_TAG =~ /^v?[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9.]+)?$/
