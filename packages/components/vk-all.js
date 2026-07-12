@@ -1,3 +1,4 @@
+/* SlopKit UI bundle entry — cross-origin imports require CORS on ui.slopkit.dev */
 export { VkBase } from './core/vk-base.js';
 export { setTheme, getTheme } from './core/vk-theme.js';
 export { kebabToCamel, camelToKebab, debounce, isDarkMode, attr, boolAttr, escapeHtml } from './core/vk-utils.js';
