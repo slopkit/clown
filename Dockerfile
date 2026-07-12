@@ -4,6 +4,7 @@ WORKDIR /app
 
 COPY rebuild.js ./
 COPY ci/build-site.mjs ci/build-site.mjs
+COPY docs/components docs/components
 COPY packages/components packages/components
 COPY .cursor/skills/slopkit-ui .cursor/skills/slopkit-ui
 

@@ -56,10 +56,13 @@ const bundledTags = new Set([...byTag.keys()].filter((t) => byTag.get(t).rel));
 
 /** @type {Set<string>} */
 const mdTags = new Set();
-for (const f of readdirSync(join(root, 'docs/components'))) {
-  if (!f.endsWith('.md')) continue;
-  const text = readFileSync(join(root, 'docs/components', f), 'utf8');
-  for (const m of text.matchAll(/^## (vk-[a-z0-9-]+)/gm)) mdTags.add(m[1]);
+const docsComponentsDir = join(root, 'docs/components');
+if (existsSync(docsComponentsDir)) {
+  for (const f of readdirSync(docsComponentsDir)) {
+    if (!f.endsWith('.md')) continue;
+    const text = readFileSync(join(docsComponentsDir, f), 'utf8');
+    for (const m of text.matchAll(/^## (vk-[a-z0-9-]+)/gm)) mdTags.add(m[1]);
+  }
 }
 
 /** @type {Map<string, { tag: string, demo?: string, variantDemos?: unknown, init?: string, iframeDemo?: string }>} */
