@@ -1,6 +1,6 @@
 # SlopKit UI — GitLab CI/CD
 #
-# Site:     https://ui.slopkit.dev (SlopKit Push → k3s, main only)
+# Sites:    https://clown.slopkit.dev (also https://ui.slopkit.dev)
 # Local npm: GitLab project registry on default-branch pushes
 # Public npm: manual job on version tags (set NPM_TOKEN in CI/CD variables)
 #
@@ -46,7 +46,7 @@ deploy:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
   environment:
     name: production
-    url: https://ui.slopkit.dev
+    url: https://clown.slopkit.dev
 
 .npm_publish_setup:
   before_script:
