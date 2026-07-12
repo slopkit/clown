@@ -729,7 +729,7 @@ VkSiteFooter.styles = `
     background: color-mix(in srgb, var(--vk-color-surface-alt) 70%, transparent);
   }
   .foot-inner {
-    max-width: 1100px;
+    max-width: var(--vk-container-max-xl);
     margin: 0 auto;
     display: flex;
     align-items: center;
