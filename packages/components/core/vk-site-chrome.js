@@ -426,14 +426,17 @@ VkSiteHeader.styles = `
     width: 2rem;
     height: 2rem;
     flex-shrink: 0;
-    border-radius: var(--vk-radius-md);
-    font-family: var(--vk-font-display);
-    font-weight: 700;
-    font-size: var(--vk-font-size-sm);
-    letter-spacing: -0.02em;
-    color: var(--vk-color-on-primary, #fff);
-    background: linear-gradient(135deg, var(--vk-color-primary), var(--vk-color-accent, var(--vk-color-primary)));
-    box-shadow: var(--vk-shadow-sm), inset 0 1px 0 color-mix(in srgb, #fff 30%, transparent);
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    overflow: visible;
+  }
+  .brand-mark svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    filter: drop-shadow(0 4px 10px color-mix(in srgb, var(--vk-color-primary) 22%, transparent));
   }
   /* Fixed width so the brand block — and therefore the nav — starts at the
      same x on every page, regardless of the per-page subtitle length
@@ -448,7 +451,7 @@ VkSiteHeader.styles = `
     font-family: var(--vk-font-display);
     font-weight: 700;
     font-size: var(--vk-font-size-base);
-    color: var(--vk-color-text);
+    color: var(--vk-color-primary);
     white-space: nowrap;
   }
   .brand-sub {
@@ -615,7 +618,22 @@ function getSiteHeaderTemplate() {
         <div class="lead">
           <slot name="start"></slot>
           <a class="brand" href="#" aria-label="SlopKit UI home">
-            <span class="brand-mark" aria-hidden="true">SK</span>
+            <span class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect width="80" height="80" rx="20" fill="url(#ui-chrome-bg)"/>
+                <rect x="18" y="22" width="28" height="20" rx="5" fill="#fff" fill-opacity="0.95"/>
+                <rect x="34" y="32" width="28" height="20" rx="5" fill="#fff" fill-opacity="0.75"/>
+                <rect x="22" y="42" width="36" height="20" rx="5" fill="#fff" fill-opacity="0.55"/>
+                <path d="M26 32h12M42 42h10M30 52h20" stroke="#6366f1" stroke-width="2" stroke-linecap="round" opacity="0.6"/>
+                <circle cx="52" cy="26" r="4" fill="#a855f7"/>
+                <defs>
+                  <linearGradient id="ui-chrome-bg" x1="10" y1="10" x2="70" y2="70" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#6366f1"/>
+                    <stop offset="1" stop-color="#7c3aed"/>
+                  </linearGradient>
+                </defs>
+              </svg>
+            </span>
             <span class="brand-text">
               <span class="brand-title">SlopKit UI</span>
               <span class="brand-sub"></span>

@@ -26,6 +26,22 @@
   <style>
     :root {
       --vk-font-display: 'Bricolage Grotesque', 'Geist', system-ui, sans-serif;
+      --ui-primary: #6366f1;
+      --ui-secondary: #7c3aed;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --vk-color-primary: var(--ui-primary);
+        --vk-color-primary-hover: #818cf8;
+        --vk-color-accent: var(--ui-secondary);
+        --vk-color-text: #e8e8ec;
+        --vk-color-text-secondary: #8b92a0;
+        --vk-color-surface: #12151c;
+        --vk-color-surface-alt: #0a0c10;
+        --vk-color-surface-sunken: #0e1016;
+        --vk-color-border: #252a36;
+      }
     }
 
     *, *::before, *::after { box-sizing: border-box; }
@@ -33,7 +49,7 @@
 
     body {
       font-family: var(--vk-font-family);
-      background: var(--vk-color-surface);
+      background: var(--vk-color-surface-alt, var(--vk-color-surface));
       color: var(--vk-color-text);
       line-height: var(--vk-line-height);
       -webkit-font-smoothing: antialiased;
