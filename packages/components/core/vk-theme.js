@@ -77,7 +77,7 @@ themeStyles.textContent = `
      * Typography
      * ------------------------------------------------------------------ */
     --vk-font-family: 'Geist', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-    --vk-font-display: var(--vk-font-family);
+    --vk-font-display: 'Bricolage Grotesque', var(--vk-font-family);
     --vk-font-mono: 'Geist Mono', 'SF Mono', 'JetBrains Mono', 'Fira Code', ui-monospace, monospace;
 
     --vk-font-size-xs:   0.75rem;
