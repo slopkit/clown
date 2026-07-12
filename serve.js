@@ -16,6 +16,7 @@ function corsHeaders(ext) {
     'Access-Control-Allow-Origin': '*',
     'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
     'Access-Control-Allow-Headers': 'Origin, Accept',
+    'Vary': 'Origin',
   };
 }
 
