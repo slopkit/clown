@@ -12,7 +12,7 @@ RUN node rebuild.js && node ci/build-site.mjs
 
 FROM nginx:1.27.4-alpine
 
-COPY .push-nginx-default.conf /etc/nginx/conf.d/default.conf
+COPY nginx-default.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/public /usr/share/nginx/html
 
 EXPOSE 80

@@ -9,6 +9,16 @@ const BASE = path.resolve(process.argv[2] || '.');
 const REPO_ROOT = __dirname;
 const COMPONENTS_ROOT = path.join(REPO_ROOT, 'packages/components');
 
+/** @param {string} ext */
+function corsHeaders(ext) {
+  if (!/\.(?:js|mjs|css|json|map|woff2?)$/i.test(ext)) return {};
+  return {
+    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
+    'Access-Control-Allow-Headers': 'Origin, Accept',
+  };
+}
+
 const MIME = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'application/javascript; charset=utf-8',
@@ -104,6 +114,13 @@ function watchSidecars(watchRoot) {
 
 const server = http.createServer((req, res) => {
   let url = req.url.split('?')[0];
+
+  if (req.method === 'OPTIONS') {
+    res.writeHead(204, corsHeaders(path.extname(url)));
+    res.end();
+    return;
+  }
+
   if (url === '/') url = '/index.html';
 
   const filePath = path.join(BASE, url);
@@ -116,7 +133,10 @@ const server = http.createServer((req, res) => {
         return;
       }
       const ext = path.extname(filePath);
-      res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream' });
+      res.writeHead(200, {
+        'Content-Type': MIME[ext] || 'application/octet-stream',
+        ...corsHeaders(ext),
+      });
       res.end(data);
     });
   };
