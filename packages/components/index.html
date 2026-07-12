@@ -3,23 +3,23 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Viber Kit — Component Library</title>
+  <title>SlopKit UI — Component Library</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Geist:wght@300..700&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet">
 
-  <!-- Viber Kit base stylesheet: provides design tokens at first paint and
+  <!-- SlopKit UI base stylesheet: provides design tokens at first paint and
        the :not(:defined) cloak. Linking it synchronously here is the
        library's FOUC-free setup — no per-page token inlining required. -->
-  <link rel="stylesheet" href="./viber-kit.css">
+  <link rel="stylesheet" href="./slopkit-ui.css">
   <script src="./core/vk-breakpoints-init.js"></script>
   <script src="./core/vk-theme-boot.js"></script>
 
   <script type="importmap">
   {
     "imports": {
-      "@viber-kit/": "./"
+      "@slopkit-ui/": "./"
     }
   }
   </script>
@@ -30,7 +30,7 @@
   <script type="module" src="./core/vk-site-chrome.js" blocking="render"></script>
   <style>
     /* Tokens, dark mode, and the anti-FOUC cloak all come from the linked
-       viber-kit.css above. Here we only override the display font for the
+       slopkit-ui.css above. Here we only override the display font for the
        demo (Bricolage Grotesque) to show off token-level theming. */
     :root {
       --vk-font-display: 'Bricolage Grotesque', 'Geist', system-ui, sans-serif;
@@ -349,7 +349,7 @@
     </vk-row>
 
     <vk-accordion style="margin-top:var(--vk-spacing-md)">
-      <div summary="What is Viber Kit?">A library of vanilla web components with no build step.</div>
+      <div summary="What is SlopKit UI?">A library of vanilla web components with no build step.</div>
       <div summary="How does theming work?" open>Components read CSS custom properties, so a single :root override restyles everything. Light and dark modes are built in.</div>
       <div summary="Is it accessible?">Components ship with ARIA roles, keyboard navigation, and focus management.</div>
     </vk-accordion>
@@ -548,11 +548,11 @@
   <vk-toast id="vkToast" position="bottom-right"></vk-toast>
 
   <script type="module">
-    import '@viber-kit/vk-all.js';
-    import '@viber-kit/core/vk-site-chrome.js';
-    import { applyGlobalTheme } from '@viber-kit/core/vk-site-chrome.js';
+    import '@slopkit-ui/vk-all.js';
+    import '@slopkit-ui/core/vk-site-chrome.js';
+    import { applyGlobalTheme } from '@slopkit-ui/core/vk-site-chrome.js';
 
-    // No FOUC cloak needed here: viber-kit.css provides tokens at first
+    // No FOUC cloak needed here: slopkit-ui.css provides tokens at first
     // paint and hides components until they upgrade (:not(:defined)).
 
     const isPreview = new URLSearchParams(location.search).has('theme-preview');
@@ -591,7 +591,7 @@
     });
 
     if (new URLSearchParams(location.search).has('theme-preview')) {
-      const { subscribeThemePreview } = await import('@viber-kit/core/vk-theme-editor.js');
+      const { subscribeThemePreview } = await import('@slopkit-ui/core/vk-theme-editor.js');
       subscribeThemePreview();
     }
   </script>

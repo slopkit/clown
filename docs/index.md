@@ -1,4 +1,4 @@
-# Viber Kit Documentation
+# SlopKit UI Documentation
 
 Web component library for AI-generated static HTML pages.
 

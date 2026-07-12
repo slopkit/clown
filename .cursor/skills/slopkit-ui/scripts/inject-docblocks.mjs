@@ -5,7 +5,7 @@
  *
  * To regenerate docs after catalog changes, use:
  *   node packages/components/docs/build-docs-data.mjs
- *   node .cursor/skills/viber-kit/scripts/sync-skills.mjs
+ *   node .cursor/skills/slopkit-ui/scripts/sync-skills.mjs
  */
 console.error('inject-docblocks.mjs is deprecated.');
 console.error('Edit @vk-component blocks in packages/components/**/vk-*.js');

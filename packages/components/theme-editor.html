@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Viber Kit — Theme Editor</title>
+  <title>SlopKit UI — Theme Editor</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Geist:wght@300..700&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./viber-kit.css">
+  <link rel="stylesheet" href="./slopkit-ui.css">
   <script src="./core/vk-breakpoints-init.js"></script>
   <script src="./core/vk-theme-boot.js"></script>
 
   <script type="importmap">
-  { "imports": { "@viber-kit/": "./" } }
+  { "imports": { "@slopkit-ui/": "./" } }
   </script>
 
   <!-- Render-block chrome first, then the full catalog (preview uses every category). -->
@@ -494,9 +494,9 @@
   <vk-toast id="toast" position="bottom-right"></vk-toast>
 
   <script type="module">
-    import '@viber-kit/vk-all.js';
-    import '@viber-kit/core/vk-site-chrome.js';
-    import { applyGlobalTheme } from '@viber-kit/core/vk-site-chrome.js';
+    import '@slopkit-ui/vk-all.js';
+    import '@slopkit-ui/core/vk-site-chrome.js';
+    import { applyGlobalTheme } from '@slopkit-ui/core/vk-site-chrome.js';
     import {
       TOKEN_GROUPS,
       clearThemeOverrides,
@@ -523,7 +523,7 @@
       normalizeThemeConfig,
       resolveThemeOverrides,
       CONFIG_TOKEN_NAMES,
-    } from '@viber-kit/core/vk-theme-editor.js';
+    } from '@slopkit-ui/core/vk-theme-editor.js';
 
     /** Drop config-encoding tokens so `config` stays the single source of truth. */
     function stripConfigTokens(map) {

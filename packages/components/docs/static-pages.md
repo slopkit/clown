@@ -18,7 +18,7 @@ rebuild.js
 
 Each static page would include:
 
-1. **Minimal head** — `viber-kit.css`, breakpoints + theme boot, importmap
+1. **Minimal head** — `slopkit-ui.css`, breakpoints + theme boot, importmap
 2. **Render-blocking** — `vk-site-chrome.js` + `docs-shell.js` only
 3. **Route-scoped modules** — category barrel for the page component + demo tags
 4. **Pre-rendered body** — breadcrumb, title, demo HTML (from `@vk-component`

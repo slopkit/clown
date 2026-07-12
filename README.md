@@ -1,4 +1,4 @@
-# Viber Kit
+# SlopKit UI
 
 A toolkit for creating static HTML pages with AI.
 Web components (Custom Elements v1), vanilla CSS/JS, no build step.
@@ -33,19 +33,19 @@ Works on Linux, macOS, and Windows.
 <head>
   <!-- Link first to prevent FOUC: provides tokens + cloaks components
        until they upgrade. See docs/getting-started.md. -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@viber-kit/components/viber-kit.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@slopkit-ui/components/slopkit-ui.css">
 
   <script type="importmap">
   {
     "imports": {
-      "@viber-kit/": "https://cdn.jsdelivr.net/npm/@viber-kit/components/"
+      "@slopkit-ui/": "https://cdn.jsdelivr.net/npm/@slopkit-ui/components/"
     }
   }
   </script>
 </head>
 <body>
   <script type="module">
-    import '@viber-kit/vk-all.js';
+    import '@slopkit-ui/vk-all.js';
   </script>
 </body>
 </html>
@@ -57,7 +57,7 @@ Or self-hosted:
 <script type="importmap">
 {
   "imports": {
-    "@viber-kit/": "./packages/components/"
+    "@slopkit-ui/": "./packages/components/"
   }
 }
 </script>
@@ -66,9 +66,9 @@ Or self-hosted:
 ## Project Structure
 
 ```
-viber-kit/
+slopkit-ui/
 ├── packages/components/   Web component library
-├── .cursor/skills/        AI agent skillsets (viber-kit)
+├── .cursor/skills/        AI agent skillsets (slopkit-ui)
 └── docs/                  Documentation
 ```
 

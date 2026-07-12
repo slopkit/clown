@@ -92,7 +92,7 @@ function readSource(el) {
  * Mermaid diagrams rendered with Craft's beautiful-mermaid library.
  * @category charts
  * @attr content string - Mermaid diagram source
- * @attr theme string values=auto|zinc-light|zinc-dark|tokyo-night|tokyo-night-storm|tokyo-night-light|catppuccin-mocha|catppuccin-latte|nord|nord-light|dracula|github-light|github-dark|solarized-light|solarized-dark|one-dark default=auto - Built-in theme or auto (Viber Kit tokens)
+ * @attr theme string values=auto|zinc-light|zinc-dark|tokyo-night|tokyo-night-storm|tokyo-night-light|catppuccin-mocha|catppuccin-latte|nord|nord-light|dracula|github-light|github-dark|solarized-light|solarized-dark|one-dark default=auto - Built-in theme or auto (SlopKit UI tokens)
  * @attr mode string values=svg|ascii default=svg
  * @attr plain boolean - ASCII mode: use plain ASCII box drawing instead of Unicode
  * @attr interactive boolean - Enable hover tooltips on XY charts

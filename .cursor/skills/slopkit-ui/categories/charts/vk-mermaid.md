@@ -6,7 +6,7 @@ Mermaid diagrams rendered with Craft's beautiful-mermaid library.
 
 ## attrs
 content: string — Mermaid diagram source
-theme: auto|zinc-light|zinc-dark|tokyo-night|tokyo-night-storm|tokyo-night-light|catppuccin-mocha|catppuccin-latte|nord|nord-light|dracula|github-light|github-dark|solarized-light|solarized-dark|one-dark = auto — Built-in theme or auto (Viber Kit tokens)
+theme: auto|zinc-light|zinc-dark|tokyo-night|tokyo-night-storm|tokyo-night-light|catppuccin-mocha|catppuccin-latte|nord|nord-light|dracula|github-light|github-dark|solarized-light|solarized-dark|one-dark = auto — Built-in theme or auto (SlopKit UI tokens)
 mode: svg|ascii = svg
 plain: bool — ASCII mode: use plain ASCII box drawing instead of Unicode
 interactive: bool — Enable hover tooltips on XY charts

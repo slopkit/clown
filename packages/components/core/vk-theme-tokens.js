@@ -106,4 +106,4 @@ export const TOKEN_GROUPS = [
 /** Flat list of every editable token name. */
 export const ALL_TOKEN_NAMES = TOKEN_GROUPS.flatMap((g) => g.tokens.map((t) => t.name));
 
-export const STORAGE_KEY = 'viber-kit-themes';
+export const STORAGE_KEY = 'slopkit-ui-themes';

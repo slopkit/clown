@@ -2,12 +2,12 @@
 
 - Backwards compatibility is not required when redesigning or evolving library APIs, tokens, or component markup
 - Split large component work across parallel subagents (per component, roughly five at a time); use multitasking mode when available
-- FOUC prevention must be library-level (e.g., `viber-kit.css`), not demo-only fixes in `index.html`
-- Charts must use transparent backgrounds and inherit colors from Viber Kit design tokens, not ECharts built-in themes
-- Docs: variant demo galleries for multi-variant components; live demo above example (raw `vk-tabs`, three import paths); iframe demos for page-chrome effects (`docs/demos/` uses `../../viber-kit.css`, `@viber-kit/` → `../../`)
+- FOUC prevention must be library-level (e.g., `slopkit-ui.css`), not demo-only fixes in `index.html`
+- Charts must use transparent backgrounds and inherit colors from SlopKit UI design tokens, not ECharts built-in themes
+- Docs: variant demo galleries for multi-variant components; live demo above example (raw `vk-tabs`, three import paths); iframe demos for page-chrome effects (`docs/demos/` uses `../../slopkit-ui.css`, `@slopkit-ui/` → `../../`)
 - Accessibility styles used inside Shadow DOM (e.g., `.sr-only`) must be defined in each component's shadow styles, not only in global CSS
 - High visual polish is expected for component redesigns; research modern design-system patterns when improving aesthetics
-- Keep Viber Kit agent skills only under `.cursor/skills/viber-kit/` with tree `categories/{category}.md` and `categories/{category}/{component}.md`
+- Keep SlopKit UI agent skills only under `.cursor/skills/slopkit-ui/` with tree `categories/{category}.md` and `categories/{category}/{component}.md`
 - Breakpoints must be configurable via CSS variables (`--vk-breakpoint-*`); do not hardcode breakpoint values in components
 - Responsive table stacking is a `vk-table` concern (e.g. `stack-sm`), not docs/page-level dual markup or alternate components
 - An element cannot respond to its own `@container` query (container queries only style descendants). For self-responsive components, put `container-type` on `:host` but the responsive layout on an inner wrapper element (e.g. `vk-row` flexes an inner `.row`, not `:host`); `vk-table` instead toggles a JS-set `data-stacked` attribute
@@ -16,10 +16,10 @@
 
 ## Learned Workspace Facts
 
-- Viber Kit is an AI-first web component library (~97 `vk-*` components) for static HTML pages with no build step
-- Stack: Custom Elements v1, open Shadow DOM, CSS custom properties, ES modules via importmap (`@viber-kit/{category}.js` + individual `@viber-kit/{category}/vk-*.js`)
+- SlopKit UI is an AI-first web component library (~97 `vk-*` components) for static HTML pages with no build step
+- Stack: Custom Elements v1, open Shadow DOM, CSS custom properties, ES modules via importmap (`@slopkit-ui/{category}.js` + individual `@slopkit-ui/{category}/vk-*.js`)
 - Dev server: `node serve.js packages/components` → http://localhost:8080/
-- FOUC prevention: link `viber-kit.css` before scripts; `vk-theme.js` skips runtime injection when the CSS sentinel is present. The active global theme is painted before first paint by `core/vk-theme-boot.js` — a synchronous classic `<script>` in `<head>` (after breakpoints-init) that reads `vk-color-mode` and a cached override CSS string `vk-global-theme-css` from `localStorage`; the header (`vk-site-chrome.js`) and `applyGlobalTheme()` keep that cache fresh via `themeOverrideCss()`. The boot script skips when `?theme-preview` is in the URL (editor drives that iframe via postMessage)
+- FOUC prevention: link `slopkit-ui.css` before scripts; `vk-theme.js` skips runtime injection when the CSS sentinel is present. The active global theme is painted before first paint by `core/vk-theme-boot.js` — a synchronous classic `<script>` in `<head>` (after breakpoints-init) that reads `vk-color-mode` and a cached override CSS string `vk-global-theme-css` from `localStorage`; the header (`vk-site-chrome.js`) and `applyGlobalTheme()` keep that cache fresh via `themeOverrideCss()`. The boot script skips when `?theme-preview` is in the URL (editor drives that iframe via postMessage)
 - Breakpoints: `--vk-breakpoint-*` tokens; `core/vk-breakpoints-init.js` syncs `html[data-vk-bp-*]` because CSS variables are unreliable in `@media`/`@container`
 - Demo (`index.html`), docs, and theme editor share `vk-site-header` via `core/vk-site-chrome.js` (nav: About / Docs / Theme Editor; global palette picker + color-mode toggle); `vk-site-footer` is demo-only. Global theme persists in `localStorage` (`vk-color-mode`, `vk-global-palette`) and re-applies on load via `applyGlobalTheme()`. Docs (`packages/components/docs/index.html`) use hash routing (`docs-demos.js` variants, `docs-app.js` mount/init); API tables use `vk-table stack-sm`; mobile nav is off-canvas below the sidebar breakpoint
 - `vk-item-group` syncs `data-vk-group-item` / `data-vk-group-dir` on slotted children; grouped styling via `vk-group-item-styles.js` with interior edges losing radius/shadow so the group reads as one unit

@@ -1,9 +1,9 @@
 /* ====================================================================== *
- * Viber Kit — base stylesheet
+ * SlopKit UI — base stylesheet
  *
  * Link this FIRST in your <head>, synchronously, to prevent FOUC:
  *
- *   <link rel="stylesheet" href="@viber-kit/viber-kit.css">
+ *   <link rel="stylesheet" href="@slopkit-ui/slopkit-ui.css">
  *
  * Because a stylesheet <link> is render-blocking, the design tokens below
  * are available on the very first paint (correct background / text / fonts),

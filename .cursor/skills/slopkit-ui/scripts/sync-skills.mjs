@@ -7,7 +7,7 @@
  *   categories/{category}/{tag}.md
  *
  *   node rebuild.js
- *   node .cursor/skills/viber-kit/scripts/sync-skills.mjs
+ *   node .cursor/skills/slopkit-ui/scripts/sync-skills.mjs
  *   node packages/components/docs/build-docs-data.mjs
  */
 import { writeFileSync, mkdirSync, readdirSync, readFileSync, unlinkSync, rmSync, existsSync } from 'node:fs';

@@ -1,5 +1,5 @@
 {
-  "name": "@viber-kit/components",
+  "name": "@slopkit-ui/components",
   "version": "0.1.0",
   "description": "AI-first web component library for static HTML pages — Custom Elements, CSS tokens, ES modules via importmap.",
   "license": "MIT",
@@ -8,7 +8,7 @@
     "type": "git",
     "url": "https://gitlab.techtailors.net/dev-agency/viber-kit.git"
   },
-  "homepage": "https://kit.wito.dev",
+  "homepage": "https://ui.slopkit.dev",
   "bugs": {
     "url": "https://gitlab.techtailors.net/dev-agency/viber-kit/-/issues"
   },

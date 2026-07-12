@@ -1,6 +1,6 @@
-# Viber Kit — GitLab CI/CD
+# SlopKit UI — GitLab CI/CD
 #
-# Pages:     https://kit.wito.dev (GitLab Pages + custom domain, main only)
+# Pages:     https://ui.slopkit.dev (GitLab Pages + custom domain, main only)
 # MR previews: GitLab Pages parallel deployment at $CI_PAGES_URL (path mr-<iid>)
 # Local npm: GitLab project registry on default-branch pushes
 # Public npm: manual job on version tags (set NPM_TOKEN in CI/CD variables)
@@ -50,7 +50,7 @@ create-pages:
     publish: public
   environment:
     name: production
-    url: https://kit.wito.dev
+    url: https://ui.slopkit.dev
   rules:
     # This ensures that only pushes to the default branch will trigger a pages deploy
     - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
@@ -96,14 +96,14 @@ publish:local:
       npm version "${BASE}-dev.${CI_PIPELINE_IID}" --no-git-tag-version --allow-same-version
     - |
       {
-        echo "@viber-kit:registry=${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/npm/"
+        echo "@slopkit-ui:registry=${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/npm/"
         echo "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/npm/:_authToken=${CI_JOB_TOKEN}"
       } > .npmrc
     - |
       REGISTRY="${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/npm/"
       VERSION=$(node -e "const fs=require('node:fs'); console.log(JSON.parse(fs.readFileSync('package.json','utf8')).version)")
       npm publish --tag dev --registry "${REGISTRY}"
-      npm dist-tag add "@viber-kit/components@${VERSION}" "${CI_COMMIT_SHORT_SHA}" --registry "${REGISTRY}"
+      npm dist-tag add "@slopkit-ui/components@${VERSION}" "${CI_COMMIT_SHORT_SHA}" --registry "${REGISTRY}"
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 
@@ -122,7 +122,7 @@ publish:npm:
       when: manual
   environment:
     name: npm
-    url: https://www.npmjs.com/package/@viber-kit/components
+    url: https://www.npmjs.com/package/@slopkit-ui/components
 
 publish:local-release:
   stage: publish
@@ -133,7 +133,7 @@ publish:local-release:
     - npm version "$TAG" --no-git-tag-version --allow-same-version
     - |
       {
-        echo "@viber-kit:registry=${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/npm/"
+        echo "@slopkit-ui:registry=${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/npm/"
         echo "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/npm/:_authToken=${CI_JOB_TOKEN}"
       } > .npmrc
     - npm publish --registry "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/npm/"

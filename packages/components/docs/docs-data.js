@@ -515,6 +515,68 @@ export const DOC_CATEGORIES = [
         "modulePath": "layout/vk-filter-bar.js",
         "moduleDir": "layout",
         "demo": "<vk-filter-bar style=\"max-width:520px\"><vk-search slot=\"search\" placeholder=\"Filter…\"></vk-search><vk-tag slot=\"tags\" removable>2026</vk-tag><vk-button slot=\"actions\" size=\"sm\" variant=\"ghost\">Clear</vk-button></vk-filter-bar>"
+      },
+      {
+        "id": "divider-grid",
+        "tag": "vk-divider-grid",
+        "title": "Divider Grid",
+        "description": "CSS grid with 1px gap dividers and optional outer frame.",
+        "attributes": [
+          {
+            "name": "columns",
+            "type": "number",
+            "description": "Column count (default 1)"
+          },
+          {
+            "name": "rows",
+            "type": "number",
+            "description": "Row count (optional; auto when omitted)"
+          }
+        ],
+        "events": [],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Inset cell children"
+          }
+        ],
+        "example": "<vk-divider-grid columns=\"2\" rows=\"2\"><vk-inset-cell>Used 8 GiB</vk-inset-cell></vk-divider-grid>",
+        "modulePath": "layout/vk-divider-grid.js",
+        "moduleDir": "layout"
+      },
+      {
+        "id": "divider-stack",
+        "tag": "vk-divider-stack",
+        "title": "Divider Stack",
+        "description": "Vertical stack with 1px gap dividers and optional outer frame.",
+        "attributes": [],
+        "events": [],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Divider grids, inset cells, or other framed blocks"
+          }
+        ],
+        "example": "<vk-divider-stack><vk-divider-grid columns=\"3\">...</vk-divider-grid><vk-inset-cell>...</vk-inset-cell></vk-divider-stack>",
+        "modulePath": "layout/vk-divider-stack.js",
+        "moduleDir": "layout"
+      },
+      {
+        "id": "inset-cell",
+        "tag": "vk-inset-cell",
+        "title": "Inset Cell",
+        "description": "Padded inset surface for divider grid/stack children.",
+        "attributes": [],
+        "events": [],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Cell content"
+          }
+        ],
+        "example": "<vk-inset-cell><vk-text>Download 42 Mb/s</vk-text></vk-inset-cell>",
+        "modulePath": "layout/vk-inset-cell.js",
+        "moduleDir": "layout"
       }
     ]
   },
@@ -660,7 +722,7 @@ export const DOC_CATEGORIES = [
         "example": "<vk-code>npm install</vk-code> <vk-code block theme=\"dark\">const x = 1;</vk-code>",
         "modulePath": "typography/vk-code.js",
         "moduleDir": "typography",
-        "demo": "<vk-code>npm run dev</vk-code><vk-code block theme=\"dark\" style=\"margin-top:0.5rem;display:block\">const app = \"viber-kit\";</vk-code>",
+        "demo": "<vk-code>npm run dev</vk-code><vk-code block theme=\"dark\" style=\"margin-top:0.5rem;display:block\">const app = \"slopkit-ui\";</vk-code>",
         "variantDemos": [
           {
             "label": "inline",
@@ -751,7 +813,7 @@ export const DOC_CATEGORIES = [
           },
           {
             "label": "javascript",
-            "html": "<vk-source-code lang=\"js\" linenumbers>import \"@viber-kit/vk-all.js\";\n\nconst btn = document.querySelector(\"vk-button\");\nbtn.addEventListener(\"click\", () => console.log(\"clicked\"));</vk-source-code>"
+            "html": "<vk-source-code lang=\"js\" linenumbers>import \"@slopkit-ui/vk-all.js\";\n\nconst btn = document.querySelector(\"vk-button\");\nbtn.addEventListener(\"click\", () => console.log(\"clicked\"));</vk-source-code>"
           },
           {
             "label": "json",
@@ -1912,7 +1974,7 @@ export const DOC_CATEGORIES = [
         "example": "<vk-copy text=\"npm run dev\" label=\"Copy command\"></vk-copy>",
         "modulePath": "forms/vk-copy.js",
         "moduleDir": "forms",
-        "demo": "<vk-copy text=\"hello@viber-kit\" label=\"Copy\"></vk-copy>",
+        "demo": "<vk-copy text=\"hello@slopkit-ui\" label=\"Copy\"></vk-copy>",
         "variantDemos": [
           {
             "label": "with label",
@@ -1920,7 +1982,7 @@ export const DOC_CATEGORIES = [
           },
           {
             "label": "icon only",
-            "html": "<vk-copy icon-only text=\"hello@viber-kit\"></vk-copy>"
+            "html": "<vk-copy icon-only text=\"hello@slopkit-ui\"></vk-copy>"
           }
         ]
       },
@@ -2250,7 +2312,7 @@ export const DOC_CATEGORIES = [
         "example": "<vk-accordion> <div summary=\"Question one?\">Answer one.</div> <div summary=\"Question two?\" open>Answer two.</div> </vk-accordion>",
         "modulePath": "data-display/vk-accordion.js",
         "moduleDir": "data-display",
-        "demo": "<vk-accordion><div summary=\"What is Viber Kit?\">Vanilla web components.</div><div summary=\"Theming?\">CSS custom properties.</div></vk-accordion>"
+        "demo": "<vk-accordion><div summary=\"What is SlopKit UI?\">Vanilla web components.</div><div summary=\"Theming?\">CSS custom properties.</div></vk-accordion>"
       },
       {
         "id": "collapse",
@@ -2792,7 +2854,7 @@ export const DOC_CATEGORIES = [
         "id": "metric-grid",
         "tag": "vk-metric-grid",
         "title": "Metric Grid",
-        "description": "Grid of metric cells with configurable rows and columns.",
+        "description": "Metric grid alias for vk-divider-grid.",
         "attributes": [
           {
             "name": "columns",
@@ -4907,6 +4969,68 @@ export const DOC_CATEGORIES = [
         ]
       },
       {
+        "id": "sparkline",
+        "tag": "vk-sparkline",
+        "title": "Sparkline",
+        "description": "Dual-series scrolling canvas sparkline for live metrics.",
+        "attributes": [
+          {
+            "name": "primary-value",
+            "type": "number",
+            "description": "Current primary series sample (scaled)"
+          },
+          {
+            "name": "secondary-value",
+            "type": "number",
+            "description": "Current secondary series sample (scaled)"
+          },
+          {
+            "name": "scale",
+            "type": "string",
+            "values": [
+              "megabits",
+              "megabytes",
+              "raw"
+            ],
+            "description": "Divisor applied by seed()"
+          },
+          {
+            "name": "primary-variant",
+            "type": "string",
+            "values": [
+              "primary",
+              "success",
+              "warning",
+              "danger",
+              "accent",
+              "info"
+            ]
+          },
+          {
+            "name": "secondary-variant",
+            "type": "string",
+            "values": [
+              "primary",
+              "success",
+              "warning",
+              "danger",
+              "accent",
+              "info"
+            ]
+          },
+          {
+            "name": "running",
+            "type": "boolean",
+            "description": "Enable scroll animation"
+          }
+        ],
+        "events": [],
+        "slots": [],
+        "example": "<vk-sparkline scale=\"megabits\" primary-variant=\"primary\" secondary-variant=\"success\" running></vk-sparkline>",
+        "modulePath": "charts/vk-sparkline.js",
+        "moduleDir": "charts"
+      },
+      {
         "id": "mermaid",
         "tag": "vk-mermaid",
         "title": "Mermaid",
@@ -4939,7 +5063,7 @@ export const DOC_CATEGORIES = [
               "solarized-dark",
               "one-dark"
             ],
-            "description": "Built-in theme or auto (Viber Kit tokens)"
+            "description": "Built-in theme or auto (SlopKit UI tokens)"
           },
           {
             "name": "mode",
@@ -5478,5 +5602,5 @@ export function getAllComponents() {
 }
 
 export function getComponentCount() {
-  return 104;
+  return 108;
 }

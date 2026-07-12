@@ -14,10 +14,10 @@
  *
  * The custom-element upgrade "blink" is handled separately by render-blocking
  * the component bundle (see each page's <head>) plus cross-document View
- * Transitions (`@view-transition` in viber-kit.css) — no JS cloak needed.
+ * Transitions (`@view-transition` in slopkit-ui.css) — no JS cloak needed.
  *
  * It also adds `.vk-preload` to <html> synchronously, which zeroes all motion
- * tokens (see viber-kit.css) so no transition or animation fires while the page
+ * tokens (see slopkit-ui.css) so no transition or animation fires while the page
  * is first rendering — element transitions would otherwise flash as the theme
  * settles. The class is removed after the first painted frame, restoring motion
  * for interaction.

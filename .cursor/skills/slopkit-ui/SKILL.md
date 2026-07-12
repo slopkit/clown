@@ -1,12 +1,12 @@
 ---
-name: viber-kit
+name: slopkit-ui
 description: >-
-  Generate static HTML with Viber Kit web components (vk-*). Use when building
+  Generate static HTML with SlopKit UI web components (vk-*). Use when building
   pages, UI markup, importmap setup, or choosing components. Read per-component
   skill files on demand — do not load all component docs upfront.
 ---
 
-# Viber Kit
+# SlopKit UI
 
 No-build Custom Elements v1 library. Stack: open Shadow DOM, CSS vars, ESM importmap.
 
@@ -28,26 +28,26 @@ Regenerate everything: `node rebuild.js`
 | **demo** | `packages/components/index.html` |
 | **docs** | `docs-data.js` (generated) + `docs/index.html#/{category}/{id}` |
 | **docs-md** | `docs/components/*.md` (partial) |
-| **skill** | `.cursor/skills/viber-kit/categories/{category}/{tag}.md` |
+| **skill** | `.cursor/skills/slopkit-ui/categories/{category}/{tag}.md` |
 
 Each component skill file ends with a **mentions** line (same codes as before).
 
 ## Page bootstrap
 
 ```html
-<link rel="stylesheet" href="packages/components/viber-kit.css">
-<script type="importmap">{ "imports": { "@viber-kit/": "./packages/components/" } }</script>
-<script type="module">import '@viber-kit/vk-all.js';</script>
+<link rel="stylesheet" href="packages/components/slopkit-ui.css">
+<script type="importmap">{ "imports": { "@slopkit-ui/": "./packages/components/" } }</script>
+<script type="module">import '@slopkit-ui/vk-all.js';</script>
 ```
 
-Self-hosted paths above; CDN: point `@viber-kit/` at published package root. Link CSS **before** scripts (FOUC cloak).
+Self-hosted paths above; CDN: point `@slopkit-ui/` at published package root. Link CSS **before** scripts (FOUC cloak).
 
 ## Markup rules
 
 - Tags: `vk-*` kebab-case. Attrs: kebab-case. Events: `vk-*`, bubble + composed.
 - JSON attrs: single-quoted HTML — `options='[{"label":"A","value":"a"}]'`
 - Slots: default slot or named (`slot="header"`, `slot="actions"`, …). See component skill file.
-- Theme: optional `data-vk-theme="dark"` on `<html>`; tokens in `packages/components/viber-kit.css`.
+- Theme: optional `data-vk-theme="dark"` on `<html>`; tokens in `packages/components/slopkit-ui.css`.
 - Layout: `vk-row` + `vk-col` — proportional **`ratio`** (e.g. `ratio="99"` + `ratio="34"` → 99:34). Default `ratio="1"`.
 - Charts: load ECharts before `vk-chart` if not bundled. Icons: `<vk-icon name="search">`.
 

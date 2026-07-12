@@ -2,7 +2,7 @@
 
 ## Installation
 
-No package manager required. Viber Kit ships as raw ES modules.
+No package manager required. SlopKit UI ships as raw ES modules.
 Choose your import method:
 
 ### Self-Hosted
@@ -13,7 +13,7 @@ Copy the `packages/components/` directory into your project, then point the impo
 <script type="importmap">
 {
   "imports": {
-    "@viber-kit/": "./path/to/viber-kit/packages/components/"
+    "@slopkit-ui/": "./path/to/slopkit-ui/packages/components/"
   }
 }
 </script>
@@ -27,7 +27,7 @@ Point to any CDN. Example with jsDelivr:
 <script type="importmap">
 {
   "imports": {
-    "@viber-kit/": "https://cdn.jsdelivr.net/npm/@viber-kit/components/"
+    "@slopkit-ui/": "https://cdn.jsdelivr.net/npm/@slopkit-ui/components/"
   }
 }
 </script>
@@ -41,7 +41,7 @@ stylesheet **synchronously in `<head>`, before anything else**:
 
 ```html
 <head>
-  <link rel="stylesheet" href="@viber-kit/viber-kit.css">
+  <link rel="stylesheet" href="@slopkit-ui/slopkit-ui.css">
   <!-- ...importmap + module imports... -->
 </head>
 ```
@@ -60,7 +60,7 @@ source of truth. If you omit the link, the tokens are still injected at runtime
 as a zero-config fallback (with a brief FOUC).
 
 > Using the CDN importmap above? Link the matching CSS:
-> `https://cdn.jsdelivr.net/npm/@viber-kit/components/viber-kit.css`
+> `https://cdn.jsdelivr.net/npm/@slopkit-ui/components/slopkit-ui.css`
 
 ## Minimal head setup
 
@@ -68,18 +68,18 @@ Recommended order for any page:
 
 ```html
 <head>
-  <link rel="stylesheet" href="@viber-kit/viber-kit.css">
-  <script src="@viber-kit/core/vk-breakpoints-init.js"></script>
-  <script src="@viber-kit/core/vk-theme-boot.js"></script>
+  <link rel="stylesheet" href="@slopkit-ui/slopkit-ui.css">
+  <script src="@slopkit-ui/core/vk-breakpoints-init.js"></script>
+  <script src="@slopkit-ui/core/vk-theme-boot.js"></script>
   <script type="importmap">
-  { "imports": { "@viber-kit/": "./path/to/components/" } }
+  { "imports": { "@slopkit-ui/": "./path/to/components/" } }
   </script>
   <!-- Optional: render-block shared site chrome on demo/docs pages -->
-  <script type="module" src="@viber-kit/core/vk-site-chrome.js" blocking="render"></script>
+  <script type="module" src="@slopkit-ui/core/vk-site-chrome.js" blocking="render"></script>
   <!-- Defer component modules — import only what the page needs -->
   <script type="module">
-    import '@viber-kit/layout.js';
-    import '@viber-kit/typography.js';
+    import '@slopkit-ui/layout.js';
+    import '@slopkit-ui/typography.js';
   </script>
 </head>
 ```
@@ -92,7 +92,7 @@ deferred; content tags remain readable via the tiered cloak.
 
 | Script | `blocking="render"` | When |
 |--------|---------------------|------|
-| `viber-kit.css` | (link, always blocking) | Every page |
+| `slopkit-ui.css` | (link, always blocking) | Every page |
 | `vk-breakpoints-init.js` | No | Every page (sync classic) |
 | `vk-theme-boot.js` | No | Every page (sync classic) |
 | `vk-site-chrome.js` | **Yes** | Demo, docs, theme editor — avoids header FOUC |
@@ -102,7 +102,7 @@ deferred; content tags remain readable via the tiered cloak.
 The demo page (`index.html`) render-blocks only `vk-site-chrome.js`; the full
 catalog loads at end of body (tier-2 cloak hides interactive tags until then).
 Docs load category barrels lazily per route. Pair `blocking="render"` on chrome
-with `@view-transition` (in `viber-kit.css`) and the shared header’s
+with `@view-transition` (in `slopkit-ui.css`) and the shared header’s
 `view-transition-name` for stable cross-page navigation in supporting browsers.
 
 ## No-JS and progressive enhancement
@@ -137,11 +137,11 @@ For guaranteed uncloaking without server templates:
 
 ### CSS static primitives
 
-Use optional `.vk-*` classes from `viber-kit.css` for pages that must look
+Use optional `.vk-*` classes from `slopkit-ui.css` for pages that must look
 on-brand without custom elements:
 
 ```html
-<link rel="stylesheet" href="@viber-kit/viber-kit.css">
+<link rel="stylesheet" href="@slopkit-ui/slopkit-ui.css">
 
 <article class="vk-card">
   <header class="vk-card__header">
@@ -155,8 +155,8 @@ on-brand without custom elements:
 
 <!-- Optional: enhance with components when JS loads -->
 <script type="module">
-  import '@viber-kit/data-display/vk-card.js';
-  import '@viber-kit/forms/vk-button.js';
+  import '@slopkit-ui/data-display/vk-card.js';
+  import '@slopkit-ui/forms/vk-button.js';
 </script>
 ```
 
@@ -170,14 +170,14 @@ Available primitives include `.vk-text`, `.vk-heading` (+ `data-level`),
 
 ```html
 <!-- Optional render-blocking on full gallery pages only -->
-<script type="module" src="@viber-kit/vk-all.js" blocking="render"></script>
+<script type="module" src="@slopkit-ui/vk-all.js" blocking="render"></script>
 ```
 
 Or deferred (faster first paint; brief upgrade flash on interactive widgets):
 
 ```html
 <script type="module">
-  import '@viber-kit/vk-all.js';
+  import '@slopkit-ui/vk-all.js';
 </script>
 ```
 
@@ -185,8 +185,8 @@ Or deferred (faster first paint; brief upgrade flash on interactive widgets):
 
 ```html
 <script type="module">
-  import '@viber-kit/forms/vk-button.js';
-  import '@viber-kit/layout/vk-container.js';
+  import '@slopkit-ui/forms/vk-button.js';
+  import '@slopkit-ui/layout/vk-container.js';
 </script>
 ```
 
@@ -194,8 +194,8 @@ Or deferred (faster first paint; brief upgrade flash on interactive widgets):
 
 ```html
 <script type="module">
-  import '@viber-kit/forms.js';
-  import '@viber-kit/layout.js';
+  import '@slopkit-ui/forms.js';
+  import '@slopkit-ui/layout.js';
 </script>
 ```
 
@@ -208,7 +208,7 @@ Override the theme:
 
 ```html
 <script type="module">
-  import { setTheme } from '@viber-kit/core/vk-theme.js';
+  import { setTheme } from '@slopkit-ui/core/vk-theme.js';
   setTheme('dark');
   setTheme('light');
   setTheme('auto'); // back to system preference

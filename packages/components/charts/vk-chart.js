@@ -206,7 +206,7 @@ export class VkChart extends VkBase {
   }
 
   /**
-   * Build an ECharts theme entirely from the active Viber Kit design tokens,
+   * Build an ECharts theme entirely from the active SlopKit UI design tokens,
    * so charts inherit the template's colors and have a transparent background.
    */
   _buildThemeFromTokens() {

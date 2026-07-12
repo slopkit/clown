@@ -1,4 +1,4 @@
-# Viber Kit — Development Plan
+# SlopKit UI — Development Plan
 
 > A toolkit for creating static HTML pages with AI.
 > Web components (Custom Elements v1), vanilla CSS/JS, no build step, importmap-based.
@@ -8,7 +8,7 @@
 ## Project Structure
 
 ```
-viber-kit/
+slopkit-ui/
 ├── plan.md                       # This file
 ├── README.md
 │
@@ -101,7 +101,7 @@ viber-kit/
 │       └── editor/
 │           └── vk-editable.js    # Inline editing primitive (library component)
 │
-├── .cursor/skills/viber-kit/     # Skillsets for AI coding agents
+├── .cursor/skills/slopkit-ui/     # Skillsets for AI coding agents
 │   ├── SKILL.md
 │   ├── components/               # Per-category component references
 │   └── scripts/                  # sync-categories.mjs
@@ -136,21 +136,21 @@ viber-kit/
 <script type="importmap">
 {
   "imports": {
-    "@viber-kit/": "https://cdn.example.com/viber-kit/",
-    "@viber-kit/": "./packages/components/"
+    "@slopkit-ui/": "https://cdn.example.com/slopkit-ui/",
+    "@slopkit-ui/": "./packages/components/"
   }
 }
 </script>
 <script type="module">
-  import '@viber-kit/layout/vk-container.js';
-  import '@viber-kit/forms/vk-button.js';
+  import '@slopkit-ui/layout/vk-container.js';
+  import '@slopkit-ui/forms/vk-button.js';
 </script>
 ```
 
 - **Self-hosted**: Point importmap base to local `./packages/components/`
 - **CDN**: Point importmap base to CDN URL
 - **Granular**: Import single files — tree-shaking is manual but explicit
-- **All-in-one**: `import '@viber-kit/vk-all.js'` registers every component
+- **All-in-one**: `import '@slopkit-ui/vk-all.js'` registers every component
 
 ### Component Architecture
 
@@ -423,7 +423,7 @@ Session 4 — Navigation + Forms:
 **Start with Session A** if the goal is *interactive one-shot tools* (calculators, converters, upload-and-parse).
 
 ### Phase 4 — Agent Skills (est. 1 session)
-- [ ] Component skill set — instructions for AI agents to generate correct Viber Kit markup
+- [ ] Component skill set — instructions for AI agents to generate correct SlopKit UI markup
   - Usage patterns, importmap setup, component attributes, slot content
   - Examples for common layouts and compositions
 - [ ] Document agent skills
@@ -568,7 +568,7 @@ Custom SVG via slot (for multi-color / complex icons):
 **Current focus**: Phase 4 — Agent Skills (component markup)
 
 ### Immediate Next Steps
-1. **Agent Skills** — Write markdown skillsets for AI agents to generate correct Viber Kit markup (component usage patterns, importmap setup, slot patterns)
+1. **Agent Skills** — Write markdown skillsets for AI agents to generate correct SlopKit UI markup (component usage patterns, importmap setup, slot patterns)
 2. **Polish** — Complete documentation, comprehensive demo page, theme gallery, Lighthouse audit
 
 ---

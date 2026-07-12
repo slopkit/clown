@@ -606,10 +606,10 @@ function getSiteHeaderTemplate() {
       <header class="bar" part="bar">
         <div class="lead">
           <slot name="start"></slot>
-          <a class="brand" href="#" aria-label="Viber Kit home">
-            <span class="brand-mark" aria-hidden="true">VK</span>
+          <a class="brand" href="#" aria-label="SlopKit UI home">
+            <span class="brand-mark" aria-hidden="true">SK</span>
             <span class="brand-text">
-              <span class="brand-title">Viber Kit</span>
+              <span class="brand-title">SlopKit UI</span>
               <span class="brand-sub"></span>
             </span>
           </a>
@@ -677,8 +677,8 @@ export class VkSiteFooter extends VkBase {
       <footer class="foot" part="footer">
         <div class="foot-inner">
           <a class="foot-brand" href="${esc(b + 'index.html')}">
-            <span class="foot-mark" aria-hidden="true">VK</span>
-            <span class="foot-name">Viber Kit</span>
+            <span class="foot-mark" aria-hidden="true">SK</span>
+            <span class="foot-name">SlopKit UI</span>
           </a>
           <nav class="foot-nav" aria-label="Footer">
             <a href="${esc(b + 'index.html')}">About</a>

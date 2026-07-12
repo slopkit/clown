@@ -308,7 +308,7 @@ themeStyles.textContent = `
 /*
  * Inject the tokens at runtime for zero-config (JS-only) usage.
  *
- * If the static `viber-kit.css` stylesheet is already linked, it sets the
+ * If the static `slopkit-ui.css` stylesheet is already linked, it sets the
  * `--vk-css` sentinel and is the single source of truth, so we skip
  * injection to avoid a duplicate <style>. Linking that stylesheet in <head>
  * is the recommended, FOUC-free setup; this injection is the fallback.

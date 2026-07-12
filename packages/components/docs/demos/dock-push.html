@@ -4,9 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Dock Push Demo</title>
-  <link rel="stylesheet" href="../../viber-kit.css">
+  <link rel="stylesheet" href="../../slopkit-ui.css">
   <script type="importmap">
-  { "imports": { "@viber-kit/": "../../" } }
+  { "imports": { "@slopkit-ui/": "../../" } }
   </script>
   <style>
     *, *::before, *::after { box-sizing: border-box; }
@@ -55,9 +55,9 @@
   </vk-dock>
 
   <script type="module">
-    import '@viber-kit/vk-all.js';
-    import { applyThemeOverrides } from '@viber-kit/core/vk-theme-editor.js';
-    import { setTheme } from '@viber-kit/core/vk-theme.js';
+    import '@slopkit-ui/vk-all.js';
+    import { applyThemeOverrides } from '@slopkit-ui/core/vk-theme-editor.js';
+    import { setTheme } from '@slopkit-ui/core/vk-theme.js';
 
     window.addEventListener('message', (e) => {
       if (e.data?.type === 'vk-docs-theme') {

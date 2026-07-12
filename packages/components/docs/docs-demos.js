@@ -97,7 +97,7 @@ export const DOC_DEMOS = {
     "demo": "<vk-filter-bar style=\"max-width:520px\"><vk-search slot=\"search\" placeholder=\"Filter…\"></vk-search><vk-tag slot=\"tags\" removable>2026</vk-tag><vk-button slot=\"actions\" size=\"sm\" variant=\"ghost\">Clear</vk-button></vk-filter-bar>"
   },
   "code": {
-    "demo": "<vk-code>npm run dev</vk-code><vk-code block theme=\"dark\" style=\"margin-top:0.5rem;display:block\">const app = \"viber-kit\";</vk-code>",
+    "demo": "<vk-code>npm run dev</vk-code><vk-code block theme=\"dark\" style=\"margin-top:0.5rem;display:block\">const app = \"slopkit-ui\";</vk-code>",
     "variantDemos": [
       {
         "label": "inline",
@@ -122,7 +122,7 @@ export const DOC_DEMOS = {
       },
       {
         "label": "javascript",
-        "html": "<vk-source-code lang=\"js\" linenumbers>import \"@viber-kit/vk-all.js\";\n\nconst btn = document.querySelector(\"vk-button\");\nbtn.addEventListener(\"click\", () => console.log(\"clicked\"));</vk-source-code>"
+        "html": "<vk-source-code lang=\"js\" linenumbers>import \"@slopkit-ui/vk-all.js\";\n\nconst btn = document.querySelector(\"vk-button\");\nbtn.addEventListener(\"click\", () => console.log(\"clicked\"));</vk-source-code>"
       },
       {
         "label": "json",
@@ -349,7 +349,7 @@ export const DOC_DEMOS = {
     ]
   },
   "copy": {
-    "demo": "<vk-copy text=\"hello@viber-kit\" label=\"Copy\"></vk-copy>",
+    "demo": "<vk-copy text=\"hello@slopkit-ui\" label=\"Copy\"></vk-copy>",
     "variantDemos": [
       {
         "label": "with label",
@@ -357,7 +357,7 @@ export const DOC_DEMOS = {
       },
       {
         "label": "icon only",
-        "html": "<vk-copy icon-only text=\"hello@viber-kit\"></vk-copy>"
+        "html": "<vk-copy icon-only text=\"hello@slopkit-ui\"></vk-copy>"
       }
     ]
   },
@@ -415,7 +415,7 @@ export const DOC_DEMOS = {
     ]
   },
   "accordion": {
-    "demo": "<vk-accordion><div summary=\"What is Viber Kit?\">Vanilla web components.</div><div summary=\"Theming?\">CSS custom properties.</div></vk-accordion>"
+    "demo": "<vk-accordion><div summary=\"What is SlopKit UI?\">Vanilla web components.</div><div summary=\"Theming?\">CSS custom properties.</div></vk-accordion>"
   },
   "list": {
     "variantDemos": [

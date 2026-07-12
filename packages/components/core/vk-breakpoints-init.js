@@ -1,6 +1,6 @@
 /**
  * Sync html[data-vk-bp-*] from --vk-breakpoint-* tokens.
- * Load synchronously after viber-kit.css so @media rules can use data attributes
+ * Load synchronously after slopkit-ui.css so @media rules can use data attributes
  * (CSS variables are not reliable inside @media / @container in all engines).
  */
 (function syncVkBreakpoints() {

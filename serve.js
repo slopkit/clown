@@ -146,7 +146,7 @@ server.on('error', (err) => {
   }
 
   server.listen(PORT, () => {
-    console.log('\n  Viber Kit dev server running\n');
+    console.log('\n  SlopKit UI dev server running\n');
     console.log(`  Local:   http://localhost:${PORT}/`);
     console.log(`  Dir:     ${BASE}`);
     console.log('  Sidecars: auto-rebuild on change\n');

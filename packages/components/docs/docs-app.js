@@ -156,13 +156,13 @@ function renderImportExample(comp) {
   const dirLabel = dir.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
   return [
     '// All components',
-    "import '@viber-kit/vk-all.js';",
+    "import '@slopkit-ui/vk-all.js';",
     '',
     `// ${dirLabel} category`,
-    `import '@viber-kit/${dir}.js';`,
+    `import '@slopkit-ui/${dir}.js';`,
     '',
     '// This component only',
-    `import '@viber-kit/${path}';`,
+    `import '@slopkit-ui/${path}';`,
   ].join('\n');
 }
 
@@ -438,7 +438,7 @@ function mountExample(comp) {
   importPane.className = 'docs-example-pane';
   const note = document.createElement('p');
   note.className = 'docs-example-note';
-  note.innerHTML = 'Pick one import below. Requires an importmap and <code>viber-kit.css</code> — see <a href="#/" data-nav>Overview</a>.';
+  note.innerHTML = 'Pick one import below. Requires an importmap and <code>slopkit-ui.css</code> — see <a href="#/" data-nav>Overview</a>.';
   const importCode = document.createElement('vk-source-code');
   importCode.id = 'docsImport';
   importCode.setAttribute('lang', 'javascript');
@@ -569,7 +569,7 @@ function renderComponentPage(categoryId, componentId) {
   rememberComponentVisit(categoryId, componentId);
   syncComponentSearchRecents($('#docsComponentSearch'));
 
-  document.title = `${comp.title} — Viber Kit Docs`;
+  document.title = `${comp.title} — SlopKit UI Docs`;
 
   const attrRows = (comp.attributes || []).map((a) => ({
     name: a.name,
@@ -635,7 +635,7 @@ function renderCategoryPage(categoryId) {
     return;
   }
 
-  document.title = `${cat.label} — Viber Kit Docs`;
+  document.title = `${cat.label} — SlopKit UI Docs`;
 
   main.innerHTML = `
     <nav class="docs-breadcrumb">
@@ -661,7 +661,7 @@ function renderCategoryPage(categoryId) {
 }
 
 function renderHome() {
-  document.title = 'Documentation — Viber Kit';
+  document.title = 'Documentation — SlopKit UI';
   const main = $('#docsMain');
   main.innerHTML = `
     <header class="docs-page-header docs-home-header">
@@ -679,12 +679,12 @@ function renderHome() {
     </div>
     <section class="docs-section docs-quickstart">
       <h2 class="docs-h2">Quick start</h2>
-      <vk-source-code lang="html" wrap>${esc(`<link rel="stylesheet" href="viber-kit.css">
+      <vk-source-code lang="html" wrap>${esc(`<link rel="stylesheet" href="slopkit-ui.css">
 <script type="importmap">
-{ "imports": { "@viber-kit/": "./" } }
+{ "imports": { "@slopkit-ui/": "./" } }
 <\/script>
 <script type="module">
-  import '@viber-kit/vk-all.js';
+  import '@slopkit-ui/vk-all.js';
 <\/script>
 
 <vk-button variant="primary">Hello</vk-button>`)}</vk-source-code>

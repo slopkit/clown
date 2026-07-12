@@ -7,7 +7,7 @@
  * Steps:
  *   1. component sidecars — *.shell.js / *.styles.js from optional sidecar files
  *   2. docs-data.js  — interactive docs API catalog
- *   3. agent skills  — .cursor/skills/viber-kit/categories/…/*.md
+ *   3. agent skills  — .cursor/skills/slopkit-ui/categories/…/*.md
  *
  * Future (Phase 3): static per-component HTML pages — see
  * packages/components/docs/static-pages.md. Planned hook:
@@ -23,7 +23,7 @@ const root = dirname(fileURLToPath(import.meta.url));
 const STEPS = [
   { name: 'component sidecars', script: 'packages/components/build-component-sidecars.mjs' },
   { name: 'docs (docs-data.js)', script: 'packages/components/docs/build-docs-data.mjs' },
-  { name: 'agent skills', script: '.cursor/skills/viber-kit/scripts/sync-skills.mjs' },
+  { name: 'agent skills', script: '.cursor/skills/slopkit-ui/scripts/sync-skills.mjs' },
 ];
 
 console.log('rebuild.js — regenerating derived artifacts\n');

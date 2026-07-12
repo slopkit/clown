@@ -1,6 +1,6 @@
 # Theme Customization
 
-Viber Kit uses CSS custom properties for theming. All components reference `var(--vk-*)` tokens.
+SlopKit UI uses CSS custom properties for theming. All components reference `var(--vk-*)` tokens.
 
 ## Default Tokens
 
@@ -62,7 +62,7 @@ Dark mode activates automatically via `prefers-color-scheme`.
 Toggle manually:
 
 ```js
-import { setTheme, getTheme } from '@viber-kit/core/vk-theme.js';
+import { setTheme, getTheme } from '@slopkit-ui/core/vk-theme.js';
 
 setTheme('dark');   // force dark
 setTheme('light');  // force light

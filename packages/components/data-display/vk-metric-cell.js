@@ -32,6 +32,11 @@ const styles = `
     gap: 0.1rem;
   }
 
+  :host-context(vk-divider-stack),
+  :host-context(vk-metric-stack) {
+    background: transparent;
+  }
+
   :host([layout="badge"]),
   :host([data-vk-layout="badge"]) {
     justify-content: center;
@@ -136,6 +141,11 @@ const styles = `
 
   .value {
     ${metricValueStyles}
+  }
+
+  :host([layout="badge"]) .value,
+  :host([data-vk-layout="badge"]) .value {
+    font-size: var(--vk-metric-badge-value-size, var(--vk-metric-value-size));
   }
 
   :host([layout="badge"]) .label,

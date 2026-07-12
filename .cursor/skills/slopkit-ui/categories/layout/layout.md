@@ -15,3 +15,6 @@ Grid, stacks, and page containers.
 - vk-page-header.md
 - vk-toolbar.md
 - vk-filter-bar.md
+- vk-divider-grid.md
+- vk-divider-stack.md
+- vk-inset-cell.md

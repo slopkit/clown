@@ -136,7 +136,7 @@ export class VkNavbar extends VkBase {
       <style>${getStyles()}</style>
       <div class="inner">
         <a class="brand" part="brand" href="${escapeHtml(this.getAttribute('brand-href') || '/')}">
-          <slot name="brand">Viber Kit</slot>
+          <slot name="brand">SlopKit UI</slot>
         </a>
         <nav class="nav" part="nav" id="${navId}" aria-label="Primary">
           <slot></slot>

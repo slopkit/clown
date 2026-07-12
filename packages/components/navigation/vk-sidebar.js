@@ -149,7 +149,7 @@ export class VkSidebar extends VkBase {
     this._shadow.innerHTML = `
       <style>${styles}</style>
       <div class="header" part="header">
-        <slot name="brand"><strong>Viber Kit</strong></slot>
+        <slot name="brand"><strong>SlopKit UI</strong></slot>
         <button class="toggle" part="toggle" type="button" aria-label="${expanded ? 'Collapse sidebar' : 'Expand sidebar'}" aria-expanded="${expanded ? 'true' : 'false'}">
           <span aria-hidden="true">${this.collapsed ? '&#9654;' : '&#9664;'}</span>
         </button>
