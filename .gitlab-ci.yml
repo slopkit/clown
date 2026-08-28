@@ -48,6 +48,12 @@ deploy:
     name: production
     url: https://clown.slopkit.dev
 
+deploy_review:
+  extends: .push:review
+
+stop_review:
+  extends: .push:stop-review
+
 .npm_publish_setup:
   before_script:
     - cd "$PKG_DIR"
