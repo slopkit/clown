@@ -26,6 +26,7 @@ export function sseSource(options: {
           const { value, done } = await reader.read();
           if (done) break;
           buffer += decoder.decode(value, { stream: true });
+          buffer = buffer.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
           let index = buffer.indexOf("\n\n");
           while (index >= 0) {
             const chunk = buffer.slice(0, index);

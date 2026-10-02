@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { iterableSource, pollingSource } from "../src/transport/index.js";
+import { iterableSource, pollingSource, sseSource } from "../src/transport/index.js";
 
 describe("transport", () => {
   it("streams an async iterable and closes", async () => {
@@ -32,5 +32,36 @@ describe("transport", () => {
     await new Promise((r) => setTimeout(r, 30));
     dispose();
     expect(updates.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it("dispatches crlf-delimited sse events", async () => {
+    const payload = `data: ${JSON.stringify({
+      sessionUpdate: "agent_message_chunk",
+      content: { type: "text", text: "hi" },
+    })}\r\n\r\n`;
+    const encoded = new TextEncoder().encode(payload);
+    let read = false;
+    const body = {
+      getReader: () => ({
+        read: async () => {
+          if (read) return { value: undefined, done: true };
+          read = true;
+          return { value: encoded, done: false };
+        },
+      }),
+    };
+    const fetchImpl = (async () => ({ ok: true, status: 200, body })) as unknown as typeof fetch;
+    const updates: unknown[] = [];
+    const dispose = sseSource({ url: "/events", fetch: fetchImpl })({
+      onUpdate: (u) => updates.push(u),
+      onStatus: () => {},
+    });
+    await new Promise((r) => setTimeout(r, 10));
+    dispose();
+    expect(updates).toHaveLength(1);
+    expect(updates[0]).toEqual({
+      sessionUpdate: "agent_message_chunk",
+      content: { type: "text", text: "hi" },
+    });
   });
 });
