@@ -1,2 +1,4 @@
 .cursor/hooks/state/
 public/
+node_modules/
+packages/chat/dist/

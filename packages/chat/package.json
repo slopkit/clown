@@ -1,0 +1,35 @@
+{
+  "name": "@slopkit/chat",
+  "version": "0.1.0",
+  "license": "MPL-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./dist/elements.js",
+    "./react": "./dist/react.js",
+    "./model": "./src/model/index.ts",
+    "./transport": "./src/transport/index.ts",
+    "./elements/chat-message": "./dist/chat-message.js"
+  },
+  "files": ["dist", "src"],
+  "scripts": {
+    "build": "vite build && vite build --mode react",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.13",
+    "@testing-library/react": "^16.1.0",
+    "@types/react": "^19.1.13",
+    "@types/react-dom": "^19.1.9",
+    "@vitejs/plugin-react": "^5.0.3",
+    "jsdom": "^25.0.1",
+    "tailwindcss": "^4.1.13",
+    "typescript": "^5.9.2",
+    "vite": "^7.1.7",
+    "vitest": "^2.1.8"
+  }
+}
