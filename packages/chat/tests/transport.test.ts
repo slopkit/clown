@@ -226,4 +226,66 @@ describe("webSocketSource options", () => {
     defaultsDispose();
     expect(decodeSeen).toEqual(['{"type":"pong"}']);
   });
+
+  it("stops reconnect after maxRetries failed handshakes", () => {
+    vi.useFakeTimers();
+    const statuses: string[] = [];
+    const source = webSocketSource({
+      url: "ws://x",
+      WebSocketImpl: FakeSocket as unknown as typeof WebSocket,
+      reconnectMs: 1000,
+      maxRetries: 2,
+    });
+    const dispose = source({ onUpdate: () => {}, onStatus: (s) => statuses.push(s) });
+    // Never opens; close the first socket, run timers, close the next.
+    FakeSocket.instances[0]!.onclose!();
+    vi.advanceTimersByTime(1000);
+    expect(FakeSocket.instances.length).toBe(2);
+    FakeSocket.instances[1]!.onclose!();
+    vi.advanceTimersByTime(60_000);
+    expect(FakeSocket.instances.length).toBe(2);
+    expect(statuses.at(-1)).toBe("error");
+    dispose();
+  });
+
+  it("backs off between failed handshakes", () => {
+    vi.useFakeTimers();
+    const source = webSocketSource({
+      url: "ws://x",
+      WebSocketImpl: FakeSocket as unknown as typeof WebSocket,
+      reconnectMs: 1000,
+      maxRetries: 5,
+    });
+    const dispose = source({ onUpdate: () => {}, onStatus: () => {} });
+    FakeSocket.instances[0]!.onclose!();
+    vi.advanceTimersByTime(1000);
+    expect(FakeSocket.instances.length).toBe(2);
+    FakeSocket.instances[1]!.onclose!();
+    // Second delay is 2000ms, not 1000ms.
+    vi.advanceTimersByTime(1000);
+    expect(FakeSocket.instances.length).toBe(2);
+    vi.advanceTimersByTime(1000);
+    expect(FakeSocket.instances.length).toBe(3);
+    dispose();
+  });
+
+  it("resets the failure counter after a successful open", () => {
+    vi.useFakeTimers();
+    const source = webSocketSource({
+      url: "ws://x",
+      WebSocketImpl: FakeSocket as unknown as typeof WebSocket,
+      reconnectMs: 1000,
+      maxRetries: 1,
+    });
+    const dispose = source({ onUpdate: () => {}, onStatus: () => {} });
+    FakeSocket.instances[0]!.open();
+    FakeSocket.instances[0]!.onclose!();
+    vi.advanceTimersByTime(1000);
+    expect(FakeSocket.instances.length).toBe(2);
+    FakeSocket.instances[1]!.open();
+    FakeSocket.instances[1]!.onclose!();
+    vi.advanceTimersByTime(1000);
+    expect(FakeSocket.instances.length).toBe(3);
+    dispose();
+  });
 });

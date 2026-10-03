@@ -7,6 +7,8 @@ export function webSocketSource(options: {
   decode?: ChatDecode;
   WebSocketImpl?: typeof WebSocket;
   reconnectMs?: number;
+  maxRetries?: number;
+  maxReconnectMs?: number;
   heartbeatMs?: number;
   staleMs?: number;
   pingFrame?: unknown;
@@ -15,6 +17,8 @@ export function webSocketSource(options: {
   const decode = options.decode ?? defaultDecode;
   const Impl = options.WebSocketImpl ?? WebSocket;
   const reconnectMs = options.reconnectMs;
+  const maxRetries = options.maxRetries ?? 5;
+  const maxReconnectMs = options.maxReconnectMs ?? 30_000;
   const heartbeatMs = options.heartbeatMs;
   const staleMs = options.staleMs;
   const pingFrame = options.pingFrame ?? { type: "ping" };
@@ -22,6 +26,7 @@ export function webSocketSource(options: {
 
   return (handlers) => {
     let disposed = false;
+    let failures = 0;
     let socket: WebSocket | null = null;
     let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
     let heartbeatTimer: ReturnType<typeof setInterval> | null = null;
@@ -58,11 +63,14 @@ export function webSocketSource(options: {
       if (disposed) return;
       clearTimers();
       handlers.onStatus("connecting");
+      let opened = false;
       const current = new Impl(options.url, options.protocols);
       socket = current;
 
       current.onopen = () => {
         if (disposed || socket !== current) return;
+        opened = true;
+        failures = 0;
         handlers.onStatus("open");
         if (heartbeatMs !== undefined) {
           heartbeatTimer = setInterval(() => {
@@ -115,10 +123,20 @@ export function webSocketSource(options: {
           staleTimer = null;
         }
         if (reconnectMs !== undefined) {
+          const delay = opened
+            ? reconnectMs
+            : Math.min(reconnectMs * 2 ** failures, maxReconnectMs);
+          if (!opened) {
+            failures += 1;
+            if (failures >= maxRetries) {
+              handlers.onStatus("error");
+              return;
+            }
+          }
           reconnectTimer = setTimeout(() => {
             reconnectTimer = null;
             connect();
-          }, reconnectMs);
+          }, delay);
         }
       };
     }

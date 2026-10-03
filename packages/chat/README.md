@@ -183,7 +183,7 @@ item as received.
 
 Factories in `@slopkit/chat/transport`:
 
-- `webSocketSource({ url, protocols?, decode?, WebSocketImpl?, reconnectMs?, heartbeatMs?, staleMs?, pingFrame?, pongTypes? })`
+- `webSocketSource({ url, protocols?, decode?, WebSocketImpl?, reconnectMs?, maxRetries?, maxReconnectMs?, heartbeatMs?, staleMs?, pingFrame?, pongTypes? })`
 - `sseSource({ url, decode?, fetch? })`
 - `iterableSource(asyncIterable, decode?)`
 - `pollingSource({ fetch, intervalMs, decode? })`
@@ -196,7 +196,9 @@ Factories in `@slopkit/chat/transport`:
 | `protocols` | `string \| string[]` | Passed to the `WebSocket` constructor. |
 | `decode` | `ChatDecode` | Custom frame decoder; return `undefined` to drop a frame. |
 | `WebSocketImpl` | `typeof WebSocket` | Socket constructor override, for tests or non-browser runtimes. |
-| `reconnectMs` | `number` | When set, opens a fresh socket `reconnectMs` after every close. |
+| `reconnectMs` | `number` | When set, reconnects after a close. Also the base delay for a failed handshake. |
+| `maxRetries` | `number` | Consecutive failed handshakes (closed before opening) before giving up; defaults to `5`. |
+| `maxReconnectMs` | `number` | Upper bound on the exponential backoff delay; defaults to `30000`. |
 | `heartbeatMs` | `number` | When set, sends `pingFrame` on this interval while open. |
 | `staleMs` | `number` | When set, closes and reconnects if no frame arrives within this window. |
 | `pingFrame` | `unknown` | Frame sent by the heartbeat; defaults to `{ type: "ping" }`. |
@@ -207,6 +209,13 @@ undefined to disable it. `pongTypes` also defaults to `[]`, so opting into
 heartbeat handling means setting both `heartbeatMs` and `pongTypes: ["pong"]`.
 `pongTypes` matches the `type` field of a JSON frame. `staleMs` is re-armed by
 every incoming frame and, like `reconnectMs`, does not fire after `dispose`.
+
+When `reconnectMs` is set, a close after a successful open reconnects after
+`reconnectMs`. A close before the socket ever opens counts as a failed
+handshake: it backs off by `min(reconnectMs * 2^failures, maxReconnectMs)`,
+where `failures` is the number of consecutive failed handshakes so far, and
+gives up with an `"error"` status after `maxRetries` of them. A successful open
+resets the counter. This keeps an expired token or bad URL from hot-looping.
 
 ## Minimal example
 
