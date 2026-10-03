@@ -6,6 +6,7 @@
 #
 # Required CI/CD variables:
 #   NPM_TOKEN — npmjs.com automation token (protected; manual publish job only)
+#   CF_API_TOKEN — optional: Zone:Cache Purge on slopkit.dev (enables purge:cloudflare)
 
 include:
   - component: $CI_SERVER_FQDN/slopkit/push/deploy@main
@@ -55,6 +56,15 @@ deploy:
   environment:
     name: production
     url: https://clown.slopkit.dev
+
+purge:cloudflare:
+  stage: deploy
+  needs: [deploy]
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CF_API_TOKEN
+  allow_failure: true
+  script:
+    - CF_PURGE_DELAY_SEC=20 node ci/cloudflare-purge.mjs
 
 deploy_review:
   extends: .push:review
