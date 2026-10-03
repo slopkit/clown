@@ -24,15 +24,15 @@ export function ChatCode({
       </button>
       <pre
         data-language={language}
-        className="overflow-x-auto rounded-[var(--vk-radius-md)] bg-[var(--vk-code-bg)] p-3 text-sm"
+        className="overflow-x-auto rounded-[var(--vk-radius-md)] bg-[var(--vk-code-bg,var(--vk-color-surface))] p-3 text-sm"
       >
         <code className="flex font-mono">
           {showLineNumbers ? (
             <span
               aria-hidden="true"
-              className="select-none pr-3 text-right text-[var(--vk-color-text-muted)]"
+              className="select-none whitespace-pre pr-3 text-right text-[var(--vk-color-text-muted)]"
             >
-              {lines.map((_, index) => `${index + 1}\n`).join("")}
+              {lines.map((_, index) => index + 1).join("\n")}
             </span>
           ) : null}
           <span className="whitespace-pre">{code}</span>

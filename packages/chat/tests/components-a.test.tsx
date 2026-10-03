@@ -21,6 +21,9 @@ describe("message + code", () => {
   it("renders code lines when asked", () => {
     const { container } = render(<ChatCode code={"a\nb"} showLineNumbers />);
     expect(container.textContent).toContain("a");
+    const gutter = container.querySelector("span[aria-hidden='true']");
+    expect(gutter!.textContent).toBe("1\n2");
+    expect(gutter!.className).toContain("whitespace-pre");
   });
 
   it("bridges the message copy event out of the custom element", () => {
