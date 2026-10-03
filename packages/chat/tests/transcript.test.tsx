@@ -99,13 +99,30 @@ describe("transcript", () => {
     expect(typeof el.clear).toBe("function");
     expect(typeof el.scrollToLatest).toBe("function");
 
-    const sentinel = el.shadowRoot!.querySelector<HTMLElement>(
-      "[data-chat-transcript-sentinel]",
-    )!;
-    const scrollIntoView = vi.fn();
-    sentinel.scrollIntoView = scrollIntoView;
+    const scroller = viewport(el) as HTMLElement;
+    const scrollTo = vi.fn();
+    scroller.scrollTo = scrollTo;
     el.scrollToLatest();
-    expect(scrollIntoView).toHaveBeenCalled();
+    expect(scrollTo).toHaveBeenCalledWith(
+      expect.objectContaining({ top: scroller.scrollHeight }),
+    );
+    act(() => {
+      el.remove();
+    });
+  });
+
+  it("seeds history before mount", () => {
+    const el = document.createElement(
+      "slopkit-chat-transcript",
+    ) as TranscriptElement;
+    const history = mergeParts([
+      sessionPartFromAcp({ sessionUpdate: "user_message_chunk", content: { type: "text", text: "pre-mount" } }),
+    ]);
+    el.setItems(history);
+    act(() => {
+      document.body.appendChild(el);
+    });
+    expect(viewport(el).textContent).toContain("pre-mount");
     act(() => {
       el.remove();
     });
@@ -166,24 +183,42 @@ describe("transcript", () => {
     });
   });
 
-  it("auto-scrolls to the sentinel on new items while pinned", () => {
-    const items = mergeParts([
-      sessionPartFromAcp({ sessionUpdate: "user_message_chunk", content: { type: "text", text: "hi" } }),
-    ]);
-    const { container, rerender } = render(<ChatTranscript items={items} />);
-    const sentinel = container.querySelector<HTMLElement>(
-      "[data-chat-transcript-sentinel]",
-    )!;
-    const scrollIntoView = vi.fn();
-    sentinel.scrollIntoView = scrollIntoView;
+  it("auto-follows in its own scroller without scrolling the page", () => {
+    const restore = installIntersectionObserver();
+    try {
+      const items = mergeParts([
+        sessionPartFromAcp({ sessionUpdate: "user_message_chunk", content: { type: "text", text: "hi" } }),
+      ]);
+      const { container, rerender } = render(<ChatTranscript items={items} />);
+      const observer = MockIntersectionObserver.instances.at(-1)!;
+      act(() => {
+        observer.setIntersecting(true);
+      });
 
-    const more = appendPart(
-      items,
-      sessionPartFromAcp({ sessionUpdate: "agent_message_chunk", content: { type: "text", text: "hello" } }),
-    );
-    rerender(<ChatTranscript items={more} />);
+      const scroller = container.querySelector<HTMLElement>(
+        "[data-chat-transcript]",
+      )!;
+      const sentinel = container.querySelector<HTMLElement>(
+        "[data-chat-transcript-sentinel]",
+      )!;
+      const scrollTo = vi.fn();
+      scroller.scrollTo = scrollTo;
+      const scrollIntoView = vi.fn();
+      sentinel.scrollIntoView = scrollIntoView;
 
-    expect(scrollIntoView).toHaveBeenCalled();
+      const more = appendPart(
+        items,
+        sessionPartFromAcp({ sessionUpdate: "agent_message_chunk", content: { type: "text", text: "hello" } }),
+      );
+      rerender(<ChatTranscript items={more} />);
+
+      expect(scrollIntoView).not.toHaveBeenCalled();
+      expect(scrollTo).toHaveBeenCalledWith(
+        expect.objectContaining({ behavior: "auto" }),
+      );
+    } finally {
+      restore();
+    }
   });
 
   it("detaches with a jump button and suppresses auto-scroll", () => {
@@ -202,21 +237,21 @@ describe("transcript", () => {
       });
       expect(container.textContent).toContain("Jump to latest");
 
-      const sentinel = container.querySelector<HTMLElement>(
-        "[data-chat-transcript-sentinel]",
+      const scroller = container.querySelector<HTMLElement>(
+        "[data-chat-transcript]",
       )!;
-      const scrollIntoView = vi.fn();
-      sentinel.scrollIntoView = scrollIntoView;
+      const scrollTo = vi.fn();
+      scroller.scrollTo = scrollTo;
 
       const more = appendPart(
         items,
         sessionPartFromAcp({ sessionUpdate: "agent_message_chunk", content: { type: "text", text: "hello" } }),
       );
       rerender(<ChatTranscript items={more} />);
-      expect(scrollIntoView).not.toHaveBeenCalled();
+      expect(scrollTo).not.toHaveBeenCalled();
 
       fireEvent.click(getByRole("button", { name: /jump to latest/i }));
-      expect(scrollIntoView).toHaveBeenCalled();
+      expect(scrollTo).toHaveBeenCalled();
       expect(container.textContent).not.toContain("Jump to latest");
     } finally {
       restore();

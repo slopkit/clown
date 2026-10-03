@@ -27,6 +27,11 @@ export function defineReactElement<P extends ElementProps = ElementProps>(
 
     private root: Root | null = null;
 
+    constructor() {
+      super();
+      options.extend?.(this);
+    }
+
     connectedCallback(): void {
       if (this.root) return;
       let shadow = this.shadowRoot;
@@ -38,7 +43,6 @@ export function defineReactElement<P extends ElementProps = ElementProps>(
         const mount = document.createElement("div");
         mount.setAttribute("part", "root");
         shadow.appendChild(mount);
-        options.extend?.(this);
       }
       const mount = shadow.querySelector('[part="root"]') as HTMLElement;
       this.root = createRoot(mount);

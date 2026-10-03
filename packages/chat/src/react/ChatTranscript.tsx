@@ -22,6 +22,17 @@ export function preferredBehavior(): ScrollBehavior {
     : "smooth";
 }
 
+export function scrollToEnd(
+  viewport: HTMLElement,
+  behavior: ScrollBehavior,
+): void {
+  if (typeof viewport.scrollTo === "function") {
+    viewport.scrollTo({ top: viewport.scrollHeight, behavior });
+    return;
+  }
+  viewport.scrollTop = viewport.scrollHeight;
+}
+
 function renderDefault(item: ChatItem): ReactNode {
   if (item.kind === "tool" && item.tool) {
     return (
@@ -81,18 +92,14 @@ export function ChatTranscript({
   }, []);
 
   useEffect(() => {
-    if (!pinnedRef.current) return;
-    sentinelRef.current?.scrollIntoView?.({
-      behavior: preferredBehavior(),
-      block: "end",
-    });
+    const viewport = viewportRef.current;
+    if (!viewport || !pinnedRef.current) return;
+    scrollToEnd(viewport, "auto");
   }, [rendered]);
 
   const jumpToLatest = useCallback(() => {
-    sentinelRef.current?.scrollIntoView?.({
-      behavior: preferredBehavior(),
-      block: "end",
-    });
+    const viewport = viewportRef.current;
+    if (viewport) scrollToEnd(viewport, preferredBehavior());
     pinnedRef.current = true;
     setPinned(true);
   }, []);

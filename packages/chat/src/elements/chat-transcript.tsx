@@ -4,6 +4,7 @@ import { sessionPartFromAcp } from "../model/session-part.js";
 import {
   ChatTranscript,
   preferredBehavior,
+  scrollToEnd,
   type ChatTranscriptProps,
 } from "../react/ChatTranscript.js";
 import { defineReactElement } from "./define-element.js";
@@ -49,13 +50,10 @@ defineReactElement<ChatTranscriptProps>(TAG, ChatTranscript, {
       el.applyItems?.([]);
     };
     el.scrollToLatest = () => {
-      const sentinel = el.shadowRoot?.querySelector<HTMLElement>(
-        "[data-chat-transcript-sentinel]",
+      const viewport = el.shadowRoot?.querySelector<HTMLElement>(
+        "[data-chat-transcript]",
       );
-      sentinel?.scrollIntoView?.({
-        behavior: preferredBehavior(),
-        block: "end",
-      });
+      if (viewport) scrollToEnd(viewport, preferredBehavior());
     };
   },
 });
