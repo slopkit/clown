@@ -4,6 +4,7 @@ WORKDIR /app
 
 COPY rebuild.js ./
 COPY ci/build-site.mjs ci/build-site.mjs
+COPY ci/verify-chat-site.mjs ci/verify-chat-site.mjs
 COPY docs/components docs/components
 COPY packages/components packages/components
 COPY .cursor/skills/slopkit-ui .cursor/skills/slopkit-ui
@@ -13,7 +14,7 @@ RUN cd packages/chat && npm ci
 
 COPY packages/chat packages/chat
 
-RUN node rebuild.js && cd packages/chat && npm run build && cd /app && node ci/build-site.mjs
+RUN node rebuild.js && cd packages/chat && npm run build && cd /app && node ci/build-site.mjs && node ci/verify-chat-site.mjs
 
 FROM nginx:1.27.4-alpine
 

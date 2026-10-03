@@ -19,18 +19,30 @@ for (const rel of required) {
     ok = false;
   }
 }
-// The base <slopkit-chat> element is defined in a shared chunk that
-// elements.js imports, so check the whole served chat bundle rather than
-// the entry re-export alone.
+// The base <slopkit-chat> element is defined in a shared code-split chunk
+// that elements.js imports, so scan the whole served chat bundle rather than
+// the entry re-export alone. Recurse into subdirectories (element entry points
+// live under elements/) and require the exact tag to reach a define call, so a
+// relocated chunk does not false-negative and a stray doc string does not
+// false-positive.
 const chatDir = join(root, "public/chat");
-const registers =
-  existsSync(chatDir) &&
-  readdirSync(chatDir)
-    .filter((f) => f.endsWith(".js"))
-    .some((f) =>
-      /["']slopkit-chat["']/.test(readFileSync(join(chatDir, f), "utf8")),
-    );
-if (!registers) {
+const bundle = existsSync(chatDir)
+  ? readdirSync(chatDir, { recursive: true })
+      .filter((f) => f.endsWith(".js"))
+      .map((f) => readFileSync(join(chatDir, f), "utf8"))
+      .join("\n")
+  : "";
+
+const hasDefineHelper = /customElements\.define\(/.test(bundle);
+const tagVar = bundle.match(
+  /([A-Za-z_$][\w$]*)\s*=\s*["']slopkit-chat["']/,
+)?.[1];
+const tagReachesDefineCall =
+  /["']slopkit-chat["']\s*[,)]/.test(bundle) ||
+  (tagVar !== undefined &&
+    new RegExp(`(?:^|[^\\w$])${tagVar}\\s*,`).test(bundle));
+
+if (!hasDefineHelper || !tagReachesDefineCall) {
   console.error("chat artifact does not register slopkit-chat");
   ok = false;
 }
