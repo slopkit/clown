@@ -6,18 +6,35 @@
   "exports": {
     ".": "./dist/elements.js",
     "./react": "./dist/react.js",
-    "./model": "./src/model/index.ts",
-    "./transport": "./src/transport/index.ts"
+    "./model": "./dist/model.js",
+    "./transport": "./dist/transport.js",
+    "./elements/chat": "./dist/elements/chat.js",
+    "./elements/chat-code": "./dist/elements/chat-code.js",
+    "./elements/chat-composer": "./dist/elements/chat-composer.js",
+    "./elements/chat-message": "./dist/elements/chat-message.js",
+    "./elements/chat-prompt-nav": "./dist/elements/chat-prompt-nav.js",
+    "./elements/chat-reasoning": "./dist/elements/chat-reasoning.js",
+    "./elements/chat-status": "./dist/elements/chat-status.js",
+    "./elements/chat-tool": "./dist/elements/chat-tool.js",
+    "./elements/chat-transcript": "./dist/elements/chat-transcript.js"
   },
   "files": ["dist", "src"],
   "scripts": {
-    "build": "vite build && vite build --mode react",
+    "build": "vite build && vite build --mode react && vite build --mode core",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },
   "peerDependencies": {
     "react": "^19.1.1",
     "react-dom": "^19.1.1"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.1.13",
