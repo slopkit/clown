@@ -78,6 +78,7 @@ describe("prompt navigation", () => {
     { id: "a", preview: "First prompt" },
     { id: "b", preview: "Second prompt" },
     { id: "c", preview: "Third prompt" },
+    { id: "d", preview: "Fourth prompt" },
   ];
 
   it("fires the navigate callback for the clicked prompt", () => {
@@ -102,10 +103,48 @@ describe("prompt navigation", () => {
     expect(document.activeElement).toBe(buttons[0]);
 
     fireEvent.keyDown(list, { key: "End" });
-    expect(document.activeElement).toBe(buttons[2]);
+    expect(document.activeElement).toBe(buttons[3]);
 
     fireEvent.keyDown(list, { key: "Home" });
     expect(document.activeElement).toBe(buttons[0]);
+  });
+
+  it("moves relative to the clicked prompt", () => {
+    const { getByRole } = render(<ChatPromptNav prompts={prompts} />);
+    const list = getByRole("list");
+    const buttons = list.querySelectorAll("button");
+
+    fireEvent.click(buttons[2]);
+    fireEvent.keyDown(list, { key: "ArrowDown" });
+    expect(document.activeElement).toBe(buttons[3]);
+    expect(buttons[3].getAttribute("aria-current")).toBe("true");
+  });
+
+  it("moves relative to the focused prompt", () => {
+    const { getByRole } = render(<ChatPromptNav prompts={prompts} />);
+    const list = getByRole("list");
+    const buttons = list.querySelectorAll("button");
+
+    act(() => {
+      buttons[2].focus();
+    });
+    fireEvent.keyDown(list, { key: "ArrowDown" });
+    expect(document.activeElement).toBe(buttons[3]);
+    expect(buttons[3].getAttribute("aria-current")).toBe("true");
+  });
+
+  it("clamps the active index when prompts shrink", () => {
+    const { getByRole, rerender } = render(<ChatPromptNav prompts={prompts} />);
+    const buttons = getByRole("list").querySelectorAll("button");
+
+    fireEvent.click(buttons[3]);
+    expect(() => {
+      rerender(<ChatPromptNav prompts={[prompts[0]]} />);
+    }).not.toThrow();
+
+    const remaining = getByRole("list").querySelectorAll("button");
+    expect(remaining.length).toBe(1);
+    expect(remaining[0].getAttribute("aria-current")).toBe("true");
   });
 });
 
