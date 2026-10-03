@@ -7,7 +7,7 @@ export type ElementProps = Record<string, unknown>;
 export type ElementOptions<P extends ElementProps = ElementProps> = {
   observed?: string[];
   props?: string[];
-  mapProps?: (element: HTMLElement) => P;
+  mapProps?: (element: HTMLElement) => Partial<P>;
 };
 
 export function defineReactElement<P extends ElementProps = ElementProps>(
