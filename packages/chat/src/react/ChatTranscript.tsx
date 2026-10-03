@@ -113,7 +113,7 @@ export function ChatTranscript({
       data-density={density}
       role="log"
       aria-live="polite"
-      className="relative h-full overflow-y-auto overscroll-contain"
+      className="@container relative h-full w-full min-w-0 overflow-x-hidden overflow-y-auto overscroll-contain"
     >
       <div className="flex flex-col gap-1 px-1 py-2">
         {rendered.map((item, index) => (
