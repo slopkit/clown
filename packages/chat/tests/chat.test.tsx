@@ -2,6 +2,7 @@ import { act, createRef } from "react";
 import { fireEvent, render, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { Chat, type ChatHandle } from "../src/react/Chat.js";
+import type { ChatItem } from "../src/model/types.js";
 import type {
   ChatSource,
   ChatSourceHandlers,
@@ -141,5 +142,98 @@ describe("chat orchestrator", () => {
     act(() => {
       element.remove();
     });
+  });
+
+  it("applies decoded ChatItem[] updates", async () => {
+    const ref = createRef<ChatHandle>();
+    const { getAllByText } = render(<Chat ref={ref} />);
+
+    const batch: ChatItem[] = [
+      { key: "batch-user", kind: "user", text: "batched user" },
+      { key: "batch-assistant", kind: "assistant", text: "batched answer" },
+    ];
+    const source: ChatSource = (handlers) => {
+      handlers.onUpdate(batch);
+      return () => {};
+    };
+
+    act(() => {
+      ref.current?.connect(source);
+    });
+
+    await waitFor(() => expect(getAllByText("batched user").length).toBeGreaterThan(0));
+    expect(getAllByText("batched answer").length).toBeGreaterThan(0);
+  });
+
+  it("maps an array of raw ACP updates through the decoder", async () => {
+    const ref = createRef<ChatHandle>();
+    const { getByText } = render(<Chat ref={ref} />);
+
+    const source: ChatSource = (handlers) => {
+      handlers.onUpdate([
+        { sessionUpdate: "agent_message_chunk", content: { type: "text", text: "one" } },
+        { sessionUpdate: "agent_message_chunk", content: { type: "text", text: "two" } },
+      ]);
+      return () => {};
+    };
+
+    act(() => {
+      ref.current?.connect(source);
+    });
+
+    await waitFor(() => expect(getByText("onetwo")).toBeTruthy());
+  });
+
+  it("forwards setItems, appendUpdate, and clear on the element", async () => {
+    type ChatElement = HTMLElement & {
+      setItems: (items: ChatItem[]) => void;
+      appendUpdate: (update: unknown) => void;
+      clear: () => void;
+    };
+    const element = document.createElement("slopkit-chat") as ChatElement;
+    act(() => {
+      document.body.appendChild(element);
+    });
+
+    act(() => {
+      element.setItems([{ key: "seeded", kind: "assistant", text: "seeded" }]);
+    });
+    await waitFor(() =>
+      expect(element.shadowRoot!.textContent).toContain("seeded"),
+    );
+
+    act(() => {
+      element.appendUpdate({
+        sessionUpdate: "agent_message_chunk",
+        content: { type: "text", text: " more" },
+      });
+    });
+    await waitFor(() =>
+      expect(element.shadowRoot!.textContent).toContain("seeded more"),
+    );
+
+    act(() => {
+      element.clear();
+    });
+    await waitFor(() =>
+      expect(element.shadowRoot!.textContent).not.toContain("seeded"),
+    );
+
+    act(() => {
+      element.remove();
+    });
+  });
+
+  it("disposes the source when the source prop becomes undefined", () => {
+    const dispose = vi.fn();
+    const source: ChatSource = (handlers) => {
+      handlers.onStatus("open");
+      return dispose;
+    };
+    const { rerender } = render(<Chat source={source} />);
+    expect(dispose).not.toHaveBeenCalled();
+
+    rerender(<Chat source={undefined} />);
+    expect(dispose).toHaveBeenCalledTimes(1);
   });
 });

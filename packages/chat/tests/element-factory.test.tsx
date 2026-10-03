@@ -40,6 +40,17 @@ describe("element factory", () => {
     unmount(el);
   });
 
+  it("inlines a full-height host contract into the shadow root", () => {
+    defineReactElement("height-box", () => <span />);
+    const el = mount("height-box");
+    const css = el.shadowRoot!.querySelector("style")!.textContent ?? "";
+    expect(css).toMatch(/:host\s*\{\s*display:\s*block/);
+    expect(css).toMatch(/\[part=["']?root["']?\]/);
+    expect(css).toMatch(/height:\s*100%/);
+    expect(css).toMatch(/min-height:\s*0/);
+    unmount(el);
+  });
+
   it("registers a tag idempotently", () => {
     const Component = () => <span />;
     defineReactElement("dup-box", Component);

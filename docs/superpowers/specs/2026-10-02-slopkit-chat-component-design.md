@@ -57,14 +57,16 @@ One interface and generic factories. No product knowledge.
 ```ts
 type ChatStatus = "idle" | "connecting" | "open" | "closed" | "error";
 
-interface ChatSource {
-  subscribe(handlers: {
-    onUpdate(update: ChatItem | AcpUpdate): void;
-    onStatus(status: ChatStatus): void;
-    onError?(error: unknown): void;
-  }): () => void;   // dispose
+interface ChatSourceHandlers {
+  onUpdate(update: ChatItem | AcpUpdate): void;
+  onStatus(status: ChatStatus): void;
+  onError?(error: unknown): void;
 }
+
+type ChatSource = (handlers: ChatSourceHandlers) => () => void; // dispose
 ```
+
+`ChatSource` is a plain function, not an object with a `subscribe` method.
 
 Factories:
 
@@ -73,7 +75,7 @@ Factories:
 - `iterableSource(asyncIterable, decode?)`
 - `pollingSource({ fetch, intervalMs, decode? })`
 
-`decode` receives the raw message and returns an `AcpUpdate` or `ChatItem`. The default `decode` parses raw ACP `session/update` JSON. A host only supplies `decode` when its wire format differs.
+`decode` receives the raw message and returns an `AcpUpdate`, a `ChatItem`, or an array of either. An array of `ChatItem` is merged in directly; other array entries map through `sessionPartFromAcp`. The default `decode` parses raw ACP `session/update` JSON. A host only supplies `decode` when its wire format differs.
 
 ### Presentational components
 
@@ -91,29 +93,28 @@ Each is a React component and a custom element. Props are set as properties (obj
 
 | Element | React | Responsibility |
 |---|---|---|
-| `<slopkit-chat-transcript>` | `ChatTranscript` | Renders `ChatItem[]`; auto-stick-to-bottom with jump-to-latest; virtualization for long transcripts; transcript search; optional custom item renderer via slot. Methods: `appendUpdate`, `setItems`, `clear`, `scrollToLatest`. |
+| `<slopkit-chat-transcript>` | `ChatTranscript` | Renders `ChatItem[]`; auto-stick-to-bottom with jump-to-latest. Methods: `appendUpdate`, `setItems`, `clear`, `scrollToLatest`. *(v2: virtualization, transcript search, slot-based custom item renderer.)* |
 | `<slopkit-chat-composer>` | `ChatComposer` | Autosize textarea; send + stop; ⌘/Ctrl+Enter; read-only/disabled mode. Events: `prompt-submit` (`detail.text`), `stop`. |
-| `<slopkit-chat-prompt-nav>` | `ChatPromptNav` | Command-palette prompt navigation over the transcript. Events: `navigate` (`detail.id`). |
-| `<slopkit-chat>` | `Chat` | Convenience orchestrator: transcript + composer + status + prompt-nav + `connect(source)`. Optional. |
+| `<slopkit-chat-prompt-nav>` | `ChatPromptNav` | Prompt list over the transcript. Events: `navigate` (`detail.id`). |
+| `<slopkit-chat>` | `Chat` | Convenience orchestrator. Renders its own transcript, composer, and status view; methods `connect(source)`, `setItems`, `appendUpdate`, `clear`; events `prompt`, `stop`, `status`, `navigate`. A `status` slot is available for custom status UI but is not auto-bound. Optional. |
 
 ## Composition
 
-Power hosts compose pieces. Roast's sidebar, for example:
+**v1 uses React-managed composition.** `<slopkit-chat>` renders its own
+transcript, composer, and status view, and renders a `status` slot whose
+fallback is the built-in status view. Slotted light-DOM children are **not**
+auto-wired: when a host supplies a `<slopkit-chat-status slot="status">`, it
+replaces the status UI but the orchestrator does not subscribe to it or connect
+the other slotted pieces. Slot-wiring is deferred to v2.
 
-```html
-<slopkit-chat>
-  <slopkit-chat-transcript></slopkit-chat-transcript>
-  <slopkit-chat-composer></slopkit-chat-composer>
-  <slopkit-chat-status slot="status"></slopkit-chat-status>
-</slopkit-chat>
-```
-
-`<slopkit-chat>` wires the children together (prompt-nav drives transcript scroll, composer emits `prompt-submit`, status reflects `ChatSource.onStatus`). Because React does not natively render slotted light DOM, wrappers render named `<slot>` elements so slotted children remain in the light DOM. A host that wants none of this uses `<slopkit-chat-transcript>` alone and drives it with `appendUpdate`.
+A host that wants to arrange the pieces itself composes the granular elements
+directly: render `<slopkit-chat-transcript>` and drive it with `appendUpdate` or
+`setItems`, and dispatch `prompt-submit`/`stop` from its own composer markup.
 
 ## Responsive and narrow-sidebar design
 
 - Container queries, not viewport media queries. The transcript adapts to its own width. Breakpoints come from `--vk-breakpoint-*` tokens; no hardcoded values.
-- Below the narrow breakpoint: reduce spacing and type scale; hide the prompt rail and expose prompt navigation through the command-palette popover; collapse tool cards by default; keep reasoning collapsed by default.
+- Below the narrow breakpoint: reduce spacing and type scale, and keep prompt navigation reachable as a compact horizontal strip above the transcript. *(v2: replace the strip with the command-palette popover.)* Collapse tool cards by default; keep reasoning collapsed by default.
 - No horizontal page scroll. Code blocks, tables, and tool input/output scroll within their own containers.
 - `density` attribute (`comfortable` | `compact`) for hosts that want to force a mode.
 
@@ -127,11 +128,22 @@ Power hosts compose pieces. Roast's sidebar, for example:
 
 ## Power features
 
-- Prompt navigation palette (replaces rig's fixed 11rem rail).
+Delivered in v1:
+
+- Prompt navigation (replaces rig's fixed 11rem rail). Rendered as a side rail
+  on wide containers and a compact horizontal strip on narrow ones.
+- Auto-stick-to-bottom, jump-to-latest, and incremental streaming (from the
+  core scope; listed here for contrast).
+- Copy buttons on messages and code blocks.
+
+Deferred to v2 (not delivered in v1):
+
+- Command-palette prompt navigation popover.
 - Transcript search/filter with match highlight and next/previous.
 - Virtualization for long transcripts (windowed list, stable keys).
-- Copy buttons on messages, code blocks, and tool input/output.
+- Copy buttons on tool input/output.
 - Relative timestamps with a toggle to absolute.
+- Slot-wiring: auto-connecting slotted light-DOM children.
 
 ## Accessibility
 
@@ -171,7 +183,7 @@ The review shell sidebar (`vk-dock`) hosts `<slopkit-chat>`, fed by a `ChatSourc
 
 - **React + element duality.** Two public APIs per component doubles documentation and testing. Mitigation: generate element wrappers mechanically from React props; document the React API once.
 - **Shadow DOM + Tailwind.** Tailwind must be scoped to the shadow root; confirm the build emits usable scoped CSS and that styles do not leak.
-- **Slots through React.** Confirm slotted children render and upgrade correctly across browsers; fall back to property-driven composition if not.
+- **Slots through React.** Resolved for v1 by not auto-wiring slotted children; `<slopkit-chat>` renders its own pieces and exposes only a `status` slot as a static UI override. Full slot-wiring remains a v2 item.
 - **Virtualization vs streaming.** Windowing a live-appending list needs care to keep the pinned bottom stable. Prototype before committing.
 - **Rig refactor cost.** Emitting ACP frames from rig's logs WS may ripple into rig's log model; scoped as a follow-up in the rig repo.
 

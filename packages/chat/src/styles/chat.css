@@ -1,1 +1,68 @@
 @import "tailwindcss";
+
+:host {
+  display: block;
+}
+
+[part="root"] {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+[data-density="compact"] [data-chat-transcript-list] {
+  gap: 0.25rem;
+  padding: 0.25rem;
+}
+
+[data-density="compact"] [data-chat-transcript-item] {
+  font-size: 0.8125rem;
+  line-height: 1.35;
+}
+
+[data-density="compact"] [data-chat-status] {
+  font-size: 0.75rem;
+}
+
+[data-density="compact"] [data-chat-composer] {
+  gap: 0.25rem;
+  padding: 0.375rem;
+}
+
+[data-density="compact"] [data-chat-composer] textarea {
+  min-height: 1.75rem;
+  padding: 0.25rem 0.5rem;
+  font-size: 0.8125rem;
+}
+
+[data-chat-prompt-rail] [data-chat-prompt-nav] {
+  flex-direction: row;
+  overflow-x: auto;
+}
+
+[data-chat-prompt-rail] [data-chat-prompt-nav] li {
+  flex: 0 0 auto;
+}
+
+[data-chat-prompt-rail] [data-chat-prompt-nav] button {
+  width: auto;
+  max-width: 10rem;
+  white-space: nowrap;
+}
+
+@container (min-width: 40rem) {
+  [data-chat-prompt-rail] [data-chat-prompt-nav] {
+    flex-direction: column;
+    overflow-x: visible;
+  }
+
+  [data-chat-prompt-rail] [data-chat-prompt-nav] li {
+    flex: 1 1 auto;
+  }
+
+  [data-chat-prompt-rail] [data-chat-prompt-nav] button {
+    width: 100%;
+    max-width: none;
+  }
+}

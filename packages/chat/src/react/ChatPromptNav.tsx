@@ -68,6 +68,7 @@ export function ChatPromptNav({ prompts, onNavigate }: ChatPromptNavProps) {
         <li key={prompt.id}>
           <button
             type="button"
+            title={prompt.preview}
             aria-current={index === currentIndex ? "true" : undefined}
             onFocus={() => setActiveIndex(index)}
             onClick={() => {

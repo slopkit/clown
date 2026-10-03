@@ -4,23 +4,64 @@
   "license": "MPL-2.0",
   "type": "module",
   "exports": {
-    ".": "./dist/elements.js",
-    "./react": "./dist/react.js",
-    "./model": "./dist/model.js",
-    "./transport": "./dist/transport.js",
-    "./elements/chat": "./dist/elements/chat.js",
-    "./elements/chat-code": "./dist/elements/chat-code.js",
-    "./elements/chat-composer": "./dist/elements/chat-composer.js",
-    "./elements/chat-message": "./dist/elements/chat-message.js",
-    "./elements/chat-prompt-nav": "./dist/elements/chat-prompt-nav.js",
-    "./elements/chat-reasoning": "./dist/elements/chat-reasoning.js",
-    "./elements/chat-status": "./dist/elements/chat-status.js",
-    "./elements/chat-tool": "./dist/elements/chat-tool.js",
-    "./elements/chat-transcript": "./dist/elements/chat-transcript.js"
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "default": "./dist/elements.js"
+    },
+    "./react": {
+      "types": "./dist/types/react/index.d.ts",
+      "default": "./dist/react.js"
+    },
+    "./model": {
+      "types": "./dist/types/model/index.d.ts",
+      "default": "./dist/model.js"
+    },
+    "./transport": {
+      "types": "./dist/types/transport/index.d.ts",
+      "default": "./dist/transport.js"
+    },
+    "./chat.css": "./dist/chat.css",
+    "./elements/chat": {
+      "types": "./dist/types/elements/chat.d.ts",
+      "default": "./dist/elements/chat.js"
+    },
+    "./elements/chat-code": {
+      "types": "./dist/types/elements/chat-code.d.ts",
+      "default": "./dist/elements/chat-code.js"
+    },
+    "./elements/chat-composer": {
+      "types": "./dist/types/elements/chat-composer.d.ts",
+      "default": "./dist/elements/chat-composer.js"
+    },
+    "./elements/chat-message": {
+      "types": "./dist/types/elements/chat-message.d.ts",
+      "default": "./dist/elements/chat-message.js"
+    },
+    "./elements/chat-prompt-nav": {
+      "types": "./dist/types/elements/chat-prompt-nav.d.ts",
+      "default": "./dist/elements/chat-prompt-nav.js"
+    },
+    "./elements/chat-reasoning": {
+      "types": "./dist/types/elements/chat-reasoning.d.ts",
+      "default": "./dist/elements/chat-reasoning.js"
+    },
+    "./elements/chat-status": {
+      "types": "./dist/types/elements/chat-status.d.ts",
+      "default": "./dist/elements/chat-status.js"
+    },
+    "./elements/chat-tool": {
+      "types": "./dist/types/elements/chat-tool.d.ts",
+      "default": "./dist/elements/chat-tool.js"
+    },
+    "./elements/chat-transcript": {
+      "types": "./dist/types/elements/chat-transcript.d.ts",
+      "default": "./dist/elements/chat-transcript.js"
+    }
   },
   "files": ["dist", "src"],
   "scripts": {
-    "build": "vite build && vite build --mode react && vite build --mode core",
+    "build": "vite build && vite build --mode react && vite build --mode core && npm run build:types",
+    "build:types": "tsc -p tsconfig.build.json",
     "test": "vitest run",
     "typecheck": "tsc --noEmit"
   },

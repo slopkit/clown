@@ -31,6 +31,10 @@ const esmFileNames = (_format: string, entryName: string) => `${entryName}.js`;
 
 export default defineConfig(({ mode }) => {
   if (mode === "react") {
+    const reactEntries: Record<string, string> = {
+      react: resolve(root, "src/react/index.ts"),
+      "chat-styles": resolve(root, "src/styles/index.ts"),
+    };
     return {
       plugins: [react(), tailwind()],
       build: {
@@ -38,9 +42,10 @@ export default defineConfig(({ mode }) => {
         outDir: "dist",
         emptyOutDir: false,
         lib: {
-          entry: resolve(root, "src/react/index.ts"),
+          entry: reactEntries,
           formats: ["es"],
-          fileName: () => "react.js",
+          fileName: (_format, entryName) => `${entryName}.js`,
+          cssFileName: "chat",
         },
         rollupOptions: {
           external: [

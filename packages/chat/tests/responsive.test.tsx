@@ -6,6 +6,7 @@ import { Chat } from "../src/react/Chat.js";
 import { ChatCode } from "../src/react/ChatCode.js";
 import { ChatTool } from "../src/react/ChatTool.js";
 import { ChatTranscript } from "../src/react/ChatTranscript.js";
+import css from "../src/styles/chat.css?inline";
 import "../src/elements/chat.js";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT =
@@ -112,6 +113,18 @@ describe("responsive transcript", () => {
     expect(viewport(container).className).toContain("@container");
   });
 
+  it("ships compact density rules that target the transcript", () => {
+    const { container } = render(
+      <div style={{ width: "320px" }}>
+        <ChatTranscript items={items} density="compact" />
+      </div>,
+    );
+    expect(viewport(container).getAttribute("data-density")).toBe("compact");
+    expect(css).toMatch(/\[data-density=["']?compact["']?\]/);
+    expect(css).toContain("data-chat-transcript-list");
+    expect(css).toContain("data-chat-transcript-item");
+  });
+
   it("reflects the density attribute on the chat element", () => {
     const element = document.createElement("slopkit-chat");
     element.setAttribute("density", "compact");
@@ -127,7 +140,7 @@ describe("responsive transcript", () => {
     });
   });
 
-  it("gates the orchestrator prompt rail on the container width", () => {
+  it("keeps the orchestrator prompt rail reachable at narrow widths", () => {
     const { container } = render(
       <div style={{ width: "320px" }}>
         <Chat items={items} />
@@ -136,6 +149,9 @@ describe("responsive transcript", () => {
     const root = container.querySelector<HTMLElement>("[data-chat]");
     expect(root!.className).toContain("@container");
     const rail = container.querySelector<HTMLElement>("[data-chat-prompt-rail]");
-    expect(rail!.className).toContain("@[40rem]:block");
+    expect(rail).toBeTruthy();
+    expect(rail!.className.split(/\s+/)).not.toContain("hidden");
+    expect(rail!.className).toContain("@[40rem]:w-44");
+    expect(css).toContain("data-chat-prompt-rail");
   });
 });

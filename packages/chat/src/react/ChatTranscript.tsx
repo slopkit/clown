@@ -115,7 +115,7 @@ export function ChatTranscript({
       aria-live="polite"
       className="@container relative h-full w-full min-w-0 overflow-x-hidden overflow-y-auto overscroll-contain"
     >
-      <div className="flex flex-col gap-1 px-1 py-2">
+      <div data-chat-transcript-list className="flex flex-col gap-1 px-1 py-2">
         {rendered.map((item, index) => (
           <div
             key={item.key}

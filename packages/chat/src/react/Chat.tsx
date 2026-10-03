@@ -44,16 +44,33 @@ export type ChatProps = {
   onReady?: (handle: ChatHandle) => void;
 };
 
+function isChatItem(value: unknown): value is ChatItem {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "key" in value &&
+    "kind" in value &&
+    "text" in value
+  );
+}
+
 function toPart(update: unknown): ChatPart {
-  if (update && typeof update === "object" && "kind" in update && "text" in update) {
-    const item = update as ChatItem;
+  if (isChatItem(update)) {
     return {
-      kind: item.kind,
-      text: item.text,
-      ...(item.tool ? { tool: item.tool } : {}),
+      kind: update.kind,
+      text: update.text,
+      ...(update.tool ? { tool: update.tool } : {}),
     };
   }
   return sessionPartFromAcp(update);
+}
+
+function applyDecoded(prev: ChatItem[], update: unknown): ChatItem[] {
+  if (!Array.isArray(update)) return appendPart(prev, toPart(update));
+  return update.reduce<ChatItem[]>((acc, entry) => {
+    if (isChatItem(entry)) return [...acc, entry];
+    return appendPart(acc, sessionPartFromAcp(entry));
+  }, prev);
 }
 
 function promptItemIndex(items: ChatItem[], id: string): number | undefined {
@@ -98,10 +115,6 @@ export const Chat = forwardRef<ChatHandle, ChatProps>(function Chat(
   onStatusRef.current = onStatus;
 
   useEffect(() => {
-    if (source !== undefined) sourceRef.current = source;
-  }, [source]);
-
-  useEffect(() => {
     if (controlledItems) setItems(controlledItems);
   }, [controlledItems]);
 
@@ -110,7 +123,7 @@ export const Chat = forwardRef<ChatHandle, ChatProps>(function Chat(
   }, [items]);
 
   const applyUpdate = useCallback((update: unknown) => {
-    setItems((prev) => appendPart(prev, toPart(update)));
+    setItems((prev) => applyDecoded(prev, update));
   }, []);
 
   const disconnect = useCallback(() => {
@@ -138,6 +151,11 @@ export const Chat = forwardRef<ChatHandle, ChatProps>(function Chat(
   );
 
   useEffect(() => {
+    if (source === undefined) {
+      sourceRef.current = undefined;
+      return () => disconnect();
+    }
+    sourceRef.current = source;
     connect(source);
     return () => disconnect();
   }, [source, connect, disconnect]);
@@ -202,6 +220,7 @@ export const Chat = forwardRef<ChatHandle, ChatProps>(function Chat(
     <div
       ref={containerRef}
       data-chat
+      data-density={density}
       className="@container flex h-full min-h-0 flex-col"
     >
       <div data-chat-status className="shrink-0">
@@ -210,7 +229,10 @@ export const Chat = forwardRef<ChatHandle, ChatProps>(function Chat(
         </slot>
       </div>
       <slot>
-        <div data-chat-body className="flex min-h-0 flex-1">
+        <div
+          data-chat-body
+          className="flex min-h-0 flex-1 flex-col @[40rem]:flex-row"
+        >
           <div data-chat-transcript-host className="min-h-0 min-w-0 flex-1">
             <ChatTranscript
               items={items}
@@ -221,7 +243,7 @@ export const Chat = forwardRef<ChatHandle, ChatProps>(function Chat(
           {prompts.length > 0 ? (
             <aside
               data-chat-prompt-rail
-              className="hidden w-44 shrink-0 overflow-y-auto border-l border-[var(--vk-color-border)] @[40rem]:block"
+              className="order-first shrink-0 overflow-x-auto border-b border-[var(--vk-color-border)] @[40rem]:order-last @[40rem]:w-44 @[40rem]:overflow-y-auto @[40rem]:overflow-x-hidden @[40rem]:border-b-0 @[40rem]:border-l"
             >
               <ChatPromptNav prompts={prompts} onNavigate={navigate} />
             </aside>

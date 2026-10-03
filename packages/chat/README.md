@@ -50,6 +50,37 @@ The element bundle inlines its Tailwind CSS into each shadow root and reads
 Viber Kit `--vk-*` tokens from the host. React is bundled for the element
 build and is a peer dependency for `@slopkit/chat/react`.
 
+The React build ships the same styles as a standalone stylesheet. React hosts
+must link `@slopkit/chat/chat.css` themselves:
+
+```js
+import "@slopkit/chat/chat.css";
+```
+
+If the host already runs its own Tailwind pipeline, point `@source` at the
+package source instead of linking the built file:
+
+```css
+@source "../node_modules/@slopkit/chat/src";
+```
+
+## Host height contract
+
+The transcript scrolls internally only when the component has a definite
+height. A host must give `<slopkit-chat>` (or `<slopkit-chat-transcript>`) a
+height, directly or through an ancestor:
+
+```css
+slopkit-chat {
+  display: block;
+  height: 100%;
+}
+```
+
+The element factory sets `:host { display: block }` and sizes its shadow mount
+to `height: 100%; min-height: 0`, so the transcript's `overflow-y-auto` engages
+as soon as the host defines a height.
+
 ## React components
 
 | Component | Props |
@@ -100,6 +131,12 @@ status.setProps({ state: "error" });
 props only, not element properties). `density` is the only chat-specific knob
 exposed as an attribute, on both `<slopkit-chat>` and
 `<slopkit-chat-transcript>`.
+
+`<slopkit-chat>` renders its own transcript, composer, and status view. It
+accepts a `status` slot for custom status UI and emits a `status` event, but it
+does not auto-wire slotted light-DOM children (v1 uses React-managed
+composition). A host that wants to arrange the pieces itself uses the granular
+elements or the React components directly.
 
 Events bubble and are composed so they cross the shadow boundary.
 
@@ -196,5 +233,6 @@ npm run typecheck
 npm run build
 ```
 
-`npm run build` writes `dist/elements.js`, `dist/react.js`, `dist/model.js`,
-`dist/transport.js`, and one file per element under `dist/elements/`.
+`npm run build` writes `dist/elements.js`, `dist/react.js`, `dist/chat.css`,
+`dist/model.js`, `dist/transport.js`, one file per element under
+`dist/elements/`, and type declarations under `dist/types/`.
