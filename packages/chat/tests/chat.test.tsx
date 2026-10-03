@@ -2,7 +2,10 @@ import { act, createRef } from "react";
 import { fireEvent, render, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { Chat, type ChatHandle } from "../src/react/Chat.js";
-import type { ChatSource } from "../src/transport/index.js";
+import type {
+  ChatSource,
+  ChatSourceHandlers,
+} from "../src/transport/index.js";
 import "../src/elements/chat.js";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT =
@@ -69,6 +72,71 @@ describe("chat orchestrator", () => {
     await waitFor(() =>
       expect(element.shadowRoot!.textContent).toContain("from-element"),
     );
+
+    act(() => {
+      element.remove();
+    });
+  });
+
+  it("retries the handle-connected source after an error without clobbering it", () => {
+    const ref = createRef<ChatHandle>();
+    const { getByRole, getByText } = render(<Chat ref={ref} />);
+
+    let handlers: ChatSourceHandlers | undefined;
+    const subscribe = vi.fn((h: ChatSourceHandlers) => {
+      handlers = h;
+      h.onStatus("open");
+      return () => {};
+    });
+
+    act(() => {
+      ref.current?.connect(subscribe);
+    });
+    expect(subscribe).toHaveBeenCalledTimes(1);
+
+    act(() => {
+      handlers?.onStatus("error");
+    });
+    fireEvent.click(getByRole("button", { name: /retry/i }));
+
+    expect(subscribe).toHaveBeenCalledTimes(2);
+    expect(getByText("Connected")).toBeTruthy();
+  });
+
+  it("retries a source supplied only through the element connect method", () => {
+    type ChatElement = HTMLElement & { connect: (source?: ChatSource) => void };
+    const element = document.createElement("slopkit-chat") as ChatElement;
+    act(() => {
+      document.body.appendChild(element);
+    });
+
+    let handlers: ChatSourceHandlers | undefined;
+    const subscribe = vi.fn((h: ChatSourceHandlers) => {
+      handlers = h;
+      h.onStatus("open");
+      return () => {};
+    });
+
+    act(() => {
+      element.connect(subscribe);
+    });
+    expect(subscribe).toHaveBeenCalledTimes(1);
+
+    act(() => {
+      handlers?.onStatus("error");
+    });
+
+    const retry = [...element.shadowRoot!.querySelectorAll("button")].find(
+      (button) => /retry/i.test(button.textContent ?? ""),
+    );
+    expect(retry).toBeTruthy();
+
+    act(() => {
+      retry!.click();
+    });
+
+    expect(subscribe).toHaveBeenCalledTimes(2);
+    expect(element.shadowRoot!.textContent).toContain("Connected");
 
     act(() => {
       element.remove();

@@ -95,8 +95,11 @@ export const Chat = forwardRef<ChatHandle, ChatProps>(function Chat(
   const containerRef = useRef<HTMLDivElement | null>(null);
   const onStatusRef = useRef(onStatus);
   itemsRef.current = items;
-  sourceRef.current = source;
   onStatusRef.current = onStatus;
+
+  useEffect(() => {
+    if (source !== undefined) sourceRef.current = source;
+  }, [source]);
 
   useEffect(() => {
     if (controlledItems) setItems(controlledItems);
