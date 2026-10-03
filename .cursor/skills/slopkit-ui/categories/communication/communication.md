@@ -6,3 +6,4 @@ Chat and messaging UI.
 
 - vk-chat-bubble.md
 - vk-chat-history.md
+- vk-agent-chat.md

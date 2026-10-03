@@ -976,6 +976,19 @@ export const DOC_DEMOS = {
       }
     ]
   },
+  "agent-chat": {
+    "demo": "<vk-agent-chat style=\"height:360px;max-width:420px\"></vk-agent-chat>",
+    "variantDemos": [
+      {
+        "label": "compact",
+        "html": "<vk-agent-chat density=\"compact\" style=\"height:320px;max-width:420px\"></vk-agent-chat>"
+      },
+      {
+        "label": "composer disabled",
+        "html": "<vk-agent-chat disabled style=\"height:240px;max-width:420px\"></vk-agent-chat>"
+      }
+    ]
+  },
   "chat-bubble": {
     "demo": "<vk-chat-bubble name=\"Ada\" time=\"9:00\">Hey, docs look great!</vk-chat-bubble><vk-chat-bubble side=\"right\" time=\"9:01\" status=\"read\">Thanks!</vk-chat-bubble>",
     "variantDemos": [

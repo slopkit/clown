@@ -178,7 +178,8 @@ export const DOC_CATEGORIES_META = [
     "description": "Chat and messaging UI.",
     "tags": [
       "vk-chat-bubble",
-      "vk-chat-history"
+      "vk-chat-history",
+      "vk-agent-chat"
     ]
   },
   {

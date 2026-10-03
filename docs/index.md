@@ -18,6 +18,6 @@ Web component library for AI-generated static HTML pages.
 - [Forms](components/forms.md) — Button, Input, Select, Checkbox, Radio, Switch, Rating, Fieldset, Item Group, Form
 - [Media](components/media.md) — Icon, Image, Avatar
 - [Charts](components/charts.md) — Chart (ECharts wrapper)
-- [Communication](components/chat.md) — Chat Bubble, Chat History
+- [Communication](components/chat.md) — Agent Chat, Chat Bubble, Chat History
 - [Date](components/calendar.md) — Calendar
 - [Editor](components/editor.md) — Editable (inline editing)

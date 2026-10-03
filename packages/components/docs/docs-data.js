@@ -5392,6 +5392,62 @@ export const DOC_CATEGORIES = [
             "html": "<vk-chat-history id=\"docsChatElevated\" name=\"Team\" variant=\"elevated\" presence=\"3 online\" style=\"height:240px;max-width:360px\"><vk-chat-bubble name=\"Ada\">Standup at 10?</vk-chat-bubble></vk-chat-history>"
           }
         ]
+      },
+      {
+        "id": "agent-chat",
+        "tag": "vk-agent-chat",
+        "title": "Agent Chat",
+        "description": "Streaming agent chat that wraps the @slopkit/chat element.",
+        "attributes": [
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "description": "Disable the composer (no token / read-only view)."
+          },
+          {
+            "name": "readonly",
+            "type": "boolean",
+            "description": "Alias for disabled."
+          },
+          {
+            "name": "density",
+            "type": "string",
+            "values": [
+              "compact",
+              "comfortable"
+            ],
+            "description": "Composer spacing."
+          }
+        ],
+        "events": [
+          {
+            "name": "prompt",
+            "detail": "{ text: string }"
+          },
+          {
+            "name": "stop",
+            "detail": "{}"
+          },
+          {
+            "name": "status",
+            "detail": "{ status: string }"
+          }
+        ],
+        "slots": [],
+        "example": "<vk-agent-chat style=\"height:360px;max-width:420px\"></vk-agent-chat>",
+        "modulePath": "communication/vk-agent-chat.js",
+        "moduleDir": "communication",
+        "demo": "<vk-agent-chat style=\"height:360px;max-width:420px\"></vk-agent-chat>",
+        "variantDemos": [
+          {
+            "label": "compact",
+            "html": "<vk-agent-chat density=\"compact\" style=\"height:320px;max-width:420px\"></vk-agent-chat>"
+          },
+          {
+            "label": "composer disabled",
+            "html": "<vk-agent-chat disabled style=\"height:240px;max-width:420px\"></vk-agent-chat>"
+          }
+        ]
       }
     ]
   },
@@ -5602,5 +5658,5 @@ export function getAllComponents() {
 }
 
 export function getComponentCount() {
-  return 108;
+  return 109;
 }
