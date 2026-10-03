@@ -34,6 +34,27 @@ Import from the SlopKit UI site at [ui.slopkit.dev](https://ui.slopkit.dev):
 </script>
 ```
 
+### Chat components
+
+`@slopkit/chat` ships React components and custom elements (built and served at `/chat/`):
+
+```html
+<link rel="stylesheet" href="https://ui.slopkit.dev/chat/chat.css" />
+<script type="importmap">
+{
+  "imports": {
+    "@slopkit/chat": "https://ui.slopkit.dev/chat/elements.js",
+    "@slopkit/chat/": "https://ui.slopkit.dev/chat/"
+  }
+}
+</script>
+<script type="module">
+  import "@slopkit/chat"; // registers slopkit-chat-* elements
+</script>
+```
+
+See `packages/chat/README.md` for the component API and the `ChatSource` contract.
+
 ## Preventing FOUC (recommended)
 
 Because components load as ES modules, the browser paints the page before the
