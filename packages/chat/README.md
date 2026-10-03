@@ -170,9 +170,16 @@ type ChatDecode = (raw: unknown) => ChatItem | ChatItem[] | unknown;
 
 `decode` turns each raw message into an ACP update or a `ChatItem`. The default
 decoder parses raw ACP `session/update` JSON. Supply `decode` only when the
-wire format differs. A `decode` that returns `undefined` skips the frame: no
-update reaches the transcript. These factories call `decode` with the raw
-frame, so a custom decoder must parse strings itself if it expects JSON.
+wire format differs.
+
+Only `webSocketSource` has a skip contract: it calls `decode` with the raw
+frame (the raw event data, so a custom decoder must parse strings itself if it
+expects JSON), and a `decode` that returns `undefined` drops the frame. For
+`pollingSource`, `sseSource`, and `iterableSource`, whatever `decode` returns
+is always emitted, so their decoders should return a value for every frame.
+`pollingSource` calls `decode` with parsed JSON (`response.json()`),
+`sseSource` with the decoded event data string, and `iterableSource` with each
+item as received.
 
 Factories in `@slopkit/chat/transport`:
 
@@ -193,12 +200,13 @@ Factories in `@slopkit/chat/transport`:
 | `heartbeatMs` | `number` | When set, sends `pingFrame` on this interval while open. |
 | `staleMs` | `number` | When set, closes and reconnects if no frame arrives within this window. |
 | `pingFrame` | `unknown` | Frame sent by the heartbeat; defaults to `{ type: "ping" }`. |
-| `pongTypes` | `string[]` | Incoming `type` values dropped before `decode`; defaults to `["pong"]`. |
+| `pongTypes` | `string[]` | Incoming JSON `type` values dropped before `decode`; defaults to `[]` (nothing dropped). Set `["pong"]` to skip heartbeat replies. |
 
 Reconnect, heartbeat, and stale detection are opt-in: leave the option
-undefined to disable it. `pongTypes` matches the `type` field of a JSON frame,
-so heartbeat replies never reach `decode`. `staleMs` is re-armed by every
-incoming frame and, like `reconnectMs`, does not fire after `dispose`.
+undefined to disable it. `pongTypes` also defaults to `[]`, so opting into
+heartbeat handling means setting both `heartbeatMs` and `pongTypes: ["pong"]`.
+`pongTypes` matches the `type` field of a JSON frame. `staleMs` is re-armed by
+every incoming frame and, like `reconnectMs`, does not fire after `dispose`.
 
 ## Minimal example
 

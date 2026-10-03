@@ -87,8 +87,6 @@ class FakeSocket {
   message(data: unknown) { this.onmessage?.({ data: JSON.stringify(data) }); }
 }
 
-const flush = () => new Promise((r) => setTimeout(r, 0));
-
 describe("webSocketSource options", () => {
   afterEach(() => { vi.useRealTimers(); FakeSocket.instances = []; });
 
@@ -177,5 +175,55 @@ describe("webSocketSource options", () => {
     vi.advanceTimersByTime(2000);
     expect(FakeSocket.instances.length).toBe(2);
     dispose();
+  });
+
+  it("re-arms staleMs on every incoming frame", () => {
+    vi.useFakeTimers();
+    const source = webSocketSource({
+      url: "ws://x",
+      WebSocketImpl: FakeSocket as unknown as typeof WebSocket,
+      staleMs: 2000,
+    });
+    const dispose = source({ onUpdate: () => {}, onStatus: () => {} });
+    FakeSocket.instances[0]!.open();
+    vi.advanceTimersByTime(1999);
+    FakeSocket.instances[0]!.message({ keep: 1 });
+    vi.advanceTimersByTime(1999);
+    expect(FakeSocket.instances.length).toBe(1);
+    vi.advanceTimersByTime(2);
+    expect(FakeSocket.instances.length).toBe(2);
+    dispose();
+  });
+
+  it("only drops pong frames when pongTypes opts in", () => {
+    const decodeSeen: unknown[] = [];
+    const optedIn = webSocketSource({
+      url: "ws://x",
+      WebSocketImpl: FakeSocket as unknown as typeof WebSocket,
+      pongTypes: ["pong"],
+      decode: (raw) => {
+        decodeSeen.push(raw);
+        return undefined;
+      },
+    });
+    const optedInDispose = optedIn({ onUpdate: () => {}, onStatus: () => {} });
+    FakeSocket.instances[0]!.open();
+    FakeSocket.instances[0]!.message({ type: "pong" });
+    optedInDispose();
+    expect(decodeSeen).toEqual([]);
+
+    const defaults = webSocketSource({
+      url: "ws://x",
+      WebSocketImpl: FakeSocket as unknown as typeof WebSocket,
+      decode: (raw) => {
+        decodeSeen.push(raw);
+        return undefined;
+      },
+    });
+    const defaultsDispose = defaults({ onUpdate: () => {}, onStatus: () => {} });
+    FakeSocket.instances[1]!.open();
+    FakeSocket.instances[1]!.message({ type: "pong" });
+    defaultsDispose();
+    expect(decodeSeen).toEqual(['{"type":"pong"}']);
   });
 });

@@ -18,7 +18,7 @@ export function webSocketSource(options: {
   const heartbeatMs = options.heartbeatMs;
   const staleMs = options.staleMs;
   const pingFrame = options.pingFrame ?? { type: "ping" };
-  const pongTypes = options.pongTypes ?? ["pong"];
+  const pongTypes = options.pongTypes ?? [];
 
   return (handlers) => {
     let disposed = false;
@@ -104,6 +104,7 @@ export function webSocketSource(options: {
 
       current.onclose = () => {
         if (disposed || socket !== current) return;
+        socket = null;
         handlers.onStatus("closed");
         if (heartbeatTimer !== null) {
           clearInterval(heartbeatTimer);
