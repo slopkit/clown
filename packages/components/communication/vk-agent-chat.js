@@ -9,7 +9,10 @@ function loadChatElements() {
   if (!chatElementsPromise) {
     chatElementsPromise = import(
       /* @vite-ignore */ VkAgentChat.chatElementsUrl
-    );
+    ).catch((error) => {
+      chatElementsPromise = undefined;
+      throw error;
+    });
   }
   return chatElementsPromise;
 }
@@ -97,10 +100,6 @@ export class VkAgentChat extends VkBase {
   connect(source) {
     this._source = source;
     void this._applySource();
-  }
-
-  disconnect() {
-    this._chat?.disconnect?.();
   }
 
   setItems(items) {

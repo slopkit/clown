@@ -60,7 +60,7 @@ site serves).
 <vk-agent-chat id="agent" density="compact" style="height: 360px"></vk-agent-chat>
 
 <script type="module">
-  import '@slopkit/ui';
+  import '@slopkit/vk-all.js';
   import { webSocketSource } from '@slopkit/chat/transport.js';
   document
     .getElementById('agent')
@@ -75,8 +75,7 @@ site serves).
 | `density` | `compact`, `comfortable` | Composer spacing |
 
 Method: `.connect(source)` — connect a `@slopkit/chat` `ChatSource` (e.g.
-`webSocketSource`), plus `.disconnect()`, `.setItems()`, `.appendUpdate()`,
-`.clear()`.
+`webSocketSource`), plus `.setItems()`, `.appendUpdate()`, `.clear()`.
 
 Events (bubbling from `vk-agent-chat`): `prompt` `{ text }`, `stop`,
 `status` `{ status }`.
