@@ -92,7 +92,7 @@ export function webSocketSource(options: {
             ? (value as { type?: unknown }).type
             : undefined;
         if (typeof type === "string" && pongTypes.includes(type)) return;
-        const next = decode(value);
+        const next = decode(raw);
         if (next !== undefined) handlers.onUpdate(next);
       };
 

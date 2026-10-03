@@ -97,7 +97,12 @@ describe("webSocketSource options", () => {
     const source = webSocketSource({
       url: "ws://x",
       WebSocketImpl: FakeSocket as unknown as typeof WebSocket,
-      decode: (raw) => ((raw as { drop?: boolean }).drop ? undefined : raw),
+      decode: (raw) => {
+        const value = typeof raw === "string" ? JSON.parse(raw) : raw;
+        return value && typeof value === "object" && (value as { drop?: boolean }).drop
+          ? undefined
+          : value;
+      },
     });
     const dispose = source({ onUpdate: (u) => updates.push(u), onStatus: () => {} });
     FakeSocket.instances[0]!.open();
@@ -105,6 +110,23 @@ describe("webSocketSource options", () => {
     FakeSocket.instances[0]!.message({ keep: 1 });
     dispose();
     expect(updates).toEqual([{ keep: 1 }]);
+  });
+
+  it("passes the raw frame to a custom decode", () => {
+    const seen: unknown[] = [];
+    const source = webSocketSource({
+      url: "ws://x",
+      WebSocketImpl: FakeSocket as unknown as typeof WebSocket,
+      decode: (raw) => {
+        seen.push(raw);
+        return undefined;
+      },
+    });
+    const dispose = source({ onUpdate: () => {}, onStatus: () => {} });
+    FakeSocket.instances[0]!.open();
+    FakeSocket.instances[0]!.message({ keep: 1 });
+    dispose();
+    expect(seen).toEqual(['{"keep":1}']);
   });
 
   it("reconnects after an unexpected close", () => {
