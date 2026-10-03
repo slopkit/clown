@@ -85,7 +85,7 @@ as soon as the host defines a height.
 
 | Component | Props |
 |---|---|
-| `Chat` | `source`, `items`, `density`, `statusLabel`, `renderItem`, `onPrompt`, `onStop`, `onStatus`, `onNavigate`, `onReady` |
+| `Chat` | `source`, `items`, `density`, `disabled`, `statusLabel`, `renderItem`, `onPrompt`, `onStop`, `onStatus`, `onNavigate`, `onReady` |
 | `ChatTranscript` | `items`, `renderItem`, `density`, `setItems` |
 | `ChatComposer` | `value`, `disabled`, `readOnly`, `running`, `onSubmit`, `onStop` |
 | `ChatPromptNav` | `prompts`, `onNavigate` |
@@ -99,7 +99,7 @@ as soon as the host defines a height.
 
 | Element | Reflected attributes | JS properties / methods | Events |
 |---|---|---|---|
-| `<slopkit-chat>` | `density` (`comfortable` \| `compact`) | `connect(source)`, `setItems(items)`, `appendUpdate(update)`, `clear()` | `prompt` (`detail.text`), `stop`, `status` (`detail.status`), `navigate` (`detail.id`) |
+| `<slopkit-chat>` | `density` (`comfortable` \| `compact`), `disabled`, `readonly` | `connect(source)`, `setItems(items)`, `appendUpdate(update)`, `clear()` | `prompt` (`detail.text`), `stop`, `status` (`detail.status`), `navigate` (`detail.id`) |
 | `<slopkit-chat-transcript>` | `density` (`comfortable` \| `compact`) | `setItems(items)`, `appendUpdate(update)`, `clear()`, `scrollToLatest()` | — |
 | `<slopkit-chat-composer>` | `value`, `disabled`, `read-only`, `running` | — | `prompt-submit` (`detail.text`), `stop` |
 | `<slopkit-chat-prompt-nav>` | — | `prompts` property, `setPrompts(prompts)` | `navigate` (`detail.id`) |
@@ -128,9 +128,16 @@ status.setProps({ state: "error" });
 
 `<slopkit-chat>` takes its transcript items through `connect(source)` or the
 `setItems`/`appendUpdate` methods (`items`, `source`, and `renderItem` are React
-props only, not element properties). `density` is the only chat-specific knob
-exposed as an attribute, on both `<slopkit-chat>` and
-`<slopkit-chat-transcript>`.
+props only, not element properties). `density` is exposed as an attribute on
+both `<slopkit-chat>` and `<slopkit-chat-transcript>`. `<slopkit-chat>` also
+reads `disabled` and `readonly`, which both disable the composer.
+
+The `<slopkit-chat disabled>` attribute disables the prompt composer. The
+`<slopkit-chat readonly>` attribute is an alias with the same effect; either
+attribute leaves the transcript and prompt navigation interactive. Without
+either attribute, the composer is enabled. These attributes are only read from
+markup, so they cannot be toggled by setting the `disabled` property after
+connection; remove or add the attribute to change the state.
 
 `<slopkit-chat>` renders its own transcript, composer, and status view. It
 accepts a `status` slot for custom status UI and emits a `status` event, but it
@@ -163,14 +170,35 @@ type ChatDecode = (raw: unknown) => ChatItem | ChatItem[] | unknown;
 
 `decode` turns each raw message into an ACP update or a `ChatItem`. The default
 decoder parses raw ACP `session/update` JSON. Supply `decode` only when the
-wire format differs.
+wire format differs. A `decode` that returns `undefined` skips the frame: no
+update reaches the transcript. These factories call `decode` with the raw
+frame, so a custom decoder must parse strings itself if it expects JSON.
 
 Factories in `@slopkit/chat/transport`:
 
-- `webSocketSource({ url, protocols?, decode?, WebSocketImpl? })`
+- `webSocketSource({ url, protocols?, decode?, WebSocketImpl?, reconnectMs?, heartbeatMs?, staleMs?, pingFrame?, pongTypes? })`
 - `sseSource({ url, decode?, fetch? })`
 - `iterableSource(asyncIterable, decode?)`
 - `pollingSource({ fetch, intervalMs, decode? })`
+
+### `webSocketSource` options
+
+| Option | Type | Behavior |
+|---|---|---|
+| `url` | `string` | Socket URL. |
+| `protocols` | `string \| string[]` | Passed to the `WebSocket` constructor. |
+| `decode` | `ChatDecode` | Custom frame decoder; return `undefined` to drop a frame. |
+| `WebSocketImpl` | `typeof WebSocket` | Socket constructor override, for tests or non-browser runtimes. |
+| `reconnectMs` | `number` | When set, opens a fresh socket `reconnectMs` after every close. |
+| `heartbeatMs` | `number` | When set, sends `pingFrame` on this interval while open. |
+| `staleMs` | `number` | When set, closes and reconnects if no frame arrives within this window. |
+| `pingFrame` | `unknown` | Frame sent by the heartbeat; defaults to `{ type: "ping" }`. |
+| `pongTypes` | `string[]` | Incoming `type` values dropped before `decode`; defaults to `["pong"]`. |
+
+Reconnect, heartbeat, and stale detection are opt-in: leave the option
+undefined to disable it. `pongTypes` matches the `type` field of a JSON frame,
+so heartbeat replies never reach `decode`. `staleMs` is re-armed by every
+incoming frame and, like `reconnectMs`, does not fire after `dispose`.
 
 ## Minimal example
 
