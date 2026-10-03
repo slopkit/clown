@@ -13,7 +13,14 @@ export type ChatTranscriptProps = {
   setItems?: (setter: (items: ChatItem[]) => void) => void;
 };
 
-const PIN_THRESHOLD = 8;
+export function preferredBehavior(): ScrollBehavior {
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+    return "auto";
+  }
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ? "auto"
+    : "smooth";
+}
 
 function renderDefault(item: ChatItem): ReactNode {
   if (item.kind === "tool" && item.tool) {
@@ -42,6 +49,7 @@ export function ChatTranscript({
 }: ChatTranscriptProps) {
   const [rendered, setRendered] = useState<ChatItem[]>(() => items ?? []);
   const viewportRef = useRef<HTMLDivElement | null>(null);
+  const sentinelRef = useRef<HTMLDivElement | null>(null);
   const pinnedRef = useRef(true);
   const [pinned, setPinned] = useState(true);
 
@@ -55,28 +63,36 @@ export function ChatTranscript({
 
   useEffect(() => {
     const viewport = viewportRef.current;
-    if (!viewport || !pinnedRef.current) return;
-    viewport.scrollTop = viewport.scrollHeight;
-  }, [rendered]);
-
-  const handleScroll = useCallback(() => {
-    const viewport = viewportRef.current;
-    if (!viewport) return;
-    const distance =
-      viewport.scrollHeight - viewport.scrollTop - viewport.clientHeight;
-    const next = distance <= PIN_THRESHOLD;
-    pinnedRef.current = next;
-    setPinned(next);
+    const sentinel = sentinelRef.current;
+    if (!viewport || !sentinel || typeof IntersectionObserver === "undefined") {
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[entries.length - 1];
+        if (!entry) return;
+        pinnedRef.current = entry.isIntersecting;
+        setPinned(entry.isIntersecting);
+      },
+      { root: viewport, rootMargin: "0px 0px 0px 0px", threshold: 0 },
+    );
+    observer.observe(sentinel);
+    return () => observer.disconnect();
   }, []);
 
+  useEffect(() => {
+    if (!pinnedRef.current) return;
+    sentinelRef.current?.scrollIntoView?.({
+      behavior: preferredBehavior(),
+      block: "end",
+    });
+  }, [rendered]);
+
   const jumpToLatest = useCallback(() => {
-    const viewport = viewportRef.current;
-    if (!viewport) return;
-    if (typeof viewport.scrollTo === "function") {
-      viewport.scrollTo({ top: viewport.scrollHeight, behavior: "smooth" });
-    } else {
-      viewport.scrollTop = viewport.scrollHeight;
-    }
+    sentinelRef.current?.scrollIntoView?.({
+      behavior: preferredBehavior(),
+      block: "end",
+    });
     pinnedRef.current = true;
     setPinned(true);
   }, []);
@@ -90,7 +106,6 @@ export function ChatTranscript({
       data-density={density}
       role="log"
       aria-live="polite"
-      onScroll={handleScroll}
       className="relative h-full overflow-y-auto overscroll-contain"
     >
       <div className="flex flex-col gap-1 px-1 py-2">
@@ -104,6 +119,12 @@ export function ChatTranscript({
           </div>
         ))}
       </div>
+      <div
+        ref={sentinelRef}
+        data-chat-transcript-sentinel
+        aria-hidden="true"
+        className="h-px w-full"
+      />
       {pinned ? null : (
         <div className="pointer-events-none sticky bottom-2 z-10 flex justify-center">
           <button

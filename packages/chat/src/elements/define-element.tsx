@@ -8,6 +8,7 @@ export type ElementOptions<P extends ElementProps = ElementProps> = {
   observed?: string[];
   props?: string[];
   mapProps?: (element: HTMLElement) => Partial<P>;
+  extend?: (element: HTMLElement) => void;
 };
 
 export function defineReactElement<P extends ElementProps = ElementProps>(
@@ -37,6 +38,7 @@ export function defineReactElement<P extends ElementProps = ElementProps>(
         const mount = document.createElement("div");
         mount.setAttribute("part", "root");
         shadow.appendChild(mount);
+        options.extend?.(this);
       }
       const mount = shadow.querySelector('[part="root"]') as HTMLElement;
       this.root = createRoot(mount);

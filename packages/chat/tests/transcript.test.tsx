@@ -1,8 +1,8 @@
 import { act } from "react";
-import { render } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { render, fireEvent } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
 import { ChatTranscript } from "../src/react/ChatTranscript.js";
-import { mergeParts, sessionPartFromAcp } from "../src/model/index.js";
+import { appendPart, mergeParts, sessionPartFromAcp } from "../src/model/index.js";
 import "../src/elements/chat-transcript.js";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT =
@@ -23,6 +23,60 @@ function mount(): TranscriptElement {
   return el;
 }
 
+function viewport(el: TranscriptElement): Element {
+  return el.shadowRoot!.querySelector("[data-chat-transcript]")!;
+}
+
+class MockIntersectionObserver {
+  static instances: MockIntersectionObserver[] = [];
+
+  private callback: IntersectionObserverCallback;
+  private targets = new Set<Element>();
+
+  constructor(callback: IntersectionObserverCallback) {
+    this.callback = callback;
+    MockIntersectionObserver.instances.push(this);
+  }
+
+  observe(target: Element): void {
+    this.targets.add(target);
+  }
+
+  unobserve(target: Element): void {
+    this.targets.delete(target);
+  }
+
+  disconnect(): void {
+    this.targets.clear();
+  }
+
+  takeRecords(): IntersectionObserverEntry[] {
+    return [];
+  }
+
+  setIntersecting(value: boolean): void {
+    const target = [...this.targets][0] ?? document.createElement("div");
+    this.callback(
+      [{ isIntersecting: value, target } as IntersectionObserverEntry],
+      this as unknown as IntersectionObserver,
+    );
+  }
+}
+
+const globalScope = globalThis as {
+  IntersectionObserver?: typeof IntersectionObserver;
+};
+
+function installIntersectionObserver(): () => void {
+  const original = globalScope.IntersectionObserver;
+  MockIntersectionObserver.instances = [];
+  globalScope.IntersectionObserver =
+    MockIntersectionObserver as unknown as typeof IntersectionObserver;
+  return () => {
+    globalScope.IntersectionObserver = original;
+  };
+}
+
 describe("transcript", () => {
   it("renders merged items", () => {
     const items = mergeParts([
@@ -38,6 +92,25 @@ describe("transcript", () => {
     expect(container.querySelector("[data-chat-transcript]")).toBeTruthy();
   });
 
+  it("exposes extend-attached methods that work", () => {
+    const el = mount();
+    expect(typeof el.appendUpdate).toBe("function");
+    expect(typeof el.setItems).toBe("function");
+    expect(typeof el.clear).toBe("function");
+    expect(typeof el.scrollToLatest).toBe("function");
+
+    const sentinel = el.shadowRoot!.querySelector<HTMLElement>(
+      "[data-chat-transcript-sentinel]",
+    )!;
+    const scrollIntoView = vi.fn();
+    sentinel.scrollIntoView = scrollIntoView;
+    el.scrollToLatest();
+    expect(scrollIntoView).toHaveBeenCalled();
+    act(() => {
+      el.remove();
+    });
+  });
+
   it("appends ACP updates onto the element", () => {
     const el = mount();
     act(() => {
@@ -46,8 +119,7 @@ describe("transcript", () => {
         content: { type: "text", text: "streamed" },
       });
     });
-    const viewport = el.shadowRoot!.querySelector("[data-chat-transcript]");
-    expect(viewport!.textContent).toContain("streamed");
+    expect(viewport(el).textContent).toContain("streamed");
     act(() => {
       el.remove();
     });
@@ -61,14 +133,93 @@ describe("transcript", () => {
     act(() => {
       el.setItems(items);
     });
-    const viewport = el.shadowRoot!.querySelector("[data-chat-transcript]");
-    expect(viewport!.textContent).toContain("kept");
+    expect(viewport(el).textContent).toContain("kept");
     act(() => {
       el.clear();
     });
-    expect(viewport!.textContent).not.toContain("kept");
+    expect(viewport(el).textContent).not.toContain("kept");
     act(() => {
       el.remove();
     });
+  });
+
+  it("preserves seeded history when appending an update", () => {
+    const el = mount();
+    const history = mergeParts([
+      sessionPartFromAcp({ sessionUpdate: "user_message_chunk", content: { type: "text", text: "seeded" } }),
+      sessionPartFromAcp({ sessionUpdate: "agent_message_chunk", content: { type: "text", text: "reply" } }),
+    ]);
+    act(() => {
+      el.setItems(history);
+    });
+    act(() => {
+      el.appendUpdate({
+        sessionUpdate: "agent_message_chunk",
+        content: { type: "text", text: " and more" },
+      });
+    });
+    const text = viewport(el).textContent;
+    expect(text).toContain("seeded");
+    expect(text).toContain("reply and more");
+    act(() => {
+      el.remove();
+    });
+  });
+
+  it("auto-scrolls to the sentinel on new items while pinned", () => {
+    const items = mergeParts([
+      sessionPartFromAcp({ sessionUpdate: "user_message_chunk", content: { type: "text", text: "hi" } }),
+    ]);
+    const { container, rerender } = render(<ChatTranscript items={items} />);
+    const sentinel = container.querySelector<HTMLElement>(
+      "[data-chat-transcript-sentinel]",
+    )!;
+    const scrollIntoView = vi.fn();
+    sentinel.scrollIntoView = scrollIntoView;
+
+    const more = appendPart(
+      items,
+      sessionPartFromAcp({ sessionUpdate: "agent_message_chunk", content: { type: "text", text: "hello" } }),
+    );
+    rerender(<ChatTranscript items={more} />);
+
+    expect(scrollIntoView).toHaveBeenCalled();
+  });
+
+  it("detaches with a jump button and suppresses auto-scroll", () => {
+    const restore = installIntersectionObserver();
+    try {
+      const items = mergeParts([
+        sessionPartFromAcp({ sessionUpdate: "user_message_chunk", content: { type: "text", text: "hi" } }),
+      ]);
+      const { container, getByRole, rerender } = render(
+        <ChatTranscript items={items} />,
+      );
+      const observer = MockIntersectionObserver.instances.at(-1)!;
+
+      act(() => {
+        observer.setIntersecting(false);
+      });
+      expect(container.textContent).toContain("Jump to latest");
+
+      const sentinel = container.querySelector<HTMLElement>(
+        "[data-chat-transcript-sentinel]",
+      )!;
+      const scrollIntoView = vi.fn();
+      sentinel.scrollIntoView = scrollIntoView;
+
+      const more = appendPart(
+        items,
+        sessionPartFromAcp({ sessionUpdate: "agent_message_chunk", content: { type: "text", text: "hello" } }),
+      );
+      rerender(<ChatTranscript items={more} />);
+      expect(scrollIntoView).not.toHaveBeenCalled();
+
+      fireEvent.click(getByRole("button", { name: /jump to latest/i }));
+      expect(scrollIntoView).toHaveBeenCalled();
+      expect(container.textContent).not.toContain("Jump to latest");
+    } finally {
+      restore();
+    }
   });
 });
