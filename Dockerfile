@@ -8,7 +8,12 @@ COPY docs/components docs/components
 COPY packages/components packages/components
 COPY .cursor/skills/slopkit-ui .cursor/skills/slopkit-ui
 
-RUN node rebuild.js && node ci/build-site.mjs
+COPY packages/chat/package.json packages/chat/package-lock.json packages/chat/
+RUN cd packages/chat && npm ci
+
+COPY packages/chat packages/chat
+
+RUN node rebuild.js && cd packages/chat && npm run build && cd /app && node ci/build-site.mjs
 
 FROM nginx:1.27.4-alpine
 

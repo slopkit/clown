@@ -3,3 +3,5 @@
 public
 node_modules
 packages/components/node_modules
+packages/chat/node_modules
+packages/chat/dist
