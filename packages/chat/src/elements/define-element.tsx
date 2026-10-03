@@ -28,13 +28,17 @@ export function defineReactElement<P extends ElementProps = ElementProps>(
 
     connectedCallback(): void {
       if (this.root) return;
-      const shadow = this.attachShadow({ mode: "open" });
-      const style = document.createElement("style");
-      style.textContent = css;
-      shadow.appendChild(style);
-      const mount = document.createElement("div");
-      mount.setAttribute("part", "root");
-      shadow.appendChild(mount);
+      let shadow = this.shadowRoot;
+      if (!shadow) {
+        shadow = this.attachShadow({ mode: "open" });
+        const style = document.createElement("style");
+        style.textContent = css;
+        shadow.appendChild(style);
+        const mount = document.createElement("div");
+        mount.setAttribute("part", "root");
+        shadow.appendChild(mount);
+      }
+      const mount = shadow.querySelector('[part="root"]') as HTMLElement;
       this.root = createRoot(mount);
       this.render();
     }

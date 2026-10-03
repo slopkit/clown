@@ -78,4 +78,31 @@ describe("element factory", () => {
     expect(el.shadowRoot!.querySelector("span")!.textContent).toBe("mapped");
     unmount(el);
   });
+
+  it("reuses the shadow root when re-parented", () => {
+    defineReactElement(
+      "move-box",
+      ({ text }: { text?: string }) => <span>{text}</span>,
+      { mapProps: (element) => ({ text: (element as TestElement).value }) },
+    );
+    const el = mount("move-box");
+    act(() => {
+      el.setProps({ value: "first" });
+    });
+    const shadow = el.shadowRoot;
+    expect(shadow!.querySelector("span")!.textContent).toBe("first");
+
+    act(() => {
+      el.remove();
+    });
+    expect(() => {
+      act(() => {
+        document.body.appendChild(el);
+      });
+    }).not.toThrow();
+
+    expect(el.shadowRoot).toBe(shadow);
+    expect(el.shadowRoot!.querySelector("span")!.textContent).toBe("first");
+    unmount(el);
+  });
 });
