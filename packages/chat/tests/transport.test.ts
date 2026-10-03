@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { iterableSource, pollingSource, sseSource } from "../src/transport/index.js";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { iterableSource, pollingSource, sseSource, webSocketSource } from "../src/transport/index.js";
 
 describe("transport", () => {
   it("streams an async iterable and closes", async () => {
@@ -63,5 +63,97 @@ describe("transport", () => {
       sessionUpdate: "agent_message_chunk",
       content: { type: "text", text: "hi" },
     });
+  });
+});
+
+class FakeSocket {
+  static instances: FakeSocket[] = [];
+  url: string;
+  sent: string[] = [];
+  onopen: (() => void) | null = null;
+  onclose: (() => void) | null = null;
+  onerror: (() => void) | null = null;
+  onmessage: ((ev: { data: string }) => void) | null = null;
+  closed = false;
+  addEventListener(type: string, fn: () => void) {
+    if (type === "open") this.onopen = fn;
+    if (type === "close") this.onclose = fn;
+    if (type === "error") this.onerror = fn;
+  }
+  constructor(url: string) { this.url = url; FakeSocket.instances.push(this); }
+  send(data: string) { this.sent.push(data); }
+  close() { this.closed = true; }
+  open() { this.onopen?.(); }
+  message(data: unknown) { this.onmessage?.({ data: JSON.stringify(data) }); }
+}
+
+const flush = () => new Promise((r) => setTimeout(r, 0));
+
+describe("webSocketSource options", () => {
+  afterEach(() => { vi.useRealTimers(); FakeSocket.instances = []; });
+
+  it("skips updates when decode returns undefined", async () => {
+    const updates: unknown[] = [];
+    const source = webSocketSource({
+      url: "ws://x",
+      WebSocketImpl: FakeSocket as unknown as typeof WebSocket,
+      decode: (raw) => ((raw as { drop?: boolean }).drop ? undefined : raw),
+    });
+    const dispose = source({ onUpdate: (u) => updates.push(u), onStatus: () => {} });
+    FakeSocket.instances[0]!.open();
+    FakeSocket.instances[0]!.message({ drop: true });
+    FakeSocket.instances[0]!.message({ keep: 1 });
+    dispose();
+    expect(updates).toEqual([{ keep: 1 }]);
+  });
+
+  it("reconnects after an unexpected close", () => {
+    vi.useFakeTimers();
+    const source = webSocketSource({
+      url: "ws://x",
+      WebSocketImpl: FakeSocket as unknown as typeof WebSocket,
+      reconnectMs: 1000,
+    });
+    const dispose = source({ onUpdate: () => {}, onStatus: () => {} });
+    FakeSocket.instances[0]!.open();
+    FakeSocket.instances[0]!.onclose!();
+    vi.advanceTimersByTime(1000);
+    expect(FakeSocket.instances.length).toBe(2);
+    dispose();
+    FakeSocket.instances[1]!.onclose!();
+    vi.advanceTimersByTime(1000);
+    expect(FakeSocket.instances.length).toBe(2);
+  });
+
+  it("sends heartbeats while open", () => {
+    vi.useFakeTimers();
+    const source = webSocketSource({
+      url: "ws://x",
+      WebSocketImpl: FakeSocket as unknown as typeof WebSocket,
+      heartbeatMs: 500,
+    });
+    const dispose = source({ onUpdate: () => {}, onStatus: () => {} });
+    FakeSocket.instances[0]!.open();
+    vi.advanceTimersByTime(1500);
+    expect(FakeSocket.instances[0]!.sent).toEqual([
+      '{"type":"ping"}',
+      '{"type":"ping"}',
+      '{"type":"ping"}',
+    ]);
+    dispose();
+  });
+
+  it("reconnects after silence when staleMs is set", () => {
+    vi.useFakeTimers();
+    const source = webSocketSource({
+      url: "ws://x",
+      WebSocketImpl: FakeSocket as unknown as typeof WebSocket,
+      staleMs: 2000,
+    });
+    const dispose = source({ onUpdate: () => {}, onStatus: () => {} });
+    FakeSocket.instances[0]!.open();
+    vi.advanceTimersByTime(2000);
+    expect(FakeSocket.instances.length).toBe(2);
+    dispose();
   });
 });
