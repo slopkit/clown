@@ -35,6 +35,7 @@ export type ChatProps = {
   source?: ChatSource;
   items?: ChatItem[];
   density?: ChatDensity;
+  disabled?: boolean;
   statusLabel?: string;
   renderItem?: (item: ChatItem, index: number) => ReactNode;
   onPrompt?: (text: string) => void;
@@ -92,6 +93,7 @@ export const Chat = forwardRef<ChatHandle, ChatProps>(function Chat(
     source,
     items: controlledItems,
     density = "comfortable",
+    disabled,
     statusLabel,
     renderItem,
     onPrompt,
@@ -251,6 +253,7 @@ export const Chat = forwardRef<ChatHandle, ChatProps>(function Chat(
         </div>
         <ChatComposer
           running={running}
+          disabled={disabled}
           onSubmit={submit}
           onStop={stop}
         />

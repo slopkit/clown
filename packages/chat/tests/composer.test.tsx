@@ -71,6 +71,18 @@ describe("composer", () => {
     const send = getByRole("button", { name: /send/i }) as HTMLButtonElement;
     expect(send.disabled).toBe(true);
   });
+
+  it("blocks keyboard submission when disabled", () => {
+    const onSubmit = vi.fn();
+    const { getByRole } = render(
+      <ChatComposer onSubmit={onSubmit} disabled value="locked" />,
+    );
+    const input = getByRole("textbox") as HTMLTextAreaElement;
+    fireEvent.change(input, { target: { value: "locked" } });
+    fireEvent.keyDown(input, { key: "Enter", ctrlKey: true });
+    fireEvent.keyDown(input, { key: "Enter", metaKey: true });
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
 });
 
 describe("prompt navigation", () => {

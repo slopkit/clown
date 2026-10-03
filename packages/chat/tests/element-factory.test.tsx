@@ -4,6 +4,7 @@ import {
   defineReactElement,
   type ElementProps,
 } from "../src/elements/define-element.js";
+import "../src/elements/chat.js";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT =
   true;
@@ -87,6 +88,32 @@ describe("element factory", () => {
       el.setProps({ value: "mapped" });
     });
     expect(el.shadowRoot!.querySelector("span")!.textContent).toBe("mapped");
+    unmount(el);
+  });
+
+  it("disables the composer when the disabled attribute is set", () => {
+    const el = mount("slopkit-chat");
+    act(() => {
+      el.setAttribute("disabled", "");
+    });
+    expect(el.shadowRoot!.querySelector("textarea")!.disabled).toBe(true);
+    unmount(el);
+  });
+
+  it("disables the composer when the readonly attribute is set", () => {
+    const el = mount("slopkit-chat");
+    act(() => {
+      el.setAttribute("readonly", "");
+    });
+    expect(el.shadowRoot!.querySelector("textarea")!.disabled).toBe(true);
+    unmount(el);
+  });
+
+  it("leaves the composer enabled without the attributes", () => {
+    const el = mount("slopkit-chat");
+    const textarea = el.shadowRoot!.querySelector("textarea")!;
+    expect(textarea.disabled).toBe(false);
+    expect(textarea.readOnly).toBe(false);
     unmount(el);
   });
 
