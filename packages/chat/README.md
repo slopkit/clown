@@ -50,24 +50,58 @@ The element bundle inlines its Tailwind CSS into each shadow root and reads
 Viber Kit `--vk-*` tokens from the host. React is bundled for the element
 build and is a peer dependency for `@slopkit/chat/react`.
 
-## Components
+## React components
 
-| React | Element | Key props | Events / methods |
+| Component | Props |
+|---|---|
+| `Chat` | `source`, `items`, `density`, `statusLabel`, `renderItem`, `onPrompt`, `onStop`, `onStatus`, `onNavigate`, `onReady` |
+| `ChatTranscript` | `items`, `renderItem`, `density`, `setItems` |
+| `ChatComposer` | `value`, `disabled`, `readOnly`, `running`, `onSubmit`, `onStop` |
+| `ChatPromptNav` | `prompts`, `onNavigate` |
+| `ChatMessage` | `role` (`user` \| `assistant` \| `system`), `text`, `timestamp`, `streaming`, `onCopy` |
+| `ChatReasoning` | `text`, `streaming`, `open` |
+| `ChatTool` | `name`, `state`, `input`, `output`, `errorText`, `open`, `onToggle` |
+| `ChatCode` | `code`, `language`, `showLineNumbers`, `onCopy` |
+| `ChatStatus` | `state` (`idle` \| `connecting` \| `open` \| `closed` \| `error`), `label`, `onRetry` |
+
+## Custom elements
+
+| Element | Reflected attributes | JS properties / methods | Events |
 |---|---|---|---|
-| `Chat` | `<slopkit-chat>` | `source`, `items`, `density`, `statusLabel`, `renderItem`, `onPrompt`, `onStop`, `onStatus`, `onNavigate`, `onReady` | `connect(source)`, methods `setItems`/`appendUpdate`/`clear`; events `prompt` (`detail.text`), `stop`, `status` (`detail.status`), `navigate` (`detail.id`) |
-| `ChatTranscript` | `<slopkit-chat-transcript>` | `items`, `renderItem`, `density` (`comfortable` \| `compact`), `setItems` | `appendUpdate(update)`, `setItems(items)`, `clear()`, `scrollToLatest()` |
-| `ChatComposer` | `<slopkit-chat-composer>` | `value`, `disabled`, `readOnly`, `running`, `onSubmit`, `onStop` | events `prompt-submit` (`detail.text`), `stop` |
-| `ChatPromptNav` | `<slopkit-chat-prompt-nav>` | `prompts`, `onNavigate` | event `navigate` (`detail.id`) |
-| `ChatMessage` | `<slopkit-chat-message>` | `role` (`user` \| `assistant` \| `system`), `text`, `timestamp`, `streaming`, `onCopy` | event `copy` (`detail.text`) |
-| `ChatReasoning` | `<slopkit-chat-reasoning>` | `text`, `streaming`, `open` | — |
-| `ChatTool` | `<slopkit-chat-tool>` | `name`, `state`, `input`, `output`, `errorText`, `open`, `onToggle` | event `toggle` |
-| `ChatCode` | `<slopkit-chat-code>` | `code`, `language`, `showLineNumbers`, `onCopy` | event `copy` (`detail.text`) |
-| `ChatStatus` | `<slopkit-chat-status>` | `state` (`idle` \| `connecting` \| `open` \| `closed` \| `error`), `label`, `onRetry` | event `retry` |
+| `<slopkit-chat>` | `density` (`comfortable` \| `compact`) | `connect(source)`, `setItems(items)`, `appendUpdate(update)`, `clear()` | `prompt` (`detail.text`), `stop`, `status` (`detail.status`), `navigate` (`detail.id`) |
+| `<slopkit-chat-transcript>` | `density` (`comfortable` \| `compact`) | `setItems(items)`, `appendUpdate(update)`, `clear()`, `scrollToLatest()` | — |
+| `<slopkit-chat-composer>` | `value`, `disabled`, `read-only`, `running` | — | `prompt-submit` (`detail.text`), `stop` |
+| `<slopkit-chat-prompt-nav>` | — | `prompts` property, `setPrompts(prompts)` | `navigate` (`detail.id`) |
+| `<slopkit-chat-message>` | — | `role`, `text`, `timestamp`, `streaming` properties | `copy` (`detail.text`) |
+| `<slopkit-chat-reasoning>` | — | `text`, `streaming`, `open` properties | — |
+| `<slopkit-chat-tool>` | — | `name`, `state`, `input`, `output`, `errorText`, `open` properties | `toggle` |
+| `<slopkit-chat-code>` | — | `code`, `language`, `showLineNumbers` properties | `copy` (`detail.text`) |
+| `<slopkit-chat-status>` | — | `state`, `label` properties | `retry` |
 
-Element properties are set as JavaScript properties, not string attributes,
-except `density`, `state`, `role`, `running`, `readOnly` and `disabled`, which
-are reflected. Events bubble and are composed so they cross the shadow
-boundary.
+Only the attributes in the **Reflected attributes** column are read from markup
+and observed for changes. Everything else is a JavaScript property. Assign it
+on the element instance before the element is connected, or call
+`element.setProps({ ... })` to assign and re-render an element that is already
+connected. Setting a plain property after connection does not re-render by
+itself. For example:
+
+```js
+const message = document.createElement("slopkit-chat-message");
+message.role = "assistant";
+message.text = "hello";
+document.body.append(message);
+
+const status = document.createElement("slopkit-chat-status");
+status.setProps({ state: "error" });
+```
+
+`<slopkit-chat>` takes its transcript items through `connect(source)` or the
+`setItems`/`appendUpdate` methods (`items`, `source`, and `renderItem` are React
+props only, not element properties). `density` is the only chat-specific knob
+exposed as an attribute, on both `<slopkit-chat>` and
+`<slopkit-chat-transcript>`.
+
+Events bubble and are composed so they cross the shadow boundary.
 
 `Chat` is optional. A host that wants only the transcript renders
 `<slopkit-chat-transcript>` and drives it with `appendUpdate` or `setItems`.

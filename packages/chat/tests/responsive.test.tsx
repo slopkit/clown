@@ -1,8 +1,12 @@
+import { act } from "react";
 import { render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { ChatItem } from "../src/model/types.js";
 import { Chat } from "../src/react/Chat.js";
+import { ChatCode } from "../src/react/ChatCode.js";
+import { ChatTool } from "../src/react/ChatTool.js";
 import { ChatTranscript } from "../src/react/ChatTranscript.js";
+import "../src/elements/chat.js";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT =
   true;
@@ -51,20 +55,41 @@ describe("responsive transcript", () => {
     expect(element.getAttribute("data-density")).toBe("comfortable");
   });
 
-  it("never pins a width that would overflow the container", () => {
+  it("contains horizontal overflow at the transcript root", () => {
     const { container } = render(
       <div style={{ width: "320px" }}>
         <ChatTranscript items={items} />
       </div>,
     );
     const element = viewport(container);
+    expect(element.className).toContain("min-w-0");
+    expect(element.className).toContain("overflow-x-hidden");
+    expect(element.className).toContain("w-full");
     expect(element.style.width).toBe("");
-    const widths = [...element.querySelectorAll<HTMLElement>("[style]")]
-      .map((node) => node.style.width)
-      .filter(Boolean);
-    for (const width of widths) {
-      const px = Number.parseFloat(width);
-      expect(Number.isNaN(px) || px <= 320).toBe(true);
+  });
+
+  it("keeps code blocks in their own horizontal scroller", () => {
+    const { container } = render(
+      <ChatCode code={"const veryLongIdentifierName = 1;".repeat(12)} />,
+    );
+    const pre = container.querySelector<HTMLElement>("pre");
+    expect(pre).toBeTruthy();
+    expect(pre!.className).toContain("overflow-x-auto");
+  });
+
+  it("keeps tool input and output in their own horizontal scrollers", () => {
+    const { container } = render(
+      <ChatTool
+        name="Read"
+        state="output-available"
+        input={{ path: "/a".repeat(120) }}
+        output={"result ".repeat(120)}
+      />,
+    );
+    const pres = [...container.querySelectorAll<HTMLElement>("pre")];
+    expect(pres.length).toBe(2);
+    for (const pre of pres) {
+      expect(pre.className).toContain("overflow-x-auto");
     }
   });
 
@@ -85,6 +110,21 @@ describe("responsive transcript", () => {
     );
     expect(viewport(container).getAttribute("data-density")).toBe("compact");
     expect(viewport(container).className).toContain("@container");
+  });
+
+  it("reflects the density attribute on the chat element", () => {
+    const element = document.createElement("slopkit-chat");
+    element.setAttribute("density", "compact");
+    act(() => {
+      document.body.appendChild(element);
+    });
+    const transcript = element.shadowRoot!.querySelector<HTMLElement>(
+      "[data-chat-transcript]",
+    );
+    expect(transcript!.getAttribute("data-density")).toBe("compact");
+    act(() => {
+      element.remove();
+    });
   });
 
   it("gates the orchestrator prompt rail on the container width", () => {

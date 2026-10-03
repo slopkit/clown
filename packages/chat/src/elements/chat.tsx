@@ -18,9 +18,13 @@ function bridge(element: HTMLElement, name: string, detail?: unknown): void {
 }
 
 defineReactElement<ChatProps>(TAG, Chat, {
+  observed: ["density"],
   mapProps: (element) => {
     const el = element as ChatElement;
+    const density = element.getAttribute("density");
     return {
+      density:
+        density === "compact" || density === "comfortable" ? density : undefined,
       onReady: (handle) => {
         el.handle = handle;
         if (el.pendingSource) handle.connect(el.pendingSource);
