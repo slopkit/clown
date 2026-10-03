@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en" data-vk-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SlopKit Chat</title>
+    <link rel="stylesheet" href="https://ui.slopkit.dev/slopkit-ui.css" />
+    <link rel="stylesheet" href="./chat.css" />
+    <style>
+      html, body { margin: 0; height: 100%; }
+      body { display: flex; justify-content: center; background: var(--vk-color-bg, #0a0c10); }
+      slopkit-chat { width: min(42rem, 100%); height: 100dvh; display: block; }
+    </style>
+    <script type="importmap">
+      {
+        "imports": {
+          "@slopkit/chat": "./elements.js",
+          "@slopkit/chat/": "./"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <slopkit-chat id="chat"></slopkit-chat>
+    <script type="module">
+      import "@slopkit/chat";
+      const chat = document.getElementById("chat");
+
+      const script = [
+        { sessionUpdate: "user_message_chunk", content: { type: "text", text: "Make the header sticky." } },
+        { sessionUpdate: "agent_thought_chunk", content: { type: "text", text: "Checking the layout…" } },
+        { sessionUpdate: "tool_call", toolCallId: "t1", title: "Read src/header.css", status: "in_progress" },
+        { sessionUpdate: "tool_call_update", toolCallId: "t1", status: "completed", content: "found .header" },
+        { sessionUpdate: "agent_message_chunk", content: { type: "text", text: "Updated the header to position: sticky." } },
+      ];
+
+      chat.connect((handlers) => {
+        let raf;
+        let i = 0;
+        handlers.onStatus("connecting");
+        const tick = () => {
+          if (i < script.length) {
+            handlers.onUpdate(script[i++]);
+            raf = setTimeout(tick, 700);
+          } else {
+            handlers.onStatus("open");
+          }
+        };
+        handlers.onStatus("open");
+        tick();
+        return () => clearTimeout(raf);
+      });
+
+      chat.addEventListener("prompt", (event) => {
+        chat.appendUpdate({
+          sessionUpdate: "user_message_chunk",
+          content: { type: "text", text: event.detail.text },
+        });
+        chat.appendUpdate({
+          sessionUpdate: "agent_message_chunk",
+          content: { type: "text", text: "Thanks — noted." },
+        });
+      });
+      chat.addEventListener("stop", () => {});
+    </script>
+  </body>
+</html>
