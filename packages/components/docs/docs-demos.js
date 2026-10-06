@@ -976,6 +976,23 @@ export const DOC_DEMOS = {
       }
     ]
   },
+  "radar": {
+    "demo": "<vk-radar height=\"320\" data='{\"axes\":[\"Safety\",\"Coverage\",\"Formatting\",\"Speed\"],\"series\":[{\"label\":\"protector\",\"values\":[90,72,98,64]},{\"label\":\"deno\",\"values\":[64,81,88,77]}]}' style=\"max-width:400px\"></vk-radar>",
+    "variantDemos": [
+      {
+        "label": "two series",
+        "html": "<vk-radar height=\"300\" data='{\"axes\":[\"Safety\",\"Coverage\",\"Formatting\",\"Speed\"],\"series\":[{\"label\":\"protector\",\"values\":[90,72,98,64]},{\"label\":\"deno\",\"values\":[64,81,88,77]}]}' style=\"max-width:380px\"></vk-radar>"
+      },
+      {
+        "label": "single series",
+        "html": "<vk-radar height=\"280\" data='{\"axes\":[\"Safety\",\"Coverage\",\"Formatting\",\"Speed\"],\"series\":[{\"label\":\"protector\",\"values\":[90,72,98,64]}]}' style=\"max-width:340px\"></vk-radar>"
+      },
+      {
+        "label": "fixed axis max",
+        "html": "<vk-radar height=\"280\" data='{\"axes\":[{\"name\":\"Safety\",\"max\":100},{\"name\":\"Coverage\",\"max\":100},{\"name\":\"Chaos\",\"max\":10}],\"series\":[{\"label\":\"protector\",\"values\":[90,72,4]}]}' style=\"max-width:340px\"></vk-radar>"
+      }
+    ]
+  },
   "agent-chat": {
     "demo": "<vk-agent-chat style=\"height:360px;max-width:420px\"></vk-agent-chat>",
     "variantDemos": [
