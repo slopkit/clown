@@ -4969,6 +4969,44 @@ export const DOC_CATEGORIES = [
         ]
       },
       {
+        "id": "radar",
+        "tag": "vk-radar",
+        "title": "Radar",
+        "description": "Radar chart for comparing one or more series across shared axes.",
+        "attributes": [
+          {
+            "name": "data",
+            "type": "string",
+            "description": "JSON `{ \"axes\": [...], \"series\": [{ \"label\", \"values\" }] }`; an axis may be a string or `{ \"name\", \"max\" }`"
+          },
+          {
+            "name": "options",
+            "type": "string",
+            "description": "Additional ECharts option overrides (JSON)"
+          },
+          {
+            "name": "theme",
+            "type": "string",
+            "description": "ECharts theme override"
+          },
+          {
+            "name": "height",
+            "type": "number",
+            "default": "320"
+          }
+        ],
+        "events": [],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Main content"
+          }
+        ],
+        "example": "<vk-radar height=\"320\" data='{\"axes\":[\"Safety\",\"Coverage\"],\"series\":[{\"label\":\"protector\",\"values\":[90,72]}]}'></vk-radar>",
+        "modulePath": "charts/vk-radar.js",
+        "moduleDir": "charts"
+      },
+      {
         "id": "sparkline",
         "tag": "vk-sparkline",
         "title": "Sparkline",
@@ -5658,5 +5696,5 @@ export function getAllComponents() {
 }
 
 export function getComponentCount() {
-  return 109;
+  return 110;
 }

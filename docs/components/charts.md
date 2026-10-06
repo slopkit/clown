@@ -62,3 +62,45 @@ ECharts is loaded from CDN automatically on first use.
   options='{"yAxis":{"type":"value","name":"Users"},"grid":{"left":"10%"}}'>
 </vk-chart>
 ```
+
+## vk-radar
+
+Radar chart for comparing one or more series across shared axes. ECharts is
+loaded from CDN automatically on first use.
+
+```html
+<vk-radar
+  height="320"
+  data='{
+    "axes": ["Safety", "Coverage", "Formatting"],
+    "series": [
+      { "label": "protector", "values": [90, 72, 98] },
+      { "label": "deno", "values": [64, 81, 88] }
+    ]
+  }'
+></vk-radar>
+```
+
+### Attributes
+
+| Attribute | Default | Description |
+|---|---|---|
+| `data` | `{}` | JSON data object with `axes` and `series` |
+| `options` | — | Additional ECharts option overrides (JSON) |
+| `theme` | `auto` | `light`, `dark`, or `auto` (follows system) |
+| `height` | `320` | Chart height in pixels |
+
+### Data Format
+
+An axis is a string, or `{ "name", "max" }`. When `max` is omitted the chart
+scales that axis to the largest value across the series (minimum `1`).
+
+```json
+{
+  "axes": ["Safety", { "name": "Coverage", "max": 100 }],
+  "series": [
+    { "label": "protector", "values": [90, 72] },
+    { "label": "deno", "values": [64, 81] }
+  ]
+}
+```

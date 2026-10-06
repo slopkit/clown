@@ -158,6 +158,7 @@ export const DOC_CATEGORIES_META = [
     "tags": [
       "vk-chart",
       "vk-chart-map",
+      "vk-radar",
       "vk-sparkline",
       "vk-mermaid",
       "vk-gauge"
