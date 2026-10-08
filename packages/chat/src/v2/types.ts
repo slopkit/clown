@@ -1,0 +1,107 @@
+export type Attachment =
+  | {
+      id: string;
+      kind: "element";
+      label: string;
+      selector: string;
+      html: string;
+      w: number;
+      h: number;
+    }
+  | {
+      id: string;
+      kind: "shot";
+      w: number;
+      h: number;
+      elements: { label: string; selector: string }[];
+    };
+
+export type QueuedPrompt = {
+  id: string;
+  text: string;
+  attachments: Attachment[];
+};
+
+export type ToolStatus = "running" | "done" | "error";
+
+export type ToolDiff = { path: string; oldText: string; newText: string };
+
+export type ToolLocation = { path: string; line?: number };
+
+export type ToolCall = {
+  id: string;
+  name: string;
+  kind?: string;
+  title?: string;
+  status: ToolStatus;
+  input?: unknown;
+  output?: string;
+  diff?: ToolDiff;
+  locations?: ToolLocation[];
+};
+
+export type PlanStep = { s: "done" | "active" | "todo"; t: string };
+
+export type ChatEntry =
+  | { kind: "user"; id: string; text: string }
+  | { kind: "assistant"; id: string; text: string }
+  | { kind: "thought"; id: string; text: string }
+  | { kind: "plan"; id: string; steps: PlanStep[] }
+  | { kind: "tool"; id: string; tool: ToolCall };
+
+export type TurnState = "queued" | "running" | "done" | "error";
+
+export type Turn = {
+  id: string;
+  text: string;
+  state: TurnState;
+  entries: ChatEntry[];
+  attachments: Attachment[];
+};
+
+export type SessionUsage = { used: number; size: number };
+
+export type SessionLayer = { name: string; href?: string; role?: string };
+
+export type GitStatus =
+  | "added"
+  | "modified"
+  | "deleted"
+  | "renamed"
+  | "untracked"
+  | "ignored";
+
+export type GitEntry = { path: string; status: GitStatus };
+
+export type FileDiff = { name: string; old: string; new: string };
+
+export type SessionInfo = {
+  agent?: string;
+  agentHref?: string;
+  status?: string;
+  sessionId?: string;
+  branch?: string;
+  branchHref?: string;
+  repo?: string;
+  repoHref?: string;
+  backend?: string;
+  workdir?: string;
+  base?: string;
+  baseHref?: string;
+  baseRef?: string;
+  usage?: SessionUsage;
+  turns?: number;
+  tools?: number;
+  layers?: SessionLayer[];
+  context?: [string, string][];
+  paths?: string[];
+  git?: GitEntry[];
+  diffs?: FileDiff[];
+  baseUrl?: string;
+  token?: string;
+};
+
+export type Tab = "chat" | "context" | "files" | "git" | "diff";
+export type Side = "none" | "left" | "right";
+export type Theme = "light" | "dark";
+export type PickMode = "none" | "element" | "shot";

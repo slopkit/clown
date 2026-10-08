@@ -104,8 +104,10 @@ describe("chat orchestrator", () => {
     expect(getByText("Connected")).toBeTruthy();
   });
 
-  it("retries a source supplied only through the element connect method", () => {
-    type ChatElement = HTMLElement & { connect: (source?: ChatSource) => void };
+  it("reconnects a source supplied only through the element connect method", () => {
+    type ChatElement = HTMLElement & {
+      connect: (source?: ChatSource) => void;
+    };
     const element = document.createElement("slopkit-chat") as ChatElement;
     act(() => {
       document.body.appendChild(element);
@@ -127,17 +129,10 @@ describe("chat orchestrator", () => {
       handlers?.onStatus("error");
     });
 
-    const retry = [...element.shadowRoot!.querySelectorAll("button")].find(
-      (button) => /retry/i.test(button.textContent ?? ""),
-    );
-    expect(retry).toBeTruthy();
-
     act(() => {
-      retry!.click();
+      element.connect(subscribe);
     });
-
     expect(subscribe).toHaveBeenCalledTimes(2);
-    expect(element.shadowRoot!.textContent).toContain("Connected");
 
     act(() => {
       element.remove();

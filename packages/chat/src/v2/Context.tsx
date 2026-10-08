@@ -1,0 +1,179 @@
+import { useState } from "react";
+import type { SessionInfo } from "./types.js";
+import { Ext } from "./Tree.js";
+import {
+  IconBranch,
+  IconCheck,
+  IconCommit,
+  IconCopy,
+  IconExternal,
+  IconFolder,
+  IconLock,
+  IconServer,
+  IconSpark,
+} from "./icons.js";
+
+function CopyBtn({ value }: { value: string }) {
+  const [done, setDone] = useState(false);
+  return (
+    <button
+      className="copy"
+      title="Copy"
+      aria-label="Copy"
+      onClick={() => {
+        void navigator.clipboard?.writeText(value);
+        setDone(true);
+        window.setTimeout(() => setDone(false), 1200);
+      }}
+    >
+      {done ? <IconCheck /> : <IconCopy />}
+    </button>
+  );
+}
+
+export function ContextPane({ session }: { session: SessionInfo }) {
+  const usage = session.usage ?? { used: 0, size: 128000 };
+  const pct = usage.size > 0 ? Math.round((usage.used / usage.size) * 100) : 0;
+  const k = (n: number) => `${(n / 1000).toFixed(1)}k`;
+  return (
+    <div className="pane-pad ctx">
+      <section className="ctx-hero">
+        <span className="ctx-mark" aria-hidden="true">
+          <IconSpark />
+        </span>
+        <div className="ctx-who">
+          <Ext href={session.agentHref}>
+            <span className="ctx-name">{session.agent ?? "agent"}</span>
+          </Ext>
+          <span className="ctx-sub">
+            <Ext href={session.repoHref}>{session.repo ?? "repository"}</Ext> ·
+            repository agent
+          </span>
+        </div>
+        <span className="ctx-status">
+          <span className="live" aria-hidden="true" />
+          {session.status ?? "idle"}
+        </span>
+      </section>
+
+      <section className="ctx-usage">
+        <div className="ctx-usage-top">
+          <span>Context window</span>
+          <span className="mono">
+            {k(usage.used)} / {Math.round(usage.size / 1000)}k
+          </span>
+        </div>
+        <div className="meter">
+          <span style={{ width: `${pct}%` }} />
+        </div>
+        <div className="ctx-usage-sub">
+          {session.turns ?? 0} turns · {session.tools ?? 0} tool calls
+        </div>
+      </section>
+
+      <section className="sect">
+        <h3>Session</h3>
+        <dl className="facts">
+          <div className="fact">
+            <dt>
+              <IconBranch />
+              Branch
+            </dt>
+            <dd>
+              <Ext href={session.branchHref}>
+                <code>{session.branch ?? "—"}</code>
+              </Ext>
+            </dd>
+          </div>
+          <div className="fact">
+            <dt>
+              <IconCommit />
+              Base
+            </dt>
+            <dd className="with-copy">
+              <Ext href={session.baseHref}>
+                <code>{session.baseRef ?? session.base ?? "HEAD"}</code>
+              </Ext>
+              <CopyBtn value={session.baseRef ?? session.base ?? "HEAD"} />
+            </dd>
+          </div>
+          <div className="fact">
+            <dt>
+              <IconServer />
+              Backend
+            </dt>
+            <dd>{session.backend ?? "—"}</dd>
+          </div>
+          <div className="fact">
+            <dt>
+              <IconFolder />
+              Workdir
+            </dt>
+            <dd className="with-copy">
+              <code>{session.workdir ?? "—"}</code>
+              <CopyBtn value={session.workdir ?? ""} />
+            </dd>
+          </div>
+          <div className="fact">
+            <dt>Session</dt>
+            <dd className="with-copy">
+              <code>{session.sessionId ?? "—"}</code>
+              <CopyBtn value={session.sessionId ?? ""} />
+            </dd>
+          </div>
+        </dl>
+      </section>
+
+      {session.layers && session.layers.length > 0 ? (
+        <section className="sect">
+          <h3>
+            Layers<span className="sect-note">composed in order</span>
+          </h3>
+          <ol className="stack">
+            {session.layers.map((layer, index) => (
+              <li key={layer.name} className="stack-row">
+                <span className="stack-idx">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <span className="stack-dot" aria-hidden="true" />
+                <a
+                  className="stack-name"
+                  href={layer.href}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {layer.name}
+                  <IconExternal class="ext-ic" />
+                </a>
+                <span className="stack-role">{layer.role}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      ) : null}
+
+      {session.context && session.context.length > 0 ? (
+        <section className="sect">
+          <h3>context.json</h3>
+          <dl className="facts">
+            {session.context.map(([key, value]) => (
+              <div className="fact" key={key}>
+                <dt>{key}</dt>
+                <dd>
+                  {value.includes("secret") ? (
+                    <span className="secret">
+                      <IconLock />
+                      <span>{value}</span>
+                    </span>
+                  ) : (
+                    <code>{value}</code>
+                  )}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      ) : null}
+    </div>
+  );
+}

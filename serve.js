@@ -1,10 +1,21 @@
 #!/usr/bin/env node
 const http = require('http');
 const fs = require('fs');
+const os = require('os');
 const path = require('path');
 const { pathToFileURL } = require('url');
 
 const PORT = process.env.PORT || 8080;
+// Bind every interface by default so the stack is reachable from other hosts.
+const HOST = process.env.HOST || '0.0.0.0';
+
+/** @returns {string[]} non-loopback IPv4 addresses of this machine */
+function networkAddresses() {
+  return Object.values(os.networkInterfaces())
+    .flat()
+    .filter((i) => i && i.family === 'IPv4' && !i.internal)
+    .map((i) => i.address);
+}
 const BASE = path.resolve(process.argv[2] || '.');
 const REPO_ROOT = __dirname;
 const COMPONENTS_ROOT = path.join(REPO_ROOT, 'packages/components');
@@ -136,6 +147,7 @@ const server = http.createServer((req, res) => {
       const ext = path.extname(filePath);
       res.writeHead(200, {
         'Content-Type': MIME[ext] || 'application/octet-stream',
+        'Cache-Control': 'no-store',
         ...corsHeaders(ext),
       });
       res.end(data);
@@ -166,9 +178,12 @@ server.on('error', (err) => {
     watchSidecars(COMPONENTS_ROOT);
   }
 
-  server.listen(PORT, () => {
+  server.listen(PORT, HOST, () => {
     console.log('\n  SlopKit UI dev server running\n');
     console.log(`  Local:   http://localhost:${PORT}/`);
+    for (const addr of networkAddresses()) {
+      console.log(`  Network: http://${addr}:${PORT}/`);
+    }
     console.log(`  Dir:     ${BASE}`);
     console.log('  Sidecars: auto-rebuild on change\n');
   });

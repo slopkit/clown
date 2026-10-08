@@ -1,0 +1,145 @@
+import { act } from "react";
+import { fireEvent, waitFor } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import "../src/elements/chat.js";
+import type { AcpChatLike } from "../src/v2/ChatV2.js";
+import type { ChatSource } from "../src/transport/source.js";
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT =
+  true;
+
+type ChatElement = HTMLElement & {
+  connect: (input?: ChatSource | AcpChatLike) => void;
+  setSession: (patch: Record<string, unknown>) => void;
+  setLayout: (side: string) => void;
+  addAttachment: (attachment: unknown) => void;
+  toolRenderers: { name: string }[];
+  attachments: unknown[];
+};
+
+function mount(): ChatElement {
+  const el = document.createElement("slopkit-chat") as ChatElement;
+  act(() => {
+    document.body.appendChild(el);
+  });
+  return el;
+}
+
+function unmount(el: ChatElement): void {
+  act(() => {
+    el.remove();
+  });
+}
+
+function detailOf(event: Event): unknown {
+  return (event as CustomEvent<unknown>).detail;
+}
+
+describe("slopkit-chat v2 element", () => {
+  it("exposes the built-in tool renderers", () => {
+    const el = mount();
+    const names = el.toolRenderers.map((entry) => entry.name);
+    expect(names).toContain("edit");
+    expect(names).toContain("read");
+    expect(names).toContain("bash");
+    unmount(el);
+  });
+
+  it("exposes SlopKitChat.registerTool on the global", () => {
+    const global = globalThis as unknown as {
+      SlopKitChat?: { registerTool: (name: string, renderers: unknown) => void };
+    };
+    expect(typeof global.SlopKitChat?.registerTool).toBe("function");
+  });
+
+  it("applies session metadata through setSession", async () => {
+    const el = mount();
+    act(() => {
+      el.setSession({
+        agent: "deepwriter",
+        repo: "acme/site",
+        branch: "feature/pricing",
+      });
+    });
+    await waitFor(() =>
+      expect(el.shadowRoot!.textContent).toContain("deepwriter"),
+    );
+    unmount(el);
+  });
+
+  it("emits layout when the layout changes", async () => {
+    const el = mount();
+    const seen = vi.fn();
+    el.addEventListener("layout", (event) => seen(detailOf(event)));
+    act(() => {
+      el.setLayout("left");
+    });
+    await waitFor(() => expect(seen).toHaveBeenCalledWith({ side: "left" }));
+    unmount(el);
+  });
+
+  it("emits prompt when the composer is submitted", async () => {
+    const el = mount();
+    const seen = vi.fn();
+    el.addEventListener("prompt", (event) => seen(detailOf(event)));
+    const textarea = el.shadowRoot!.querySelector("textarea")!;
+    fireEvent.change(textarea, { target: { value: "hello" } });
+    fireEvent.keyDown(textarea, { key: "Enter" });
+    await waitFor(() => expect(seen).toHaveBeenCalledTimes(1));
+    expect(seen.mock.calls[0][0]).toMatchObject({ text: "hello" });
+    unmount(el);
+  });
+
+  it("emits attachment and records it when addAttachment is called", () => {
+    const el = mount();
+    const seen = vi.fn();
+    el.addEventListener("attachment", (event) => seen(detailOf(event)));
+    act(() => {
+      el.addAttachment({ id: "a", kind: "shot", w: 100, h: 80, elements: [] });
+    });
+    expect(seen).toHaveBeenCalledTimes(1);
+    expect(el.attachments).toHaveLength(1);
+    unmount(el);
+  });
+
+  it("streams ACP updates into the transcript", async () => {
+    const el = mount();
+    const source: ChatSource = (handlers) => {
+      handlers.onStatus("open");
+      handlers.onUpdate({
+        sessionUpdate: "agent_message_chunk",
+        content: { type: "text", text: "streamed" },
+      });
+      return () => {};
+    };
+    act(() => {
+      el.connect(source);
+    });
+    await waitFor(() =>
+      expect(el.shadowRoot!.textContent).toContain("streamed"),
+    );
+    unmount(el);
+  });
+
+  it("sends prompts through an acp-like handle", async () => {
+    const el = mount();
+    const prompt = vi.fn().mockResolvedValue({ stopReason: "end_turn" });
+    const cancel = vi.fn();
+    const acp: AcpChatLike = {
+      source: (handlers) => {
+        handlers.onStatus("open");
+        return () => {};
+      },
+      prompt,
+      cancel,
+    };
+    act(() => {
+      el.connect(acp);
+    });
+    const textarea = el.shadowRoot!.querySelector("textarea")!;
+    fireEvent.change(textarea, { target: { value: "go" } });
+    fireEvent.keyDown(textarea, { key: "Enter" });
+    await waitFor(() => expect(prompt).toHaveBeenCalledWith("go"));
+    unmount(el);
+  });
+});

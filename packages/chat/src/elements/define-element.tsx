@@ -9,6 +9,7 @@ export type ElementOptions<P extends ElementProps = ElementProps> = {
   props?: string[];
   mapProps?: (element: HTMLElement) => Partial<P>;
   extend?: (element: HTMLElement) => void;
+  styles?: string;
 };
 
 export function defineReactElement<P extends ElementProps = ElementProps>(
@@ -38,7 +39,7 @@ export function defineReactElement<P extends ElementProps = ElementProps>(
       if (!shadow) {
         shadow = this.attachShadow({ mode: "open" });
         const style = document.createElement("style");
-        style.textContent = css;
+        style.textContent = options.styles ?? css;
         shadow.appendChild(style);
         const mount = document.createElement("div");
         mount.setAttribute("part", "root");

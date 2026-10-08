@@ -58,7 +58,10 @@
       "default": "./dist/elements/chat-transcript.js"
     }
   },
-  "files": ["dist", "src"],
+  "files": [
+    "dist",
+    "src"
+  ],
   "scripts": {
     "build": "vite build && vite build --mode react && vite build --mode core && npm run build:types",
     "build:types": "tsc -p tsconfig.build.json",
@@ -91,5 +94,9 @@
     "typescript": "^5.9.2",
     "vite": "^7.1.7",
     "vitest": "^3.2.4"
+  },
+  "dependencies": {
+    "@pierre/diffs": "^1.5.2",
+    "@pierre/trees": "^1.0.0-beta.6"
   }
 }

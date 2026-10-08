@@ -4,12 +4,21 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>SlopKit Chat</title>
-    <link rel="stylesheet" href="https://ui.slopkit.dev/slopkit-ui.css" />
-    <link rel="stylesheet" href="./chat.css" />
     <style>
-      html, body { margin: 0; height: 100%; }
-      body { display: flex; justify-content: center; background: var(--vk-color-bg, #0a0c10); }
-      slopkit-chat { width: min(42rem, 100%); height: 100dvh; display: block; }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+      }
+      body {
+        background: #0e1014;
+      }
+      slopkit-chat {
+        display: block;
+        height: 100dvh;
+        max-width: 640px;
+        margin: 0 auto;
+      }
     </style>
     <script type="importmap">
       {
@@ -21,47 +30,124 @@
     </script>
   </head>
   <body>
-    <slopkit-chat id="chat"></slopkit-chat>
+    <slopkit-chat id="chat" theme="dark"></slopkit-chat>
     <script type="module">
       import "@slopkit/chat";
+
       const chat = document.getElementById("chat");
 
+      chat.setSession({
+        agent: "deepwriter",
+        repo: "acme/site",
+        branch: "feature/pricing-grid",
+        sessionId: "sess_5f3a91c2",
+        status: "running",
+        backend: "nix · bwrap",
+        workdir: "/home/agent/workdir",
+        baseRef: "4f2a9c1",
+        usage: { used: 42100, size: 128000 },
+        context: [
+          ["branch", "feature/pricing-grid"],
+          ["tone", "concise"],
+          ["DEEPSEEK_API_KEY", "•••• (secret)"],
+        ],
+        paths: [
+          "src/sections/pricing.css",
+          "src/sections/pricing.js",
+          "src/sections/index.js",
+          "docs/pricing.md",
+          "tests/pricing.test.js",
+        ],
+        git: [
+          { path: "src/sections/pricing.css", status: "modified" },
+          { path: "src/sections/pricing.js", status: "modified" },
+          { path: "tests/pricing.test.js", status: "added" },
+          { path: "docs/pricing.md", status: "untracked" },
+        ],
+        diffs: [
+          {
+            name: "src/sections/pricing.css",
+            old: ".pricing-grid {\n  display: grid;\n  grid-template-columns: repeat(3, 1fr);\n}\n",
+            new: ".pricing-grid {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));\n}\n",
+          },
+        ],
+      });
+
       const script = [
-        { sessionUpdate: "user_message_chunk", content: { type: "text", text: "Make the header sticky." } },
-        { sessionUpdate: "agent_thought_chunk", content: { type: "text", text: "Checking the layout…" } },
-        { sessionUpdate: "tool_call", toolCallId: "t1", title: "Read src/header.css", status: "in_progress" },
-        { sessionUpdate: "tool_call_update", toolCallId: "t1", status: "completed", content: "found .header" },
-        { sessionUpdate: "agent_message_chunk", content: { type: "text", text: "Updated the header to position: sticky." } },
+        {
+          sessionUpdate: "agent_thought_chunk",
+          content: { type: "text", text: "Reading the pricing section first." },
+        },
+        {
+          sessionUpdate: "tool_call",
+          toolCallId: "r1",
+          name: "read",
+          title: "src/sections/pricing.css",
+          status: "in_progress",
+        },
+        {
+          sessionUpdate: "tool_call_update",
+          toolCallId: "r1",
+          status: "completed",
+          content: [{ type: "text", text: "found .pricing-grid" }],
+        },
+        {
+          sessionUpdate: "agent_message_chunk",
+          content: { type: "text", text: "Fixed the grid to reflow below 480px." },
+        },
+        {
+          sessionUpdate: "tool_call",
+          toolCallId: "e1",
+          name: "edit",
+          title: "src/sections/pricing.css",
+          status: "completed",
+          content: [
+            {
+              type: "diff",
+              path: "src/sections/pricing.css",
+              oldText: ".pricing-grid {\n  grid-template-columns: repeat(3, 1fr);\n}",
+              newText: ".pricing-grid {\n  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));\n}",
+            },
+          ],
+        },
       ];
 
       chat.connect((handlers) => {
-        let raf;
-        let i = 0;
         handlers.onStatus("connecting");
+        let timer;
+        let index = 0;
         const tick = () => {
-          if (i < script.length) {
-            handlers.onUpdate(script[i++]);
-            raf = setTimeout(tick, 700);
+          if (index < script.length) {
+            handlers.onUpdate(script[index++]);
+            timer = setTimeout(tick, 650);
           } else {
             handlers.onStatus("open");
           }
         };
         handlers.onStatus("open");
         tick();
-        return () => clearTimeout(raf);
+        return () => clearTimeout(timer);
+      });
+
+      chat.addEventListener("pick-request", () => {
+        chat.addAttachment({
+          id: `e${Date.now()}`,
+          kind: "element",
+          label: "div.pricing-grid",
+          selector: "main > div.pricing-grid",
+          html: '<div class="pricing-grid">…</div>',
+          w: 640,
+          h: 120,
+        });
       });
 
       chat.addEventListener("prompt", (event) => {
         chat.appendUpdate({
-          sessionUpdate: "user_message_chunk",
-          content: { type: "text", text: event.detail.text },
-        });
-        chat.appendUpdate({
           sessionUpdate: "agent_message_chunk",
-          content: { type: "text", text: "Thanks — noted." },
+          content: { type: "text", text: `Noted: ${event.detail.text}` },
         });
+        chat.finishTurn();
       });
-      chat.addEventListener("stop", () => {});
     </script>
   </body>
 </html>

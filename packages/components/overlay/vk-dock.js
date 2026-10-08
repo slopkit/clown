@@ -511,7 +511,10 @@ export class VkDock extends VkBase {
   _clampWidth(px) {
     const min = parseInt(this.getAttribute('min-width') || '280', 10);
     const maxAttr = parseInt(this.getAttribute('max-width') || '640', 10);
-    const maxVw = Math.floor(window.innerWidth * 0.5);
+    // `full-width` lifts the default half-viewport cap so a panel can be
+    // dragged out to the whole viewport.
+    const ratio = this.hasAttribute('full-width') ? 1 : 0.5;
+    const maxVw = Math.floor(window.innerWidth * ratio);
     const max = Math.min(maxAttr, maxVw);
     return Math.min(max, Math.max(min, px));
   }

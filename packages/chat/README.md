@@ -99,7 +99,7 @@ as soon as the host defines a height.
 
 | Element | Reflected attributes | JS properties / methods | Events |
 |---|---|---|---|
-| `<slopkit-chat>` | `density` (`comfortable` \| `compact`), `disabled`, `readonly` | `connect(source)`, `setItems(items)`, `appendUpdate(update)`, `clear()` | `prompt` (`detail.text`), `stop`, `status` (`detail.status`), `navigate` (`detail.id`) |
+| `<slopkit-chat>` | `density` (`comfortable` \| `compact`), `disabled`, `readonly`, `theme` (`light` \| `dark`), `side` (`none` \| `left` \| `right`) | `connect(source)`, `setSession(patch)`, `setItems(items)`, `appendUpdate(update)`, `clear()`, `addAttachment(a)`, `finishTurn(turnId?)`, `setTheme`, `setLayout`, `toolRenderers`, `attachments`, `theme`, `layout` | `prompt` (`detail.text`, `detail.attachments`), `stop`, `cancel` (`detail.turnId`), `layout` (`detail.side`), `tab` (`detail.tab`), `attachment` (`detail.attachment`), `pick-request` (`detail.mode`), `shot-request`, `status` |
 | `<slopkit-chat-transcript>` | `density` (`comfortable` \| `compact`) | `setItems(items)`, `appendUpdate(update)`, `clear()`, `scrollToLatest()` | — |
 | `<slopkit-chat-composer>` | `value`, `disabled`, `read-only`, `running` | — | `prompt-submit` (`detail.text`), `stop` |
 | `<slopkit-chat-prompt-nav>` | — | `prompts` property, `setPrompts(prompts)` | `navigate` (`detail.id`) |
@@ -139,11 +139,46 @@ either attribute, the composer is enabled. These attributes are only read from
 markup, so they cannot be toggled by setting the `disabled` property after
 connection; remove or add the attribute to change the state.
 
-`<slopkit-chat>` renders its own transcript, composer, and status view. It
-accepts a `status` slot for custom status UI and emits a `status` event, but it
-does not auto-wire slotted light-DOM children (v1 uses React-managed
-composition). A host that wants to arrange the pieces itself uses the granular
-elements or the React components directly.
+### `<slopkit-chat>` v2
+
+`<slopkit-chat>` is the full session dock: tabs (`Chat · Context · Files · Git ·
+Diff`), a `data-side` layout (`none` / `left` / `right`) with a single layout
+button and picker popover, the composer (attachments above the input, queued
+items carry attachments), a right-edge minimap, light/dark theming, and tool
+rendering through a registry. It reads `disabled`/`readonly`/`density`/`theme`/
+`side` from markup and persists layout, theme, and tab choices to
+`localStorage`.
+
+```js
+import { registerTool } from "@slopkit/chat";
+
+const chat = document.querySelector("slopkit-chat");
+chat.setSession({ agent: "deepwriter", repo: "acme/site", branch: "main" });
+
+// An ACP handle from `@slopkit/chat/transport` drives prompts and cancel.
+chat.connect(acpChat({ url, sessionId }));
+
+chat.addEventListener("prompt", (event) => {
+  console.log(event.detail.text, event.detail.attachments);
+});
+
+// Register a custom tool renderer keyed by ACP `ToolCall.name` (fallback `kind`).
+registerTool("my-tool", { single: MyTool, multi: MyMulti });
+// Equivalent global from a plain <script>:
+SlopKitChat.registerTool("my-tool", { single: MyTool, multi: MyMulti });
+```
+
+The tool registry is a shared array exposed as `chat.toolRenderers`. Built-ins
+cover `edit`/`write`/`multiedit`/`patch` (rendered with `@pierre/diffs` on
+`ToolCallContent::Diff`), `read`/`glob`/`grep`/`list`, `bash`/`terminal`, and
+`plan`; unknown tools fall back to a generic row. `@pierre/diffs` and
+`@pierre/trees` are imported lazily per tab, so Shiki stays out of the base
+bundle.
+
+Pick and screenshot are host hooks: the element emits `pick-request` /
+`shot-request`, and the host calls `chat.addAttachment(payload)`, which emits
+`attachment`. `captureElement(el)` and `captureRegion(rect, document)` in
+`@slopkit/chat` build those payloads.
 
 Events bubble and are composed so they cross the shadow boundary.
 

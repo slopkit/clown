@@ -1,0 +1,233 @@
+import { useEffect, useState, type ReactNode } from "react";
+import type {
+  FileTreeOptions,
+  GitStatus,
+  GitStatusEntry,
+} from "@pierre/trees";
+import type { FileDiff, GitEntry } from "./types.js";
+import { DiffView } from "./Diff.js";
+import { IconChevron, IconExternal, IconTree } from "./icons.js";
+
+type TreesModule = typeof import("@pierre/trees/react");
+
+let treesPromise: Promise<TreesModule> | undefined;
+
+function loadTrees(): Promise<TreesModule> {
+  if (!treesPromise) treesPromise = import("@pierre/trees/react");
+  return treesPromise;
+}
+
+function useTreesModule(): TreesModule | null {
+  const [mod, setMod] = useState<TreesModule | null>(null);
+  useEffect(() => {
+    let alive = true;
+    loadTrees().then(
+      (loaded) => {
+        if (alive) setMod(loaded);
+      },
+      () => undefined,
+    );
+    return () => {
+      alive = false;
+    };
+  }, []);
+  return mod;
+}
+
+function TreeInner({
+  mod,
+  options,
+}: {
+  mod: TreesModule;
+  options: FileTreeOptions;
+}) {
+  const { model } = mod.useFileTree(options);
+  const FileTree = mod.FileTree;
+  return <FileTree model={model} />;
+}
+
+export function FileTreeView({
+  id,
+  paths,
+  gitStatus,
+  onSelectionChange,
+}: {
+  id: string;
+  paths: string[];
+  gitStatus?: GitEntry[];
+  onSelectionChange?: (paths: string[]) => void;
+}) {
+  const mod = useTreesModule();
+  if (!mod) return <div className="tree-loading" />;
+  const status: GitStatusEntry[] | undefined = gitStatus?.map((entry) => ({
+    path: entry.path,
+    status: entry.status as GitStatus,
+  }));
+  return (
+    <TreeInner
+      mod={mod}
+      options={{
+        id,
+        paths,
+        density: "compact",
+        ...(status ? { gitStatus: status } : {}),
+        ...(onSelectionChange
+          ? {
+              onSelectionChange: (selected: readonly string[]) => {
+                onSelectionChange([...selected]);
+              },
+            }
+          : {}),
+      }}
+    />
+  );
+}
+
+export function FilesPane({ paths }: { paths: string[] }) {
+  if (paths.length === 0) {
+    return (
+      <div className="pane-pad empty">
+        <IconTree />
+        <p>No files in this session.</p>
+      </div>
+    );
+  }
+  return (
+    <div className="files-pane">
+      <FileTreeView id="files" paths={paths} />
+    </div>
+  );
+}
+
+export function GitPane({
+  paths,
+  git,
+  diffs,
+  baseHref,
+  dark,
+}: {
+  paths: string[];
+  git: GitEntry[];
+  diffs: FileDiff[];
+  baseHref?: string;
+  dark: boolean;
+}) {
+  const [sel, setSel] = useState<string>(git[0]?.path ?? "");
+  const [topOpen, setTopOpen] = useState(true);
+  const [botOpen, setBotOpen] = useState(true);
+  const diff = diffs.find((d) => d.name === sel);
+  const entry = git.find((g) => g.path === sel);
+  const stat = diff ? diffStat(diff.old, diff.new) : null;
+  return (
+    <div className="git-split">
+      <section className="gsec" data-open={topOpen}>
+        <header className="gsec-head">
+          <button
+            className="fold"
+            onClick={() => setTopOpen((open) => !open)}
+            aria-expanded={topOpen}
+            aria-label="Toggle changed files"
+          >
+            <IconChevron class={`chev ${topOpen ? "open" : ""}`} />
+          </button>
+          <h3>Changed files</h3>
+          <span className="gsec-sub">
+            {git.length} vs{" "}
+            {baseHref ? (
+              <a href={baseHref} target="_blank" rel="noreferrer">
+                <code>HEAD</code>
+              </a>
+            ) : (
+              <code>HEAD</code>
+            )}
+          </span>
+        </header>
+        {topOpen ? (
+          <div className="gsec-body tree-body" style={{ height: 190, flex: "none" }}>
+            <FileTreeView
+              id="git"
+              paths={paths}
+              gitStatus={git}
+              onSelectionChange={(selected) => {
+                const last = selected[selected.length - 1];
+                if (last) setSel(last);
+              }}
+            />
+          </div>
+        ) : null}
+      </section>
+      {topOpen && botOpen ? (
+        <div className="splitter-h" role="separator" aria-label="Resize git panes" />
+      ) : null}
+      <section className="gsec" data-open={botOpen} style={{ flex: 1 }}>
+        <header className="gsec-head">
+          <button
+            className="fold"
+            onClick={() => setBotOpen((open) => !open)}
+            aria-expanded={botOpen}
+            aria-label="Toggle diff"
+          >
+            <IconChevron class={`chev ${botOpen ? "open" : ""}`} />
+          </button>
+          <h3>{sel}</h3>
+          <span className="gsec-sub">
+            {entry ? entry.status : ""}
+            {stat ? ` · +${stat.adds} −${stat.dels}` : ""}
+          </span>
+        </header>
+        {botOpen ? (
+          <div className="gsec-body">
+            {diff ? (
+              <DiffView
+                name={diff.name}
+                oldText={diff.old}
+                newText={diff.new}
+                dark={dark}
+                layout="unified"
+                hideHeader
+              />
+            ) : (
+              <p className="git-empty">
+                {entry?.status === "untracked"
+                  ? "Untracked file — no diff yet."
+                  : "No changes to show."}
+              </p>
+            )}
+          </div>
+        ) : null}
+      </section>
+    </div>
+  );
+}
+
+function diffStat(oldText: string, newText: string): { adds: number; dels: number } {
+  const counts = new Map<string, number>();
+  for (const line of oldText.split("\n")) {
+    counts.set(line, (counts.get(line) ?? 0) + 1);
+  }
+  let adds = 0;
+  for (const line of newText.split("\n")) {
+    const count = counts.get(line) ?? 0;
+    if (count > 0) counts.set(line, count - 1);
+    else adds += 1;
+  }
+  let dels = 0;
+  for (const count of counts.values()) dels += count;
+  return { adds, dels };
+}
+
+export function Ext({
+  href,
+  children,
+}: {
+  href?: string;
+  children: ReactNode;
+}) {
+  if (!href) return <span className="ext">{children}</span>;
+  return (
+    <a className="ext" href={href} target="_blank" rel="noreferrer">
+      <span className="ext-t">{children}</span>
+      <IconExternal class="ext-ic" />
+    </a>
+  );
+}

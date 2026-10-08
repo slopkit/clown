@@ -1,0 +1,398 @@
+import type {
+  Attachment,
+  ChatEntry,
+  PlanStep,
+  QueuedPrompt,
+  ToolCall,
+  ToolDiff,
+  ToolLocation,
+  ToolStatus,
+  Turn,
+} from "./types.js";
+
+export type SessionState = {
+  turns: Turn[];
+  queue: QueuedPrompt[];
+  counter: number;
+};
+
+export function createSessionState(): SessionState {
+  return { turns: [], queue: [], counter: 0 };
+}
+
+export function makePrompt(
+  state: SessionState,
+  text: string,
+  attachments: Attachment[],
+): { state: SessionState; prompt: QueuedPrompt } {
+  const next = state.counter + 1;
+  const prompt: QueuedPrompt = { id: `p${next}`, text, attachments };
+  return { state: { ...state, counter: next }, prompt };
+}
+
+function newTurn(id: string, text: string, attachments: Attachment[]): Turn {
+  return { id, text, state: "running", entries: [], attachments };
+}
+
+export function startPrompt(
+  state: SessionState,
+  prompt: QueuedPrompt,
+): SessionState {
+  return {
+    ...state,
+    turns: [...state.turns, newTurn(prompt.id, prompt.text, prompt.attachments)],
+  };
+}
+
+export function enqueuePrompt(
+  state: SessionState,
+  prompt: QueuedPrompt,
+): SessionState {
+  return { ...state, queue: [...state.queue, prompt] };
+}
+
+export function removeQueued(
+  state: SessionState,
+  index: number,
+): { state: SessionState; restored?: QueuedPrompt } {
+  const restored = state.queue[index];
+  if (!restored) return { state };
+  return {
+    state: { ...state, queue: state.queue.filter((_, i) => i !== index) },
+    restored,
+  };
+}
+
+export function flushQueue(
+  state: SessionState,
+): { state: SessionState; prompt?: QueuedPrompt } {
+  if (state.queue.length === 0) return { state };
+  const text = state.queue
+    .map((q) => q.text)
+    .filter(Boolean)
+    .join("\n");
+  const attachments = state.queue.flatMap((q) => q.attachments);
+  const prompt: QueuedPrompt = { id: `p${state.counter + 1}`, text, attachments };
+  return {
+    state: {
+      ...state,
+      counter: state.counter + 1,
+      queue: [],
+      turns: [...state.turns, newTurn(prompt.id, prompt.text, prompt.attachments)],
+    },
+    prompt,
+  };
+}
+
+function targetIndex(state: SessionState, turnId: string | undefined): number {
+  if (turnId) {
+    const index = state.turns.findIndex((t) => t.id === turnId);
+    if (index !== -1) return index;
+  }
+  for (let i = state.turns.length - 1; i >= 0; i -= 1) {
+    const turn = state.turns[i];
+    if (turn.state === "running" || turn.state === "queued") return i;
+  }
+  return -1;
+}
+
+function ensureTurn(
+  state: SessionState,
+  turnId: string | undefined,
+): { state: SessionState; index: number } {
+  const index = targetIndex(state, turnId);
+  if (index !== -1) return { state, index };
+  const counter = state.counter + 1;
+  const id = turnId ?? `turn-${counter}`;
+  const turn = newTurn(id, "", []);
+  return {
+    state: { ...state, counter, turns: [...state.turns, turn] },
+    index: state.turns.length,
+  };
+}
+
+function updateTurn(
+  state: SessionState,
+  index: number,
+  fn: (turn: Turn) => Turn,
+): SessionState {
+  const turns = state.turns.slice();
+  turns[index] = fn(turns[index]);
+  return { ...state, turns };
+}
+
+export function endTurn(
+  state: SessionState,
+  turnId: string | undefined,
+  stopReason?: string,
+): SessionState {
+  const index = targetIndex(state, turnId);
+  if (index === -1) return state;
+  const stateAfter = updateTurn(state, index, (turn) => ({
+    ...turn,
+    state: stopReason === "error" || stopReason === "refusal" ? "error" : "done",
+  }));
+  return stateAfter;
+}
+
+/* ------------------------------------------------------------------ parse */
+
+function asRecord(value: unknown): Record<string, unknown> | null {
+  return value && typeof value === "object"
+    ? (value as Record<string, unknown>)
+    : null;
+}
+
+function str(value: unknown): string | undefined {
+  return typeof value === "string" && value.trim() ? value : undefined;
+}
+
+function meta(rec: Record<string, unknown>): Record<string, unknown> | null {
+  return asRecord(rec._meta);
+}
+
+function turnIdOf(update: Record<string, unknown>): string | undefined {
+  return str(meta(update)?.turnId) ?? str(update.turnId);
+}
+
+function textOf(update: Record<string, unknown>): string | undefined {
+  const content = asRecord(update.content);
+  if (content && typeof content.text === "string") return content.text;
+  if (typeof update.content === "string") return update.content;
+  return undefined;
+}
+
+function toolStatus(status: unknown): ToolStatus {
+  switch (status) {
+    case "completed":
+    case "cancelled":
+    case "canceled":
+      return "done";
+    case "failed":
+    case "error":
+      return "error";
+    case "in_progress":
+    case "in-progress":
+    case "pending":
+    case "running":
+      return "running";
+    default:
+      return "running";
+  }
+}
+
+function mapPlanStatus(status: unknown): PlanStep["s"] {
+  switch (status) {
+    case "completed":
+      return "done";
+    case "in_progress":
+    case "in-progress":
+      return "active";
+    default:
+      return "todo";
+  }
+}
+
+function diffFrom(value: unknown): ToolDiff | undefined {
+  const rec = asRecord(value);
+  if (!rec) return undefined;
+  const path = str(rec.path) ?? str(rec.name);
+  const oldText = typeof rec.oldText === "string" ? rec.oldText : undefined;
+  const newText = typeof rec.newText === "string" ? rec.newText : undefined;
+  if (!path || oldText === undefined || newText === undefined) return undefined;
+  return { path, oldText, newText };
+}
+
+function extractDiff(rec: Record<string, unknown>): ToolDiff | undefined {
+  const direct =
+    diffFrom(rec.diff) ?? diffFrom(meta(rec)?.diff) ?? diffFrom(rec.fileDiff);
+  if (direct) return direct;
+  const content = rec.content;
+  if (Array.isArray(content)) {
+    for (const item of content) {
+      const itemRec = asRecord(item);
+      if (itemRec && itemRec.type === "diff") {
+        const diff = diffFrom(itemRec);
+        if (diff) return diff;
+      }
+    }
+  }
+  return undefined;
+}
+
+function extractOutput(rec: Record<string, unknown>): string | undefined {
+  const content = rec.content;
+  if (typeof content === "string") return content;
+  if (Array.isArray(content)) {
+    const texts: string[] = [];
+    for (const item of content) {
+      const itemRec = asRecord(item);
+      if (!itemRec) continue;
+      if (typeof itemRec.text === "string") texts.push(itemRec.text);
+      const inner = asRecord(itemRec.content);
+      if (inner && typeof inner.text === "string") texts.push(inner.text);
+    }
+    if (texts.length > 0) return texts.join("\n");
+  }
+  if (typeof rec.output === "string") return rec.output;
+  if (typeof rec.result === "string") return rec.result;
+  return undefined;
+}
+
+function extractLocations(value: unknown): ToolLocation[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const out: ToolLocation[] = [];
+  for (const item of value) {
+    const rec = asRecord(item);
+    if (!rec) continue;
+    const path = str(rec.path);
+    if (!path) continue;
+    const line =
+      typeof rec.line === "number"
+        ? rec.line
+        : typeof rec.startLine === "number"
+          ? rec.startLine
+          : undefined;
+    out.push(line === undefined ? { path } : { path, line });
+  }
+  return out.length > 0 ? out : undefined;
+}
+
+export function parseToolCall(
+  rec: Record<string, unknown>,
+  fallbackId: string,
+): ToolCall {
+  const id = str(rec.toolCallId) ?? str(rec.id) ?? fallbackId;
+  const name =
+    str(rec.name) ?? str(rec.toolName) ?? str(rec.title) ?? str(rec.kind) ?? "tool";
+  const call: ToolCall = {
+    id,
+    name,
+    status: toolStatus(rec.status),
+  };
+  const kind = str(rec.kind);
+  if (kind) call.kind = kind;
+  const title = str(rec.title);
+  if (title) call.title = title;
+  const input = rec.rawInput ?? rec.input;
+  if (input !== undefined) call.input = input;
+  const output = extractOutput(rec);
+  if (output !== undefined) call.output = output;
+  const diff = extractDiff(rec);
+  if (diff) call.diff = diff;
+  const locations = extractLocations(rec.locations);
+  if (locations) call.locations = locations;
+  return call;
+}
+
+function lastEntry(turn: Turn): ChatEntry | undefined {
+  return turn.entries[turn.entries.length - 1];
+}
+
+function appendEntry(turn: Turn, entry: ChatEntry): Turn {
+  const last = lastEntry(turn);
+  if (
+    (entry.kind === "assistant" || entry.kind === "thought") &&
+    last?.kind === entry.kind
+  ) {
+    const entries = turn.entries.slice();
+    entries[entries.length - 1] = { ...last, text: last.text + entry.text };
+    return { ...turn, entries };
+  }
+  if (entry.kind === "tool") {
+    const index = turn.entries.findIndex(
+      (e) => e.kind === "tool" && e.tool.id === entry.tool.id,
+    );
+    if (index !== -1) {
+      const entries = turn.entries.slice();
+      const prev = entries[index] as Extract<ChatEntry, { kind: "tool" }>;
+      entries[index] = {
+        kind: "tool",
+        id: prev.id,
+        tool: patchTool(prev.tool, entry.tool),
+      };
+      return { ...turn, entries };
+    }
+  }
+  if (entry.kind === "plan" && last?.kind === "plan") {
+    const entries = turn.entries.slice();
+    entries[entries.length - 1] = entry;
+    return { ...turn, entries };
+  }
+  return { ...turn, entries: [...turn.entries, entry] };
+}
+
+function patchTool(prev: ToolCall, next: ToolCall): ToolCall {
+  const name = next.name && next.name !== "tool" ? next.name : prev.name;
+  return {
+    ...prev,
+    ...next,
+    name,
+    input: next.input ?? prev.input,
+    output: next.output ?? prev.output,
+    diff: next.diff ?? prev.diff,
+    locations: next.locations ?? prev.locations,
+    title: next.title ?? prev.title,
+    kind: next.kind ?? prev.kind,
+  };
+}
+
+function entryFrom(
+  rec: Record<string, unknown>,
+  fallbackId: string,
+): ChatEntry | undefined {
+  const kind = rec.sessionUpdate;
+  if (kind === "agent_message_chunk") {
+    return { kind: "assistant", id: fallbackId, text: textOf(rec) ?? "" };
+  }
+  if (kind === "agent_thought_chunk") {
+    return { kind: "thought", id: fallbackId, text: textOf(rec) ?? "" };
+  }
+  if (kind === "tool_call" || kind === "tool_call_update") {
+    return {
+      kind: "tool",
+      id: `tool-${fallbackId}`,
+      tool: parseToolCall(rec, fallbackId),
+    };
+  }
+  if (kind === "plan") {
+    const raw = rec.entries;
+    if (!Array.isArray(raw)) return undefined;
+    const steps: PlanStep[] = [];
+    for (const item of raw) {
+      const itemRec = asRecord(item);
+      if (!itemRec) continue;
+      const text = str(itemRec.content) ?? str(itemRec.text) ?? "";
+      steps.push({ s: mapPlanStatus(itemRec.status), t: text });
+    }
+    return { kind: "plan", id: fallbackId, steps };
+  }
+  return undefined;
+}
+
+export function applyUpdate(
+  state: SessionState,
+  update: unknown,
+): SessionState {
+  const rec = asRecord(update);
+  if (!rec) return state;
+  const kind = rec.sessionUpdate;
+  if (typeof kind === "string" && kind.startsWith("_")) return state;
+  if (kind === "user_message_chunk") return state;
+  const ensured = ensureTurn(state, turnIdOf(rec));
+  const entry = entryFrom(rec, `e${ensured.state.counter}`);
+  if (!entry) return ensured.state;
+  return updateTurn(ensured.state, ensured.index, (turn) =>
+    appendEntry(turn, entry),
+  );
+}
+
+export function applyUpdates(
+  state: SessionState,
+  update: unknown,
+): SessionState {
+  if (Array.isArray(update)) {
+    return update.reduce<SessionState>((acc, entry) => applyUpdate(acc, entry), state);
+  }
+  return applyUpdate(state, update);
+}
