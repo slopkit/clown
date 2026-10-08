@@ -1,6 +1,7 @@
 export { Chat, type ChatHandle, type ChatProps } from "./Chat.js";
 export { ChatCode, type ChatCodeProps } from "./ChatCode.js";
 export { ChatComposer, type ChatComposerProps } from "./ChatComposer.js";
+export { ChatError, type ChatErrorProps } from "./ChatError.js";
 export { ChatMessage, type ChatMessageProps, type ChatRole } from "./ChatMessage.js";
 export { ChatPromptNav, type ChatPromptNavProps } from "./ChatPromptNav.js";
 export { ChatReasoning, type ChatReasoningProps } from "./ChatReasoning.js";

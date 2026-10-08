@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import type { ChatItem } from "../model/types.js";
+import { ChatError } from "./ChatError.js";
 import { ChatMessage } from "./ChatMessage.js";
 import { ChatReasoning } from "./ChatReasoning.js";
 import { ChatTool } from "./ChatTool.js";
@@ -45,6 +46,7 @@ function renderDefault(item: ChatItem): ReactNode {
       />
     );
   }
+  if (item.kind === "error") return <ChatError text={item.text} />;
   if (item.kind === "thought") return <ChatReasoning text={item.text} />;
   if (item.kind === "user" || item.kind === "assistant") {
     return <ChatMessage role={item.kind} text={item.text} />;

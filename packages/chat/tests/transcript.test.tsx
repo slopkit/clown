@@ -87,6 +87,24 @@ describe("transcript", () => {
     expect(getByText("hello")).toBeTruthy();
   });
 
+  it("renders a failed turn as an error with the detail and a toggle", () => {
+    const items = mergeParts([
+      sessionPartFromAcp({ sessionUpdate: "user_message_chunk", content: { type: "text", text: "hi" } }),
+      sessionPartFromAcp({
+        sessionUpdate: "agent_message_chunk",
+        content: { type: "text", text: "The agent requires a model." },
+        _meta: { error: true },
+      }),
+    ]);
+    const { getByText, getByRole } = render(<ChatTranscript items={items} />);
+    expect(getByText("The agent run failed")).toBeTruthy();
+    expect(getByText("The agent requires a model.")).toBeTruthy();
+    const toggle = getByRole("button", { name: /agent run failed/i });
+    expect(toggle.getAttribute("aria-expanded")).toBe("true");
+    fireEvent.click(toggle);
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+  });
+
   it("keeps the last container responsive via content-visibility", () => {
     const { container } = render(<ChatTranscript items={[]} />);
     expect(container.querySelector("[data-chat-transcript]")).toBeTruthy();

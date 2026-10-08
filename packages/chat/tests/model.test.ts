@@ -43,6 +43,21 @@ describe("model", () => {
     expect(tool?.tool?.output).toBe("done");
   });
 
+  it("maps an error-marked chunk to an error part, not assistant text", () => {
+    const part = sessionPartFromAcp({
+      sessionUpdate: "agent_message_chunk",
+      content: { type: "text", text: "The agent requires a model." },
+      _meta: { error: true },
+    });
+    expect(part).toEqual({ kind: "error", text: "The agent requires a model." });
+
+    // An error part never collapses into adjacent assistant text.
+    let items = appendPart([], sessionPartFromAcp({ sessionUpdate: "agent_message_chunk", content: { type: "text", text: "hi" } }));
+    items = appendPart(items, part);
+    expect(items.map((i) => i.kind)).toEqual(["assistant", "error"]);
+    expect(items[1].text).toBe("The agent requires a model.");
+  });
+
   it("builds prompt navigation from user items", () => {
     const items = mergeParts([sessionPartFromAcp({ sessionUpdate: "user_message_chunk", content: { type: "text", text: "fix the header" } })]);
     expect(userPromptNav(items)).toEqual([{ id: "prompt-0", preview: "fix the header" }]);

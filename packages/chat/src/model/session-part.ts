@@ -11,6 +11,7 @@ type AcpRec = {
   input?: unknown;
   name?: unknown;
   toolName?: unknown;
+  _meta?: { error?: unknown };
 };
 
 function contentText(rec: AcpRec): string | undefined {
@@ -86,6 +87,11 @@ export function sessionPartFromAcp(update: unknown): ChatPart {
     return { kind: "user", text: `› ${text ?? ""}` };
   }
   if (kind === "agent_message_chunk") {
+    // A failed turn arrives as a chunk the runtime marks with `_meta.error`;
+    // render it as an error, not a normal assistant reply.
+    if (rec._meta?.error) {
+      return { kind: "error", text: text ?? JSON.stringify(update) };
+    }
     return { kind: "assistant", text: text ?? JSON.stringify(update) };
   }
   if (kind === "agent_thought_chunk") {

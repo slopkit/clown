@@ -1,4 +1,10 @@
-export type ChatPartKind = "user" | "assistant" | "thought" | "tool" | "other";
+export type ChatPartKind =
+  | "user"
+  | "assistant"
+  | "thought"
+  | "tool"
+  | "error"
+  | "other";
 
 export type ToolState =
   | "input-streaming"
