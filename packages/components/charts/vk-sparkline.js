@@ -81,7 +81,11 @@ export class VkSparkline extends VkBase {
     this._displayPeak = PEAK_FLOOR;
     this._tickId = null;
     this._resizeObserver = null;
+    this._intersectionObserver = null;
     this._seeded = false;
+    this._isIntersecting = true;
+    this._paintPending = false;
+    this._onVisibilityChange = () => this._onActivityChange();
   }
 
   get seeded() { return this._seeded; }
@@ -111,11 +115,13 @@ export class VkSparkline extends VkBase {
     super.connectedCallback();
     this._syncIncomingFromAttributes();
     this._observeResize();
+    this._observeActivity();
     this._syncRunning();
   }
 
   disconnectedCallback() {
     this._stopAnimation();
+    this._teardownActivity();
     this._resizeObserver?.disconnect();
     this._resizeObserver = null;
     super.disconnectedCallback();
@@ -186,6 +192,7 @@ export class VkSparkline extends VkBase {
     this._displayPeak = seriesPeakPair(this._history, this._incoming);
     this._seeded = true;
     this._paint();
+    this._syncRunning();
   }
 
   reset() {
@@ -194,14 +201,56 @@ export class VkSparkline extends VkBase {
     this._scrollProgress = 0;
     this._displayPeak = PEAK_FLOOR;
     this._seeded = false;
+    this._paintPending = false;
+    this._stopAnimation();
     this._paint();
   }
 
+  _isActive() {
+    return !document.hidden && this._isIntersecting;
+  }
+
+  _observeActivity() {
+    document.addEventListener('visibilitychange', this._onVisibilityChange);
+
+    if (typeof IntersectionObserver === 'undefined') {
+      this._isIntersecting = true;
+      return;
+    }
+
+    this._intersectionObserver = new IntersectionObserver((entries) => {
+      const entry = entries[entries.length - 1];
+      this._isIntersecting = Boolean(entry?.isIntersecting);
+      this._onActivityChange();
+    }, { threshold: 0 });
+    this._intersectionObserver.observe(this);
+  }
+
+  _teardownActivity() {
+    document.removeEventListener('visibilitychange', this._onVisibilityChange);
+    this._intersectionObserver?.disconnect();
+    this._intersectionObserver = null;
+  }
+
+  _onActivityChange() {
+    if (this._isActive() && this._paintPending) {
+      this._paintPending = false;
+      this._paint();
+    }
+    this._syncRunning();
+  }
+
   _paint() {
+    if (!this._isActive()) {
+      this._paintPending = true;
+      return;
+    }
+
     const canvas = this._shadow.querySelector('canvas');
     if (!canvas) {
       return;
     }
+    this._paintPending = false;
     drawDualSeriesSparkline(
       canvas,
       this,
@@ -224,6 +273,12 @@ export class VkSparkline extends VkBase {
   }
 
   _tick() {
+    if (!this._isActive()) {
+      this._stopAnimation();
+      this._paintPending = true;
+      return;
+    }
+
     this._scrollProgress += TICK_MS / SCROLL_DURATION_MS;
 
     while (this._scrollProgress >= 1) {
@@ -251,7 +306,7 @@ export class VkSparkline extends VkBase {
   }
 
   _syncRunning() {
-    if (this.running && this._seeded) {
+    if (this.running && this._seeded && this._isActive()) {
       this._startAnimation();
     } else {
       this._stopAnimation();

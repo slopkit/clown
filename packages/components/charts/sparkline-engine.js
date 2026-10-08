@@ -130,6 +130,32 @@ export function createDualSeriesHistory(primaryRaw, secondaryRaw, scale) {
   return history;
 }
 
+/** @type {WeakMap<HTMLCanvasElement, { cssW: number, cssH: number, bufW: number, bufH: number, dpr: number }>} */
+const canvasSurfaceState = new WeakMap();
+
+function syncCanvasSurface(canvas, width, height, dpr) {
+  const bufW = Math.round(width * dpr);
+  const bufH = Math.round(height * dpr);
+  const prev = canvasSurfaceState.get(canvas);
+  const sizeChanged = !prev
+    || prev.cssW !== width
+    || prev.cssH !== height
+    || prev.bufW !== bufW
+    || prev.bufH !== bufH
+    || prev.dpr !== dpr;
+
+  if (!sizeChanged) {
+    return;
+  }
+
+  // Assigning canvas.width/height reallocates the GPU/CPU backing store; only do it on real changes.
+  canvas.width = bufW;
+  canvas.height = bufH;
+  canvas.style.width = `${width}px`;
+  canvas.style.height = `${height}px`;
+  canvasSurfaceState.set(canvas, { cssW: width, cssH: height, bufW, bufH, dpr });
+}
+
 export function drawDualSeriesSparkline(canvas, host, history, incoming, scrollProgress, peak, series) {
   if (!canvas || !host || history.primary.length < 2) {
     return;
@@ -139,10 +165,7 @@ export function drawDualSeriesSparkline(canvas, host, history, incoming, scrollP
   const height = Math.max(host.clientHeight, 1);
   const dpr = window.devicePixelRatio || 1;
 
-  canvas.width = Math.round(width * dpr);
-  canvas.height = Math.round(height * dpr);
-  canvas.style.width = `${width}px`;
-  canvas.style.height = `${height}px`;
+  syncCanvasSurface(canvas, width, height, dpr);
 
   const ctx = canvas.getContext("2d");
   if (!ctx) {
