@@ -2,30 +2,34 @@
 /**
  * Purge Cloudflare CDN cache for SlopKit UI hostnames.
  *
- * Requires CF_API_TOKEN with Zone:Cache Purge on slopkit.dev.
+ * Auth, in order of preference:
+ *  - `CF_API_TOKEN` — a scoped API token with Zone:Cache Purge (Bearer).
+ *  - `CLOUDFLARE_EMAIL` + `CLOUDFLARE_API_KEY` — the account email and Global
+ *    API key (X-Auth-Email / X-Auth-Key).
  *
  *   CF_API_TOKEN=… node ci/cloudflare-purge.mjs
  *   CF_PURGE_DELAY_SEC=60 CF_API_TOKEN=… node ci/cloudflare-purge.mjs
+ *   sops exec-env ~/nix-secrets/omega/cloudflare.env 'node ci/cloudflare-purge.mjs'
  */
 const ZONE = 'slopkit.dev';
 const HOSTS = ['ui.slopkit.dev', 'clown.slopkit.dev'];
 
 const token = process.env.CF_API_TOKEN;
-if (!token) {
-  console.error('Set CF_API_TOKEN (Zone:Cache Purge on slopkit.dev).');
+const email = process.env.CLOUDFLARE_EMAIL;
+const key = process.env.CLOUDFLARE_API_KEY;
+
+const headers = { 'Content-Type': 'application/json' };
+if (token) {
+  headers.Authorization = `Bearer ${token}`;
+} else if (email && key) {
+  headers['X-Auth-Email'] = email;
+  headers['X-Auth-Key'] = key;
+} else {
+  console.error(
+    'Set CF_API_TOKEN, or CLOUDFLARE_EMAIL + CLOUDFLARE_API_KEY (Global API key).',
+  );
   process.exit(1);
 }
-
-const delaySec = Number.parseInt(process.env.CF_PURGE_DELAY_SEC ?? '0', 10);
-if (delaySec > 0) {
-  console.log(`Waiting ${delaySec}s before purge…`);
-  await new Promise((r) => setTimeout(r, delaySec * 1000));
-}
-
-const headers = {
-  Authorization: `Bearer ${token}`,
-  'Content-Type': 'application/json',
-};
 
 async function cf(path, init = {}) {
   const res = await fetch(`https://api.cloudflare.com/client/v4${path}`, {
@@ -37,6 +41,12 @@ async function cf(path, init = {}) {
     throw new Error(JSON.stringify(body.errors || body));
   }
   return body.result;
+}
+
+const delaySec = Number.parseInt(process.env.CF_PURGE_DELAY_SEC ?? '0', 10);
+if (delaySec > 0) {
+  console.log(`Waiting ${delaySec}s before purge…`);
+  await new Promise((r) => setTimeout(r, delaySec * 1000));
 }
 
 const zones = await cf(`/zones?name=${ZONE}`);

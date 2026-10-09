@@ -61,7 +61,7 @@ purge:cloudflare:
   stage: deploy
   needs: [deploy]
   rules:
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CF_API_TOKEN
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && ($CF_API_TOKEN || $CLOUDFLARE_API_KEY)
   allow_failure: true
   script:
     - CF_PURGE_DELAY_SEC=20 node ci/cloudflare-purge.mjs
