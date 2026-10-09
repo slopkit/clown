@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { CodeBlock } from "./CodeBlock.js";
 import { DiffView } from "./Diff.js";
 import { registerTool, type ToolMultiProps, type ToolSingleProps } from "./registry.js";
 import type { ToolCall } from "./types.js";
@@ -12,6 +13,13 @@ import {
   TOOL_ICON,
 } from "./icons.js";
 
+function asInput(tool: ToolCall): Record<string, unknown> | null {
+  const input = tool.input;
+  return input && typeof input === "object"
+    ? (input as Record<string, unknown>)
+    : null;
+}
+
 export function targetOf(tool: ToolCall): string {
   if (tool.title) return tool.title;
   const location = tool.locations?.[0];
@@ -24,6 +32,32 @@ export function targetOf(tool: ToolCall): string {
     }
   }
   return "";
+}
+
+/** The file a tool reads or writes, ignoring a human-readable title. */
+export function pathOf(tool: ToolCall): string {
+  const location = tool.locations?.[0];
+  if (location?.path) return location.path;
+  const input = asInput(tool);
+  if (input) {
+    for (const key of ["file_path", "filePath", "path", "file", "filename"]) {
+      const value = input[key];
+      if (typeof value === "string") return value;
+    }
+  }
+  return "";
+}
+
+/** The command a shell tool runs, preferring the literal command over a title. */
+export function commandOf(tool: ToolCall): string {
+  const input = asInput(tool);
+  if (input) {
+    for (const key of ["command", "cmd", "script"]) {
+      const value = input[key];
+      if (typeof value === "string") return value;
+    }
+  }
+  return targetOf(tool);
 }
 
 function ToolHead({
@@ -83,19 +117,45 @@ export function CompactTool({ tool }: ToolSingleProps) {
 
 export function TerminalTool({ tool }: ToolSingleProps) {
   const [open, setOpen] = useState(false);
+  const command = commandOf(tool);
   const expandable = Boolean(tool.output);
   return (
     <div className="tool" data-state={tool.status}>
       <ToolHead
         icon={<IconTerminal />}
         name={tool.name}
-        target={targetOf(tool)}
+        target={command}
         running={tool.status === "running"}
         expandable={expandable}
         open={open}
         onClick={() => setOpen((value) => !value)}
       />
       {open && tool.output ? <pre className="out">{tool.output}</pre> : null}
+    </div>
+  );
+}
+
+export function CodeTool({ tool, dark }: ToolSingleProps) {
+  const [open, setOpen] = useState(false);
+  const expandable = Boolean(tool.output);
+  const Icon = TOOL_ICON[tool.name] ?? IconFile;
+  const path = pathOf(tool);
+  return (
+    <div className="tool" data-state={tool.status}>
+      <ToolHead
+        icon={<Icon />}
+        name={tool.name}
+        target={path || targetOf(tool)}
+        running={tool.status === "running"}
+        expandable={expandable}
+        open={open}
+        onClick={() => setOpen((value) => !value)}
+      />
+      {open && tool.output ? (
+        <div className="tool-code">
+          <CodeBlock code={tool.output} name={path} dark={dark} lineNumbers />
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -200,7 +260,10 @@ export function PlanChecklist({
 for (const name of ["edit", "write", "multiedit", "patch"]) {
   registerTool(name, { single: DiffTool, multi: ToolMulti });
 }
-for (const name of ["read", "glob", "grep", "list"]) {
+for (const name of ["read", "view", "cat"]) {
+  registerTool(name, { single: CodeTool, multi: ToolMulti });
+}
+for (const name of ["glob", "grep", "list", "search"]) {
   registerTool(name, { single: CompactTool, multi: ToolMulti });
 }
 for (const name of ["bash", "terminal"]) {

@@ -220,6 +220,61 @@ function extractDiff(rec: Record<string, unknown>): ToolDiff | undefined {
   return undefined;
 }
 
+const DIFF_PATH_KEYS = ["file_path", "filePath", "path", "file", "filename", "file_name"];
+const DIFF_OLD_KEYS = ["old_string", "oldString", "old_text", "oldText", "old", "before"];
+const DIFF_NEW_KEYS = [
+  "new_string",
+  "newString",
+  "new_text",
+  "newText",
+  "new",
+  "after",
+  "content",
+  "contents",
+];
+
+const EDIT_NAMES = new Set([
+  "edit",
+  "write",
+  "multiedit",
+  "multi_edit",
+  "patch",
+  "apply_patch",
+  "applypatch",
+  "str_replace",
+  "str_replace_editor",
+  "strreplace",
+  "replace",
+  "insert",
+  "create",
+  "create_file",
+  "write_file",
+  "edit_file",
+]);
+
+function pickString(
+  rec: Record<string, unknown>,
+  keys: string[],
+): string | undefined {
+  for (const key of keys) {
+    const value = rec[key];
+    if (typeof value === "string") return value;
+  }
+  return undefined;
+}
+
+/** Reconstruct a diff from an edit/write tool's structured input. */
+function diffFromInput(rec: Record<string, unknown>): ToolDiff | undefined {
+  const input = asRecord(rec.rawInput) ?? asRecord(rec.input) ?? asRecord(rec.arguments);
+  if (!input) return undefined;
+  const path = pickString(input, DIFF_PATH_KEYS);
+  if (!path) return undefined;
+  const oldText = pickString(input, DIFF_OLD_KEYS);
+  const newText = pickString(input, DIFF_NEW_KEYS);
+  if (oldText === undefined && newText === undefined) return undefined;
+  return { path, oldText: oldText ?? "", newText: newText ?? "" };
+}
+
 function extractOutput(rec: Record<string, unknown>): string | undefined {
   const content = rec.content;
   if (typeof content === "string") return content;
@@ -280,6 +335,10 @@ export function parseToolCall(
   if (output !== undefined) call.output = output;
   const diff = extractDiff(rec);
   if (diff) call.diff = diff;
+  else if (EDIT_NAMES.has(name) || (call.kind ? EDIT_NAMES.has(call.kind) : false)) {
+    const synthesized = diffFromInput(rec);
+    if (synthesized) call.diff = synthesized;
+  }
   const locations = extractLocations(rec.locations);
   if (locations) call.locations = locations;
   return call;

@@ -6,8 +6,9 @@ import {
 } from "react";
 import { AttCard } from "./Attachments.js";
 import { GenericTool, PlanChecklist, ToolMulti } from "./builtins.js";
+import { Markdown } from "./Markdown.js";
 import { groupEntries, resolveRenderer, type RenderGroup } from "./registry.js";
-import type { Attachment, Turn } from "./types.js";
+import type { Attachment, Turn, TurnState } from "./types.js";
 import { IconSpark, IconUser } from "./icons.js";
 
 export function ToolGroupView({
@@ -32,11 +33,11 @@ function EntryView({ group, dark }: { group: RenderGroup; dark: boolean }) {
   const entry = group.entry;
   if (entry.kind === "assistant") {
     return (
-      <div className="agent-msg">
+      <div className="agent-msg" data-bot={entry.id}>
         <span className="agent-mark" aria-hidden="true">
           <IconSpark />
         </span>
-        <p className="msg assistant">{entry.text}</p>
+        <Markdown className="msg assistant" text={entry.text} />
       </div>
     );
   }
@@ -91,7 +92,7 @@ export function Transcript({
               <span className="user-mark" aria-hidden="true">
                 <IconUser />
               </span>
-              <p className="msg user">{turn.text}</p>
+              <Markdown className="msg user" text={turn.text} />
             </div>
           ) : null}
           {groupEntries(turn.entries).map((group, index) => (
@@ -103,7 +104,14 @@ export function Transcript({
   );
 }
 
-export type MinimapMark = { id: string; y: number };
+export type MinimapMark = {
+  id: string;
+  y: number;
+  kind: "user" | "bot";
+  text: string;
+  state?: TurnState;
+  selector: string;
+};
 export type MinimapWindow = { top: number; h: number };
 
 export function useMinimap(
@@ -117,12 +125,32 @@ export function useMinimap(
     const el = streamRef.current;
     if (!el) return;
     const total = el.scrollHeight || 1;
-    setMarks(
-      turns.map((turn) => {
-        const node = el.querySelector<HTMLElement>(`[data-turn="${turn.id}"]`);
-        return { id: turn.id, y: ((node ? node.offsetTop : 0) / total) * 100 };
-      }),
-    );
+    const next: MinimapMark[] = [];
+    for (const turn of turns) {
+      const turnNode = el.querySelector<HTMLElement>(`[data-turn="${turn.id}"]`);
+      next.push({
+        id: turn.id,
+        y: ((turnNode ? turnNode.offsetTop : 0) / total) * 100,
+        kind: "user",
+        text: turn.text,
+        state: turn.state,
+        selector: `[data-turn="${turn.id}"]`,
+      });
+      const bots = el.querySelectorAll<HTMLElement>(
+        `[data-turn="${turn.id}"] [data-bot]`,
+      );
+      bots.forEach((node) => {
+        const entryId = node.getAttribute("data-bot") ?? "";
+        next.push({
+          id: `${turn.id}::${entryId}`,
+          y: (node.offsetTop / total) * 100,
+          kind: "bot",
+          text: (node.textContent ?? "").trim().slice(0, 180),
+          selector: `[data-turn="${turn.id}"] [data-bot="${entryId}"]`,
+        });
+      });
+    }
+    setMarks(next);
     setWin({
       top: (el.scrollTop / total) * 100,
       h: (el.clientHeight / total) * 100,

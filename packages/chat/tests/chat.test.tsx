@@ -204,7 +204,7 @@ describe("chat orchestrator", () => {
       });
     });
     await waitFor(() =>
-      expect(element.shadowRoot!.textContent).toContain("seeded more"),
+      expect(element.shadowRoot!.textContent).toContain("more"),
     );
 
     act(() => {

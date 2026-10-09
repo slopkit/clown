@@ -449,7 +449,12 @@ export function ChatV2({
   const [pickMode, setPickMode] = useState<PickMode>("none");
   const [layoutOpen, setLayoutOpen] = useState(false);
   const [layoutPos, setLayoutPos] = useState({ x: 0, y: 0 });
-  const [pop, setPop] = useState<{ text: string; x: number; y: number } | null>(null);
+  const [pop, setPop] = useState<{
+    text: string;
+    x: number;
+    y: number;
+    kind: "user" | "bot";
+  } | null>(null);
   // The workdir file tree is fetched lazily, only once a pane that needs it is
   // shown, so a huge repository never rides along with the session context.
   const [files, setFiles] = useState<string[] | null>(null);
@@ -467,6 +472,21 @@ export function ChatV2({
 
   const running = state.turns.some((turn) => turn.state === "running");
   const { marks, win } = useMinimap(streamRef, state.turns);
+
+  // On first open, land at the latest message instead of the top of history.
+  const didInitialScroll = useRef(false);
+  useEffect(() => {
+    if (didInitialScroll.current || state.turns.length === 0) return;
+    const el = streamRef.current;
+    if (!el) return;
+    didInitialScroll.current = true;
+    el.scrollTop = el.scrollHeight;
+    if (typeof requestAnimationFrame === "function") {
+      requestAnimationFrame(() => {
+        el.scrollTop = el.scrollHeight;
+      });
+    }
+  }, [state.turns.length]);
 
   useEffect(() => {
     if (themeProp) setTheme(themeProp);
@@ -693,21 +713,25 @@ export function ChatV2({
     return () => window.removeEventListener("keydown", onKey, true);
   }, [pickMode, onPick]);
 
-  const scrollTop = useCallback((id: string) => {
+  const scrollTop = useCallback((selector: string) => {
     const el = streamRef.current;
-    const node = el?.querySelector<HTMLElement>(`[data-turn="${id}"]`);
+    const node = el?.querySelector<HTMLElement>(selector);
     if (el && node) el.scrollTo({ top: node.offsetTop, behavior: "smooth" });
   }, []);
 
-  const showPop = useCallback((text: string, el: HTMLElement) => {
-    if (hideTimer.current) window.clearTimeout(hideTimer.current);
-    const rect = el.getBoundingClientRect();
-    setPop({
-      text: text || "(no message)",
-      x: Math.max(8, Math.min(rect.right + 10, window.innerWidth - 296)),
-      y: rect.top - 6,
-    });
-  }, []);
+  const showPop = useCallback(
+    (text: string, el: HTMLElement, kind: "user" | "bot") => {
+      if (hideTimer.current) window.clearTimeout(hideTimer.current);
+      const rect = el.getBoundingClientRect();
+      setPop({
+        text: text || "(no message)",
+        x: Math.max(8, Math.min(rect.right + 10, window.innerWidth - 296)),
+        y: rect.top - 6,
+        kind,
+      });
+    },
+    [],
+  );
   const hidePop = useCallback(() => {
     hideTimer.current = window.setTimeout(() => setPop(null), 160);
   }, []);
@@ -866,7 +890,6 @@ export function ChatV2({
       <Minimap
         marks={marks}
         win={win}
-        turns={state.turns}
         onJump={scrollTop}
         onHover={showPop}
         onLeave={hidePop}
@@ -1043,7 +1066,9 @@ export function ChatV2({
           }}
           onMouseLeave={hidePop}
         >
-          <div className="rail-pop-head">User message</div>
+          <div className="rail-pop-head">
+            {pop.kind === "bot" ? "Agent message" : "User message"}
+          </div>
           <div className="rail-pop-full">{pop.text}</div>
           <div className="rail-pop-acts">
             <button
