@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import type {
   FileTreeOptions,
   GitStatus,
@@ -43,6 +43,25 @@ function TreeInner({
 }) {
   const { model } = mod.useFileTree(options);
   const FileTree = mod.FileTree;
+  // `useFileTree` snapshots its options once; later prop changes must be pushed
+  // into the model explicitly. Paths arrive lazily (Files/Git), so reset on
+  // change or the tree would stay stuck on its first, empty path set. The model
+  // is already built with the initial options, so skip the mount call.
+  const paths = options.paths ?? [];
+  const pathsKey = paths.join("\u0000");
+  const statusKey = JSON.stringify(options.gitStatus ?? null);
+  const mounted = useRef(false);
+  useEffect(() => {
+    if (!mounted.current) return;
+    model.resetPaths(paths);
+  }, [model, pathsKey]);
+  useEffect(() => {
+    if (!mounted.current) {
+      mounted.current = true;
+      return;
+    }
+    model.setGitStatus(options.gitStatus ?? []);
+  }, [model, statusKey]);
   return <FileTree model={model} />;
 }
 
@@ -83,7 +102,20 @@ export function FileTreeView({
   );
 }
 
-export function FilesPane({ paths }: { paths: string[] }) {
+export function FilesPane({
+  paths,
+  loading,
+}: {
+  paths: string[];
+  loading?: boolean;
+}) {
+  if (loading) {
+    return (
+      <div className="pane-pad empty">
+        <p className="tree-loading">Loading files…</p>
+      </div>
+    );
+  }
   if (paths.length === 0) {
     return (
       <div className="pane-pad empty">

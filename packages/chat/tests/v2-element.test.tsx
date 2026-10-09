@@ -142,4 +142,45 @@ describe("slopkit-chat v2 element", () => {
     await waitFor(() => expect(prompt).toHaveBeenCalledWith("go"));
     unmount(el);
   });
+
+  it("lazily fetches the file tree only when the Files pane opens", async () => {
+    const el = mount();
+    act(() => {
+      el.setLayout("none");
+    });
+    const original = globalThis.fetch;
+    const fetchMock = vi.fn(async (url: RequestInfo | URL) => {
+      if (String(url).endsWith("/files")) {
+        return {
+          ok: true,
+          json: async () => ({ files: ["src/only.ts"] }),
+        } as Response;
+      }
+      return { ok: true, json: async () => null } as Response;
+    });
+    globalThis.fetch = fetchMock as typeof fetch;
+    act(() => {
+      el.setSession({ baseUrl: "http://runtime.test", sessionId: "s1", token: "t" });
+    });
+    // Not fetched while the Chat pane is active.
+    expect(
+      fetchMock.mock.calls.some(([url]) => String(url).includes("/files")),
+    ).toBe(false);
+
+    const filesTab = Array.from(
+      el.shadowRoot!.querySelectorAll(".nav-item"),
+    ).find((button) => button.textContent?.includes("Files"));
+    expect(filesTab).toBeTruthy();
+    await act(async () => {
+      fireEvent.click(filesTab!);
+    });
+    await waitFor(() =>
+      expect(fetchMock).toHaveBeenCalledWith(
+        "http://runtime.test/v1/sessions/s1/files",
+        expect.anything(),
+      ),
+    );
+    globalThis.fetch = original;
+    unmount(el);
+  });
 });

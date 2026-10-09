@@ -336,7 +336,9 @@ function mergeRigUpdate(session: SessionInfo, update: unknown): SessionInfo {
   if (kind === "_rig/git_status") {
     const parsed = gitEntriesFrom(rec.status ?? rec.git ?? rec);
     if (!parsed) return session;
-    return { ...session, git: parsed.git, paths: parsed.paths };
+    // git status is the changed-file subset; it must not clobber the file tree,
+    // which the Files pane fetches separately.
+    return { ...session, git: parsed.git };
   }
   if (kind === "_rig/file_diff") {
     const diffRec = asRecord(rec.diff) ?? rec;
@@ -373,7 +375,8 @@ function mergeRemote(
     if (typeof ctx.base === "string") next = { ...next, base: ctx.base };
   }
   const parsedGit = gitEntriesFrom(git);
-  if (parsedGit) next = { ...next, git: parsedGit.git, paths: parsedGit.paths };
+  // `git` is the changed-file subset; the file tree is fetched separately.
+  if (parsedGit) next = { ...next, git: parsedGit.git };
 
   const diffRec = asRecord(diff);
   const diffs = parseUnifiedDiff(diffRec?.diff);
@@ -447,6 +450,10 @@ export function ChatV2({
   const [layoutOpen, setLayoutOpen] = useState(false);
   const [layoutPos, setLayoutPos] = useState({ x: 0, y: 0 });
   const [pop, setPop] = useState<{ text: string; x: number; y: number } | null>(null);
+  // The workdir file tree is fetched lazily, only once a pane that needs it is
+  // shown, so a huge repository never rides along with the session context.
+  const [files, setFiles] = useState<string[] | null>(null);
+  const filesRequestedRef = useRef(false);
   const layoutBtnRef = useRef<HTMLButtonElement>(null);
   const streamRef = useRef<HTMLDivElement>(null);
   const acpRef = useRef<AcpChatLike | null>(null);
@@ -494,6 +501,34 @@ export function ChatV2({
       alive = false;
     };
   }, [session.baseUrl, session.sessionId, session.token]);
+
+  // A new session invalidates the cached tree.
+  useEffect(() => {
+    filesRequestedRef.current = false;
+    setFiles(null);
+  }, [session.sessionId]);
+
+  // Fetch the file tree on demand: only when the Files or Git pane is visible.
+  const treeVisible =
+    side === "right" ? inspect === "files" || inspect === "git" : tab === "files" || tab === "git";
+  useEffect(() => {
+    if (!treeVisible || filesRequestedRef.current) return;
+    const base = session.baseUrl;
+    const id = session.sessionId;
+    if (!base || !id || typeof fetch !== "function") return;
+    filesRequestedRef.current = true;
+    const headers: Record<string, string> = {};
+    if (session.token) headers.authorization = `Bearer ${session.token}`;
+    void fetch(`${base}/v1/sessions/${id}/files`, { headers })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((body: { files?: string[] } | null) => {
+        if (body && Array.isArray(body.files)) setFiles(body.files);
+        else filesRequestedRef.current = false;
+      })
+      .catch(() => {
+        filesRequestedRef.current = false;
+      });
+  }, [treeVisible, session.baseUrl, session.sessionId, session.token]);
 
   useEffect(() => {
     savePrefs({ pane: side, sidew: paneW, inspw: inspW, theme, tab, insp: inspect });
@@ -842,11 +877,11 @@ export function ChatV2({
 
   const paneFor = (value: Tab) => {
     if (value === "context") return <ContextPane session={session} />;
-    if (value === "files") return <FilesPane paths={session.paths ?? []} />;
+    if (value === "files") return <FilesPane paths={files ?? []} loading={files === null} />;
     if (value === "git")
       return (
         <GitPane
-          paths={session.paths ?? (session.git ?? []).map((entry) => entry.path)}
+          paths={files ?? (session.git ?? []).map((entry) => entry.path)}
           git={session.git ?? []}
           diffs={session.diffs ?? []}
           baseHref={session.baseHref}
