@@ -175,6 +175,26 @@ cover `edit`/`write`/`multiedit`/`patch` (rendered with `@pierre/diffs` on
 `@pierre/trees` are imported lazily per tab, so Shiki stays out of the base
 bundle.
 
+Once a session has a `baseUrl`, the panes read the runtime over HTTP. Each
+request carries `Authorization: Bearer <token>` when the session has a `token`:
+
+| Request | Drives |
+|---|---|
+| `GET /v1/sessions/{id}/context` | agent, branch, repo, workdir, and context pairs |
+| `GET /v1/sessions/{id}/git/status` | the changed files the Git pane lists |
+| `GET /v1/sessions/{id}/git/diff` | the Diff pane |
+| `GET /v1/sessions/{id}/files` | the workdir tree, as `{ "files": ["src/a.ts"] }` |
+
+The context, status, and diff reads run once the session has an id and a base
+URL. The file tree waits until the Files or Git pane is opened, and again after
+`sessionId` changes, so a large workdir never rides along with the session
+payload. The tree is not a session field. `_rig/git_status` frames and the `git`
+payload carry only the changed subset and never seed it, and `session.paths` no
+longer feeds the Files pane. While the read is in flight the pane shows
+`Loading files…`; without a `baseUrl` and `sessionId` it never fires, so the
+pane stays on that message, and a failed request retries the next time the pane
+is shown.
+
 Pick and screenshot are host hooks: the element emits `pick-request` /
 `shot-request`, and the host calls `chat.addAttachment(payload)`, which emits
 `attachment`. `captureElement(el)` and `captureRegion(rect, document)` in
