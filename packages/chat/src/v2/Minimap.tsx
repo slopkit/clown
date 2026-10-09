@@ -1,19 +1,16 @@
 import type { MinimapMark, MinimapWindow } from "./Transcript.js";
-import type { Turn } from "./types.js";
 
 export function Minimap({
   marks,
   win,
-  turns,
   onJump,
   onHover,
   onLeave,
 }: {
   marks: MinimapMark[];
   win: MinimapWindow;
-  turns: Turn[];
-  onJump: (id: string) => void;
-  onHover: (text: string, el: HTMLElement) => void;
+  onJump: (selector: string) => void;
+  onHover: (text: string, el: HTMLElement, kind: "user" | "bot") => void;
   onLeave: () => void;
 }) {
   return (
@@ -22,23 +19,19 @@ export function Minimap({
         className="mm-window"
         style={{ top: `${win.top}%`, height: `${Math.max(win.h, 4)}%` }}
       />
-      {marks.map((mark) => {
-        const turn = turns.find((item) => item.id === mark.id);
-        return (
-          <button
-            key={mark.id}
-            className="mm-dot"
-            data-state={turn?.state}
-            style={{ top: `${mark.y}%` }}
-            aria-label="Jump to message"
-            onMouseEnter={(event) => {
-              if (turn) onHover(turn.text, event.currentTarget);
-            }}
-            onMouseLeave={onLeave}
-            onClick={() => onJump(mark.id)}
-          />
-        );
-      })}
+      {marks.map((mark) => (
+        <button
+          key={mark.id}
+          className={mark.kind === "bot" ? "mm-dot mm-bot" : "mm-dot"}
+          data-state={mark.state}
+          data-kind={mark.kind}
+          style={{ top: `${mark.y}%` }}
+          aria-label={mark.kind === "bot" ? "Jump to agent message" : "Jump to message"}
+          onMouseEnter={(event) => onHover(mark.text, event.currentTarget, mark.kind)}
+          onMouseLeave={onLeave}
+          onClick={() => onJump(mark.selector)}
+        />
+      ))}
     </div>
   );
 }

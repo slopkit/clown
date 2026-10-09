@@ -191,4 +191,42 @@ describe("tool call parsing", () => {
     expect(call.name).toBe("read");
     expect(call.kind).toBe("read");
   });
+
+  it("synthesizes a diff from an edit tool's raw input", () => {
+    const call = parseToolCall(
+      {
+        toolCallId: "t1",
+        name: "Edit",
+        kind: "edit",
+        status: "completed",
+        rawInput: { file_path: "src/a.ts", old_string: "old", new_string: "new" },
+      },
+      "fallback",
+    );
+    expect(call.diff).toEqual({
+      path: "src/a.ts",
+      oldText: "old",
+      newText: "new",
+    });
+  });
+
+  it("synthesizes an add-only diff from a write tool's content", () => {
+    const call = parseToolCall(
+      { name: "write", rawInput: { filePath: "src/new.ts", content: "hello" } },
+      "fallback",
+    );
+    expect(call.diff).toEqual({
+      path: "src/new.ts",
+      oldText: "",
+      newText: "hello",
+    });
+  });
+
+  it("does not synthesize a diff for unrelated tools", () => {
+    const call = parseToolCall(
+      { name: "bash", rawInput: { path: "src/a.ts", content: "echo" } },
+      "fallback",
+    );
+    expect(call.diff).toBeUndefined();
+  });
 });

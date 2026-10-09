@@ -17,7 +17,7 @@ function loadDiffs(): Promise<DiffsModule> {
   return diffsPromise;
 }
 
-function useDiffsModule(): DiffsModule | null {
+export function useDiffsModule(): DiffsModule | null {
   const [mod, setMod] = useState<DiffsModule | null>(null);
   useEffect(() => {
     let alive = true;
@@ -34,7 +34,7 @@ function useDiffsModule(): DiffsModule | null {
   return mod;
 }
 
-class DiffBoundary extends Component<
+export class DiffBoundary extends Component<
   { children: ReactNode; fallback: ReactNode },
   { failed: boolean }
 > {
