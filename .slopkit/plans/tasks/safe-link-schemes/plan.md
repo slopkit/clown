@@ -49,7 +49,7 @@ CDN dependencies (`core/vk-echarts-loader.js`, `core/vk-leaflet-loader.js`,
 `core/vk-mermaid-loader.js`):
 
 ```js
-import DOMPurify from 'https://cdn.jsdelivr.net/npm/dompurify@<pin>/dist/purify.es.mjs';
+import DOMPurify from 'https://cdn.jsdelivr.net/npm/dompurify@3.4.16/dist/purify.es.mjs';
 ```
 
 - Pin the exact 3.x version at implementation time. Reproducible for a security

@@ -1,5 +1,6 @@
 import { VkBase } from '../core/vk-base.js';
 import { escapeHtml } from '../core/vk-utils.js';
+import { safeUrl } from '../core/vk-url-safe.js';
 
 const styles = `
   :host {
@@ -34,7 +35,7 @@ export class VkCitation extends VkBase {
   render() {
     const title = this.getAttribute('title') || '';
     const author = this.getAttribute('author') || '';
-    const url = this.getAttribute('url') || '';
+    const url = safeUrl(this.getAttribute('url'));
     const date = this.getAttribute('date') || '';
     const link = url
       ? `<a href="${escapeHtml(url)}" target="_blank" rel="noopener">${escapeHtml(title || url)}</a>`
