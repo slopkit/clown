@@ -1884,6 +1884,29 @@ body.dragging {
   }
 }
 
+/* Phone layout: keyed on the attribute ChatV2 sets from the element's own width
+   (an element cannot answer its own @container query). Below sm the minimap
+   shrinks to a marks-free rail and the controls grow to 44px touch targets.
+   No fixed widths beyond the existing 24px rail, so 390px never overflows. */
+.sk-chat[data-vk-phone] .mm-dot {
+  display: none;
+}
+.sk-chat[data-vk-phone] .mm-dot,
+.sk-chat[data-vk-phone] .composer-tools button {
+  min-width: 44px;
+  min-height: 44px;
+}
+/* The rail keeps its column; only the 44px hit boxes are allowed to overflow
+   into it. Long tokens wrap inside the transcript instead of widening it. */
+.sk-chat[data-vk-phone] .chat-grid {
+  min-width: 0;
+}
+.sk-chat[data-vk-phone] .stream,
+.sk-chat[data-vk-phone] .msg {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 @keyframes pulse {
   0%,
   100% {
