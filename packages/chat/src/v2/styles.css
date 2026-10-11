@@ -1886,25 +1886,51 @@ body.dragging {
 
 /* Phone layout: keyed on the attribute ChatV2 sets from the element's own width
    (an element cannot answer its own @container query). Below sm the minimap
-   shrinks to a marks-free rail and the controls grow to 44px touch targets.
-   No fixed widths beyond the existing 24px rail, so 390px never overflows. */
+   shrinks to a marks-free rail — the transcript keeps the width the marks used
+   to steal — and the visible controls grow to 44px touch targets. Nothing here
+   adds a width the columns cannot shrink away from, so 390px never overflows. */
+
+/* The rail is chrome only: no marks, and nothing gets a hit box inside it. */
 .sk-chat[data-vk-phone] .mm-dot {
   display: none;
 }
-.sk-chat[data-vk-phone] .mm-dot,
-.sk-chat[data-vk-phone] .composer-tools button {
+
+/* 44px short side on the controls a thumb actually presses. The glyph keeps its
+   size; only the box grows. The hidden `.mm-dot` is deliberately excluded — a
+   marks-free rail has nothing to tap, and its 44px box would be dead width. */
+.sk-chat[data-vk-phone] .composer-tools button,
+.sk-chat[data-vk-phone] .send,
+.sk-chat[data-vk-phone] .pane-toolbar .tb-group button {
   min-width: 44px;
   min-height: 44px;
 }
-/* The rail keeps its column; only the 44px hit boxes are allowed to overflow
-   into it. Long tokens wrap inside the transcript instead of widening it. */
-.sk-chat[data-vk-phone] .chat-grid {
-  min-width: 0;
-}
+
+/* Contain width at the columns: a 1fr track floors at min-content, and a wide
+   fenced code block would otherwise push the grid past the stage. */
+.sk-chat[data-vk-phone] .chat-grid,
 .sk-chat[data-vk-phone] .stream,
 .sk-chat[data-vk-phone] .msg {
   min-width: 0;
+}
+.sk-chat[data-vk-phone] .stream {
+  overflow-x: hidden;
+}
+.sk-chat[data-vk-phone] .msg {
   overflow-wrap: anywhere;
+}
+/* The code/scroll boxes already scroll horizontally; `min-width: 0` lets their
+   1fr parents shrink instead of pinning the column at min-content. */
+.sk-chat[data-vk-phone] .md pre,
+.sk-chat[data-vk-phone] .out,
+.sk-chat[data-vk-phone] .tool-code,
+.sk-chat[data-vk-phone] .md ul,
+.sk-chat[data-vk-phone] .md ol {
+  min-width: 0;
+}
+/* A `1fr` track floors at min-content; `minmax(0, 1fr)` lets the message body
+   shrink so a wide code block scrolls inside it instead of widening the grid. */
+.sk-chat[data-vk-phone] .user-msg {
+  grid-template-columns: 22px minmax(0, 1fr);
 }
 
 @keyframes pulse {

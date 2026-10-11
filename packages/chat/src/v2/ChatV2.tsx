@@ -518,6 +518,11 @@ export function ChatV2({
   useLayoutEffect(() => {
     const el = rootRef.current;
     if (!el) return;
+    // A width of 0 means "not laid out yet" (jsdom reports 0, and a detached or
+    // display:none stage would too), so it leaves the attribute unset rather
+    // than calling the element a phone; the observer sets it on the first real
+    // box. A real browser therefore paints desktop and corrects on the first
+    // observer frame for a genuinely phone-width stage.
     const apply = (width: number) => {
       setPhone(width > 0 && width < readPhoneBreakpoint());
     };

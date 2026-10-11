@@ -135,6 +135,36 @@ function unmount(el: HTMLElement): void {
   });
 }
 
+type CssRule = { selectors: string[]; body: string };
+
+/**
+ * Rule blocks whose selector mentions `[data-vk-phone]`. Selector text has no
+ * `{`/`}`, so the match is per block; comments carrying the attribute are
+ * stripped first so prose cannot satisfy an assertion.
+ */
+function phoneBlocks(): { rules: CssRule[]; text: string } {
+  const clean = css.replace(/\/\*[\s\S]*?\*\//g, "");
+  const rules: CssRule[] = [];
+  for (const match of clean.matchAll(/([^{}]*\[data-vk-phone\][^{}]*)\{([^}]*)\}/g)) {
+    rules.push({
+      selectors: match[1]
+        .split(",")
+        .map((selector) => selector.trim())
+        .filter(Boolean),
+      body: match[2],
+    });
+  }
+  return { rules, text: rules.map((rule) => rule.body).join("\n") };
+}
+
+/** The value of a declaration in a rule body, or undefined when absent. */
+function declaration(body: string, property: string): string | undefined {
+  const match = body.match(
+    new RegExp(`(?<![-\\w])${property}\\s*:\\s*([^;]+);`),
+  );
+  return match ? match[1].trim() : undefined;
+}
+
 describe("slopkit-chat v2 phone layout", () => {
   it("sets data-vk-phone on the root below the sm breakpoint", () => {
     const el = mount(390);
@@ -175,33 +205,68 @@ describe("slopkit-chat v2 phone layout", () => {
     unmount(el);
   });
 
-  it("ships a phone block that hides the minimap marks", () => {
-    expect(css).toMatch(
-      /\[data-vk-phone\][\s\S]*\.mm-dot\s*\{[^}]*display:\s*none/,
+  it("ships a standalone rail rule that hides the minimap marks", () => {
+    const { rules } = phoneBlocks();
+    const rail = rules.find(
+      (rule) =>
+        /\.mm-dot\s*$/.test(rule.selectors.join(",").trim()) &&
+        rule.selectors.join(",").includes("data-vk-phone"),
     );
+    expect(rail, "a .mm-dot phone rule").toBeTruthy();
+    expect(declaration(rail!.body, "display")).toBe("none");
+    // A marks-free rail has nothing to tap, so the hidden mark must not carry a
+    // 44px hit box — that would be dead width in the rail.
+    expect(declaration(rail!.body, "min-width")).toBeUndefined();
+    expect(declaration(rail!.body, "min-height")).toBeUndefined();
   });
 
-  it("ships 44px minimum hit sizes for the phone controls", () => {
-    expect(css).toMatch(
-      /\[data-vk-phone\][\s\S]*\.mm-dot[\s\S]*?min-width:\s*44px[\s\S]*?min-height:\s*44px/,
+  it("gives the visible phone controls a 44px short side", () => {
+    const { rules } = phoneBlocks();
+    const hitBox = rules.find((rule) =>
+      declaration(rule.body, "min-width") === "44px",
     );
-    expect(css).toMatch(
-      /\[data-vk-phone\][\s\S]*\.composer-tools button[\s\S]*?min-width:\s*44px[\s\S]*?min-height:\s*44px/,
+    expect(hitBox, "a 44px minimum rule").toBeTruthy();
+    expect(declaration(hitBox!.body, "min-height")).toBe("44px");
+    const selectors = hitBox!.selectors.join(",");
+    expect(selectors).toContain(".composer-tools button");
+    // The hidden mark is excluded: nothing to press on a marks-free rail.
+    const selectorsUnder44 = hitBox!.selectors.filter((s) => s.includes(".mm-dot"));
+    expect(selectorsUnder44).toHaveLength(0);
+  });
+
+  it("contains width at the columns so a wide code block cannot overflow", () => {
+    const { rules } = phoneBlocks();
+    const streamRules = rules.filter((rule) =>
+      rule.selectors.some((selector) => /\.stream\s*$/.test(selector)),
     );
+    expect(streamRules.length, ".stream phone rules").toBeGreaterThan(0);
+    const overflow = streamRules
+      .map((rule) => declaration(rule.body, "overflow-x"))
+      .filter((value): value is string => value !== undefined);
+    expect(overflow).toContain("hidden");
+    const shrink = rules.filter(
+      (rule) => declaration(rule.body, "min-width") === "0",
+    );
+    expect(shrink.length).toBeGreaterThan(0);
   });
 
   it("declares no fixed width in the phone block beyond the rail", () => {
-    // Any `width:` declaration (not `min-`/`max-`) in a `data-vk-phone` rule
-    // would be a fixed layout width; the rail stays the only hard number.
-    const phoneRules = css.match(/\.[^{}]*\[data-vk-phone\][^{}]*\{[^}]*\}/g) ?? [];
-    expect(phoneRules.length).toBeGreaterThan(0);
-    const block = phoneRules.join("\n");
-    const widths = [...block.matchAll(/(?<![-\w])width:\s*([^;]+);/g)].map(
-      (match) => match[1].trim(),
-    );
-    for (const value of widths) {
-      expect(value).toMatch(/^(100%|auto|0)$/);
+    // Any `width:` declaration (not `min-`/`max-`) in a phone rule would be a
+    // fixed layout width. Anchor the value so a stray `width: 44px;` inside a
+    // rule fails even though it sits next to other declarations.
+    const { rules } = phoneBlocks();
+    // Guard the guard: the extractor has to find the rules, or the loop below
+    // would pass vacuously after a rename or a deleted block.
+    expect(rules.length).toBeGreaterThanOrEqual(4);
+    const phoneCss = rules.map((rule) => rule.body).join("\n");
+    for (const match of phoneCss.matchAll(/(?<![-\w])width:\s*([^;\s}]+)\s*;/g)) {
+      expect(match[1]).toMatch(/^(100%|auto|0)$/);
     }
+    // The rail's own column is the only hard number, and it lives on `.chat-grid`
+    // outside this block (24px) — unchanged by the phone pass.
+    expect(css).toMatch(
+      /\.chat-grid\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)\s*24px/,
+    );
   });
 
   it("keeps the composer a non-flexing child so it stays pinned", () => {

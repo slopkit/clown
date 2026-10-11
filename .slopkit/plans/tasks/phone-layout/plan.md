@@ -74,12 +74,21 @@ Add **one** phone rule block at the end of the file, next to the existing
   the `flex: 1` grid. The phone block must not let the transcript push it out:
   keep `min-height: 0` on `.chat-grid` and the row, and reduce `--pad` only if
   the 390px measurement needs it.
-- **44px touch targets.** `min-height: 44px; min-width: 44px` on
-  `.composer-tools button` (existing rule, line 738) and on `.mm-dot` (so a mark
-  stays tappable if one is ever shown on the rail). A 44px *hit area*, not a 44px
-  layout box: the visible glyph may stay smaller — grow the padding/hit box, not
-  the icon. The lock button itself belongs to task 1 (MR !7); this task only
+- **44px touch targets.** `min-height: 44px; min-width: 44px` on the visible
+  phone controls: `.composer-tools button` (existing rule, line 738), the
+  `.send` button, and `.pane-toolbar .tb-group button`. A 44px *hit area*, not a
+  44px layout box: the visible glyph may stay smaller — grow the padding/hit
+  box, not the icon. The hidden `.mm-dot` is deliberately excluded: a
+  marks-free rail has nothing to tap, so a 44px box there would be dead width
+  in the rail. The lock button itself belongs to task 1 (MR !7); this task only
   guarantees the rail leaves room for it at the bottom.
+- **Width containment, not just wrapping.** `overflow-wrap: anywhere` does not
+  zero the min-content of a `<pre>` or of an `.md ul`/`.md ol`, and a `1fr`
+  track floors at min-content. So the phone block also sets `overflow-x: hidden`
+  on `.stream` (nothing should scroll sideways at 390px), `min-width: 0` on the
+  code/scroll boxes (`.md pre`, `.out`, `.tool-code`, `.md ul`, `.md ol`), and
+  `grid-template-columns: 22px minmax(0, 1fr)` on `.user-msg` so a wide fenced
+  block scrolls inside its own box instead of widening the grid column.
 
 Do **not** convert the existing `@container dock` rules in this pass.
 
@@ -120,17 +129,21 @@ So the test asserts three things that are meaningful in jsdom:
    `390` and not at `900`. Stub `ResizeObserver` (the `MockResizeObserver` in
    `tests/responsive.test.tsx` is the template) and keep a live observer on the
    element so a resize path can be covered as well as the mount paint.
-2. **The shipped CSS.** Pull the injected shadow `<style>` text (identical to the
-   `src/v2/styles.css?inline` module, including the Tailwind preamble — or import
-   the module directly, as `tests/responsive.test.tsx` does) and assert the token
-   and the phone block:
-   `expect(css).toContain("--vk-breakpoint-sm")` and
-   `expect(css).toMatch(/\[data-vk-phone\][\s\S]*\.mm-dot\s*\{[^}]*display:\s*none/)`.
-   This is the strong, deterministic half.
-3. **No fixed widths in the phone block.** Extract the `[data-vk-phone]` block and
-   assert it contains no `px` width other than the existing rail / 44px minimums,
-   so "no horizontal overflow" has a regression guard that does not depend on
-   layout.
+2. **The shipped CSS.** Pull the injected shadow `<style>` text (identical to
+   the `src/v2/styles.css?inline` module, including the Tailwind preamble — or
+   import the module directly, as `tests/responsive.test.tsx` does) and assert
+   the phone rules per block, not with one loose regex: parse the
+   `[data-vk-phone]` rule blocks (comments stripped), then assert a standalone
+   `.mm-dot { display: none }` rail rule, a 44px hit-box rule that names the
+   composer controls and *not* `.mm-dot`, and `overflow-x: hidden` on `.stream`.
+3. **No fixed widths in the phone block.** Every phone rule block's declarations
+   are scanned for a bare `width:` (anchored `/width:\s*([^;\s}]+)\s*;/`) and
+   only `100%`/`auto`/`0` pass. Anchor the value and count the extracted rules
+   (`>= 4`) so the test fails when a rule is deleted or reworded — the previous
+   unanchored `match[1].trim()` could not fail on a `width: 44px;` regression.
+
+Each guard is checked by mutation: inject `width: 44px;`, delete the rail rule,
+or move the 44px box onto `.mm-dot`, and the suite must go red.
 
 ## Out of scope
 
