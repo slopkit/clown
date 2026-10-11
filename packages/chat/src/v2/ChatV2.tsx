@@ -1,6 +1,7 @@
 import {
   useCallback,
   useEffect,
+  useId,
   useMemo,
   useRef,
   useState,
@@ -69,6 +70,8 @@ export type ChatV2Handle = {
   setLayout: (side: Side) => void;
   addAttachment: (attachment: Attachment) => void;
   finishTurn: (turnId?: string) => void;
+  getAutoscroll: () => boolean;
+  setAutoscroll: (on: boolean) => void;
 };
 
 export type ChatV2Props = {
@@ -447,6 +450,8 @@ export function ChatV2({
   const [draft, setDraft] = useState("");
   const [attachments, setAttachments] = useState<Attachment[]>([]);
   const [pickMode, setPickMode] = useState<PickMode>("none");
+  const [autoscroll, setAutoscroll] = useState(true);
+  const [dragging, setDragging] = useState(false);
   const [layoutOpen, setLayoutOpen] = useState(false);
   const [layoutPos, setLayoutPos] = useState({ x: 0, y: 0 });
   const [pop, setPop] = useState<{
@@ -465,6 +470,8 @@ export function ChatV2({
   const disposeRef = useRef<(() => void) | null>(null);
   const stateRef = useRef(state);
   const sessionRef = useRef(session);
+  const autoscrollRef = useRef(autoscroll);
+  autoscrollRef.current = autoscroll;
   const hideTimer = useRef<number | null>(null);
   stateRef.current = state;
   sessionRef.current = session;
@@ -472,6 +479,7 @@ export function ChatV2({
 
   const running = state.turns.some((turn) => turn.state === "running");
   const { marks, win } = useMinimap(streamRef, state.turns);
+  const streamId = `chat-stream-${useId()}`;
 
   // On first open, land at the latest message instead of the top of history.
   const didInitialScroll = useRef(false);
@@ -487,6 +495,36 @@ export function ChatV2({
       });
     }
   }, [state.turns.length]);
+
+  const scrubTo = useCallback((fraction: number) => {
+    const el = streamRef.current;
+    if (!el) return;
+    const max = el.scrollHeight - el.clientHeight;
+    el.scrollTop = clamp(fraction, 0, 1) * max;
+  }, []);
+
+  const toggleAutoscroll = useCallback(() => {
+    const next = !autoscrollRef.current;
+    setAutoscroll(next);
+    if (next) {
+      const el = streamRef.current;
+      if (el) el.scrollTop = el.scrollHeight;
+    }
+  }, []);
+
+  // Follow new content while the lock is on and the user is not scrubbing.
+  useEffect(() => {
+    if (didInitialScroll.current === false) return;
+    if (!autoscroll || dragging) return;
+    const el = streamRef.current;
+    if (!el) return;
+    el.scrollTop = el.scrollHeight;
+    if (typeof requestAnimationFrame === "function") {
+      requestAnimationFrame(() => {
+        if (autoscrollRef.current) el.scrollTop = el.scrollHeight;
+      });
+    }
+  }, [state.turns, autoscroll, dragging]);
 
   useEffect(() => {
     if (themeProp) setTheme(themeProp);
@@ -802,6 +840,14 @@ export function ChatV2({
       finishTurn: (turnId) => {
         setState((prev) => finish(prev, turnId, "end_turn"));
       },
+      getAutoscroll: () => autoscrollRef.current,
+      setAutoscroll: (on) => {
+        setAutoscroll(on);
+        if (on) {
+          const el = streamRef.current;
+          if (el) el.scrollTop = el.scrollHeight;
+        }
+      },
     };
   }, [handleUpdate, setSideAndEmit, onAttachment]);
 
@@ -893,8 +939,23 @@ export function ChatV2({
         onJump={scrollTop}
         onHover={showPop}
         onLeave={hidePop}
+        onScrub={(fraction) => {
+          setDragging(true);
+          scrubTo(fraction);
+        }}
+        onScrubEnd={() => setDragging(false)}
+        autoscroll={autoscroll}
+        onToggleAutoscroll={toggleAutoscroll}
+        streamId={streamId}
+        scrolled={win.top}
       />
-      <Transcript turns={state.turns} dark={dark} streamRef={streamRef} density={density} />
+      <Transcript
+        turns={state.turns}
+        dark={dark}
+        streamRef={streamRef}
+        density={density}
+        id={streamId}
+      />
     </div>
   );
 
