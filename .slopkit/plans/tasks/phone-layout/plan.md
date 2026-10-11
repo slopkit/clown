@@ -3,49 +3,181 @@ title: Chat phone layout
 status: "status::draft"
 kind: task
 parent: chat-viewport-behaviour
-spec: chat-viewport-behaviour
-source_mr_iid: 7
+spec: chat-window-improvements
+source_mr_iid: 8
 split_from_mr_iid: 7
 ---
-Parent epic: `chat-viewport-behaviour` (MR !7). Spec: `.slopkit/specs/chat-window-improvements/SPEC.md`.
-Scope: `packages/chat/src/v2/styles.css` (+ the width observation on `ChatV2.tsx`).
+Parent epic: `chat-viewport-behaviour` (MR !7). Spec:
+`.slopkit/specs/chat-window-improvements/SPEC.md`. Task 2 of 2.
 
-Independent of the scrubbing / lock work: a CSS layout pass, demonstrable on its own.
+Scope: `packages/chat/src/v2` — the `<slopkit-chat>` v2 tree, plus the host-width
+observation in `src/v2/ChatV2.tsx`.
+
+Independent of task 1 (`minimap-scrub-autoscroll-lock`, MR !7): a CSS layout pass
+with one JS measurement, demonstrable on its own.
 
 ## What to build
 
-- The element fills a fixed-height stage (host gives it `height: 100%`). Use `100%` heights and internal scrolling, **not viewport units**.
-- Add **one** phone breakpoint (640px = `--vk-breakpoint-sm`) and use it consistently for this pass.
-- Below it, hide or shrink the minimap to a rail — the lock stays reachable — rather than letting it squeeze the transcript. Message marks may be omitted on the rail.
-- Keep the composer pinned to the bottom of the host, visible and reachable.
-- Phone controls (the lock, toolbar buttons) keep at least a 44px short side: a touch target, not a 44px layout box.
-- No horizontal overflow at a 390px-wide stage.
+The element fills a fixed-height stage (the host gives it `height: 100%`) and
+owns the minimap, transcript, and composer. Every box in `styles.css` is already
+`height: 100%` / `min-height: 0` — the `.sk-chat` root (line 44), `.chat-grid`
+(1254), `.stream` (213) with `overflow-y: auto`, `.pane`, and the composer. So
+the phone work is not "make it fill the stage"; it is:
 
-## Breakpoint approach (decided)
+1. teach the element its own width, and
+2. below `--vk-breakpoint-sm` (640px), shrink the minimap to a rail and give the
+   controls a touch-sized hit area, without horizontal overflow at 390px.
 
-An element cannot respond to its own `@container` query — container queries only style descendants — and jsdom resolves neither container queries nor `getComputedStyle` custom properties. Mirror the repo pattern:
+### 1. Host width → attribute (`src/v2/ChatV2.tsx`)
 
-- `ChatV2` observes its **own** width (it already uses `ResizeObserver` in `useMinimap`) and sets a `data-*` attribute on the root element (e.g. `data-vk-phone` / `data-vk-bp-*`).
-- The phone rules key off that attribute; keep the 640px value token-driven (`--vk-breakpoint-sm` / `vk-bp-sm`) rather than hardcoding a new number, per `AGENTS.md`.
-- Do not convert the existing `@container dock` rules in this pass; only add the phone rules.
+The element cannot answer its own `@container` query (container queries style
+descendants only; `container-type: inline-size` is on `.sk-chat` itself, line 49),
+and the existing `@container dock` rules are keyed to the **host** viewport, not
+the element's width. Mirror the repo's `data-*` breakpoint pattern instead.
+
+- Read the token, don't hardcode it: `getComputedStyle(document.documentElement)
+  .getPropertyValue("--vk-breakpoint-sm").trim()` via a module-level
+  `readPhoneBreakpoint()` helper that falls back to `640px` when the token or
+  `document` is missing and parses the leading number. In the shadow tree a bare
+  `px` value is not a valid media query, so parse it — never feed the raw string
+  to `matchMedia`.
+- Observe the `.sk-chat` root with a `ResizeObserver`, painting **before** the
+  observer fires (jsdom has none): measure on mount in a `useLayoutEffect`, keep
+  `.sk-chat` at `width: 100%` so no layout effect is lost, and let the observer
+  handle later resizes.
+- Toggle **`data-vk-phone` on the `.sk-chat` root** — not on `:host`. The
+  attribute only needs to be read by descendant selectors, and jsdom cannot
+  compute styles inside a shadow root, so a root attribute is what makes the
+  rule set assertable (see Tests). Expose the boolean as the state value itself
+  (`setPhone(next)` is a no-op when unchanged, so a resize storm doesn't render).
+- Teardown: `observer.disconnect()`. Guard `typeof ResizeObserver !== "undefined"`
+  the way `useMinimap` does (`Transcript.tsx` line 165).
+
+### 2. Phone rail + touch sizing (`src/v2/styles.css`)
+
+Add **one** phone rule block at the end of the file, next to the existing
+`@container dock` rules (1830+), keyed on the attribute:
+
+```css
+.sk-chat[data-vk-phone] { … }
+```
+
+- **No horizontal overflow at 390px.** No new fixed widths; the grid stays
+  `minmax(0, 1fr) 24px` (or narrows the rail). Keep `min-width: 0` on the
+  transcript so long tokens wrap rather than push the box wide — the current
+  `overflow-wrap: anywhere` on `.msg` (line 241) already covers text.
+- **Minimap → rail.** Keep the existing `24px` column; do not introduce a second
+  width number. The rail is "24px + no marks": hide `.mm-dot` inside the phone
+  block and keep the `.mm-window` indicator, so the transcript gets the width the
+  marks used to steal. Message marks may be omitted on the rail (epic §3).
+- **Composer pinned.** It already is — `.composer-wrap` is a flex child after
+  the `flex: 1` grid. The phone block must not let the transcript push it out:
+  keep `min-height: 0` on `.chat-grid` and the row, and reduce `--pad` only if
+  the 390px measurement needs it.
+- **44px touch targets.** `min-height: 44px; min-width: 44px` on
+  `.composer-tools button` (existing rule, line 738) and on `.mm-dot` (so a mark
+  stays tappable if one is ever shown on the rail). A 44px *hit area*, not a 44px
+  layout box: the visible glyph may stay smaller — grow the padding/hit box, not
+  the icon. The lock button itself belongs to task 1 (MR !7); this task only
+  guarantees the rail leaves room for it at the bottom.
+
+Do **not** convert the existing `@container dock` rules in this pass.
 
 ## Acceptance
 
-- At a 390px-wide stage the element fits without horizontal scrolling, the composer stays visible and reachable, the minimap shrinks to a rail or hides below the phone breakpoint (with the lock still reachable), and phone controls keep at least a 44px short side.
+- At a 390px-wide stage the render reports `data-vk-phone` on `.sk-chat`, and
+  the shipped CSS phone block sets a rail-only minimap (`display: none` on
+  `.mm-dot`) with 44px minimum hit sizes on the phone controls.
+- No horizontal overflow at 390px: nothing in the phone block declares a fixed
+  width beyond the existing 24px rail, and the transcript keeps `min-width: 0`
+  plus its wrap rules.
+- The composer stays a `flex: none` child of the column with the transcript
+  `flex: 1`, so the composer stays visible and reachable.
+- A 900px stage does **not** set `data-vk-phone` and keeps the desktop rules.
 - `npm test` (vitest) and `npm run typecheck` pass in `packages/chat`.
 
 ## Tests
 
-- A v2 viewport test, a sibling of `tests/responsive.test.tsx` (which covers the React components): at a 390px stage the v2 element renders without horizontal overflow, the composer is visible, and the minimap is hidden or a rail. Assert the `data-*` phone attribute, since jsdom cannot evaluate container queries.
+`packages/chat/tests/v2-phone.test.tsx`, element-level — modelled on
+`tests/v2-element.test.tsx` (`mount()` + `el.shadowRoot!` + `act`) and
+`tests/responsive.test.tsx`. Two jsdom facts drive the shape of these tests and
+are worth stating up front, because the epic's wording ("renders without
+horizontal overflow") promises more than jsdom can prove:
+
+- **The CSS does attach in jsdom**, as a `<style>` in the shadow root (a copy in
+  `document.head` resolves through `getComputedStyle`: `.chat-grid` →
+  `display: grid`, `grid-template-columns: minmax(0, 1fr) 24px`; `.stream` →
+  `overflow-y: auto`). But **inside a shadow root it does not resolve**, and
+  **there is no layout** — every `getBoundingClientRect`/`clientWidth`/
+  `scrollWidth` is `0`. Real-chromium assertions are out of scope: the package
+  has only `jsdom` + `vitest`, no browser runner.
+
+So the test asserts three things that are meaningful in jsdom:
+
+1. **The attribute.** Every element rect is `0` in jsdom, so stub the width on
+   the instance (`Object.defineProperty(el, "getBoundingClientRect", …)`) and
+   assert `shadowRoot.querySelector(".sk-chat")` carries `data-vk-phone` at
+   `390` and not at `900`. Stub `ResizeObserver` (the `MockResizeObserver` in
+   `tests/responsive.test.tsx` is the template) and keep a live observer on the
+   element so a resize path can be covered as well as the mount paint.
+2. **The shipped CSS.** Pull the injected shadow `<style>` text (identical to the
+   `src/v2/styles.css?inline` module, including the Tailwind preamble — or import
+   the module directly, as `tests/responsive.test.tsx` does) and assert the token
+   and the phone block:
+   `expect(css).toContain("--vk-breakpoint-sm")` and
+   `expect(css).toMatch(/\[data-vk-phone\][\s\S]*\.mm-dot\s*\{[^}]*display:\s*none/)`.
+   This is the strong, deterministic half.
+3. **No fixed widths in the phone block.** Extract the `[data-vk-phone]` block and
+   assert it contains no `px` width other than the existing rail / 44px minimums,
+   so "no horizontal overflow" has a regression guard that does not depend on
+   layout.
 
 ## Out of scope
 
-- Minimap scrubbing and the autoscroll lock (sibling task).
-- The transcript model (`chat-transcript-fidelity`).
-- Host-page CSS, shadow-DOM piercing, the Context / Files / Git / Diff tabs and `src/transport`.
+- Minimap scrubbing, the autoscroll lock, its button, and the `handle` /
+  `autoscroll` element API (`minimap-scrub-autoscroll-lock`, MR !7). The lock
+  button only needs room at the bottom of the rail; task 1 builds it.
+- The transcript model: replayed prompts, error entries, live per-chunk
+  rendering, busy affordance (`chat-transcript-fidelity`).
+- Host-page CSS, shadow-DOM piercing, the Context / Files / Git / Diff tabs and
+  `src/transport`.
+- Converting the existing `@container dock` rules to the token policy.
+- The React (non-v2) components' own layout (`src/react`).
+
+## Risks / decisions
+
+- **`data-vk-phone` on the root, not `:host`.** `:host` attributes are the more
+  natural styling hook, but nothing in jsdom can read a shadow-root style, so a
+  root attribute is the only version the test can assert. The rules style
+  descendants either way.
+- **Token read is JS, not CSS.** `--vk-breakpoint-sm` lives on `:root` and is not
+  in the shadow tree, so the component reads it in JS with a `640px` fallback and
+  parses it to a number before comparing widths. This keeps `AGENTS.md`'s "no
+  hardcoded breakpoint values in components" true while staying testable.
+- **Missed first paint.** Observing `.sk-chat` misses the initial size, hence the
+  `useLayoutEffect` measure. The fallback when `--vk-breakpoint-sm` is unreadable
+  is `640px`, matching `vk-breakpoints-init.js`.
+- **`@container dock` stays viewport-keyed.** Both containers coincide at the
+  shell's default size, so this is a documentation note, not a fix in this pass.
 
 ## Files
 
-- `packages/chat/src/v2/styles.css` — phone rules, rail, touch sizing
-- `packages/chat/src/v2/ChatV2.tsx` — self-width observation → phone attribute
-- a v2 viewport test under `packages/chat/tests/`
+- `packages/chat/src/v2/ChatV2.tsx` — `readPhoneBreakpoint()`, root ref,
+  `.sk-chat` observer, `data-vk-phone` state
+- `packages/chat/src/v2/styles.css` — phone block: rail (`display: none` on
+  `.mm-dot`), 44px minimum hit sizes, overflow guards
+- `packages/chat/tests/v2-phone.test.tsx` — attribute at 390 vs 900, phone CSS
+  block, no fixed widths
+
+## Verification
+
+```sh
+cd packages/chat
+npm test        # vitest run
+npm run typecheck
+```
+
+Manual check (the jsdom suite cannot see layout): serve the package
+(`node serve.js packages/components` from the repo root) and shrink the session
+page to 390px — minimap rail with a reachable lock, composer visible at the
+bottom, no horizontal scrollbar.
