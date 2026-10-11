@@ -1,5 +1,6 @@
 import { VkBase } from '../core/vk-base.js';
 import { escapeHtml } from '../core/vk-utils.js';
+import { sanitizeHtml } from '../core/vk-url-safe.js';
 
 const styles = `
   :host {
@@ -123,7 +124,7 @@ export class VkMarkdown extends VkBase {
     const slotText = this.textContent.trim();
     const raw = this.getAttribute('content') ?? slotText;
     const src = raw ? normalizeMarkdownSrc(raw) : '';
-    const html = src ? parseMarkdown(src) : '<slot></slot>';
+    const html = src ? sanitizeHtml(parseMarkdown(src)) : '<slot></slot>';
     this._shadow.innerHTML = `
       <style>${styles}</style>
       <div class="content" part="content">${html}</div>
