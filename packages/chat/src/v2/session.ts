@@ -44,6 +44,46 @@ export function startPrompt(
   };
 }
 
+/**
+ * Rename a running turn to the id the runtime gave it.
+ *
+ * The local echo is minted before `session/prompt` resolves, so it starts with
+ * an internal id. The runtime stamps every chunk of the turn — including the
+ * prompt chunk and replayed history — with its own turn id, so re-keying the
+ * echo when the response arrives lets the live chunks find it by id instead of
+ * starting a second turn.
+ *
+ * A live chunk can arrive before the response (the runtime streams as soon as
+ * the turn is admitted), so the target id may already own a turn. In that case
+ * the echoed turn is folded into it — the existing turn keeps its entries and
+ * the echo contributes its text only if the target has none.
+ */
+export function renameTurn(
+  state: SessionState,
+  fromId: string,
+  toId: string,
+): SessionState {
+  if (fromId === toId) return state;
+  const index = state.turns.findIndex((turn) => turn.id === fromId);
+  if (index === -1) return state;
+  const turns = state.turns.slice();
+  const echoed = turns[index];
+  const existing = turns.findIndex((turn) => turn.id === toId);
+  if (existing === -1) {
+    turns[index] = { ...echoed, id: toId };
+    return { ...state, turns };
+  }
+  const target = turns[existing];
+  turns[existing] = {
+    ...target,
+    text: target.text || echoed.text,
+    attachments:
+      target.attachments.length > 0 ? target.attachments : echoed.attachments,
+  };
+  turns.splice(index, 1);
+  return { ...state, turns };
+}
+
 export function enqueuePrompt(
   state: SessionState,
   prompt: QueuedPrompt,
@@ -88,6 +128,10 @@ function targetIndex(state: SessionState, turnId: string | undefined): number {
   if (turnId) {
     const index = state.turns.findIndex((t) => t.id === turnId);
     if (index !== -1) return index;
+    // A named turn we do not have is replayed history, not the live turn. The
+    // fallback scan would otherwise bind every replayed chunk to the running
+    // turn, stacking a second prompt's entries on the first prompt's turn.
+    return -1;
   }
   for (let i = state.turns.length - 1; i >= 0; i -= 1) {
     const turn = state.turns[i];
@@ -437,7 +481,17 @@ export function applyUpdate(
   if (!rec) return state;
   const kind = rec.sessionUpdate;
   if (typeof kind === "string" && kind.startsWith("_")) return state;
-  if (kind === "user_message_chunk") return state;
+  if (kind === "user_message_chunk") {
+    // A replayed prompt arrives as exactly this chunk. Fill the turn's text
+    // only when it is empty: the live path already set it via the local echo,
+    // so the arriving live chunk is a no-op there.
+    const echoed = ensureTurn(state, turnIdOf(rec));
+    if (echoed.state.turns[echoed.index].text) return echoed.state;
+    return updateTurn(echoed.state, echoed.index, (turn) => ({
+      ...turn,
+      text: textOf(rec) ?? "",
+    }));
+  }
   const ensured = ensureTurn(state, turnIdOf(rec));
   const entry = entryFrom(rec, `e${ensured.state.counter}`);
   if (!entry) return ensured.state;

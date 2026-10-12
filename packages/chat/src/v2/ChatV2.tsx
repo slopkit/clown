@@ -22,6 +22,7 @@ import {
   createSessionState,
   makePrompt,
   removeQueued,
+  renameTurn,
   startPrompt,
   type SessionState,
 } from "./session.js";
@@ -51,9 +52,11 @@ import {
   IconTree,
 } from "./icons.js";
 
+export type AcpPromptResultLike = { stopReason: string; turnId?: string };
+
 export type AcpChatLike = {
   source: ChatSource;
-  prompt: (text: string) => Promise<{ stopReason: string }>;
+  prompt: (text: string) => Promise<AcpPromptResultLike>;
   cancel: () => Promise<void> | void;
 };
 
@@ -596,7 +599,15 @@ export function ChatV2({
         acp
           .prompt(text)
           .then((result) => {
-            setState((prev) => finish(prev, prompt.id, result.stopReason));
+            setState((prev) =>
+              finish(
+                result.turnId
+                  ? renameTurn(prev, prompt.id, result.turnId)
+                  : prev,
+                result.turnId ?? prompt.id,
+                result.stopReason,
+              ),
+            );
           })
           .catch(() => {
             setState((prev) => finish(prev, prompt.id, "error"));
@@ -616,7 +627,13 @@ export function ChatV2({
     acpRef.current
       ?.prompt(prompt.text)
       .then((result) => {
-        setState((prev) => finish(prev, prompt.id, result.stopReason));
+        setState((prev) =>
+          finish(
+            result.turnId ? renameTurn(prev, prompt.id, result.turnId) : prev,
+            result.turnId ?? prompt.id,
+            result.stopReason,
+          ),
+        );
       })
       .catch(() => {
         setState((prev) => finish(prev, prompt.id, "error"));

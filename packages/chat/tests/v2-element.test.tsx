@@ -143,6 +143,49 @@ describe("slopkit-chat v2 element", () => {
     unmount(el);
   });
 
+  it("renders a live prompt once when the rig chunk arrives", async () => {
+    const el = mount();
+    let emit: ((update: unknown) => void) | undefined;
+    const acp: AcpChatLike = {
+      source: (handlers) => {
+        emit = handlers.onUpdate;
+        handlers.onStatus("open");
+        return () => {};
+      },
+      prompt: vi.fn().mockResolvedValue({ stopReason: "end_turn", turnId: "t1" }),
+      cancel: vi.fn(),
+    };
+    act(() => {
+      el.connect(acp);
+    });
+    const textarea = el.shadowRoot!.querySelector("textarea")!;
+    fireEvent.change(textarea, { target: { value: "hi" } });
+    fireEvent.keyDown(textarea, { key: "Enter" });
+
+    // The prompt response resolves with the runtime's turn id; the live chunk
+    // and the reply carry that same id and must land on the echo turn.
+    await waitFor(() => expect(acp.prompt).toHaveBeenCalled());
+    await act(async () => {
+      emit?.({
+        sessionUpdate: "user_message_chunk",
+        content: { type: "text", text: "hi" },
+        _meta: { turnId: "t1" },
+      });
+      emit?.({
+        sessionUpdate: "agent_message_chunk",
+        content: { type: "text", text: "hey" },
+        _meta: { turnId: "t1" },
+      });
+    });
+
+    const userTurns = el.shadowRoot!.querySelectorAll(".user-msg");
+    expect(userTurns).toHaveLength(1);
+    expect(userTurns[0].textContent).toContain("hi");
+    expect(el.shadowRoot!.querySelectorAll("[data-turn]")).toHaveLength(1);
+    expect(el.shadowRoot!.textContent).toContain("hey");
+    unmount(el);
+  });
+
   it("lazily fetches the file tree only when the Files pane opens", async () => {
     const el = mount();
     act(() => {

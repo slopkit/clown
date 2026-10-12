@@ -9,6 +9,7 @@ import {
   makePrompt,
   parseToolCall,
   removeQueued,
+  renameTurn,
   startPrompt,
   type SessionState,
 } from "../src/v2/session.js";
@@ -145,18 +146,90 @@ describe("acp update mapping", () => {
     }
   });
 
-  it("ignores user echoes and rig extension notifications", () => {
-    const { state } = add(createSessionState(), "hi");
-    const afterUser = applyUpdate(state, {
+  it("fills a replayed user chunk and keeps the rig notification out", () => {
+    // A replay has no running turn, so the chunk creates its own turn.
+    const afterUser = applyUpdate(createSessionState(), {
       sessionUpdate: "user_message_chunk",
       content: { type: "text", text: "hi" },
+      _meta: { turnId: "t1" },
     });
+    expect(afterUser.turns).toHaveLength(1);
+    expect(afterUser.turns[0].id).toBe("t1");
+    expect(afterUser.turns[0].text).toBe("hi");
     expect(afterUser.turns[0].entries).toHaveLength(0);
     const afterRig = applyUpdate(afterUser, {
       sessionUpdate: "_rig/git_status",
       git: [{ path: "a.ts", status: "modified" }],
     });
     expect(afterRig.turns[0].entries).toHaveLength(0);
+    expect(afterRig.turns[0].text).toBe("hi");
+  });
+
+  it("keeps a live prompt single when the rig chunk arrives", () => {
+    // The echo is re-keyed to the runtime's turn id when `session/prompt`
+    // resolves, so the live chunk finds it by id and fills nothing new.
+    const { state, id } = add(createSessionState(), "hi");
+    const rekeyed = renameTurn(state, id, "t1");
+    const afterUser = applyUpdate(rekeyed, {
+      sessionUpdate: "user_message_chunk",
+      content: { type: "text", text: "hi" },
+      _meta: { turnId: "t1" },
+    });
+    expect(afterUser.turns).toHaveLength(1);
+    expect(afterUser.turns[0].text).toBe("hi");
+    expect(afterUser.turns[0].entries).toHaveLength(0);
+  });
+
+  it("gives each replayed turn its own turn, in order", () => {
+    // Mirrors the runtime's `load_replays_one_user_chunk_per_prompt_in_order`:
+    // every chunk of a turn carries that turn's id.
+    const state = applyUpdates(createSessionState(), [
+      { sessionUpdate: "user_message_chunk", content: { type: "text", text: "first" }, _meta: { turnId: "t1" } },
+      { sessionUpdate: "agent_thought_chunk", content: { type: "text", text: "thinking first" }, _meta: { turnId: "t1" } },
+      { sessionUpdate: "agent_message_chunk", content: { type: "text", text: "answer first" }, _meta: { turnId: "t1" } },
+      { sessionUpdate: "user_message_chunk", content: { type: "text", text: "second" }, _meta: { turnId: "t2" } },
+      { sessionUpdate: "agent_thought_chunk", content: { type: "text", text: "thinking second" }, _meta: { turnId: "t2" } },
+      { sessionUpdate: "agent_message_chunk", content: { type: "text", text: "answer second" }, _meta: { turnId: "t2" } },
+    ]);
+    expect(state.turns.map((turn) => [turn.id, turn.text])).toEqual([
+      ["t1", "first"],
+      ["t2", "second"],
+    ]);
+    expect(state.turns[0].entries.map((entry) => entry.kind)).toEqual([
+      "thought",
+      "assistant",
+    ]);
+    expect(state.turns[1].entries.map((entry) => entry.kind)).toEqual([
+      "thought",
+      "assistant",
+    ]);
+  });
+
+  it("renames a turn to the runtime's id", () => {
+    const { state, id } = add(createSessionState(), "hi");
+    const renamed = renameTurn(state, id, "t9");
+    expect(renamed.turns[0].id).toBe("t9");
+    expect(renamed.turns[0].text).toBe("hi");
+    expect(renameTurn(state, "missing", "t9")).toBe(state);
+    expect(renameTurn(state, id, id)).toBe(state);
+  });
+
+  it("folds the echo into a turn the runtime id already owns", () => {
+    // The runtime streams as soon as the turn is admitted, so a live chunk can
+    // land before `session/prompt` resolves and create the turn under its own
+    // id. Renaming the echo must merge, not duplicate.
+    const { state, id } = add(createSessionState(), "hi");
+    const withLive = applyUpdate(state, {
+      sessionUpdate: "agent_message_chunk",
+      content: { type: "text", text: "hey" },
+      _meta: { turnId: "t1" },
+    });
+    expect(withLive.turns.map((turn) => turn.id)).toEqual([id, "t1"]);
+    const merged = renameTurn(withLive, id, "t1");
+    expect(merged.turns).toHaveLength(1);
+    expect(merged.turns[0].id).toBe("t1");
+    expect(merged.turns[0].text).toBe("hi");
+    expect(merged.turns[0].entries).toMatchObject([{ text: "hey" }]);
   });
 
   it("applies an array of updates in order", () => {
