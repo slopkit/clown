@@ -1,11 +1,11 @@
 import {
   useCallback,
   useEffect,
-  useId,
   useLayoutEffect,
   useMemo,
   useRef,
   useState,
+  useId,
   type ReactNode,
 } from "react";
 import type { ChatItem } from "../model/types.js";
@@ -503,21 +503,6 @@ export function ChatV2({
   const { marks, win } = useMinimap(streamRef, state.turns);
   const streamId = `chat-stream-${useId()}`;
 
-  // On first open, land at the latest message instead of the top of history.
-  const didInitialScroll = useRef(false);
-  useEffect(() => {
-    if (didInitialScroll.current || state.turns.length === 0) return;
-    const el = streamRef.current;
-    if (!el) return;
-    didInitialScroll.current = true;
-    el.scrollTop = el.scrollHeight;
-    if (typeof requestAnimationFrame === "function") {
-      requestAnimationFrame(() => {
-        el.scrollTop = el.scrollHeight;
-      });
-    }
-  }, [state.turns.length]);
-
   const scrubTo = useCallback((fraction: number) => {
     const el = streamRef.current;
     if (!el) return;
@@ -547,6 +532,21 @@ export function ChatV2({
       });
     }
   }, [state.turns, autoscroll, dragging]);
+
+  // On first open, land at the latest message instead of the top of history.
+  const didInitialScroll = useRef(false);
+  useEffect(() => {
+    if (didInitialScroll.current || state.turns.length === 0) return;
+    const el = streamRef.current;
+    if (!el) return;
+    didInitialScroll.current = true;
+    el.scrollTop = el.scrollHeight;
+    if (typeof requestAnimationFrame === "function") {
+      requestAnimationFrame(() => {
+        el.scrollTop = el.scrollHeight;
+      });
+    }
+  }, [state.turns.length]);
 
   // The element answers its own width: container queries only reach
   // descendants, so a phone rule keyed to the element's width has to be a
