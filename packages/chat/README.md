@@ -99,7 +99,7 @@ as soon as the host defines a height.
 
 | Element | Reflected attributes | JS properties / methods | Events |
 |---|---|---|---|
-| `<slopkit-chat>` | `density` (`comfortable` \| `compact`), `disabled`, `readonly`, `theme` (`light` \| `dark`), `side` (`none` \| `left` \| `right`) | `connect(source)`, `setSession(patch)`, `setItems(items)`, `appendUpdate(update)`, `clear()`, `addAttachment(a)`, `finishTurn(turnId?)`, `setTheme`, `setLayout`, `toolRenderers`, `attachments`, `theme`, `layout` | `prompt` (`detail.text`, `detail.attachments`), `stop`, `cancel` (`detail.turnId`), `layout` (`detail.side`), `tab` (`detail.tab`), `attachment` (`detail.attachment`), `pick-request` (`detail.mode`), `shot-request`, `status` |
+| `<slopkit-chat>` | `density` (`comfortable` \| `compact`), `disabled`, `readonly`, `theme` (`light` \| `dark`), `side` (`none` \| `left` \| `right`) | `connect(source)`, `setSession(patch)`, `setItems(items)`, `appendUpdate(update)`, `clear()`, `addAttachment(a)`, `finishTurn(turnId?)`, `setAutoscroll(on)`, `setTheme`, `setLayout`, `toolRenderers`, `attachments`, `theme`, `layout`, `autoscroll` | `prompt` (`detail.text`, `detail.attachments`), `stop`, `cancel` (`detail.turnId`), `layout` (`detail.side`), `tab` (`detail.tab`), `attachment` (`detail.attachment`), `pick-request` (`detail.mode`), `shot-request`, `status` |
 | `<slopkit-chat-transcript>` | `density` (`comfortable` \| `compact`) | `setItems(items)`, `appendUpdate(update)`, `clear()`, `scrollToLatest()` | — |
 | `<slopkit-chat-composer>` | `value`, `disabled`, `read-only`, `running` | — | `prompt-submit` (`detail.text`), `stop` |
 | `<slopkit-chat-prompt-nav>` | — | `prompts` property, `setPrompts(prompts)` | `navigate` (`detail.id`) |
@@ -199,6 +199,25 @@ Pick and screenshot are host hooks: the element emits `pick-request` /
 `shot-request`, and the host calls `chat.addAttachment(payload)`, which emits
 `attachment`. `captureElement(el)` and `captureRegion(rect, document)` in
 `@slopkit/chat` build those payloads.
+
+The right-edge minimap works as a scrollbar. Clicking the track scrolls the
+transcript to that position; dragging scrubs it; the marks on the track still
+jump to their message. The track exposes `role="scrollbar"` with the current
+position in `aria-valuenow`.
+
+The lock button at the bottom of the minimap controls whether new content
+follows. Autoscroll is on by default: appending a turn or an entry scrolls the
+transcript to the bottom. Turn it off to leave the viewport where the user put
+it, and read or set the state through the element:
+
+```js
+chat.setAutoscroll(false); // stop following new content
+chat.autoscroll;           // false
+chat.setAutoscroll(true);  // re-pin to the bottom and follow again
+```
+
+The button carries `aria-pressed` for the same state. It does not change on its
+own when the user scrolls; the lock is explicit.
 
 Events bubble and are composed so they cross the shadow boundary.
 
