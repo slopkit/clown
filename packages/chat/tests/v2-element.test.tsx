@@ -146,13 +146,22 @@ describe("slopkit-chat v2 element", () => {
   it("renders a live prompt once when the rig chunk arrives", async () => {
     const el = mount();
     let emit: ((update: unknown) => void) | undefined;
+    let resolvePrompt: (value: { stopReason: string; turnId?: string }) => void =
+      () => {};
     const acp: AcpChatLike = {
       source: (handlers) => {
         emit = handlers.onUpdate;
         handlers.onStatus("open");
         return () => {};
       },
-      prompt: vi.fn().mockResolvedValue({ stopReason: "end_turn", turnId: "t1" }),
+      // Held open: the chunk below arrives while the response is still in
+      // flight, which is the window that used to render the prompt twice.
+      prompt: vi.fn(
+        () =>
+          new Promise<{ stopReason: string; turnId?: string }>((resolve) => {
+            resolvePrompt = resolve;
+          }),
+      ),
       cancel: vi.fn(),
     };
     act(() => {
@@ -161,10 +170,10 @@ describe("slopkit-chat v2 element", () => {
     const textarea = el.shadowRoot!.querySelector("textarea")!;
     fireEvent.change(textarea, { target: { value: "hi" } });
     fireEvent.keyDown(textarea, { key: "Enter" });
-
-    // The prompt response resolves with the runtime's turn id; the live chunk
-    // and the reply carry that same id and must land on the echo turn.
     await waitFor(() => expect(acp.prompt).toHaveBeenCalled());
+
+    // The live chunk and the reply carry the runtime turn id, before the
+    // response is known.
     await act(async () => {
       emit?.({
         sessionUpdate: "user_message_chunk",
@@ -176,6 +185,15 @@ describe("slopkit-chat v2 element", () => {
         content: { type: "text", text: "hey" },
         _meta: { turnId: "t1" },
       });
+    });
+
+    expect(el.shadowRoot!.querySelectorAll(".user-msg")).toHaveLength(1);
+    expect(el.shadowRoot!.querySelectorAll("[data-turn]")).toHaveLength(1);
+
+    // The response lands with the same id; nothing doubles.
+    await act(async () => {
+      resolvePrompt({ stopReason: "end_turn", turnId: "t1" });
+      await Promise.resolve();
     });
 
     const userTurns = el.shadowRoot!.querySelectorAll(".user-msg");

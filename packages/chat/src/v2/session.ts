@@ -8,6 +8,7 @@ import type {
   ToolLocation,
   ToolStatus,
   Turn,
+  TurnState,
 } from "./types.js";
 
 export type SessionState = {
@@ -30,8 +31,13 @@ export function makePrompt(
   return { state: { ...state, counter: next }, prompt };
 }
 
-function newTurn(id: string, text: string, attachments: Attachment[]): Turn {
-  return { id, text, state: "running", entries: [], attachments };
+function newTurn(
+  id: string,
+  text: string,
+  attachments: Attachment[],
+  state: TurnState = "running",
+): Turn {
+  return { id, text, state, entries: [], attachments };
 }
 
 export function startPrompt(
@@ -143,12 +149,13 @@ function targetIndex(state: SessionState, turnId: string | undefined): number {
 function ensureTurn(
   state: SessionState,
   turnId: string | undefined,
+  turnState: TurnState = "running",
 ): { state: SessionState; index: number } {
   const index = targetIndex(state, turnId);
   if (index !== -1) return { state, index };
   const counter = state.counter + 1;
   const id = turnId ?? `turn-${counter}`;
-  const turn = newTurn(id, "", []);
+  const turn = newTurn(id, "", [], turnState);
   return {
     state: { ...state, counter, turns: [...state.turns, turn] },
     index: state.turns.length,
@@ -440,6 +447,70 @@ function patchTool(prev: ToolCall, next: ToolCall): ToolCall {
   };
 }
 
+/**
+ * Fold a `user_message_chunk` into the turn it belongs to.
+ *
+ * Replayed history arrives as exactly these chunks, one per prompt, each
+ * stamped with the turn id the runtime gave it. The live path also receives
+ * one, for the same turn whose text the local echo already set — and the echo
+ * still carries its internal id until `session/prompt` resolves, so the ids
+ * differ for that window.
+ *
+ * - The id owns a turn: fill its text only when empty. For a live chunk that
+ *   is a no-op; the echo already set it.
+ * - The id owns no turn, but a running turn has no text or the same text: this
+ *   chunk is that turn's prompt. Adopt the id onto it rather than starting a
+ *   second turn, which is what made a live prompt render twice for a round
+ *   trip. A different text means replayed history arriving while something
+ *   else runs, which gets its own turn below.
+ * - A named id with no turn and no live echo is replayed history: give it its
+ *   own turn, in replay order, already `done` so a historical turn does not
+ *   show the busy affordance forever.
+ * - A chunk with no text carries nothing a bubble could show, so drop it
+ *   rather than leave an empty turn behind.
+ */
+function applyUserChunk(
+  state: SessionState,
+  rec: Record<string, unknown>,
+): SessionState {
+  const text = textOf(rec);
+  if (!text) return state;
+  const turnId = turnIdOf(rec);
+  if (turnId) {
+    const mine = state.turns.findIndex((turn) => turn.id === turnId);
+    if (mine !== -1) {
+      if (state.turns[mine].text) return state;
+      return updateTurn(state, mine, (turn) => ({ ...turn, text }));
+    }
+    const running = runningTurnIndex(state);
+    if (running !== -1) {
+      const echo = state.turns[running];
+      if (!echo.text || echo.text === text) {
+        const adopted = renameTurn(state, echo.id, turnId);
+        const index = adopted.turns.findIndex((turn) => turn.id === turnId);
+        return updateTurn(adopted, index, (turn) => ({ ...turn, text }));
+      }
+    }
+    const created = ensureTurn(state, turnId, "done");
+    return updateTurn(created.state, created.index, (turn) => ({ ...turn, text }));
+  }
+  const running = runningTurnIndex(state);
+  if (running === -1) {
+    const created = ensureTurn(state, undefined, "done");
+    return updateTurn(created.state, created.index, (turn) => ({ ...turn, text }));
+  }
+  if (state.turns[running].text) return state;
+  return updateTurn(state, running, (turn) => ({ ...turn, text }));
+}
+
+function runningTurnIndex(state: SessionState): number {
+  for (let i = state.turns.length - 1; i >= 0; i -= 1) {
+    const turn = state.turns[i];
+    if (turn.state === "running" || turn.state === "queued") return i;
+  }
+  return -1;
+}
+
 function entryFrom(
   rec: Record<string, unknown>,
   fallbackId: string,
@@ -482,15 +553,7 @@ export function applyUpdate(
   const kind = rec.sessionUpdate;
   if (typeof kind === "string" && kind.startsWith("_")) return state;
   if (kind === "user_message_chunk") {
-    // A replayed prompt arrives as exactly this chunk. Fill the turn's text
-    // only when it is empty: the live path already set it via the local echo,
-    // so the arriving live chunk is a no-op there.
-    const echoed = ensureTurn(state, turnIdOf(rec));
-    if (echoed.state.turns[echoed.index].text) return echoed.state;
-    return updateTurn(echoed.state, echoed.index, (turn) => ({
-      ...turn,
-      text: textOf(rec) ?? "",
-    }));
+    return applyUserChunk(state, rec);
   }
   const ensured = ensureTurn(state, turnIdOf(rec));
   const entry = entryFrom(rec, `e${ensured.state.counter}`);

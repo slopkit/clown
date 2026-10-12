@@ -157,12 +157,42 @@ describe("acp update mapping", () => {
     expect(afterUser.turns[0].id).toBe("t1");
     expect(afterUser.turns[0].text).toBe("hi");
     expect(afterUser.turns[0].entries).toHaveLength(0);
+    // A historical turn is done, so `main`'s busy affordance does not spin on
+    // it forever.
+    expect(afterUser.turns[0].state).toBe("done");
     const afterRig = applyUpdate(afterUser, {
       sessionUpdate: "_rig/git_status",
       git: [{ path: "a.ts", status: "modified" }],
     });
     expect(afterRig.turns[0].entries).toHaveLength(0);
     expect(afterRig.turns[0].text).toBe("hi");
+  });
+
+  it("drops a user chunk that carries no text", () => {
+    // `turnIdOf` reads `_meta.turnId`; a producer that does not stamp replayed
+    // chunks, or a stray partial chunk, must not leave an empty user bubble.
+    expect(
+      applyUpdate(createSessionState(), {
+        sessionUpdate: "user_message_chunk",
+        content: { type: "text", text: "" },
+        _meta: { turnId: "t1" },
+      }).turns,
+    ).toHaveLength(0);
+    expect(
+      applyUpdate(createSessionState(), {
+        sessionUpdate: "user_message_chunk",
+      }).turns,
+    ).toHaveLength(0);
+  });
+
+  it("gives an unstamped replayed chunk its own done turn", () => {
+    const state = applyUpdate(createSessionState(), {
+      sessionUpdate: "user_message_chunk",
+      content: { type: "text", text: "hi" },
+    });
+    expect(state.turns).toHaveLength(1);
+    expect(state.turns[0].text).toBe("hi");
+    expect(state.turns[0].state).toBe("done");
   });
 
   it("keeps a live prompt single when the rig chunk arrives", () => {
@@ -178,6 +208,38 @@ describe("acp update mapping", () => {
     expect(afterUser.turns).toHaveLength(1);
     expect(afterUser.turns[0].text).toBe("hi");
     expect(afterUser.turns[0].entries).toHaveLength(0);
+  });
+
+  it("adopts the runtime id when the chunk beats the prompt response", () => {
+    // The runtime streams as soon as the turn is admitted, so the live chunk
+    // can arrive while the echo still carries its internal id. It must adopt
+    // the id onto the echo, not start a second turn for the round trip.
+    const { state, id } = add(createSessionState(), "hi");
+    const afterUser = applyUpdate(state, {
+      sessionUpdate: "user_message_chunk",
+      content: { type: "text", text: "hi" },
+      _meta: { turnId: "t1" },
+    });
+    expect(afterUser.turns.map((turn) => [turn.id, turn.text])).toEqual([
+      ["t1", "hi"],
+    ]);
+    // The later response's rename is then a no-op.
+    expect(renameTurn(afterUser, id, "t1")).toBe(afterUser);
+  });
+
+  it("keeps replayed history its own turn when it arrives mid-live-turn", () => {
+    // A replayed prompt whose id the live echo does not own, and whose text
+    // differs from the echo's, is history — not the running turn.
+    const { state } = add(createSessionState(), "live");
+    const afterUser = applyUpdate(state, {
+      sessionUpdate: "user_message_chunk",
+      content: { type: "text", text: "older" },
+      _meta: { turnId: "t0" },
+    });
+    expect(afterUser.turns.map((turn) => [turn.id, turn.text])).toEqual([
+      ["p1", "live"],
+      ["t0", "older"],
+    ]);
   });
 
   it("gives each replayed turn its own turn, in order", () => {
