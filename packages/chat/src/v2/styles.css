@@ -304,6 +304,60 @@ a.ext:hover {
   font-size: calc(var(--fs-body) - 1px);
   padding: 2px 0;
 }
+.turn-busy {
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  gap: 10px;
+  align-items: center;
+  margin: 11px 0 4px;
+  padding: 10px 12px 10px 10px;
+  background: var(--raised);
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  box-shadow: inset 3px 0 0 color-mix(in oklab, var(--accent) 62%, transparent);
+}
+.turn-busy-mark {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--accent) 16%, var(--panel));
+  color: var(--accent);
+  display: grid;
+  place-items: center;
+}
+.turn-busy-mark svg {
+  width: 13px;
+  height: 13px;
+}
+.turn-busy-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.turn-busy-dots i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--muted);
+  animation: turn-busy-pulse 1.2s ease-in-out infinite;
+}
+.turn-busy-dots i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.turn-busy-dots i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+@keyframes turn-busy-pulse {
+  0%,
+  100% {
+    opacity: 0.3;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
 
 /* markdown bodies */
 .md {
@@ -1270,6 +1324,49 @@ kbd {
   position: relative;
   border-left: 1px solid var(--rule);
   background: var(--panel);
+  touch-action: none;
+  cursor: pointer;
+}
+.mm-track {
+  position: absolute;
+  inset: 0;
+}
+.mm-hit {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  cursor: pointer;
+}
+.mm-rail {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 4px;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.mm-lock {
+  pointer-events: auto;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--panel);
+  color: var(--muted);
+  box-shadow: 0 0 0 1px var(--rule);
+  cursor: pointer;
+}
+.mm-lock svg {
+  width: 11px;
+  height: 11px;
+}
+.mm-lock[data-on="true"] {
+  color: var(--accent);
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--accent) 45%, transparent);
 }
 .mm-window {
   position: absolute;
@@ -1882,6 +1979,55 @@ body.dragging {
   .nav.side-nav .nav-item span {
     display: none;
   }
+}
+
+/* Phone layout: keyed on the attribute ChatV2 sets from the element's own width
+   (an element cannot answer its own @container query). Below sm the minimap
+   shrinks to a marks-free rail — the transcript keeps the width the marks used
+   to steal — and the visible controls grow to 44px touch targets. Nothing here
+   adds a width the columns cannot shrink away from, so 390px never overflows. */
+
+/* The rail is chrome only: no marks, and nothing gets a hit box inside it. */
+.sk-chat[data-vk-phone] .mm-dot {
+  display: none;
+}
+
+/* 44px short side on the controls a thumb actually presses. The glyph keeps its
+   size; only the box grows. The hidden `.mm-dot` is deliberately excluded — a
+   marks-free rail has nothing to tap, and its 44px box would be dead width. */
+.sk-chat[data-vk-phone] .composer-tools button,
+.sk-chat[data-vk-phone] .send,
+.sk-chat[data-vk-phone] .pane-toolbar .tb-group button {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+/* Contain width at the columns: a 1fr track floors at min-content, and a wide
+   fenced code block would otherwise push the grid past the stage. */
+.sk-chat[data-vk-phone] .chat-grid,
+.sk-chat[data-vk-phone] .stream,
+.sk-chat[data-vk-phone] .msg {
+  min-width: 0;
+}
+.sk-chat[data-vk-phone] .stream {
+  overflow-x: hidden;
+}
+.sk-chat[data-vk-phone] .msg {
+  overflow-wrap: anywhere;
+}
+/* The code/scroll boxes already scroll horizontally; `min-width: 0` lets their
+   1fr parents shrink instead of pinning the column at min-content. */
+.sk-chat[data-vk-phone] .md pre,
+.sk-chat[data-vk-phone] .out,
+.sk-chat[data-vk-phone] .tool-code,
+.sk-chat[data-vk-phone] .md ul,
+.sk-chat[data-vk-phone] .md ol {
+  min-width: 0;
+}
+/* A `1fr` track floors at min-content; `minmax(0, 1fr)` lets the message body
+   shrink so a wide code block scrolls inside it instead of widening the grid. */
+.sk-chat[data-vk-phone] .user-msg {
+  grid-template-columns: 22px minmax(0, 1fr);
 }
 
 @keyframes pulse {

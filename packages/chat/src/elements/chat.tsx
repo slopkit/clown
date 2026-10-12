@@ -42,6 +42,7 @@ type ChatElement = HTMLElement & {
   clear: () => void;
   addAttachment: (attachment: Attachment) => void;
   finishTurn: (turnId?: string) => void;
+  setAutoscroll: (on: boolean) => void;
   setTheme: (theme: Theme) => void;
   setLayout: (side: Side) => void;
   readonly toolRenderers: ReturnType<typeof getToolRenderers>;
@@ -136,6 +137,7 @@ defineReactElement<ChatV2Props>(TAG, ChatV2, {
       run((handle) => handle.addAttachment(attachment));
     };
     el.finishTurn = (turnId) => run((handle) => handle.finishTurn(turnId));
+    el.setAutoscroll = (on) => run((handle) => handle.setAutoscroll(on));
     el.setTheme = (next) => {
       el._theme = next;
       if (el.handle) el.handle.setTheme(next);
@@ -162,6 +164,11 @@ defineReactElement<ChatV2Props>(TAG, ChatV2, {
     Object.defineProperty(el, "layout", {
       get: () => el._side ?? sideAttr(el) ?? "none",
       set: (next: Side) => el.setLayout(next),
+      configurable: true,
+    });
+    Object.defineProperty(el, "autoscroll", {
+      get: () => el.handle?.getAutoscroll() ?? true,
+      set: (next: boolean) => el.setAutoscroll(next),
       configurable: true,
     });
   },
