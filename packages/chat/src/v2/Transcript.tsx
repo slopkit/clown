@@ -81,15 +81,18 @@ export function Transcript({
   dark,
   streamRef,
   density = "comfortable",
+  id,
 }: {
   turns: Turn[];
   dark: boolean;
   streamRef?: RefObject<HTMLDivElement | null>;
   density?: "comfortable" | "compact";
+  id?: string;
 }) {
   return (
     <div
       className="stream"
+      id={id}
       ref={streamRef}
       data-chat-transcript
       data-density={density}

@@ -1324,6 +1324,49 @@ kbd {
   position: relative;
   border-left: 1px solid var(--rule);
   background: var(--panel);
+  touch-action: none;
+  cursor: pointer;
+}
+.mm-track {
+  position: absolute;
+  inset: 0;
+}
+.mm-hit {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  cursor: pointer;
+}
+.mm-rail {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 4px;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.mm-lock {
+  pointer-events: auto;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--panel);
+  color: var(--muted);
+  box-shadow: 0 0 0 1px var(--rule);
+  cursor: pointer;
+}
+.mm-lock svg {
+  width: 11px;
+  height: 11px;
+}
+.mm-lock[data-on="true"] {
+  color: var(--accent);
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--accent) 45%, transparent);
 }
 .mm-window {
   position: absolute;

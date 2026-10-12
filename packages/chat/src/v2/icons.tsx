@@ -158,6 +158,12 @@ export const IconLock = (p: P) => (
     <path d="M8 10.5V8a4 4 0 018 0v2.5" />
   </svg>
 );
+export const IconUnlock = (p: P) => (
+  <svg {...base} className={p.class}>
+    <rect x="5" y="10.5" width="14" height="9.5" rx="2" />
+    <path d="M8 10.5V8a4 4 0 017.6-1.7" />
+  </svg>
+);
 export const IconCopy = (p: P) => (
   <svg {...base} className={p.class}>
     <rect x="9" y="9" width="11" height="11" rx="2" />
