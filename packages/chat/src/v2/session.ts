@@ -15,6 +15,25 @@ export type SessionState = {
   turns: Turn[];
   queue: QueuedPrompt[];
   counter: number;
+  /**
+   * The internal id of a live echo whose runtime turn id is still unknown.
+   *
+   * `startPrompt` mints a turn before `session/prompt` resolves, so the echo
+   * carries an internal id while the runtime's chunks carry the real one. This
+   * is the only turn that may adopt an arriving id; text equality is not turn
+   * identity, so a replayed prompt that happens to read the same must not take
+   * the echo's place.
+   */
+  awaitingId?: string;
+  /**
+   * The text of the prompt whose echo is awaiting its runtime id.
+   *
+   * The echo's own chunk repeats this text, so adopting an arriving id only
+   * when the text matches keeps a replayed prompt with different text from
+   * taking the echo's place. A textless prompt (attachments only) matches the
+   * empty string, which is the best signal available for that case.
+   */
+  awaitingText?: string;
 };
 
 export function createSessionState(): SessionState {
@@ -46,6 +65,8 @@ export function startPrompt(
 ): SessionState {
   return {
     ...state,
+    awaitingId: prompt.id,
+    awaitingText: prompt.text,
     turns: [...state.turns, newTurn(prompt.id, prompt.text, prompt.attachments)],
   };
 }
@@ -69,15 +90,19 @@ export function renameTurn(
   fromId: string,
   toId: string,
 ): SessionState {
-  if (fromId === toId) return state;
+  if (fromId === toId) {
+    return state.awaitingId === fromId ? { ...state, awaitingId: undefined } : state;
+  }
   const index = state.turns.findIndex((turn) => turn.id === fromId);
   if (index === -1) return state;
   const turns = state.turns.slice();
   const echoed = turns[index];
+  const cleared =
+    state.awaitingId === fromId ? { ...state, awaitingId: undefined } : state;
   const existing = turns.findIndex((turn) => turn.id === toId);
   if (existing === -1) {
     turns[index] = { ...echoed, id: toId };
-    return { ...state, turns };
+    return { ...cleared, turns };
   }
   const target = turns[existing];
   turns[existing] = {
@@ -87,7 +112,7 @@ export function renameTurn(
       target.attachments.length > 0 ? target.attachments : echoed.attachments,
   };
   turns.splice(index, 1);
-  return { ...state, turns };
+  return { ...cleared, turns };
 }
 
 export function enqueuePrompt(
@@ -124,6 +149,8 @@ export function flushQueue(
       ...state,
       counter: state.counter + 1,
       queue: [],
+      awaitingId: prompt.id,
+      awaitingText: prompt.text,
       turns: [...state.turns, newTurn(prompt.id, prompt.text, prompt.attachments)],
     },
     prompt,
@@ -452,20 +479,18 @@ function patchTool(prev: ToolCall, next: ToolCall): ToolCall {
  *
  * Replayed history arrives as exactly these chunks, one per prompt, each
  * stamped with the turn id the runtime gave it. The live path also receives
- * one, for the same turn whose text the local echo already set — and the echo
- * still carries its internal id until `session/prompt` resolves, so the ids
- * differ for that window.
+ * one for the same turn, but the echo still carries its internal id until
+ * `session/prompt` resolves, so that window sees two different ids.
  *
  * - The id owns a turn: fill its text only when empty. For a live chunk that
  *   is a no-op; the echo already set it.
- * - The id owns no turn, but a running turn has no text or the same text: this
- *   chunk is that turn's prompt. Adopt the id onto it rather than starting a
- *   second turn, which is what made a live prompt render twice for a round
- *   trip. A different text means replayed history arriving while something
- *   else runs, which gets its own turn below.
- * - A named id with no turn and no live echo is replayed history: give it its
- *   own turn, in replay order, already `done` so a historical turn does not
- *   show the busy affordance forever.
+ * - The id owns no turn and names the echo `startPrompt` created
+ *   (`awaitingId`), whose text is the one we submitted: that is the live turn's
+ *   own chunk arriving before the response. Adopt the id onto the echo so the
+ *   round trip does not render the prompt twice.
+ * - Anything else with an id is replayed history: its own turn, in replay
+ *   order, already `done` so a historical turn does not show the busy
+ *   affordance forever.
  * - A chunk with no text carries nothing a bubble could show, so drop it
  *   rather than leave an empty turn behind.
  */
@@ -477,24 +502,43 @@ function applyUserChunk(
   if (!text) return state;
   const turnId = turnIdOf(rec);
   if (turnId) {
+    if (turnId === state.awaitingId) {
+      // A loopback of the echo's own chunk: the text is already there.
+      return clearAwaiting(state);
+    }
     const mine = state.turns.findIndex((turn) => turn.id === turnId);
     if (mine !== -1) {
       if (state.turns[mine].text) return state;
       return updateTurn(state, mine, (turn) => ({ ...turn, text }));
     }
-    const running = runningTurnIndex(state);
-    if (running !== -1) {
-      const echo = state.turns[running];
-      if (!echo.text || echo.text === text) {
-        const adopted = renameTurn(state, echo.id, turnId);
-        const index = adopted.turns.findIndex((turn) => turn.id === turnId);
-        return updateTurn(adopted, index, (turn) => ({ ...turn, text }));
-      }
+    // A named id no turn owns is its own turn; the runtime's id sticks. When
+    // an echo is waiting, folding it in here is only safe for the chunk that
+    // actually is that live turn's prompt. The prompt we sent is the one
+    // signal the client owns, so a chunk that repeats it adopts the echo. A
+    // replayed prompt that reads the same cannot be told apart at this point,
+    // but it also arrives before `session/load` resolves, so it is out of this
+    // window: the client does not send `session/prompt` until replay is done.
+    const awaiting = state.awaitingId;
+    const echoIndex =
+      awaiting === undefined
+        ? -1
+        : state.turns.findIndex((turn) => turn.id === awaiting);
+    const adopting = awaiting !== undefined && echoIndex !== -1 && state.awaitingText === text;
+    const created = ensureTurn(
+      state,
+      turnId,
+      adopting ? state.turns[echoIndex].state : "done",
+    );
+    const withText = updateTurn(created.state, created.index, (turn) => ({
+      ...turn,
+      text,
+    }));
+    if (adopting && awaiting !== undefined) {
+      return renameTurn(withText, awaiting, turnId);
     }
-    const created = ensureTurn(state, turnId, "done");
-    return updateTurn(created.state, created.index, (turn) => ({ ...turn, text }));
+    return withText;
   }
-  const running = runningTurnIndex(state);
+  const running = targetIndex(state, undefined);
   if (running === -1) {
     const created = ensureTurn(state, undefined, "done");
     return updateTurn(created.state, created.index, (turn) => ({ ...turn, text }));
@@ -503,12 +547,8 @@ function applyUserChunk(
   return updateTurn(state, running, (turn) => ({ ...turn, text }));
 }
 
-function runningTurnIndex(state: SessionState): number {
-  for (let i = state.turns.length - 1; i >= 0; i -= 1) {
-    const turn = state.turns[i];
-    if (turn.state === "running" || turn.state === "queued") return i;
-  }
-  return -1;
+function clearAwaiting(state: SessionState): SessionState {
+  return { ...state, awaitingId: undefined, awaitingText: undefined };
 }
 
 function entryFrom(

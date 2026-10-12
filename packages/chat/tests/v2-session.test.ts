@@ -267,13 +267,76 @@ describe("acp update mapping", () => {
     ]);
   });
 
+  it("keeps a replayed turn with the same prompt text separate", () => {
+    // Text equality is not turn identity. `session/load` replays the whole
+    // transcript before it responds, and the client does not send
+    // `session/prompt` until that resolves, so replayed history is always
+    // applied before the live echo exists. A replayed prompt that reads the
+    // same as the text the user later types stays its own turn and its entries
+    // stay with it.
+    const replayed = applyUpdates(createSessionState(), [
+      { sessionUpdate: "user_message_chunk", content: { type: "text", text: "yes" }, _meta: { turnId: "t0" } },
+      { sessionUpdate: "agent_message_chunk", content: { type: "text", text: "old answer" }, _meta: { turnId: "t0" } },
+    ]);
+    expect(replayed.turns.map((turn) => [turn.id, turn.text, turn.state])).toEqual([
+      ["t0", "yes", "done"],
+    ]);
+
+    const { state, id } = add(replayed, "yes");
+    const live = applyUpdates(state, [
+      { sessionUpdate: "user_message_chunk", content: { type: "text", text: "yes" }, _meta: { turnId: "t1" } },
+      { sessionUpdate: "agent_message_chunk", content: { type: "text", text: "live answer" }, _meta: { turnId: "t1" } },
+    ]);
+    expect(live.turns.map((turn) => [turn.id, turn.text, turn.state])).toEqual([
+      ["t0", "yes", "done"],
+      ["t1", "yes", "running"],
+    ]);
+    expect(live.turns[0].entries).toMatchObject([{ text: "old answer" }]);
+    expect(live.turns[1].entries).toMatchObject([{ text: "live answer" }]);
+    expect(renameTurn(live, id, "t1")).toBe(live);
+  });
+
+  it("does not adopt a replayed id onto a text-less live echo", () => {
+    // An attachment-only prompt has no text. A replayed prompt arriving while
+    // that echo waits must keep its own turn rather than become the live one.
+    const { state } = add(createSessionState(), "");
+    const after = applyUpdates(state, [
+      { sessionUpdate: "user_message_chunk", content: { type: "text", text: "older prompt" }, _meta: { turnId: "t0" } },
+      { sessionUpdate: "agent_message_chunk", content: { type: "text", text: "old answer" }, _meta: { turnId: "t0" } },
+    ]);
+    expect(after.turns.map((turn) => [turn.id, turn.text, turn.state])).toEqual([
+      ["p1", "", "running"],
+      ["t0", "older prompt", "done"],
+    ]);
+    expect(after.turns[1].entries).toMatchObject([{ text: "old answer" }]);
+  });
+
+  it("keeps the live turn when the replay of the same text arrives later", () => {
+    const { state } = add(createSessionState(), "yes");
+    const after = applyUpdates(state, [
+      { sessionUpdate: "user_message_chunk", content: { type: "text", text: "yes" }, _meta: { turnId: "t1" } },
+      { sessionUpdate: "agent_message_chunk", content: { type: "text", text: "live answer" }, _meta: { turnId: "t1" } },
+      { sessionUpdate: "user_message_chunk", content: { type: "text", text: "yes" }, _meta: { turnId: "t0" } },
+      { sessionUpdate: "agent_message_chunk", content: { type: "text", text: "old answer" }, _meta: { turnId: "t0" } },
+    ]);
+    expect(after.turns.map((turn) => [turn.id, turn.text])).toEqual([
+      ["t1", "yes"],
+      ["t0", "yes"],
+    ]);
+    expect(after.turns[0].entries).toMatchObject([{ text: "live answer" }]);
+    expect(after.turns[1].entries).toMatchObject([{ text: "old answer" }]);
+  });
+
   it("renames a turn to the runtime's id", () => {
     const { state, id } = add(createSessionState(), "hi");
     const renamed = renameTurn(state, id, "t9");
     expect(renamed.turns[0].id).toBe("t9");
     expect(renamed.turns[0].text).toBe("hi");
+    // The awaiting mark is consumed by the rename.
+    expect(renamed.awaitingId).toBeUndefined();
     expect(renameTurn(state, "missing", "t9")).toBe(state);
-    expect(renameTurn(state, id, id)).toBe(state);
+    // Renaming to the id the echo already carries just clears the mark.
+    expect(renameTurn(state, id, id).awaitingId).toBeUndefined();
   });
 
   it("folds the echo into a turn the runtime id already owns", () => {
