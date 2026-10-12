@@ -277,6 +277,13 @@ chat.setAutoscroll(true);  // re-pin to the bottom and follow again
 The button carries `aria-pressed` for the same state. It does not change on its
 own when the user scrolls; the lock is explicit.
 
+Entries render as they arrive. Each `session/update` is applied on its own and
+appends to the running turn, so a thought or message chunk shows up while the
+turn is still running, without waiting for `finishTurn`. A running turn that has
+not produced an entry yet renders a busy row (a spark mark and pulsing dots,
+`role="status"`, `aria-label="Working"`) inside the turn. The first entry
+replaces it. Nothing is batched and nothing is deferred to the end of the turn.
+
 Events bubble and are composed so they cross the shadow boundary.
 
 ### Replayed prompts and live echoes
