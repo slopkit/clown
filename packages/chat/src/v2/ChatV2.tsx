@@ -2,6 +2,7 @@ import {
   useCallback,
   useEffect,
   useId,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -147,6 +148,25 @@ function Diagram({ kind }: { kind: Side }) {
       </span>
     </span>
   );
+}
+
+/** Fallback when `--vk-breakpoint-sm` is unreadable (matches vk-breakpoints-init). */
+const PHONE_BREAKPOINT_FALLBACK = 640;
+
+/**
+ * Read `--vk-breakpoint-sm` off `:root` and parse it to a number of pixels.
+ * The token is not present inside the shadow tree, so the element reads it in
+ * JS; parsing also avoids feeding a bare `px` string to `matchMedia`.
+ */
+function readPhoneBreakpoint(): number {
+  if (typeof document === "undefined") return PHONE_BREAKPOINT_FALLBACK;
+  const raw = getComputedStyle(document.documentElement)
+    .getPropertyValue("--vk-breakpoint-sm")
+    .trim();
+  const parsed = Number.parseFloat(raw);
+  return Number.isFinite(parsed) && parsed > 0
+    ? parsed
+    : PHONE_BREAKPOINT_FALLBACK;
 }
 
 function turnsFromItems(items: ChatItem[]): Turn[] {
@@ -465,6 +485,8 @@ export function ChatV2({
   const [files, setFiles] = useState<string[] | null>(null);
   const filesRequestedRef = useRef(false);
   const layoutBtnRef = useRef<HTMLButtonElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [phone, setPhone] = useState(false);
   const streamRef = useRef<HTMLDivElement>(null);
   const acpRef = useRef<AcpChatLike | null>(null);
   const disposeRef = useRef<(() => void) | null>(null);
@@ -525,6 +547,32 @@ export function ChatV2({
       });
     }
   }, [state.turns, autoscroll, dragging]);
+
+  // The element answers its own width: container queries only reach
+  // descendants, so a phone rule keyed to the element's width has to be a
+  // `data-*` attribute on `.sk-chat`. Measure once before paint (the observer
+  // misses the initial size — and jsdom has no ResizeObserver at all), then let
+  // the observer handle later resizes.
+  useLayoutEffect(() => {
+    const el = rootRef.current;
+    if (!el) return;
+    // A width of 0 means "not laid out yet" (jsdom reports 0, and a detached or
+    // display:none stage would too), so it leaves the attribute unset rather
+    // than calling the element a phone; the observer sets it on the first real
+    // box. A real browser therefore paints desktop and corrects on the first
+    // observer frame for a genuinely phone-width stage.
+    const apply = (width: number) => {
+      setPhone(width > 0 && width < readPhoneBreakpoint());
+    };
+    apply(el.getBoundingClientRect().width);
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver((entries) => {
+      const entry = entries[entries.length - 1];
+      apply(entry ? entry.contentRect.width : el.getBoundingClientRect().width);
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     if (themeProp) setTheme(themeProp);
@@ -1006,10 +1054,12 @@ export function ChatV2({
 
   return (
     <div
+      ref={rootRef}
       className="sk-chat"
       data-theme={theme}
       data-side={side}
       data-status={status}
+      data-vk-phone={phone ? "" : undefined}
     >
       {side === "none" ? (
         <div className="content">
