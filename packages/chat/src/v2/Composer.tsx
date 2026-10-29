@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AttChip } from "./Attachments.js";
 import type { Attachment, PickMode, QueuedPrompt } from "./types.js";
 import {
@@ -40,12 +40,43 @@ export function Composer({
   onPick,
 }: ComposerProps) {
   const ref = useRef<HTMLTextAreaElement>(null);
+  const sendRef = useRef<HTMLButtonElement>(null);
+  const hintTimer = useRef<number | null>(null);
+  const [hintOpen, setHintOpen] = useState(false);
+  const [hintPos, setHintPos] = useState<{
+    right: number;
+    bottom: number;
+  } | null>(null);
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
     el.style.height = "auto";
     el.style.height = `${Math.min(el.scrollHeight, 140)}px`;
   }, [value]);
+  useEffect(
+    () => () => {
+      if (hintTimer.current !== null) window.clearTimeout(hintTimer.current);
+    },
+    [],
+  );
+  const openHintLater = () => {
+    if (hintTimer.current !== null) window.clearTimeout(hintTimer.current);
+    hintTimer.current = window.setTimeout(() => {
+      const rect = sendRef.current?.getBoundingClientRect();
+      if (rect) {
+        setHintPos({
+          right: Math.max(8, window.innerWidth - rect.right),
+          bottom: Math.max(8, window.innerHeight - rect.top + 9),
+        });
+      }
+      setHintOpen(true);
+    }, 1000);
+  };
+  const closeHint = () => {
+    if (hintTimer.current !== null) window.clearTimeout(hintTimer.current);
+    hintTimer.current = null;
+    setHintOpen(false);
+  };
   const submit = () => onSubmit(value.trim(), attachments);
   const sendNow = () => onSendNow(value.trim(), attachments);
   const hasDraft = Boolean(value.trim()) || attachments.length > 0;
@@ -79,7 +110,11 @@ export function Composer({
                           }
                           data-kind={attachment.kind}
                         >
-                          {attachment.kind === "element" ? <IconPick /> : <IconShot />}
+                          {attachment.kind === "element" ? (
+                            <IconPick />
+                          ) : (
+                            <IconShot />
+                          )}
                         </span>
                       ))}
                     </span>
@@ -155,24 +190,48 @@ export function Composer({
             }
           }}
         />
-        <button
-          className="send"
-          disabled={disabled || (!hasDraft && !running)}
-          onClick={() => {
-            if (hasDraft) submit();
-            else if (running) sendNow();
-          }}
-          title={
-            running && !hasDraft ? "Send now (Ctrl+Enter)" : "Send"
-          }
+        <span
+          className="send-wrap"
+          onMouseEnter={openHintLater}
+          onMouseLeave={closeHint}
         >
-          {running && !hasDraft ? <IconStop /> : <IconSend />}
-        </button>
-      </div>
-      <div className="hint">
-        <span>
-          <kbd>Enter</kbd> queue · <kbd>Ctrl</kbd>+<kbd>Enter</kbd> send now ·{" "}
-          <kbd>Shift</kbd>+<kbd>Enter</kbd> newline
+          <button
+            ref={sendRef}
+            className="send"
+            disabled={disabled || (!hasDraft && !running)}
+            onFocus={openHintLater}
+            onBlur={closeHint}
+            aria-describedby={hintOpen ? "composer-hint" : undefined}
+            onClick={() => {
+              if (hasDraft) submit();
+              else if (running) sendNow();
+            }}
+            title={running && !hasDraft ? "Send now (Ctrl+Enter)" : "Send"}
+          >
+            {running && !hasDraft ? <IconStop /> : <IconSend />}
+          </button>
+          {hintOpen ? (
+            <span
+              className="send-hint"
+              id="composer-hint"
+              role="tooltip"
+              style={
+                hintPos
+                  ? { right: hintPos.right, bottom: hintPos.bottom }
+                  : undefined
+              }
+            >
+              <span>
+                <kbd>Enter</kbd> queue
+              </span>
+              <span>
+                <kbd>Ctrl</kbd>+<kbd>Enter</kbd> send now
+              </span>
+              <span>
+                <kbd>Shift</kbd>+<kbd>Enter</kbd> newline
+              </span>
+            </span>
+          ) : null}
         </span>
       </div>
     </div>

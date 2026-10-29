@@ -45,7 +45,12 @@
   min-height: 0;
   background: var(--panel);
   color: var(--ink);
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family:
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
   container-type: inline-size;
   container-name: dock;
 
@@ -717,6 +722,7 @@ a.ext:hover {
   height: 12px;
 }
 .composer-row {
+  position: relative;
   display: flex;
   align-items: flex-end;
   gap: 8px;
@@ -759,6 +765,11 @@ a.ext:hover {
   place-items: center;
   cursor: pointer;
 }
+.send-wrap {
+  position: relative;
+  flex: none;
+  display: flex;
+}
 .send:hover:not(:disabled) {
   filter: brightness(1.06);
 }
@@ -769,6 +780,44 @@ a.ext:hover {
 .send svg {
   width: 17px;
   height: 17px;
+}
+.send-hint {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 120;
+  display: grid;
+  gap: 5px;
+  padding: 8px 10px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--panel);
+  box-shadow: 0 12px 28px -16px rgba(0, 0, 0, 0.6);
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+.send-hint > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.send-hint kbd {
+  font-size: 9.5px;
+}
+.sk-chat.flush .topbar,
+.sk-chat.flush .stream,
+.sk-chat.flush .composer,
+.sk-chat.flush .gsec-head {
+  padding-left: 0;
+  padding-right: 0;
+}
+.sk-chat.flush .turn {
+  padding-left: 0;
+}
+.sk-chat.flush .dock-title {
+  display: none;
 }
 .hint {
   margin-top: 7px;
@@ -1101,6 +1150,35 @@ kbd {
   flex: 1;
   min-width: 0;
 }
+.files-split {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.files-split .gsec-body {
+  flex: 1;
+  min-height: 0;
+}
+.files-tree {
+  flex: 0 0 42%;
+  min-height: 120px;
+}
+.files-preview {
+  flex: 1;
+  min-height: 0;
+}
+.files-preview-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+.files-code {
+  margin: 0;
+}
+.files-code pre {
+  margin: 0;
+}
 .tree-loading {
   flex: 1;
   min-height: 40px;
@@ -1375,7 +1453,8 @@ kbd {
   min-height: 8px;
   border-radius: 4px;
   background: color-mix(in oklab, var(--accent) 12%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--accent) 45%, transparent);
+  box-shadow: inset 0 0 0 1px
+    color-mix(in oklab, var(--accent) 45%, transparent);
 }
 .mm-dot {
   position: absolute;

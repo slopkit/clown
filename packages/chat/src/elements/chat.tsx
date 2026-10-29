@@ -68,7 +68,7 @@ function sideAttr(element: HTMLElement): Side | undefined {
 }
 
 defineReactElement<ChatV2Props>(TAG, ChatV2, {
-  observed: ["density", "disabled", "readonly", "theme", "side"],
+  observed: ["density", "disabled", "flush", "readonly", "theme", "side"],
   styles: v2Css,
   mapProps: (element) => {
     const el = element as ChatElement;
@@ -77,11 +77,14 @@ defineReactElement<ChatV2Props>(TAG, ChatV2, {
     const side = sideAttr(element);
     return {
       density:
-        density === "compact" || density === "comfortable" ? density : undefined,
+        density === "compact" || density === "comfortable"
+          ? density
+          : undefined,
       disabled:
         element.hasAttribute("disabled") ||
         element.hasAttribute("readonly") ||
         undefined,
+      flush: element.hasAttribute("flush") || undefined,
       ...(theme ? { theme } : {}),
       ...(side ? { side } : {}),
       onReady: (handle) => {

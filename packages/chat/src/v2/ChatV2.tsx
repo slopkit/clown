@@ -82,6 +82,8 @@ export type ChatV2Props = {
   session?: SessionInfo;
   density?: "comfortable" | "compact";
   disabled?: boolean;
+  /** Remove the outer gutter so an embedding page can own the frame. */
+  flush?: boolean;
   theme?: Theme;
   side?: Side;
   toolRenderers?: ToolRendererEntry[];
@@ -97,7 +99,11 @@ export type ChatV2Props = {
   onReady?: (handle: ChatV2Handle) => void;
 };
 
-const TABS: { k: Tab; label: string; icon: (p: { class?: string }) => ReactNode }[] = [
+const TABS: {
+  k: Tab;
+  label: string;
+  icon: (p: { class?: string }) => ReactNode;
+}[] = [
   { k: "chat", label: "Chat", icon: IconChat },
   { k: "context", label: "Context", icon: IconLayers },
   { k: "files", label: "Files", icon: IconTree },
@@ -189,7 +195,13 @@ function turnsFromItems(items: ChatItem[]): Turn[] {
       continue;
     }
     if (!current) {
-      current = { id: `item-${n++}`, text: "", state: "done", entries: [], attachments: [] };
+      current = {
+        id: `item-${n++}`,
+        text: "",
+        state: "done",
+        entries: [],
+        attachments: [],
+      };
       turns.push(current);
     }
     if (item.kind === "tool" && item.tool) {
@@ -206,7 +218,9 @@ function turnsFromItems(items: ChatItem[]): Turn[] {
                 ? "done"
                 : "running",
           ...(item.tool.input !== undefined ? { input: item.tool.input } : {}),
-          ...(typeof item.tool.output === "string" ? { output: item.tool.output } : {}),
+          ...(typeof item.tool.output === "string"
+            ? { output: item.tool.output }
+            : {}),
         },
       });
       continue;
@@ -390,14 +404,17 @@ function mergeRemote(
   if (ctx) {
     const pairs = contextPairs(ctx.context);
     if (pairs) next = { ...next, context: pairs };
-    if (Array.isArray(ctx.paths)) next = { ...next, paths: ctx.paths as string[] };
+    if (Array.isArray(ctx.paths))
+      next = { ...next, paths: ctx.paths as string[] };
     if (ctx.usage) next = { ...next, usage: ctx.usage as SessionInfo["usage"] };
     if (typeof ctx.agent === "string") next = { ...next, agent: ctx.agent };
     if (typeof ctx.branch === "string") next = { ...next, branch: ctx.branch };
     if (typeof ctx.repo === "string") next = { ...next, repo: ctx.repo };
     if (typeof ctx.status === "string") next = { ...next, status: ctx.status };
-    if (typeof ctx.backend === "string") next = { ...next, backend: ctx.backend };
-    if (typeof ctx.workdir === "string") next = { ...next, workdir: ctx.workdir };
+    if (typeof ctx.backend === "string")
+      next = { ...next, backend: ctx.backend };
+    if (typeof ctx.workdir === "string")
+      next = { ...next, workdir: ctx.workdir };
     if (typeof ctx.base === "string") next = { ...next, base: ctx.base };
   }
   const parsedGit = gitEntriesFrom(git);
@@ -447,6 +464,7 @@ export function ChatV2({
   session: sessionProp,
   density = "comfortable",
   disabled,
+  flush,
   theme: themeProp,
   side: sideProp,
   onPrompt,
@@ -464,7 +482,9 @@ export function ChatV2({
   const [side, setSide] = useState<Side>(sideProp ?? saved.pane ?? "none");
   const [paneW, setPaneW] = useState(Number(saved.sidew ?? 240));
   const [inspW, setInspW] = useState(Number(saved.inspw ?? 380));
-  const [theme, setTheme] = useState<Theme>(themeProp ?? saved.theme ?? "light");
+  const [theme, setTheme] = useState<Theme>(
+    themeProp ?? saved.theme ?? "light",
+  );
   const [tab, setTab] = useState<Tab>(saved.tab ?? "chat");
   const [inspect, setInspect] = useState<Tab>(saved.insp ?? "diff");
   const [session, setSessionState] = useState<SessionInfo>(sessionProp ?? {});
@@ -486,7 +506,9 @@ export function ChatV2({
   // The workdir file tree is fetched lazily, only once a pane that needs it is
   // shown, so a huge repository never rides along with the session context.
   const [files, setFiles] = useState<string[] | null>(null);
+  const [rootFiles, setRootFiles] = useState<string[] | null>(null);
   const filesRequestedRef = useRef(false);
+  const rootFilesRequestedRef = useRef(false);
   const layoutBtnRef = useRef<HTMLButtonElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const [phone, setPhone] = useState(false);
@@ -611,36 +633,91 @@ export function ChatV2({
     };
   }, [session.baseUrl, session.sessionId, session.token]);
 
-  // A new session invalidates the cached tree.
+  // A new session invalidates the cached trees.
   useEffect(() => {
     filesRequestedRef.current = false;
+    rootFilesRequestedRef.current = false;
     setFiles(null);
+    setRootFiles(null);
   }, [session.sessionId]);
 
-  // Fetch the file tree on demand: only when the Files or Git pane is visible.
-  const treeVisible =
-    side === "right" ? inspect === "files" || inspect === "git" : tab === "files" || tab === "git";
+  // The Git pane needs the repository tree; the Files pane browses the agent
+  // chroot from `/` (the materialized home plus the workdir). Fetch each on
+  // demand and keep them separate so git status never paints home files.
+  const filesVisible = side === "right" ? inspect === "git" : tab === "git";
+  const rootVisible = side === "right" ? inspect === "files" : tab === "files";
+  const requestFiles = useCallback(
+    (
+      path: string,
+      requested: { current: boolean },
+      set: (next: string[] | null) => void,
+    ) => {
+      const base = session.baseUrl;
+      const id = session.sessionId;
+      if (!base || !id || typeof fetch !== "function" || requested.current)
+        return;
+      requested.current = true;
+      const headers: Record<string, string> = {};
+      if (session.token) headers.authorization = `Bearer ${session.token}`;
+      void fetch(`${base}${path}`, { headers })
+        .then((response) => (response.ok ? response.json() : null))
+        .then((body: { files?: string[] } | null) => {
+          if (body && Array.isArray(body.files)) set(body.files);
+          else requested.current = false;
+        })
+        .catch(() => {
+          requested.current = false;
+        });
+    },
+    [session.baseUrl, session.sessionId, session.token],
+  );
   useEffect(() => {
-    if (!treeVisible || filesRequestedRef.current) return;
-    const base = session.baseUrl;
-    const id = session.sessionId;
-    if (!base || !id || typeof fetch !== "function") return;
-    filesRequestedRef.current = true;
+    if (filesVisible)
+      requestFiles(
+        `/v1/sessions/${session.sessionId}/files`,
+        filesRequestedRef,
+        setFiles,
+      );
+  }, [filesVisible, requestFiles, session.sessionId]);
+  useEffect(() => {
+    if (rootVisible)
+      requestFiles(
+        `/v1/sessions/${session.sessionId}/files?root=1`,
+        rootFilesRequestedRef,
+        setRootFiles,
+      );
+  }, [rootVisible, requestFiles, session.sessionId]);
+
+  const readFile = useCallback(async (path: string) => {
+    const base = sessionRef.current.baseUrl;
+    const id = sessionRef.current.sessionId;
+    if (!base || !id || typeof fetch !== "function") return null;
     const headers: Record<string, string> = {};
-    if (session.token) headers.authorization = `Bearer ${session.token}`;
-    void fetch(`${base}/v1/sessions/${id}/files`, { headers })
-      .then((response) => (response.ok ? response.json() : null))
-      .then((body: { files?: string[] } | null) => {
-        if (body && Array.isArray(body.files)) setFiles(body.files);
-        else filesRequestedRef.current = false;
-      })
-      .catch(() => {
-        filesRequestedRef.current = false;
-      });
-  }, [treeVisible, session.baseUrl, session.sessionId, session.token]);
+    if (sessionRef.current.token) {
+      headers.authorization = `Bearer ${sessionRef.current.token}`;
+    }
+    const response = await fetch(
+      `${base}/v1/sessions/${id}/file?path=${encodeURIComponent(path)}`,
+      { headers },
+    ).catch(() => null);
+    if (!response?.ok) return null;
+    return (await response.json().catch(() => null)) as {
+      content?: string;
+      binary?: boolean;
+      truncated?: boolean;
+      size?: number;
+    } | null;
+  }, []);
 
   useEffect(() => {
-    savePrefs({ pane: side, sidew: paneW, inspw: inspW, theme, tab, insp: inspect });
+    savePrefs({
+      pane: side,
+      sidew: paneW,
+      inspw: inspW,
+      theme,
+      tab,
+      insp: inspect,
+    });
   }, [side, paneW, inspW, theme, tab, inspect]);
 
   useEffect(() => {
@@ -667,7 +744,11 @@ export function ChatV2({
       update && typeof update === "object"
         ? (update as Record<string, unknown>)
         : undefined;
-    if (rec && typeof rec.sessionUpdate === "string" && rec.sessionUpdate.startsWith("_rig/")) {
+    if (
+      rec &&
+      typeof rec.sessionUpdate === "string" &&
+      rec.sessionUpdate.startsWith("_rig/")
+    ) {
       setSessionState((prev) => mergeRigUpdate(prev, update));
       return;
     }
@@ -687,7 +768,9 @@ export function ChatV2({
           .then((result) => {
             setState((prev) =>
               finish(
-                result.turnId ? renameTurn(prev, prompt.id, result.turnId) : prev,
+                result.turnId
+                  ? renameTurn(prev, prompt.id, result.turnId)
+                  : prev,
                 result.turnId ?? prompt.id,
                 result.stopReason,
               ),
@@ -773,7 +856,10 @@ export function ChatV2({
       const queued = stateRef.current.queue;
       if (queued.length === 0) return;
       markRunningDone();
-      const joined = queued.map((item) => item.text).filter(Boolean).join("\n");
+      const joined = queued
+        .map((item) => item.text)
+        .filter(Boolean)
+        .join("\n");
       const merged = queued.flatMap((item) => item.attachments);
       setState((prev) => ({ ...prev, queue: [] }));
       send(joined, merged);
@@ -786,7 +872,9 @@ export function ChatV2({
     setState(next);
     if (restored) {
       if (restored.text) {
-        setDraft((prev) => (prev ? `${prev}\n${restored.text}` : restored.text));
+        setDraft((prev) =>
+          prev ? `${prev}\n${restored.text}` : restored.text,
+        );
       }
       if (restored.attachments.length > 0) {
         setAttachments((prev) => [...prev, ...restored.attachments]);
@@ -843,9 +931,12 @@ export function ChatV2({
       // The event is retargeted to the shadow host by the time it reaches
       // `document`, so inspect the composed path to see whether the press
       // started inside the switcher/popover.
-      const path = typeof event.composedPath === "function" ? event.composedPath() : [];
+      const path =
+        typeof event.composedPath === "function" ? event.composedPath() : [];
       const inside = path.some(
-        (node) => node instanceof Element && node.closest(".layout-pop, .layout-switch"),
+        (node) =>
+          node instanceof Element &&
+          node.closest(".layout-pop, .layout-switch"),
       );
       if (inside) return;
       setLayoutOpen(false);
@@ -936,7 +1027,9 @@ export function ChatV2({
     <span className="layout-switch">
       <button
         className="theme-btn"
-        onClick={() => setTheme((value) => (value === "dark" ? "light" : "dark"))}
+        onClick={() =>
+          setTheme((value) => (value === "dark" ? "light" : "dark"))
+        }
         title={dark ? "Switch to light" : "Switch to dark"}
         aria-label="Toggle theme"
       >
@@ -1024,7 +1117,16 @@ export function ChatV2({
 
   const paneFor = (value: Tab) => {
     if (value === "context") return <ContextPane session={session} />;
-    if (value === "files") return <FilesPane paths={files ?? []} loading={files === null} />;
+    if (value === "files")
+      return (
+        <FilesPane
+          paths={rootFiles ?? []}
+          loading={rootFiles === null}
+          readFile={readFile}
+          rootLabel="/"
+          dark={dark}
+        />
+      );
     if (value === "git")
       return (
         <GitPane
@@ -1035,7 +1137,8 @@ export function ChatV2({
           dark={dark}
         />
       );
-    if (value === "diff") return <DiffPane diffs={session.diffs ?? []} dark={dark} />;
+    if (value === "diff")
+      return <DiffPane diffs={session.diffs ?? []} dark={dark} />;
     return null;
   };
 
@@ -1070,7 +1173,7 @@ export function ChatV2({
   return (
     <div
       ref={rootRef}
-      className="sk-chat"
+      className={flush ? "sk-chat flush" : "sk-chat"}
       data-theme={theme}
       data-side={side}
       data-status={status}
@@ -1090,7 +1193,10 @@ export function ChatV2({
       ) : null}
 
       {side === "left" ? (
-        <div className="layout left" style={{ ["--panew" as string]: `${paneW}px` }}>
+        <div
+          className="layout left"
+          style={{ ["--panew" as string]: `${paneW}px` }}
+        >
           <aside className="pane-side">
             <div className="side-top">
               {toggles}
@@ -1115,7 +1221,10 @@ export function ChatV2({
       ) : null}
 
       {side === "right" ? (
-        <div className="layout right" style={{ ["--panew" as string]: `${inspW}px` }}>
+        <div
+          className="layout right"
+          style={{ ["--panew" as string]: `${inspW}px` }}
+        >
           <div className="content">
             <header className="topbar slim">
               <div className="topbar-main">
@@ -1148,7 +1257,11 @@ export function ChatV2({
         </div>
       ) : null}
 
-      <div className="splitter-h dock-foot" role="separator" aria-label="Resize input" />
+      <div
+        className="splitter-h dock-foot"
+        role="separator"
+        aria-label="Resize input"
+      />
       {composer}
 
       {layoutOpen ? (

@@ -5,8 +5,9 @@ import "../src/elements/chat.js";
 import type { AcpChatLike } from "../src/v2/ChatV2.js";
 import type { ChatSource } from "../src/transport/source.js";
 
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT =
-  true;
+(
+  globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
+).IS_REACT_ACT_ENVIRONMENT = true;
 
 type ChatElement = HTMLElement & {
   connect: (input?: ChatSource | AcpChatLike) => void;
@@ -47,7 +48,9 @@ describe("slopkit-chat v2 element", () => {
 
   it("exposes SlopKitChat.registerTool on the global", () => {
     const global = globalThis as unknown as {
-      SlopKitChat?: { registerTool: (name: string, renderers: unknown) => void };
+      SlopKitChat?: {
+        registerTool: (name: string, renderers: unknown) => void;
+      };
     };
     expect(typeof global.SlopKitChat?.registerTool).toBe("function");
   });
@@ -146,8 +149,10 @@ describe("slopkit-chat v2 element", () => {
   it("renders a live prompt once when the rig chunk arrives", async () => {
     const el = mount();
     let emit: ((update: unknown) => void) | undefined;
-    let resolvePrompt: (value: { stopReason: string; turnId?: string }) => void =
-      () => {};
+    let resolvePrompt: (value: {
+      stopReason: string;
+      turnId?: string;
+    }) => void = () => {};
     const acp: AcpChatLike = {
       source: (handlers) => {
         emit = handlers.onUpdate;
@@ -204,6 +209,57 @@ describe("slopkit-chat v2 element", () => {
     unmount(el);
   });
 
+  it("flushes the queue when the running prompt finishes", async () => {
+    const el = mount();
+    const resolvers: Array<
+      (value: { stopReason: string; turnId?: string }) => void
+    > = [];
+    const prompt = vi.fn(
+      () =>
+        new Promise<{ stopReason: string; turnId?: string }>((resolve) => {
+          resolvers.push(resolve);
+        }),
+    );
+    const acp: AcpChatLike = {
+      source: (handlers) => {
+        handlers.onStatus("open");
+        return () => {};
+      },
+      prompt,
+      cancel: vi.fn(),
+    };
+    act(() => {
+      el.connect(acp);
+    });
+    const textarea = el.shadowRoot!.querySelector("textarea")!;
+    fireEvent.change(textarea, { target: { value: "first" } });
+    fireEvent.keyDown(textarea, { key: "Enter" });
+    await waitFor(() => expect(prompt).toHaveBeenCalledWith("first"));
+    await act(async () => {});
+
+    fireEvent.change(textarea, { target: { value: "second" } });
+    fireEvent.keyDown(textarea, { key: "Enter" });
+    await waitFor(() =>
+      expect(el.shadowRoot!.querySelector(".queue")?.textContent).toContain(
+        "second",
+      ),
+    );
+    expect(prompt).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      resolvers[0]?.({ stopReason: "end_turn", turnId: "t1" });
+      await Promise.resolve();
+    });
+    await waitFor(() => expect(prompt).toHaveBeenCalledWith("second"));
+    expect(prompt).toHaveBeenCalledTimes(2);
+    await act(async () => {
+      resolvers[1]?.({ stopReason: "end_turn", turnId: "t2" });
+      await Promise.resolve();
+    });
+    expect(el.shadowRoot!.querySelector(".queue")).toBeNull();
+    unmount(el);
+  });
+
   it("lazily fetches the file tree only when the Files pane opens", async () => {
     const el = mount();
     act(() => {
@@ -211,17 +267,21 @@ describe("slopkit-chat v2 element", () => {
     });
     const original = globalThis.fetch;
     const fetchMock = vi.fn(async (url: RequestInfo | URL) => {
-      if (String(url).endsWith("/files")) {
+      if (String(url).includes("/files")) {
         return {
           ok: true,
-          json: async () => ({ files: ["src/only.ts"] }),
+          json: async () => ({ files: ["home/agent/src/only.ts"] }),
         } as Response;
       }
       return { ok: true, json: async () => null } as Response;
     });
     globalThis.fetch = fetchMock as typeof fetch;
     act(() => {
-      el.setSession({ baseUrl: "http://runtime.test", sessionId: "s1", token: "t" });
+      el.setSession({
+        baseUrl: "http://runtime.test",
+        sessionId: "s1",
+        token: "t",
+      });
     });
     // Not fetched while the Chat pane is active.
     expect(
@@ -237,7 +297,7 @@ describe("slopkit-chat v2 element", () => {
     });
     await waitFor(() =>
       expect(fetchMock).toHaveBeenCalledWith(
-        "http://runtime.test/v1/sessions/s1/files",
+        "http://runtime.test/v1/sessions/s1/files?root=1",
         expect.anything(),
       ),
     );
