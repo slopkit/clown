@@ -355,3 +355,26 @@ npm run build
 `npm run build` writes `dist/elements.js`, `dist/react.js`, `dist/chat.css`,
 `dist/model.js`, `dist/transport.js`, one file per element under
 `dist/elements/`, and type declarations under `dist/types/`.
+
+#### Replayed prompts and live echoes
+
+The session model keeps one turn per prompt and renders `turn.text` as the user
+bubble. Rig replays a transcript as one `user_message_chunk` per prompt, each
+stamped with `_meta.turnId`; the live path also receives a chunk for the same
+prompt while the local echo still carries its internal id.
+
+`session.ts` reconciles the two:
+
+- A chunk whose turn id owns a turn fills `turn.text` only when it is empty, so
+  replayed prompts appear in order, ahead of that turn's agent entries, and a
+  later chunk cannot overwrite a bubble. A chunk with no text is dropped rather
+  than leaving an empty turn.
+- A chunk whose id no turn owns is a live prompt arriving before the
+  `session/prompt` result. `startPrompt` marks the echo's id and text as
+  `awaitingId` / `awaitingText`, and a chunk that repeats that text adopts the
+  echo onto the runtime id instead of creating a second bubble.
+- Any other named id is replayed history: its own turn, `done`, so a historical
+  turn does not show the busy affordance forever.
+
+The prompt therefore shows exactly once, whether it arrives live or after a
+reload.
