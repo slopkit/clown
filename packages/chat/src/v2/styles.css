@@ -806,16 +806,9 @@ a.ext:hover {
 .send-hint kbd {
   font-size: 9.5px;
 }
-.sk-chat.flush .topbar,
-.sk-chat.flush .stream,
-.sk-chat.flush .composer,
-.sk-chat.flush .gsec-head {
-  padding-left: 0;
-  padding-right: 0;
-}
-.sk-chat.flush .turn {
-  padding-left: 0;
-}
+/* The embed already owns the page frame; it does not own the gutter inside the
+   chat. Keep `--pad` on every section so the header, transcript, and composer
+   share one inset even when the host paints edge to edge. */
 .sk-chat.flush .dock-title {
   display: none;
 }
@@ -1288,6 +1281,7 @@ kbd {
 .tb-group button {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 5px;
   border: 0;
   background: none;
@@ -1509,11 +1503,11 @@ kbd {
 }
 .topbar {
   flex: none;
-  padding: 10px 12px 0;
+  padding: 10px var(--pad) 0;
   border-bottom: 1px solid var(--rule);
 }
 .topbar.slim {
-  padding: 0 12px;
+  padding: 0 var(--pad);
   display: flex;
   align-items: center;
   min-height: 46px;
@@ -2068,6 +2062,13 @@ body.dragging {
 
 /* The rail is chrome only: no marks, and nothing gets a hit box inside it. */
 .sk-chat[data-vk-phone] .mm-dot {
+  display: none;
+}
+
+/* The topbar title (agent · repo branch) only fits a wide stage. On a phone the
+   tabs and the toggles are the whole header; the name stays in the side pane
+   and in the Context tab. */
+.sk-chat[data-vk-phone] .topbar .dock-title {
   display: none;
 }
 

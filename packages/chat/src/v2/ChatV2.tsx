@@ -82,7 +82,11 @@ export type ChatV2Props = {
   session?: SessionInfo;
   density?: "comfortable" | "compact";
   disabled?: boolean;
-  /** Remove the outer gutter so an embedding page can own the frame. */
+  /**
+   * Hide the dock title when the embedding page renders the session name and
+   * image in its own chrome. The inner gutter stays so the header, transcript,
+   * and composer keep one inset.
+   */
   flush?: boolean;
   theme?: Theme;
   side?: Side;
