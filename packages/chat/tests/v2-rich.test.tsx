@@ -103,7 +103,7 @@ describe("v2 rich message rendering", () => {
     expect(el.shadowRoot!.querySelector(".tool-head")!.hasAttribute("disabled")).toBe(
       false,
     );
-    expect(el.shadowRoot!.querySelector(".tool-name")?.textContent).toBe("Edit");
+    expect(el.shadowRoot!.querySelector(".tool-name")?.textContent).toBe("edit");
     expect(el.shadowRoot!.querySelector(".tool-target")?.textContent).toBe(
       "src/a.ts",
     );

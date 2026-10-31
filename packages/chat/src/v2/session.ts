@@ -10,6 +10,12 @@ import type {
   Turn,
   TurnState,
 } from "./types.js";
+import {
+  canonicalToolName,
+  inferToolName,
+  knownToolName,
+  stripVerb,
+} from "./tool-label.js";
 
 export type SessionState = {
   turns: Turn[];
@@ -369,7 +375,96 @@ function extractOutput(rec: Record<string, unknown>): string | undefined {
   }
   if (typeof rec.output === "string") return rec.output;
   if (typeof rec.result === "string") return rec.result;
+  const raw = asRecord(rec.rawOutput) ?? asRecord(rec.raw_output);
+  const fromRaw = str(raw?.output) ?? str(asRecord(raw?.metadata)?.output);
+  if (fromRaw !== undefined) return fromRaw;
+  return errorTextOf(rec);
+}
+
+function errorTextOf(rec: Record<string, unknown>): string | undefined {
+  const raw = asRecord(rec.rawOutput) ?? asRecord(rec.raw_output);
+  return (
+    str(rec.error) ??
+    str(raw?.error) ??
+    str(asRecord(rec.metadata)?.error) ??
+    str(asRecord(raw?.metadata)?.error)
+  );
+}
+
+function asNumber(value: unknown): number | undefined {
+  if (typeof value === "number" && Number.isFinite(value)) return Math.trunc(value);
+  if (typeof value === "string" && /^-?\d+$/.test(value.trim())) {
+    return Number(value.trim());
+  }
   return undefined;
+}
+
+/**
+ * Read the process exit code from the places harnesses put it.
+ *
+ * OpenCode reports a completed shell call with `rawOutput.metadata.exit`; a
+ * harness may also put it at the top level or in `_meta`. A failed call with
+ * only text often spells the code out ("command exited with code 2"), so the
+ * message is the last resort.
+ */
+function exitCodeOf(
+  rec: Record<string, unknown>,
+  output: string | undefined,
+): number | undefined {
+  const raw = asRecord(rec.rawOutput) ?? asRecord(rec.raw_output);
+  const sources = [
+    rec,
+    raw,
+    asRecord(raw?.metadata),
+    asRecord(rec.metadata),
+    meta(rec),
+    asRecord(raw?._meta),
+  ];
+  for (const source of sources) {
+    if (!source) continue;
+    for (const key of ["exitCode", "exit_code", "exit"]) {
+      const code = asNumber(source[key]);
+      if (code !== undefined) return code;
+    }
+  }
+  const texts = [str(rec.error), raw ? str(raw.error) : undefined, output];
+  for (const text of texts) {
+    if (!text) continue;
+    const match = /(?:exited with code|exit code|exit status)\s*[:=]?\s*(-?\d+)/i.exec(
+      text,
+    );
+    if (match) return Number(match[1]);
+  }
+  return undefined;
+}
+
+/**
+ * Split an ACP update into a canonical tool label and a target worth showing.
+ *
+ * The label must not be the title when the title is a human description, and a
+ * title equal to the label is not a target. Harnesses disagree here: Flue puts
+ * the tool name in the title, older OpenCode builds put the command there with
+ * only a `kind`, and rig normalizes both before they reach the client.
+ */
+function toolLabel(
+  rec: Record<string, unknown>,
+  input: unknown,
+): { name: string; title?: string } {
+  const rawName = str(rec.name) ?? str(rec.toolName);
+  const kind = str(rec.kind);
+  const title = str(rec.title);
+  const name =
+    canonicalToolName(rawName, kind) ??
+    inferToolName(asRecord(input)) ??
+    knownToolName(title) ??
+    title?.trim() ??
+    "tool";
+  const stripped = stripVerb(title, [rawName, kind, name]) ?? title;
+  const clean = stripped?.trim();
+  return {
+    name,
+    title: clean && clean.toLowerCase() !== name.toLowerCase() ? clean : undefined,
+  };
 }
 
 function extractLocations(value: unknown): ToolLocation[] | undefined {
@@ -396,8 +491,9 @@ export function parseToolCall(
   fallbackId: string,
 ): ToolCall {
   const id = str(rec.toolCallId) ?? str(rec.id) ?? fallbackId;
-  const name =
-    str(rec.name) ?? str(rec.toolName) ?? str(rec.title) ?? str(rec.kind) ?? "tool";
+  const input = rec.rawInput ?? rec.input;
+  const label = toolLabel(rec, input);
+  const name = label.name;
   const call: ToolCall = {
     id,
     name,
@@ -405,12 +501,14 @@ export function parseToolCall(
   };
   const kind = str(rec.kind);
   if (kind) call.kind = kind;
-  const title = str(rec.title);
-  if (title) call.title = title;
-  const input = rec.rawInput ?? rec.input;
+  if (label.title) call.title = label.title;
   if (input !== undefined) call.input = input;
   const output = extractOutput(rec);
   if (output !== undefined) call.output = output;
+  const errorText = errorTextOf(rec);
+  if (errorText !== undefined) call.errorText = errorText;
+  const exitCode = exitCodeOf(rec, output);
+  if (exitCode !== undefined) call.exitCode = exitCode;
   const diff = extractDiff(rec);
   if (diff) call.diff = diff;
   else if (EDIT_NAMES.has(name) || (call.kind ? EDIT_NAMES.has(call.kind) : false)) {
@@ -467,6 +565,8 @@ function patchTool(prev: ToolCall, next: ToolCall): ToolCall {
     name,
     input: next.input ?? prev.input,
     output: next.output ?? prev.output,
+    exitCode: next.exitCode ?? prev.exitCode,
+    errorText: next.errorText ?? prev.errorText,
     diff: next.diff ?? prev.diff,
     locations: next.locations ?? prev.locations,
     title: next.title ?? prev.title,

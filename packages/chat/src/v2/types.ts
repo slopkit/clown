@@ -36,6 +36,10 @@ export type ToolCall = {
   status: ToolStatus;
   input?: unknown;
   output?: string;
+  /** Process exit code, when the harness reports one. */
+  exitCode?: number;
+  /** Harness error text for a failed call with no content block. */
+  errorText?: string;
   diff?: ToolDiff;
   locations?: ToolLocation[];
 };

@@ -427,4 +427,141 @@ describe("tool call parsing", () => {
     );
     expect(call.diff).toBeUndefined();
   });
+
+  it("reads a Flue tool name in the title without repeating it as a target", () => {
+    const call = parseToolCall(
+      {
+        title: "bash",
+        status: "in_progress",
+        rawInput: { command: "ls -la /home" },
+      },
+      "fallback",
+    );
+    expect(call.name).toBe("bash");
+    expect(call.title).toBeUndefined();
+    expect(call.input).toEqual({ command: "ls -la /home" });
+  });
+
+  it("reads an OpenCode command title with only a kind", () => {
+    const call = parseToolCall(
+      {
+        title: "ls -la /home",
+        kind: "execute",
+        status: "completed",
+        rawInput: { command: "ls -la /home" },
+      },
+      "fallback",
+    );
+    expect(call.name).toBe("bash");
+    expect(call.title).toBe("ls -la /home");
+  });
+
+  it("canonicalizes a human title into a tool label", () => {
+    const call = parseToolCall(
+      { name: "Read", title: "Read src/a.ts", status: "completed" },
+      "fallback",
+    );
+    expect(call.name).toBe("read");
+    expect(call.title).toBe("src/a.ts");
+  });
+
+  it("keeps an unknown tool's name and title", () => {
+    const call = parseToolCall(
+      { name: "spec_split_to_plans", title: "spec_split_to_plans" },
+      "fallback",
+    );
+    expect(call.name).toBe("spec_split_to_plans");
+    expect(call.title).toBeUndefined();
+  });
+
+  it("labels every built-in tool the same way for Flue and OpenCode", () => {
+    const cases: Array<{
+      rec: Record<string, unknown>;
+      name: string;
+      title?: string;
+    }> = [
+      {
+        rec: { title: "bash", rawInput: { command: "ls" } },
+        name: "bash",
+      },
+      {
+        rec: { title: "ls", kind: "execute", rawInput: { command: "ls" } },
+        name: "bash",
+        title: "ls",
+      },
+      {
+        rec: { title: "read", rawInput: { file_path: "a.ts" } },
+        name: "read",
+      },
+      {
+        rec: { title: "a.ts", kind: "read", rawInput: { file_path: "a.ts" } },
+        name: "read",
+        title: "a.ts",
+      },
+      {
+        rec: { title: "grep", rawInput: { pattern: "foo" } },
+        name: "grep",
+      },
+      {
+        rec: { title: "foo", kind: "search", rawInput: { pattern: "foo" } },
+        name: "grep",
+        title: "foo",
+      },
+      {
+        rec: {
+          title: "edit",
+          rawInput: { path: "a.ts", old_string: "x", new_string: "y" },
+        },
+        name: "edit",
+      },
+      {
+        rec: {
+          title: "a.ts",
+          kind: "edit",
+          rawInput: { path: "a.ts", old_string: "x", new_string: "y" },
+        },
+        name: "edit",
+        title: "a.ts",
+      },
+    ];
+    for (const { rec, name, title } of cases) {
+      const call = parseToolCall({ ...rec, status: "completed" }, "x");
+      expect(call.name).toBe(name);
+      expect(call.title).toBe(title);
+    }
+  });
+
+  it("reads the exit code from a completed shell call", () => {
+    const call = parseToolCall(
+      {
+        name: "bash",
+        status: "completed",
+        rawOutput: { metadata: { exit: 2 } },
+      },
+      "fallback",
+    );
+    expect(call.exitCode).toBe(2);
+  });
+
+  it("keeps a zero exit code as a success", () => {
+    const call = parseToolCall(
+      {
+        name: "bash",
+        status: "completed",
+        rawOutput: { metadata: { exit: 0 } },
+      },
+      "fallback",
+    );
+    expect(call.exitCode).toBe(0);
+  });
+
+  it("keeps the error text of a failed call as its output", () => {
+    const call = parseToolCall(
+      { name: "bash", status: "failed", error: "command exited with code 1" },
+      "fallback",
+    );
+    expect(call.status).toBe("error");
+    expect(call.exitCode).toBe(1);
+    expect(call.output).toBe("command exited with code 1");
+  });
 });
