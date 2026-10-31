@@ -515,6 +515,25 @@ a.ext:hover {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.tool-badge {
+  flex: none;
+  border-radius: 4px;
+  padding: 0 5px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  line-height: 16px;
+  color: var(--panel);
+  background: var(--del);
+}
+.tool[data-state="error"] .tool-ic,
+.tool[data-state="error"] .tool-name,
+.tool-head[data-state="error"] .tool-ic,
+.tool-head[data-state="error"] .tool-name {
+  color: var(--del);
+}
+.tool[data-state="error"] > .out {
+  border-left: 2px solid var(--del);
+}
 .tool-live {
   flex: none;
   width: 7px;
