@@ -6,6 +6,7 @@ import {
   createSessionState,
   enqueuePrompt,
   flushQueue,
+  finishRunning,
   makePrompt,
   parseToolCall,
   removeQueued,
@@ -32,8 +33,29 @@ function add(
   return { state: startPrompt(base.state, base.prompt), id: base.prompt.id };
 }
 
-describe("session queue", () => {
-  it("starts a running turn from a prompt", () => {
+describe("finishRunning", () => {
+  it("marks running turns done and leaves finished turns alone", () => {
+    let state = createSessionState();
+    state = add(state, "one").state;
+    state = add(state, "two").state;
+    // The first turn already finished; only the second is running.
+    state = {
+      ...state,
+      turns: state.turns.map((turn, index) =>
+        index === 0 ? { ...turn, state: "done" as const } : turn,
+      ),
+    };
+    state = finishRunning(state);
+    expect(state.turns.map((turn) => turn.state)).toEqual(["done", "done"]);
+  });
+
+  it("returns the same state when no turn is running", () => {
+    const state = createSessionState();
+    expect(finishRunning(state)).toBe(state);
+  });
+});
+
+describe("session queue", () => {  it("starts a running turn from a prompt", () => {
     const { state } = add(createSessionState(), "hello");
     expect(state.turns).toHaveLength(1);
     expect(state.turns[0].text).toBe("hello");

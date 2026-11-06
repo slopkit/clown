@@ -113,6 +113,7 @@ defineReactElement<ChatV2Props>(TAG, ChatV2, {
       onPickRequest: (mode: PickMode) =>
         bridge(element, "pick-request", { mode }),
       onShotRequest: () => bridge(element, "shot-request"),
+      onFileRequest: () => bridge(element, "file-request"),
     };
   },
   extend: (element) => {

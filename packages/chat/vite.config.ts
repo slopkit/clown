@@ -30,6 +30,10 @@ const elementEntries: Record<string, string> = {
 const esmFileNames = (_format: string, entryName: string) => `${entryName}.js`;
 
 export default defineConfig(({ mode }) => {
+  // The stack runs the element build in watch mode. Clearing the output on
+  // every rebuild would delete the react/core artifacts the same process
+  // serves for the importmap.
+  const watching = process.env.RIG_CHAT_WATCH === "1";
   if (mode === "react") {
     const reactEntries: Record<string, string> = {
       react: resolve(root, "src/react/index.ts"),
@@ -85,7 +89,7 @@ export default defineConfig(({ mode }) => {
     build: {
       minify: "esbuild",
       outDir: "dist",
-      emptyOutDir: true,
+      emptyOutDir: !watching,
       lib: {
         entry: elementEntries,
         formats: ["es"],

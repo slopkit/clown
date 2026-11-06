@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { Fragment, useState, type ReactNode } from "react";
 import { CodeBlock } from "./CodeBlock.js";
 import { DiffView } from "./Diff.js";
 import {
@@ -93,6 +93,7 @@ function ToolHead({
   expandable,
   open,
   onClick,
+  shell,
 }: {
   icon: ReactNode;
   name: string;
@@ -103,6 +104,7 @@ function ToolHead({
   expandable: boolean;
   open: boolean;
   onClick: () => void;
+  shell?: boolean;
 }) {
   const showTarget = !sameLabel(target, name);
   return (
@@ -113,16 +115,40 @@ function ToolHead({
       onClick={onClick}
       aria-expanded={expandable ? open : undefined}
       data-state={state}
+      data-shell={shell ? "" : undefined}
     >
       <span className="tool-ic">{icon}</span>
       <span className="tool-name">{name}</span>
-      {showTarget ? <span className="tool-target">{target}</span> : null}
+      {showTarget ? (
+        <span className="tool-target">
+          <TargetText text={target} shell={shell} />
+        </span>
+      ) : null}
       {badge ? <span className="tool-badge">{badge}</span> : null}
       {running ? <span className="tool-live" aria-label="running" /> : null}
       {expandable ? (
         <IconChevron class={`chev ${open ? "open" : ""}`} />
       ) : null}
     </button>
+  );
+}
+
+/**
+ * A shell command breaks before `&&`, `||`, and `;` when the row is expanded.
+ * A zero-width `<wbr>` creates only those break points; words stay whole.
+ */
+function TargetText({ text, shell }: { text: string; shell?: boolean }) {
+  if (!shell) return <>{text}</>;
+  const parts = text.split(/(?=\s*(?:&&|\|\||;))/);
+  return (
+    <>
+      {parts.map((part, index) => (
+        <Fragment key={index}>
+          {index > 0 ? <wbr /> : null}
+          {part}
+        </Fragment>
+      ))}
+    </>
   );
 }
 
@@ -166,6 +192,7 @@ export function TerminalTool({ tool }: ToolSingleProps) {
         expandable={expandable}
         open={open}
         onClick={() => setOpen((value) => !value)}
+        shell
       />
       {open && tool.output ? <pre className="out">{tool.output}</pre> : null}
     </div>

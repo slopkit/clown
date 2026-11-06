@@ -14,6 +14,13 @@ export type Attachment =
       w: number;
       h: number;
       elements: { label: string; selector: string }[];
+    }
+  | {
+      id: string;
+      kind: "file";
+      name: string;
+      path: string;
+      size?: number;
     };
 
 export type QueuedPrompt = {
