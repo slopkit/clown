@@ -547,8 +547,6 @@ a.ext:hover {
   color: var(--panel);
   background: var(--del);
 }
-.tool[data-state="error"] .tool-ic,
-.tool[data-state="error"] .tool-name,
 .tool-head[data-state="error"] .tool-ic,
 .tool-head[data-state="error"] .tool-name {
   color: var(--del);
