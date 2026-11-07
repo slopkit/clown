@@ -15,6 +15,10 @@ const styles = `
     width: 0 !important;
     height: 0 !important;
     max-width: none !important;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
     overflow: visible;
   }
 
@@ -53,6 +57,38 @@ const styles = `
     color: var(--vk-color-text-secondary);
     line-height: var(--vk-line-height);
     pointer-events: auto;
+  }
+
+  :host([arrow]) .popover::before {
+    content: "";
+    position: absolute;
+    width: 9px;
+    height: 9px;
+    background: var(--vk-color-surface);
+    border-top: 1px solid var(--vk-color-border);
+    border-left: 1px solid var(--vk-color-border);
+    pointer-events: none;
+  }
+
+  .popover[data-side="bottom"]::before {
+    top: -5px;
+    left: var(--vk-popover-arrow-x, 50%);
+    transform: translateX(-50%) rotate(45deg);
+  }
+  .popover[data-side="top"]::before {
+    bottom: -5px;
+    left: var(--vk-popover-arrow-x, 50%);
+    transform: translateX(-50%) rotate(225deg);
+  }
+  .popover[data-side="left"]::before {
+    right: -5px;
+    top: var(--vk-popover-arrow-y, 50%);
+    transform: translateY(-50%) rotate(135deg);
+  }
+  .popover[data-side="right"]::before {
+    left: -5px;
+    top: var(--vk-popover-arrow-y, 50%);
+    transform: translateY(-50%) rotate(-45deg);
   }
 
   :host([anchor-mode]) .popover {
@@ -98,6 +134,7 @@ const GAP = 8;
  * @attr anchor-offset-y number — Y offset inside anchorElement (px)
  * @attr anchor-rect string — JSON `{ top, left, width, height }` in viewport px
  * @attr dismissible boolean default=true — close on outside click
+ * @attr arrow boolean — draw a wedge pointing at the anchor
  * @slot trigger - Click/hover target (optional with programmatic anchor)
  * @slot content - Popover body
  * @event vk-open - {}
@@ -126,15 +163,22 @@ export class VkPopover extends VkBase {
   get trigger() { return this.getAttribute('trigger') || 'click'; }
   set trigger(v) { this.setAttribute('trigger', v); }
 
+  /** Re-run placement immediately — call after the anchor moves (layout swap). */
+  reposition() { this._positionPopover(); }
+
   get anchorElement() { return this._anchorElement; }
   set anchorElement(el) {
     this._anchorElement = el instanceof Element ? el : null;
     this._syncAnchorMode();
+    this._syncTopLayer();
     if (this.open) this._schedulePosition();
   }
 
   get dismissible() {
     return !this.hasAttribute('dismissible') || this.getAttribute('dismissible') !== 'false';
+  }
+  set dismissible(v) {
+    this.setAttribute('dismissible', v === false || v === 'false' ? 'false' : 'true');
   }
 
   connectedCallback() {
@@ -155,6 +199,7 @@ export class VkPopover extends VkBase {
     window.addEventListener('scroll', this._reposition, true);
     window.addEventListener('resize', this._reposition);
     this._syncAnchorMode();
+    this._syncTopLayer();
     if (this.open) this._schedulePosition();
   }
 
@@ -171,12 +216,17 @@ export class VkPopover extends VkBase {
       window.removeEventListener('scroll', this._reposition, true);
       window.removeEventListener('resize', this._reposition);
     }
+    if (typeof this.hidePopover === 'function' && this.matches(':popover-open')) {
+      try { this.hidePopover(); } catch { /* already closed */ }
+    }
+    this.removeAttribute('popover');
   }
 
   attributeChangedCallback(name, oldVal, newVal) {
     super.attributeChangedCallback(name, oldVal, newVal);
     if (['anchor-x', 'anchor-y', 'anchor-offset-x', 'anchor-offset-y', 'anchor-rect', 'placement', 'open'].includes(name)) {
       this._syncAnchorMode();
+      this._syncTopLayer();
       if (this.open) this._schedulePosition();
     }
     if (name === 'open') this._syncTrigger();
@@ -190,6 +240,29 @@ export class VkPopover extends VkBase {
 
   _syncAnchorMode() {
     this.toggleAttribute('anchor-mode', this._hasProgrammaticAnchor());
+  }
+
+  /**
+   * Promote the host to the top layer while an anchored popover is open. This
+   * keeps the fixed panel relative to the viewport even when an ancestor has a
+   * transform (dock intro animation, drag preview, etc.).
+   */
+  _syncTopLayer() {
+    const wanted =
+      this.open &&
+      this._hasProgrammaticAnchor() &&
+      typeof this.showPopover === 'function';
+    if (wanted) {
+      if (!this.hasAttribute('popover')) this.setAttribute('popover', 'manual');
+      if (!this.matches(':popover-open')) {
+        try { this.showPopover(); } catch { /* unsupported context */ }
+      }
+      return;
+    }
+    if (typeof this.hidePopover === 'function' && this.matches(':popover-open')) {
+      try { this.hidePopover(); } catch { /* already closed */ }
+    }
+    this.removeAttribute('popover');
   }
 
   _getAnchorRect() {
@@ -234,6 +307,7 @@ export class VkPopover extends VkBase {
     if (!pop || !this.open) return;
 
     if (!this._hasProgrammaticAnchor()) {
+      pop.dataset.side = this.placement.split('-')[0];
       pop.style.top = '';
       pop.style.left = '';
       pop.style.right = '';
@@ -301,6 +375,18 @@ export class VkPopover extends VkBase {
 
     pop.style.top = `${pos.top}px`;
     pop.style.left = `${pos.left}px`;
+
+    const side = placement.split('-')[0];
+    pop.dataset.side = side;
+    if (side === 'top' || side === 'bottom') {
+      const center = rect.left + rect.width / 2;
+      const x = Math.max(12, Math.min(center - pos.left, pw - 12));
+      pop.style.setProperty('--vk-popover-arrow-x', `${x}px`);
+    } else {
+      const center = rect.top + rect.height / 2;
+      const y = Math.max(12, Math.min(center - pos.top, ph - 12));
+      pop.style.setProperty('--vk-popover-arrow-y', `${y}px`);
+    }
   }
 
   _onTrigger = (e) => {
@@ -360,6 +446,9 @@ export class VkPopover extends VkBase {
         </div>
       </div>
     `;
+    const panel = this.$('.popover');
+    const label = this.getAttribute('aria-label');
+    if (panel && label) panel.setAttribute('aria-label', label);
     this._syncAnchorMode();
     if (this.open) this._schedulePosition();
   }

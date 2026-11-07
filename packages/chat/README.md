@@ -142,12 +142,12 @@ connection; remove or add the attribute to change the state.
 ### `<slopkit-chat>` v2
 
 `<slopkit-chat>` is the full session dock: tabs (`Chat · Context · Files · Git ·
-Diff`), a `data-side` layout (`none` / `left` / `right`) with a single layout
-button and picker popover, the composer (attachments above the input, queued
-items carry attachments), a right-edge minimap, light/dark theming, and tool
-rendering through a registry. It reads `disabled`/`readonly`/`density`/`theme`/
-`side` from markup and persists layout, theme, and tab choices to
-`localStorage`.
+Diff`), a `data-side` layout (`none` / `left` / `right`) with a single display
+settings menu (layout, theme, and fill-window/fullscreen), the composer
+(attachments above the input, queued items carry attachments), a right-edge
+minimap, light/dark theming, and tool rendering through a registry. It reads
+`disabled`/`readonly`/`density`/`theme`/`side` from markup and persists layout,
+theme, and tab choices to `localStorage`.
 
 ```js
 import { registerTool } from "@slopkit/chat";

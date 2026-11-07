@@ -81,7 +81,7 @@ describe("slopkit-chat v2 element", () => {
     unmount(el);
   });
 
-  it("puts the layout and theme controls after the top tab strip", async () => {
+  it("puts the display settings menu after the top tab strip", async () => {
     const el = mount();
     act(() => {
       el.setLayout("none");
@@ -93,7 +93,87 @@ describe("slopkit-chat v2 element", () => {
     const children = Array.from(tabs.children);
     expect(children[0]?.classList.contains("nav")).toBe(true);
     expect(children[1]?.classList.contains("tabs-actions")).toBe(true);
-    expect(tabs.querySelectorAll(".layout-btn, .theme-btn")).toHaveLength(2);
+    expect(tabs.querySelectorAll(".layout-btn")).toHaveLength(1);
+    expect(tabs.querySelector(".theme-btn")).toBeNull();
+    unmount(el);
+  });
+
+  it("switches layout, theme, and fullscreen from the display settings menu", async () => {
+    const el = mount();
+    act(() => {
+      el.setLayout("none");
+    });
+    await waitFor(() =>
+      expect(el.shadowRoot!.querySelector(".layout-btn")).toBeTruthy(),
+    );
+    act(() => {
+      fireEvent.click(el.shadowRoot!.querySelector(".layout-btn")!);
+    });
+    await waitFor(() =>
+      expect(
+        el.shadowRoot!.querySelector("vk-popover")?.hasAttribute("open"),
+      ).toBe(true),
+    );
+    const popover = el.shadowRoot!.querySelector("vk-popover")!;
+    expect(popover.hasAttribute("arrow")).toBe(true);
+    expect(popover.getAttribute("placement")).toBe("bottom-end");
+    expect(el.shadowRoot!.querySelectorAll(".pop-group")).toHaveLength(3);
+
+    const buttons = Array.from(
+      el.shadowRoot!.querySelectorAll<HTMLButtonElement>(".seg-btn"),
+    );
+    const right = buttons.find((button) => button.textContent === "Right");
+    expect(right).toBeTruthy();
+    act(() => {
+      fireEvent.click(right!);
+    });
+    await waitFor(() =>
+      expect(el.shadowRoot!.querySelector(".layout.right")).toBeTruthy(),
+    );
+    // The popover re-anchors to the menu button in the new layout.
+    await waitFor(() =>
+      expect(
+        (
+          popover as HTMLElement & {
+            anchorElement: Element | null;
+          }
+        ).anchorElement,
+      ).toBe(el.shadowRoot!.querySelector(".layout-btn")),
+    );
+    // The popover stays open so another group can be switched.
+    expect(
+      el.shadowRoot!.querySelector("vk-popover")?.hasAttribute("open"),
+    ).toBe(true);
+
+    const dark = buttons.find((button) => button.textContent === "Dark");
+    expect(dark).toBeTruthy();
+    act(() => {
+      fireEvent.click(dark!);
+    });
+    await waitFor(() =>
+      expect(
+        el.shadowRoot!.querySelector(".sk-chat")?.getAttribute("data-theme"),
+      ).toBe("dark"),
+    );
+
+    const fill = buttons.find((button) => button.textContent === "Fill window");
+    expect(fill).toBeTruthy();
+    act(() => {
+      fireEvent.click(fill!);
+    });
+    await waitFor(() =>
+      expect(
+        el.shadowRoot!.querySelector(".sk-chat")?.hasAttribute("data-fill"),
+      ).toBe(true),
+    );
+    act(() => {
+      fireEvent.click(fill!);
+    });
+    await waitFor(() =>
+      expect(
+        el.shadowRoot!.querySelector(".sk-chat")?.hasAttribute("data-fill"),
+      ).toBe(false),
+    );
     unmount(el);
   });
 

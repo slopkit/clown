@@ -1,4 +1,5 @@
 import {
+  createElement,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -8,6 +9,7 @@ import {
   useId,
   type ReactNode,
 } from "react";
+import "../../../components/overlay/vk-popover.js";
 import type { ChatItem } from "../model/types.js";
 import type { ChatSource } from "../transport/index.js";
 import type { ChatStatus } from "../model/types.js";
@@ -43,10 +45,12 @@ import type {
 } from "./types.js";
 import {
   IconChat,
-  IconCheck,
   IconDiff,
+  IconFullscreen,
   IconGit,
   IconLayers,
+  IconMaximize,
+  IconMenu,
   IconMoon,
   IconPaneLeft,
   IconPaneRight,
@@ -56,6 +60,14 @@ import {
 } from "./icons.js";
 
 export type AcpPromptResultLike = { stopReason: string; turnId?: string };
+
+type VkPopoverElement = HTMLElement & {
+  open: boolean;
+  placement: string;
+  dismissible: boolean;
+  anchorElement: Element | null;
+  reposition: () => void;
+};
 
 export type AcpChatLike = {
   source: ChatSource;
@@ -118,10 +130,15 @@ const TABS: {
 ];
 const INSPECT_TABS = TABS.filter((tab) => tab.k !== "chat");
 
-const LAYOUTS: { k: Side; label: string; desc: string }[] = [
-  { k: "none", label: "Top tabs", desc: "Navigation across the top" },
-  { k: "left", label: "Left pane", desc: "Navigation in a left column" },
-  { k: "right", label: "Right inspector", desc: "Chat plus an inspector" },
+const LAYOUTS: {
+  k: Side;
+  label: string;
+  hint: string;
+  icon: (p: { class?: string }) => ReactNode;
+}[] = [
+  { k: "none", label: "Top", hint: "Top tabs", icon: IconPaneTop },
+  { k: "left", label: "Left", hint: "Left pane", icon: IconPaneLeft },
+  { k: "right", label: "Right", hint: "Right inspector", icon: IconPaneRight },
 ];
 
 const PREFS_KEY = "slopkit.chat.prefs";
@@ -150,19 +167,6 @@ function savePrefs(prefs: Prefs): void {
   } catch {
     /* ignore */
   }
-}
-
-function Diagram({ kind }: { kind: Side }) {
-  return (
-    <span className="diagram" data-k={kind} aria-hidden="true">
-      {kind !== "left" ? <span className="d-top" /> : null}
-      <span className="d-body">
-        {kind === "left" ? <span className="d-side" /> : null}
-        <span className="d-main" />
-        {kind === "right" ? <span className="d-side" /> : null}
-      </span>
-    </span>
-  );
 }
 
 /** Fallback when `--vk-breakpoint-sm` is unreadable (matches vk-breakpoints-init). */
@@ -516,7 +520,8 @@ export function ChatV2({
   const [autoscroll, setAutoscroll] = useState(true);
   const [dragging, setDragging] = useState(false);
   const [layoutOpen, setLayoutOpen] = useState(false);
-  const [layoutPos, setLayoutPos] = useState({ x: 0, y: 0 });
+  const [fill, setFill] = useState(false);
+  const [nativeFull, setNativeFull] = useState(false);
   const [pop, setPop] = useState<{
     text: string;
     x: number;
@@ -530,6 +535,7 @@ export function ChatV2({
   const filesRequestedRef = useRef(false);
   const rootFilesRequestedRef = useRef(false);
   const layoutBtnRef = useRef<HTMLButtonElement>(null);
+  const popoverRef = useRef<VkPopoverElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const [phone, setPhone] = useState(false);
   const streamRef = useRef<HTMLDivElement>(null);
@@ -959,27 +965,113 @@ export function ChatV2({
     const onDoc = (event: MouseEvent) => {
       // The event is retargeted to the shadow host by the time it reaches
       // `document`, so inspect the composed path to see whether the press
-      // started inside the switcher/popover.
+      // started inside the trigger or the popover.
       const path =
         typeof event.composedPath === "function" ? event.composedPath() : [];
       const inside = path.some(
         (node) =>
           node instanceof Element &&
-          node.closest(".layout-pop, .layout-switch"),
+          (node === popoverRef.current || node.closest(".layout-switch")),
       );
       if (inside) return;
       setLayoutOpen(false);
     };
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setLayoutOpen(false);
-    };
     document.addEventListener("mousedown", onDoc, true);
-    document.addEventListener("keydown", onKey, true);
-    return () => {
-      document.removeEventListener("mousedown", onDoc, true);
-      document.removeEventListener("keydown", onKey, true);
-    };
+    return () => document.removeEventListener("mousedown", onDoc, true);
   }, [layoutOpen]);
+
+  useEffect(() => {
+    const el = popoverRef.current;
+    if (!el) return;
+    const close = () => setLayoutOpen(false);
+    el.addEventListener("vk-close", close);
+    return () => el.removeEventListener("vk-close", close);
+  }, []);
+
+  // Re-anchor after a layout switch so the popover follows the menu button.
+  useEffect(() => {
+    const el = popoverRef.current;
+    if (!el) return;
+    el.anchorElement = layoutBtnRef.current;
+    el.open = layoutOpen;
+    if (layoutOpen) el.reposition();
+  }, [layoutOpen, side]);
+
+  // Fill-the-window mode promotes the chat root to the top layer with the
+  // Popover API. Unlike `position: fixed`, that escapes transformed ancestors
+  // such as the dock panel's intro animation.
+  useEffect(() => {
+    const el = rootRef.current;
+    if (!el || !fill) return;
+    if (typeof el.showPopover !== "function") return;
+    el.setAttribute("popover", "manual");
+    try {
+      el.showPopover();
+    } catch {
+      el.removeAttribute("popover");
+    }
+    return () => {
+      try {
+        el.hidePopover();
+      } catch {
+        /* already closed */
+      }
+      el.removeAttribute("popover");
+    };
+  }, [fill]);
+
+  useEffect(() => {
+    const el = rootRef.current;
+    if (!el) return;
+    const onChange = () => {
+      const full = document.fullscreenElement;
+      const ours = !!full && (full === el || el.contains(full));
+      setNativeFull(ours);
+      if (ours) setFill(false);
+    };
+    onChange();
+    document.addEventListener("fullscreenchange", onChange);
+    return () => document.removeEventListener("fullscreenchange", onChange);
+  }, []);
+
+  useEffect(() => {
+    if (!fill || layoutOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setFill(false);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [fill, layoutOpen]);
+
+  const toggleFill = useCallback(() => {
+    if (nativeFull && typeof document.exitFullscreen === "function") {
+      void document.exitFullscreen().catch(() => {});
+    }
+    setFill((value) => !value);
+  }, [nativeFull]);
+
+  const toggleNativeFull = useCallback(() => {
+    const el = rootRef.current;
+    if (!el) return;
+    if (nativeFull) {
+      if (typeof document.exitFullscreen === "function") {
+        void document.exitFullscreen().catch(() => {});
+      }
+      return;
+    }
+    setFill(false);
+    if (typeof el.hidePopover === "function") {
+      try {
+        el.hidePopover();
+      } catch {
+        /* not open */
+      }
+    }
+    el.removeAttribute("popover");
+    if (typeof el.requestFullscreen === "function") {
+      void el.requestFullscreen().catch(() => {});
+    }
+  }, [nativeFull]);
 
   const handle = useMemo<ChatV2Handle>(() => {
     return {
@@ -1055,51 +1147,15 @@ export function ChatV2({
   const toggles = (
     <span className="layout-switch">
       <button
-        className="theme-btn"
-        onClick={() =>
-          setTheme((value) => (value === "dark" ? "light" : "dark"))
-        }
-        title={dark ? "Switch to light" : "Switch to dark"}
-        aria-label="Toggle theme"
-      >
-        {dark ? <IconSun /> : <IconMoon />}
-      </button>
-      <button
         ref={layoutBtnRef}
         className="layout-btn"
-        onClick={() => {
-          if (layoutOpen) {
-            setLayoutOpen(false);
-            return;
-          }
-          const rect = layoutBtnRef.current?.getBoundingClientRect();
-          if (rect) {
-            // The button sits at the right end of the tab bar, so anchor the
-            // popover to its right edge and keep it inside the viewport.
-            const width = 272;
-            const margin = 8;
-            setLayoutPos({
-              x: Math.max(
-                margin,
-                Math.min(rect.right - width, window.innerWidth - width - margin),
-              ),
-              y: rect.bottom + 6,
-            });
-          }
-          setLayoutOpen(true);
-        }}
-        title="Change layout"
-        aria-label="Change layout"
+        onClick={() => setLayoutOpen((value) => !value)}
+        title="Display settings"
+        aria-label="Display settings"
         aria-haspopup="dialog"
         aria-expanded={layoutOpen}
       >
-        {side === "left" ? (
-          <IconPaneLeft />
-        ) : side === "right" ? (
-          <IconPaneRight />
-        ) : (
-          <IconPaneTop />
-        )}
+        <IconMenu />
       </button>
     </span>
   );
@@ -1219,6 +1275,7 @@ export function ChatV2({
       data-theme={theme}
       data-side={side}
       data-status={status}
+      data-fill={fill ? "" : undefined}
       data-vk-phone={phone ? "" : undefined}
     >
       {side === "none" ? (
@@ -1304,37 +1361,92 @@ export function ChatV2({
       />
       {composer}
 
-      {layoutOpen ? (
-        <div
-          className="layout-pop"
-          style={{ left: layoutPos.x, top: layoutPos.y }}
-          role="dialog"
-          aria-label="Layout"
-        >
-          {LAYOUTS.map((option) => (
-            <button
-              key={option.k}
-              className="layout-opt"
-              data-on={side === option.k}
-              onClick={() => {
-                setSideAndEmit(option.k);
-                setLayoutOpen(false);
-              }}
-            >
-              <Diagram kind={option.k} />
-              <span className="opt-text">
-                <b>{option.label}</b>
-                <span>{option.desc}</span>
-              </span>
-              {side === option.k ? (
-                <span className="opt-check">
-                  <IconCheck />
-                </span>
-              ) : null}
-            </button>
-          ))}
-        </div>
-      ) : null}
+      {createElement(
+        "vk-popover",
+        {
+          ref: popoverRef,
+          arrow: "",
+          placement: "bottom-end",
+          dismissible: "false",
+          "aria-label": "Display settings",
+        },
+        <div slot="content" className="display-pop">
+          <div className="pop-group">
+            <span className="pop-group-label">Layout</span>
+            <div className="seg" role="group" aria-label="Layout">
+              {LAYOUTS.map((option) => {
+                const Icon = option.icon;
+                return (
+                  <button
+                    key={option.k}
+                    type="button"
+                    className="seg-btn"
+                    data-on={side === option.k}
+                    aria-pressed={side === option.k}
+                    title={option.hint}
+                    onClick={() => setSideAndEmit(option.k)}
+                  >
+                    <Icon />
+                    <span>{option.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+          <div className="pop-group">
+            <span className="pop-group-label">Theme</span>
+            <div className="seg" role="group" aria-label="Theme">
+              <button
+                type="button"
+                className="seg-btn"
+                data-on={!dark}
+                aria-pressed={!dark}
+                onClick={() => setTheme("light")}
+              >
+                <IconSun />
+                <span>Light</span>
+              </button>
+              <button
+                type="button"
+                className="seg-btn"
+                data-on={dark}
+                aria-pressed={dark}
+                onClick={() => setTheme("dark")}
+              >
+                <IconMoon />
+                <span>Dark</span>
+              </button>
+            </div>
+          </div>
+          <div className="pop-group">
+            <span className="pop-group-label">Fullscreen</span>
+            <div className="seg" role="group" aria-label="Fullscreen">
+              <button
+                type="button"
+                className="seg-btn"
+                data-on={fill}
+                aria-pressed={fill}
+                title="Fill the browser window"
+                onClick={toggleFill}
+              >
+                <IconMaximize />
+                <span>Fill window</span>
+              </button>
+              <button
+                type="button"
+                className="seg-btn"
+                data-on={nativeFull}
+                aria-pressed={nativeFull}
+                title="Enter true fullscreen"
+                onClick={toggleNativeFull}
+              >
+                <IconFullscreen />
+                <span>Fullscreen</span>
+              </button>
+            </div>
+          </div>
+        </div>,
+      )}
 
       {pop ? (
         <div

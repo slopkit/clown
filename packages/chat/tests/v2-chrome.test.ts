@@ -70,4 +70,15 @@ describe("slopkit-chat v2 chrome", () => {
       "the inspector tab strip scrolls too",
     ).toContain("overflow-x: auto");
   });
+
+  it("uses one height for the composer input and its buttons", () => {
+    expect(bodyFor(".sk-chat")).toContain("--composer-control-h: 38px");
+    expect(bodyFor(".sk-chat textarea")).toContain(
+      "min-height: var(--composer-control-h)",
+    );
+    expect(bodyFor(".send")).toContain("height: var(--composer-control-h)");
+    expect(bodyFor(".composer-tools button")).toContain(
+      "height: var(--composer-control-h)",
+    );
+  });
 });

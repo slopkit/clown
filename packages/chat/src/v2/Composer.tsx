@@ -55,7 +55,18 @@ export function Composer({
     const el = ref.current;
     if (!el) return;
     el.style.height = "auto";
-    el.style.height = `${Math.min(el.scrollHeight, 140)}px`;
+    const style = getComputedStyle(el);
+    const border =
+      (Number.parseFloat(style.borderTopWidth) || 0) +
+      (Number.parseFloat(style.borderBottomWidth) || 0);
+    const min = Number.parseFloat(
+      style.getPropertyValue("--composer-control-h"),
+    );
+    const floor = Number.isFinite(min) ? min : 38;
+    const natural = el.scrollHeight;
+    const height =
+      natural > floor ? Math.min(natural + border, 140) : floor;
+    el.style.height = `${height}px`;
   }, [value]);
   useEffect(
     () => () => {

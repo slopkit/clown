@@ -14,6 +14,7 @@ anchor-offset-x: num — — X offset inside anchorElement (px)
 anchor-offset-y: num — — Y offset inside anchorElement (px)
 anchor-rect: string — — JSON `{ top, left, width, height }` in viewport px
 dismissible: bool = true — — close on outside click
+arrow: bool — — draw a wedge pointing at the anchor
 
 ## slots
 trigger — Click/hover target (optional with programmatic anchor)
@@ -29,4 +30,4 @@ vk-close — {}
 
 ## mentions
 
-src · bundle · demo · docs(api,example,live,variants,init:popover) · docs-md · skill
+src · bundle · docs(api,example,live,variants,init:popover) · docs-md · skill

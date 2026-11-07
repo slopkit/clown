@@ -235,6 +235,22 @@ export const IconShot = (p: P) => (
   </svg>
 );
 
+export const IconMenu = (p: P) => (
+  <svg {...base} className={p.class}>
+    <path d="M4 7h16M4 12h16M4 17h16" />
+  </svg>
+);
+export const IconMaximize = (p: P) => (
+  <svg {...base} className={p.class}>
+    <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+  </svg>
+);
+export const IconFullscreen = (p: P) => (
+  <svg {...base} className={p.class}>
+    <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+  </svg>
+);
+
 export const TOOL_ICON: Record<string, (p: P) => ReactElement> = {
   read: IconFile,
   glob: IconFile,

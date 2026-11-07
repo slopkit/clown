@@ -39,6 +39,7 @@
   --fs-body: 13px;
   --lh: 1.6;
   --pad: 14px;
+  --composer-control-h: 38px;
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -81,6 +82,30 @@
   --add: #5fb37e;
   --del: #d9705f;
   --code: #0d1013;
+}
+
+/* Fill the browser window. When the Popover API is available the root is also
+   promoted to the top layer (see ChatV2), so transformed ancestors cannot
+   trap it; the fixed positioning is the fallback. */
+.sk-chat[data-fill] {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  overflow: hidden;
+  background: var(--panel);
+}
+.sk-chat:fullscreen {
+  width: 100%;
+  height: 100%;
+  background: var(--panel);
 }
 
 .sk-chat :is(.files-pane, .tree-body, .gsec-body.tree-body) {
@@ -782,10 +807,10 @@ a.ext:hover {
 .sk-chat textarea {
   flex: 1;
   min-width: 0;
-  min-height: 36px;
+  min-height: var(--composer-control-h);
   max-height: 140px;
   resize: none;
-  padding: 9px 11px;
+  padding: 8px 11px;
   border: 1px solid var(--rule);
   border-radius: 9px;
   background: var(--input);
@@ -806,8 +831,8 @@ a.ext:hover {
 }
 .send {
   flex: none;
-  width: 36px;
-  height: 36px;
+  width: var(--composer-control-h);
+  height: var(--composer-control-h);
   border: 1px solid transparent;
   border-radius: 9px;
   background: var(--accent);
@@ -884,7 +909,7 @@ kbd {
 }
 .composer-tools button {
   width: 32px;
-  height: 36px;
+  height: var(--composer-control-h);
   border: 1px solid var(--rule);
   border-radius: 9px;
   background: var(--raised);
@@ -1723,8 +1748,7 @@ kbd {
   flex: none;
   gap: 6px;
 }
-.layout-btn,
-.theme-btn {
+.layout-btn {
   width: 28px;
   height: 28px;
   border: 1px solid var(--rule);
@@ -1735,8 +1759,7 @@ kbd {
   place-items: center;
   cursor: pointer;
 }
-.layout-btn:hover,
-.theme-btn:hover {
+.layout-btn:hover {
   color: var(--accent);
   border-color: color-mix(in oklab, var(--accent) 45%, var(--rule));
 }
@@ -1745,95 +1768,82 @@ kbd {
   color: var(--accent-ink);
   border-color: var(--accent);
 }
-.layout-btn svg,
-.theme-btn svg {
+.layout-btn svg {
   width: 16px;
   height: 16px;
 }
 
-/* layout picker */
-.layout-pop {
-  position: fixed;
-  z-index: 90;
+/* display settings popover (vk-popover) */
+.sk-chat vk-popover {
+  --vk-color-surface: var(--panel);
+  --vk-color-border: var(--rule);
+  --vk-color-text-secondary: var(--ink);
+  --vk-radius-lg: 12px;
+  --vk-shadow-lg: 0 24px 50px -22px rgba(0, 0, 0, 0.55);
+  --vk-font-family: inherit;
+  --vk-font-size-sm: 12.5px;
+  --vk-line-height: 1.4;
+  --vk-duration-base: 120ms;
+}
+.sk-chat vk-popover::part(popover) {
+  box-sizing: border-box;
   width: 272px;
-  background: var(--panel);
-  border: 1px solid var(--rule);
-  border-radius: 12px;
-  padding: 6px;
-  box-shadow: 0 24px 50px -22px rgba(0, 0, 0, 0.55);
+  padding: 10px;
 }
-.layout-opt {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  width: 100%;
-  text-align: left;
-  border: 0;
-  background: none;
-  cursor: pointer;
-  padding: 8px 9px;
-  border-radius: 9px;
-  color: var(--ink);
+.display-pop {
+  display: grid;
+  gap: 10px;
 }
-.layout-opt:hover {
-  background: var(--hover);
+.pop-group {
+  display: grid;
+  gap: 6px;
 }
-.layout-opt[data-on="true"] {
-  background: color-mix(in oklab, var(--accent) 10%, transparent);
-}
-.opt-text {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  min-width: 0;
-}
-.opt-text b {
-  font-size: 12.5px;
-  font-weight: 600;
-}
-.opt-text span {
-  font-size: 11px;
+.pop-group-label {
+  padding-left: 2px;
+  font-size: 10.5px;
+  font-weight: 650;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
   color: var(--muted);
 }
-.opt-check {
-  margin-left: auto;
-  flex: none;
-  color: var(--accent);
-  display: grid;
-  place-items: center;
-}
-.opt-check svg {
-  width: 15px;
-  height: 15px;
-}
-.diagram {
-  flex: none;
-  width: 38px;
-  height: 28px;
+.seg {
   display: flex;
-  flex-direction: column;
-  border: 1.5px solid var(--rule-strong);
-  border-radius: 5px;
   overflow: hidden;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
   background: var(--panel);
 }
-.d-top {
-  height: 8px;
-  background: var(--rule);
+.seg-btn {
+  flex: 1 1 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 0;
+  background: none;
+  padding: 7px 8px;
+  color: var(--muted);
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 550;
+  white-space: nowrap;
+  cursor: pointer;
 }
-.d-body {
-  flex: 1;
-  display: flex;
+.seg-btn + .seg-btn {
+  border-left: 1px solid var(--rule);
 }
-.d-side {
-  width: 12px;
-  background: color-mix(in oklab, var(--accent) 55%, var(--panel));
+.seg-btn:hover {
+  background: var(--hover);
+  color: var(--ink);
 }
-.d-main {
-  flex: 1;
+.seg-btn[data-on="true"] {
+  background: var(--accent);
+  color: var(--accent-ink);
 }
-.layout-opt[data-on="true"] .diagram {
-  border-color: var(--accent);
+.seg-btn svg {
+  flex: none;
+  width: 15px;
+  height: 15px;
 }
 
 /* popover */
@@ -2139,8 +2149,7 @@ body.dragging {
   .layout-switch {
     width: 100%;
   }
-  .layout-btn,
-  .theme-btn {
+  .layout-btn {
     flex: 1;
     height: 30px;
     border-radius: 7px;
@@ -2186,6 +2195,7 @@ body.dragging {
    marks-free rail has nothing to tap, and its 44px box would be dead width. */
 .sk-chat[data-vk-phone] .composer-tools button,
 .sk-chat[data-vk-phone] .send,
+.sk-chat[data-vk-phone] textarea,
 .sk-chat[data-vk-phone] .pane-toolbar .tb-group button {
   min-width: 44px;
   min-height: 44px;
