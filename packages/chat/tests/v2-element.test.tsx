@@ -81,6 +81,22 @@ describe("slopkit-chat v2 element", () => {
     unmount(el);
   });
 
+  it("puts the layout and theme controls after the top tab strip", async () => {
+    const el = mount();
+    act(() => {
+      el.setLayout("none");
+    });
+    await waitFor(() =>
+      expect(el.shadowRoot!.querySelector(".topbar .tabs-bar")).toBeTruthy(),
+    );
+    const tabs = el.shadowRoot!.querySelector(".topbar .tabs-bar")!;
+    const children = Array.from(tabs.children);
+    expect(children[0]?.classList.contains("nav")).toBe(true);
+    expect(children[1]?.classList.contains("tabs-actions")).toBe(true);
+    expect(tabs.querySelectorAll(".layout-btn, .theme-btn")).toHaveLength(2);
+    unmount(el);
+  });
+
   it("emits prompt when the composer is submitted", async () => {
     const el = mount();
     const seen = vi.fn();

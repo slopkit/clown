@@ -59,4 +59,15 @@ describe("slopkit-chat v2 chrome", () => {
     // `justify-content` it hugged the left edge of the hit box.
     expect(bodyFor(".tb-group button")).toContain("justify-content: center");
   });
+
+  it("keeps the tab actions pinned while the tabs scroll", () => {
+    // The layout/theme buttons sit to the right of the tabs. The strip takes
+    // the overflow so the actions never leave the header.
+    expect(bodyFor(".tabs-bar .nav")).toContain("overflow-x: auto");
+    expect(bodyFor(".tabs-actions")).toContain("flex: none");
+    expect(
+      bodyFor(".inspector .nav.inspector-nav"),
+      "the inspector tab strip scrolls too",
+    ).toContain("overflow-x: auto");
+  });
 });

@@ -1073,7 +1073,19 @@ export function ChatV2({
             return;
           }
           const rect = layoutBtnRef.current?.getBoundingClientRect();
-          if (rect) setLayoutPos({ x: rect.left, y: rect.bottom + 6 });
+          if (rect) {
+            // The button sits at the right end of the tab bar, so anchor the
+            // popover to its right edge and keep it inside the viewport.
+            const width = 272;
+            const margin = 8;
+            setLayoutPos({
+              x: Math.max(
+                margin,
+                Math.min(rect.right - width, window.innerWidth - width - margin),
+              ),
+              y: rect.bottom + 6,
+            });
+          }
           setLayoutOpen(true);
         }}
         title="Change layout"
@@ -1212,11 +1224,11 @@ export function ChatV2({
       {side === "none" ? (
         <div className="content">
           <header className="topbar">
-            <div className="topbar-main">
-              {toggles}
-              {titleBlock}
+            <div className="topbar-main">{titleBlock}</div>
+            <div className="tabs-bar">
+              {nav(TABS, tab, setTabAndEmit)}
+              <div className="tabs-actions">{toggles}</div>
             </div>
-            {nav(TABS, tab, setTabAndEmit)}
           </header>
           <div className="panes">{paneEl(tab)}</div>
         </div>
@@ -1257,10 +1269,7 @@ export function ChatV2({
         >
           <div className="content">
             <header className="topbar slim">
-              <div className="topbar-main">
-                {toggles}
-                {titleBlock}
-              </div>
+              <div className="topbar-main">{titleBlock}</div>
             </header>
             <div className="panes">
               <div className="pane chat-pane">{chatColumn}</div>
@@ -1279,6 +1288,7 @@ export function ChatV2({
           <aside className="pane-side inspector">
             <div className="inspector-head">
               {nav(INSPECT_TABS, inspect, setInspect, "inspector-nav")}
+              <div className="tabs-actions">{toggles}</div>
             </div>
             <div className="panes">
               <div className="pane">{paneFor(inspect)}</div>
