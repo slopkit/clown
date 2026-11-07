@@ -62,6 +62,9 @@ Anchor-based popover with click or hover trigger.
 | `trigger` | `click`, `hover` | How the popover opens |
 | `dismissible` | `true` (default), `false` | Close on outside click |
 | `arrow` | — | Draw a wedge from the panel edge toward its anchor |
+| `anchor-x`, `anchor-y` | number (px) | Viewport coordinates to anchor to; overrides trigger positioning |
+| `anchor-offset-x`, `anchor-offset-y` | number (px) | Offset inside `anchorElement` |
+| `anchor-rect` | JSON string | `{ top, left, width, height }` in viewport px |
 
 | Member | Kind | Description |
 |---|---|---|
