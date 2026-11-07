@@ -142,12 +142,26 @@ connection; remove or add the attribute to change the state.
 ### `<slopkit-chat>` v2
 
 `<slopkit-chat>` is the full session dock: tabs (`Chat · Context · Files · Git ·
-Diff`), a `data-side` layout (`none` / `left` / `right`) with a single display
-settings menu (layout, theme, and fill-window/fullscreen), the composer
-(attachments above the input, queued items carry attachments), a right-edge
-minimap, light/dark theming, and tool rendering through a registry. It reads
+Diff`), a `data-side` layout (`none` / `left` / `right`), a display settings menu
+(layout, theme, and fill-window/fullscreen), the composer (attachments above
+the input, queued items carry attachments), a right-edge minimap, light/dark
+theming, and tool rendering through a registry. It reads
 `disabled`/`readonly`/`density`/`theme`/`side` from markup and persists layout,
 theme, and tab choices to `localStorage`.
+
+The display settings menu is one button in the toolbar that opens a
+`vk-popover` anchored to it, with three groups: layout (dock to no side, left,
+or right), theme (light or dark), and fullscreen. Fill window pins the dock to
+the viewport: the root takes `data-fill` and goes into the top layer with the
+Popover API, so a transformed ancestor cannot clip it. Escape leaves the mode.
+Fullscreen calls the Fullscreen API on the dock root instead. The menu
+re-anchors itself after a layout switch.
+
+```js
+chat.setLayout("right"); // same as picking Right in the menu
+chat.setTheme("dark");
+chat.setLayout("none");  // back to the dock
+```
 
 ```js
 import { registerTool } from "@slopkit/chat";

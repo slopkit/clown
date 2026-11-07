@@ -49,7 +49,7 @@ Methods: `.show()`, `.close()`
 Anchor-based popover with click or hover trigger.
 
 ```html
-<vk-popover placement="bottom" trigger="click">
+<vk-popover placement="bottom" trigger="click" arrow>
   <button slot="trigger">Open</button>
   <div slot="content">Popover content here</div>
 </vk-popover>
@@ -60,3 +60,21 @@ Anchor-based popover with click or hover trigger.
 | `open` | — | Shows the popover |
 | `placement` | `bottom-start`, `bottom`, `bottom-end`, `top-start`, `top`, `top-end`, `left`, `right` | Position relative to trigger |
 | `trigger` | `click`, `hover` | How the popover opens |
+| `dismissible` | `true` (default), `false` | Close on outside click |
+| `arrow` | — | Draw a wedge from the panel edge toward its anchor |
+
+| Member | Kind | Description |
+|---|---|---|
+| `dismissible` | property | Boolean setter, so `popover.dismissible = false` takes effect without touching the attribute |
+| `anchorElement` | property | Element to anchor to when you place the popover from JS |
+| `reposition()` | method | Run placement again after the anchor moves, for example after a layout switch |
+
+`arrow` centers the wedge on the panel edge by default. Set
+`--vk-popover-arrow-x` (top and bottom placements) or
+`--vk-popover-arrow-y` (left and right placements) to slide it along that
+edge.
+
+Anchored popovers (`anchorElement`, `anchor-rect`, or `anchor-x`/`anchor-y`)
+call `showPopover()` on the host while open, so a transformed ancestor cannot
+shift the panel. On close the host calls `hidePopover()` and drops the `popover`
+attribute.
