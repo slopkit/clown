@@ -19,6 +19,8 @@ function networkAddresses() {
 const BASE = path.resolve(process.argv[2] || '.');
 const REPO_ROOT = __dirname;
 const COMPONENTS_ROOT = path.join(REPO_ROOT, 'packages/components');
+const CHAT_DIST = path.join(REPO_ROOT, 'packages/chat/dist');
+const CHAT_DEMO = path.join(REPO_ROOT, 'packages/chat/demo');
 
 /** @param {string} ext */
 function corsHeaders(ext) {
@@ -133,9 +135,26 @@ const server = http.createServer((req, res) => {
     return;
   }
 
+  if (url === '/chat') {
+    res.writeHead(302, { Location: '/chat/' });
+    res.end();
+    return;
+  }
+
+  // The deployed site maps packages/chat/dist to /chat (ci/build-site.mjs).
+  // Do the same in dev so the docs agent-chat demo can import it.
+  let base = BASE;
+  if (url === '/chat/') {
+    url = '/index.html';
+    base = CHAT_DEMO;
+  } else if (url.startsWith('/chat/')) {
+    url = url.slice('/chat'.length);
+    base = CHAT_DIST;
+  }
+
   if (url === '/') url = '/index.html';
 
-  const filePath = path.join(BASE, url);
+  const filePath = path.join(base, url);
 
   const serve = () => {
     fs.readFile(filePath, (err, data) => {

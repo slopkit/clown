@@ -40,6 +40,11 @@ export const IconFile = (p: P) => (
     <path d="M14 3v4h4" />
   </svg>
 );
+export const IconPaperclip = (p: P) => (
+  <svg {...base} className={p.class}>
+    <path d="M20 11.5l-7.8 7.8a4.5 4.5 0 1 1-6.4-6.4l8-8a3 3 0 1 1 4.2 4.2l-8 8a1.5 1.5 0 1 1-2.1-2.1l7.1-7.1" />
+  </svg>
+);
 export const IconEdit = (p: P) => (
   <svg {...base} className={p.class}>
     <path d="M4 20h4l10-10-4-4L4 16z" />

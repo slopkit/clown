@@ -22,6 +22,7 @@ import { clamp } from "./minimap.js";
 import {
   applyUpdates,
   createSessionState,
+  finishRunning,
   makePrompt,
   removeQueued,
   renameTurn,
@@ -100,6 +101,7 @@ export type ChatV2Props = {
   onAttachment?: (attachment: Attachment) => void;
   onPickRequest?: (mode: PickMode) => void;
   onShotRequest?: () => void;
+  onFileRequest?: () => void;
   onReady?: (handle: ChatV2Handle) => void;
 };
 
@@ -182,8 +184,21 @@ function readPhoneBreakpoint(): number {
     : PHONE_BREAKPOINT_FALLBACK;
 }
 
-function turnsFromItems(items: ChatItem[]): Turn[] {
-  const turns: Turn[] = [];
+type FileAttachment = Extract<Attachment, { kind: "file" }>;
+
+/**
+ * Attachments that carry a path in the session (uploaded files) travel to the
+ * agent as prompt text. The element has no binary channel in ACP, so the path
+ * is the contract, exactly like pasting it by hand.
+ */
+function promptText(text: string, atts: Attachment[]): string {
+  const files = atts.filter((a): a is FileAttachment => a.kind === "file");
+  if (files.length === 0) return text;
+  const listing = files.map((file) => `- ${file.path}`).join("\n");
+  return `${text}\n\nAttached files (read them from these paths):\n${listing}`.trim();
+}
+
+function turnsFromItems(items: ChatItem[]): Turn[] {  const turns: Turn[] = [];
   let current: Turn | null = null;
   let n = 0;
   for (const item of items) {
@@ -480,6 +495,7 @@ export function ChatV2({
   onAttachment,
   onPickRequest,
   onShotRequest,
+  onFileRequest,
   onReady,
 }: ChatV2Props) {
   const saved = useRef<Prefs>(loadPrefs()).current;
@@ -754,6 +770,15 @@ export function ChatV2({
       rec.sessionUpdate.startsWith("_rig/")
     ) {
       setSessionState((prev) => mergeRigUpdate(prev, update));
+      // The runtime sends `_rig/session_context` after a turn settles. When the
+      // `session/prompt` response is lost, this idle status is the only signal
+      // that the turn ended; without it every later message queues.
+      if (
+        rec.sessionUpdate === "_rig/session_context" &&
+        rec.status === "idle"
+      ) {
+        setState((prev) => finishRunning(prev));
+      }
       return;
     }
     setState((prev) => applyUpdates(prev, update));
@@ -768,7 +793,7 @@ export function ChatV2({
       const acp = acpRef.current;
       if (acp) {
         acp
-          .prompt(text)
+          .prompt(promptText(text, atts))
           .then((result) => {
             setState((prev) =>
               finish(
@@ -796,7 +821,7 @@ export function ChatV2({
     setState((prev) => startPrompt({ ...prev, queue: rest }, prompt));
     onPrompt?.(prompt.text, prompt.attachments);
     acpRef.current
-      ?.prompt(prompt.text)
+      ?.prompt(promptText(prompt.text, prompt.attachments))
       .then((result) => {
         setState((prev) =>
           finish(
@@ -1170,6 +1195,7 @@ export function ChatV2({
         }
         pickMode={pickMode}
         onPick={onPick}
+        onFile={() => onFileRequest?.()}
       />
     </div>
   );

@@ -95,7 +95,7 @@ export function DiffView({
   );
 }
 
-function diffStat(oldText: string, newText: string): { adds: number; dels: number } {
+export function diffStat(oldText: string, newText: string): { adds: number; dels: number } {
   const counts = new Map<string, number>();
   for (const line of oldText.split("\n")) {
     counts.set(line, (counts.get(line) ?? 0) + 1);

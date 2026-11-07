@@ -3,6 +3,8 @@ import { AttChip } from "./Attachments.js";
 import type { Attachment, PickMode, QueuedPrompt } from "./types.js";
 import {
   IconClose,
+  IconFile,
+  IconPaperclip,
   IconPick,
   IconQueue,
   IconSend,
@@ -23,6 +25,7 @@ export type ComposerProps = {
   onRemove: (id: string) => void;
   pickMode: PickMode;
   onPick: (mode: PickMode) => void;
+  onFile: () => void;
 };
 
 export function Composer({
@@ -38,6 +41,7 @@ export function Composer({
   onRemove,
   pickMode,
   onPick,
+  onFile,
 }: ComposerProps) {
   const ref = useRef<HTMLTextAreaElement>(null);
   const sendRef = useRef<HTMLButtonElement>(null);
@@ -106,12 +110,16 @@ export function Composer({
                           title={
                             attachment.kind === "element"
                               ? attachment.label
-                              : `${attachment.w}×${attachment.h}`
+                              : attachment.kind === "file"
+                                ? attachment.path
+                                : `${attachment.w}×${attachment.h}`
                           }
                           data-kind={attachment.kind}
                         >
                           {attachment.kind === "element" ? (
                             <IconPick />
+                          ) : attachment.kind === "file" ? (
+                            <IconFile />
                           ) : (
                             <IconShot />
                           )}
@@ -153,6 +161,14 @@ export function Composer({
       ) : null}
       <div className="composer-row">
         <div className="composer-tools">
+          <button
+            title="Attach file"
+            aria-label="Attach file"
+            disabled={disabled}
+            onClick={onFile}
+          >
+            <IconPaperclip />
+          </button>
           <button
             data-on={pickMode === "element"}
             title="Pick element"

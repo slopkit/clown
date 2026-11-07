@@ -505,6 +505,8 @@ a.ext:hover {
   font-weight: 570;
   font-family: var(--mono);
   font-size: 12px;
+  flex: none;
+  white-space: nowrap;
 }
 .tool-target {
   color: var(--muted);
@@ -514,6 +516,26 @@ a.ext:hover {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+/* A shell command fades into the header when collapsed, and wraps at the
+   logical operators when expanded. */
+.tool-head[data-shell] .tool-target {
+  text-overflow: clip;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    #000 calc(100% - 2.5rem),
+    transparent
+  );
+  mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
+}
+.tool-head[data-shell][aria-expanded="true"] {
+  align-items: flex-start;
+}
+.tool-head[data-shell][aria-expanded="true"] .tool-target {
+  white-space: normal;
+  overflow: visible;
+  -webkit-mask-image: none;
+  mask-image: none;
 }
 .tool-badge {
   flex: none;
@@ -525,8 +547,17 @@ a.ext:hover {
   color: var(--panel);
   background: var(--del);
 }
-.tool[data-state="error"] .tool-ic,
-.tool[data-state="error"] .tool-name,
+.tool-stat {
+  flex: none;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--add);
+  white-space: nowrap;
+}
+.tool-stat i {
+  font-style: normal;
+  color: var(--del);
+}
 .tool-head[data-state="error"] .tool-ic,
 .tool-head[data-state="error"] .tool-name {
   color: var(--del);

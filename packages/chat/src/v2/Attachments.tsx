@@ -1,5 +1,5 @@
 import type { Attachment } from "./types.js";
-import { IconClose, IconShot } from "./icons.js";
+import { IconClose, IconFile, IconShot } from "./icons.js";
 
 export function ElementVisual({
   html,
@@ -46,6 +46,10 @@ export function AttChip({
     <span className="att" data-kind={a.kind}>
       {a.kind === "element" ? (
         <ElementVisual html={a.html} w={a.w} h={a.h} maxW={46} maxH={30} />
+      ) : a.kind === "file" ? (
+        <span className="att-thumb att-file">
+          <IconFile />
+        </span>
       ) : (
         <span
           className="att-thumb"
@@ -59,6 +63,11 @@ export function AttChip({
           <>
             {a.label}
             <span className="att-sub">{a.selector}</span>
+          </>
+        ) : a.kind === "file" ? (
+          <>
+            {a.name}
+            <span className="att-sub">{a.path}</span>
           </>
         ) : (
           <>
@@ -102,6 +111,16 @@ export function AttCard({ a }: { a: Attachment }) {
             </li>
           ))}
         </ul>
+      </div>
+    );
+  }
+  if (a.kind === "file") {
+    return (
+      <div className="attcard" data-kind="file">
+        <div className="attcard-meta">
+          <span className="attcard-title">{a.name}</span>
+          <span className="att-sub">{a.path}</span>
+        </div>
       </div>
     );
   }

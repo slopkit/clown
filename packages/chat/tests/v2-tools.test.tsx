@@ -39,6 +39,43 @@ function click(node: Element | null) {
 }
 
 describe("tool rows", () => {
+  it("shows the skill name for an activate_skill call", () => {
+    const el = mount();
+    act(() => {
+      el.appendUpdate({
+        sessionUpdate: "tool_call",
+        toolCallId: "s1",
+        title: "Activate Skill",
+        status: "completed",
+        rawInput: { name: "unslop" },
+      });
+    });
+    const root = el.shadowRoot!;
+    expect(text(root, ".tool-name")).toEqual(["skill"]);
+    expect(text(root, ".tool-target")).toEqual(["unslop"]);
+    act(() => el.remove());
+  });
+
+  it("shows a colored +/- summary on an edit", () => {
+    const el = mount();
+    act(() => {
+      el.appendUpdate({
+        sessionUpdate: "tool_call",
+        toolCallId: "e1",
+        title: "edit",
+        status: "completed",
+        rawInput: {
+          file_path: "src/a.ts",
+          old_string: "one\ntwo",
+          new_string: "one\nthree",
+        },
+      });
+    });
+    const root = el.shadowRoot!;
+    expect(text(root, ".tool-stat")).toEqual(["+1 −1"]);
+    act(() => el.remove());
+  });
+
   it("shows a Flue bash title once and keeps the command", () => {
     const el = mount();
     act(() => {

@@ -219,6 +219,25 @@ export function endTurn(
   return stateAfter;
 }
 
+/**
+ * Mark every running turn done.
+ *
+ * The runtime reports `status: "idle"` when a turn has settled. When that
+ * notification arrives without a matching `session/prompt` response (a dropped
+ * response, a replayed transcript, a reload), the local turn would stay
+ * `running` forever and every later message would queue. Idle is the
+ * authoritative end-of-turn signal, so use it.
+ */
+export function finishRunning(state: SessionState): SessionState {
+  if (!state.turns.some((turn) => turn.state === "running")) return state;
+  return {
+    ...state,
+    turns: state.turns.map((turn) =>
+      turn.state === "running" ? { ...turn, state: "done" } : turn,
+    ),
+  };
+}
+
 /* ------------------------------------------------------------------ parse */
 
 function asRecord(value: unknown): Record<string, unknown> | null {
