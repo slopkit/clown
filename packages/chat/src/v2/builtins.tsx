@@ -1,6 +1,6 @@
 import { Fragment, useState, type ReactNode } from "react";
 import { CodeBlock } from "./CodeBlock.js";
-import { DiffView } from "./Diff.js";
+import { diffStat, DiffView } from "./Diff.js";
 import {
   registerTool,
   resolveRenderer,
@@ -47,6 +47,12 @@ function titleTarget(tool: ToolCall): string {
 
 export function targetOf(tool: ToolCall): string {
   if (tool.name === "bash") return commandOf(tool);
+  // The framework's `activate_skill` input is `{ name }`; the title is the
+  // generic "Activate Skill", so show the skill name instead.
+  if (tool.name === "skill") {
+    const skill = inputString(tool, ["name", "skill", "skill_name", "skillName"]);
+    if (skill) return skill;
+  }
   const title = titleTarget(tool);
   if (title) return title;
   const location = tool.locations?.[0];
@@ -94,6 +100,7 @@ function ToolHead({
   open,
   onClick,
   shell,
+  stat,
 }: {
   icon: ReactNode;
   name: string;
@@ -105,6 +112,7 @@ function ToolHead({
   open: boolean;
   onClick: () => void;
   shell?: boolean;
+  stat?: { adds: number; dels: number };
 }) {
   const showTarget = !sameLabel(target, name);
   return (
@@ -122,6 +130,14 @@ function ToolHead({
       {showTarget ? (
         <span className="tool-target">
           <TargetText text={target} shell={shell} />
+        </span>
+      ) : null}
+      {stat && (stat.adds > 0 || stat.dels > 0) ? (
+        <span
+          className="tool-stat"
+          aria-label={`${stat.adds} added, ${stat.dels} removed`}
+        >
+          +{stat.adds} <i>−{stat.dels}</i>
         </span>
       ) : null}
       {badge ? <span className="tool-badge">{badge}</span> : null}
@@ -232,6 +248,9 @@ export function DiffTool({ tool, dark }: ToolSingleProps) {
   const Icon = TOOL_ICON[tool.name] ?? IconEdit;
   const target = tool.diff?.path || pathOf(tool) || targetOf(tool);
   const state = toolFailed(tool) ? "error" : tool.status;
+  const stat = tool.diff
+    ? diffStat(tool.diff.oldText, tool.diff.newText)
+    : undefined;
   return (
     <div className="tool" data-state={state}>
       <ToolHead
@@ -244,6 +263,7 @@ export function DiffTool({ tool, dark }: ToolSingleProps) {
         expandable={Boolean(tool.diff)}
         open={open}
         onClick={() => setOpen((value) => !value)}
+        stat={stat}
       />
       {open && tool.diff ? (
         <div className="tool-diff">
@@ -296,6 +316,14 @@ export function ToolMulti({ tools, dark, name }: ToolMultiProps) {
   );
   const failed = tools.some(toolFailed);
   const state = running ? "running" : failed ? "error" : "done";
+  const stat = tools.reduce(
+    (total, tool) => {
+      if (!tool.diff) return total;
+      const next = diffStat(tool.diff.oldText, tool.diff.newText);
+      return { adds: total.adds + next.adds, dels: total.dels + next.dels };
+    },
+    { adds: 0, dels: 0 },
+  );
   const Icon = TOOL_ICON[name] ?? IconPlan;
   return (
     <div className="tool tool-multi" data-state={state}>
@@ -309,6 +337,7 @@ export function ToolMulti({ tools, dark, name }: ToolMultiProps) {
         expandable
         open={open}
         onClick={() => setOpen((value) => !value)}
+        stat={stat.adds || stat.dels ? stat : undefined}
       />
       {open ? (
         <div className="multi-body">

@@ -37,6 +37,10 @@ const ALIASES: Record<string, string> = {
   glob: "glob",
   list: "glob",
   ls: "glob",
+  activate_skill: "skill",
+  skill: "skill",
+  "activate skill": "skill",
+  "activate-skill": "skill",
 };
 
 const KIND_NAMES: Record<string, string> = {

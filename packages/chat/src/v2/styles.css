@@ -547,6 +547,17 @@ a.ext:hover {
   color: var(--panel);
   background: var(--del);
 }
+.tool-stat {
+  flex: none;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--add);
+  white-space: nowrap;
+}
+.tool-stat i {
+  font-style: normal;
+  color: var(--del);
+}
 .tool-head[data-state="error"] .tool-ic,
 .tool-head[data-state="error"] .tool-name {
   color: var(--del);
