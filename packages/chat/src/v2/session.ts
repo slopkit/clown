@@ -401,6 +401,9 @@ function entryFrom(
   fallbackId: string,
 ): ChatEntry | undefined {
   const kind = rec.sessionUpdate;
+  if (kind === "agent_message_chunk" && meta(rec)?.error) {
+    return { kind: "error", id: fallbackId, text: textOf(rec) ?? "" };
+  }
   if (kind === "agent_message_chunk") {
     return { kind: "assistant", id: fallbackId, text: textOf(rec) ?? "" };
   }

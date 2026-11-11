@@ -167,6 +167,63 @@ describe("acp update mapping", () => {
     ]);
     expect(next.turns[0].entries[0]).toMatchObject({ text: "ab" });
   });
+
+  it("maps an error chunk to an error entry with the chunk text", () => {
+    let { state } = add(createSessionState(), "run");
+    state = applyUpdate(state, {
+      sessionUpdate: "agent_message_chunk",
+      content: { type: "text", text: "provider exploded" },
+      _meta: { error: true },
+    });
+    expect(state.turns[0].entries).toHaveLength(1);
+    expect(state.turns[0].entries[0]).toMatchObject({
+      kind: "error",
+      text: "provider exploded",
+    });
+  });
+
+  it("treats a string error marker as the marker, not the message", () => {
+    let { state } = add(createSessionState(), "run");
+    state = applyUpdate(state, {
+      sessionUpdate: "agent_message_chunk",
+      content: { type: "text", text: "rate limited" },
+      _meta: { error: "429" },
+    });
+    expect(state.turns[0].entries[0]).toMatchObject({
+      kind: "error",
+      text: "rate limited",
+    });
+  });
+
+  it("keeps a plain agent_message_chunk as an assistant entry", () => {
+    let { state } = add(createSessionState(), "run");
+    state = applyUpdate(state, {
+      sessionUpdate: "agent_message_chunk",
+      content: { type: "text", text: "all good" },
+      _meta: { turnId: "t1" },
+    });
+    expect(state.turns[0].entries[0]).toMatchObject({
+      kind: "assistant",
+      text: "all good",
+    });
+  });
+
+  it("does not merge an error entry into a preceding assistant entry", () => {
+    let { state } = add(createSessionState(), "run");
+    state = applyUpdate(state, {
+      sessionUpdate: "agent_message_chunk",
+      content: { type: "text", text: "partial answer" },
+    });
+    state = applyUpdate(state, {
+      sessionUpdate: "agent_message_chunk",
+      content: { type: "text", text: "provider exploded" },
+      _meta: { error: true },
+    });
+    expect(state.turns[0].entries.map((entry) => entry.kind)).toEqual([
+      "assistant",
+      "error",
+    ]);
+  });
 });
 
 describe("tool call parsing", () => {
