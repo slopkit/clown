@@ -12,6 +12,7 @@ type ChatElement = HTMLElement & {
   connect: (input?: ChatSource | AcpChatLike) => void;
   setSession: (patch: Record<string, unknown>) => void;
   setLayout: (side: string) => void;
+  setItems: (items: unknown[]) => void;
   addAttachment: (attachment: unknown) => void;
   toolRenderers: { name: string }[];
   attachments: unknown[];
@@ -142,6 +143,21 @@ describe("slopkit-chat v2 element", () => {
       expect(alert!.textContent).toContain("provider exploded");
     });
     expect(el.shadowRoot!.querySelector(".agent-msg")).toBeNull();
+    unmount(el);
+  });
+
+  it("renders an error item passed to setItems as an alert block", async () => {
+    const el = mount();
+    act(() => {
+      el.setItems([
+        { key: "e1", kind: "error", text: "the agent requires a model" },
+      ]);
+    });
+    await waitFor(() =>
+      expect(
+        el.shadowRoot!.querySelector('[role="alert"]')?.textContent,
+      ).toContain("the agent requires a model"),
+    );
     unmount(el);
   });
 

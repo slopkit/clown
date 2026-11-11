@@ -185,7 +185,11 @@ function turnsFromItems(items: ChatItem[]): Turn[] {
       });
       continue;
     }
-    if (item.kind === "assistant" || item.kind === "thought") {
+    if (
+      item.kind === "assistant" ||
+      item.kind === "thought" ||
+      item.kind === "error"
+    ) {
       current.entries.push({ kind: item.kind, id: item.key, text: item.text });
     }
   }
