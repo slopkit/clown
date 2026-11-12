@@ -97,6 +97,36 @@ describe("acpChat", () => {
     expect(sent(socket).some((m) => m.method === "session/cancel")).toBe(true);
   });
 
+  it("surfaces the turn id from the prompt response", async () => {
+    FakeSocket.instances = [];
+    const chat = acpChat({
+      url: "ws://runtime/v1/acp",
+      sessionId: "s1",
+      WebSocketImpl: FakeSocket as unknown as typeof WebSocket,
+    });
+    chat.source({ onUpdate: () => {}, onStatus: () => {} });
+    const socket = FakeSocket.instances[0]!;
+    socket.open();
+    await tick();
+    socket.message({ jsonrpc: "2.0", id: 1, result: { protocolVersion: 1 } });
+    await tick();
+    socket.message({ jsonrpc: "2.0", id: 2, result: {} });
+    await tick();
+
+    const promptPromise = chat.prompt("hello");
+    await tick();
+    const prompt = sent(socket).find((m) => m.method === "session/prompt")!;
+    socket.message({
+      jsonrpc: "2.0",
+      id: prompt.id as number,
+      result: { stopReason: "end_turn", _meta: { turnId: "t1" } },
+    });
+    await expect(promptPromise).resolves.toEqual({
+      stopReason: "end_turn",
+      turnId: "t1",
+    });
+  });
+
   it("auto-answers permission requests", async () => {
     FakeSocket.instances = [];
     const chat = acpChat({

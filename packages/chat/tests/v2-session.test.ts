@@ -6,9 +6,11 @@ import {
   createSessionState,
   enqueuePrompt,
   flushQueue,
+  finishRunning,
   makePrompt,
   parseToolCall,
   removeQueued,
+  renameTurn,
   startPrompt,
   type SessionState,
 } from "../src/v2/session.js";
@@ -31,8 +33,29 @@ function add(
   return { state: startPrompt(base.state, base.prompt), id: base.prompt.id };
 }
 
-describe("session queue", () => {
-  it("starts a running turn from a prompt", () => {
+describe("finishRunning", () => {
+  it("marks running turns done and leaves finished turns alone", () => {
+    let state = createSessionState();
+    state = add(state, "one").state;
+    state = add(state, "two").state;
+    // The first turn already finished; only the second is running.
+    state = {
+      ...state,
+      turns: state.turns.map((turn, index) =>
+        index === 0 ? { ...turn, state: "done" as const } : turn,
+      ),
+    };
+    state = finishRunning(state);
+    expect(state.turns.map((turn) => turn.state)).toEqual(["done", "done"]);
+  });
+
+  it("returns the same state when no turn is running", () => {
+    const state = createSessionState();
+    expect(finishRunning(state)).toBe(state);
+  });
+});
+
+describe("session queue", () => {  it("starts a running turn from a prompt", () => {
     const { state } = add(createSessionState(), "hello");
     expect(state.turns).toHaveLength(1);
     expect(state.turns[0].text).toBe("hello");
@@ -145,18 +168,215 @@ describe("acp update mapping", () => {
     }
   });
 
-  it("ignores user echoes and rig extension notifications", () => {
-    const { state } = add(createSessionState(), "hi");
-    const afterUser = applyUpdate(state, {
+  it("fills a replayed user chunk and keeps the rig notification out", () => {
+    // A replay has no running turn, so the chunk creates its own turn.
+    const afterUser = applyUpdate(createSessionState(), {
       sessionUpdate: "user_message_chunk",
       content: { type: "text", text: "hi" },
+      _meta: { turnId: "t1" },
     });
+    expect(afterUser.turns).toHaveLength(1);
+    expect(afterUser.turns[0].id).toBe("t1");
+    expect(afterUser.turns[0].text).toBe("hi");
     expect(afterUser.turns[0].entries).toHaveLength(0);
+    // A historical turn is done, so `main`'s busy affordance does not spin on
+    // it forever.
+    expect(afterUser.turns[0].state).toBe("done");
     const afterRig = applyUpdate(afterUser, {
       sessionUpdate: "_rig/git_status",
       git: [{ path: "a.ts", status: "modified" }],
     });
     expect(afterRig.turns[0].entries).toHaveLength(0);
+    expect(afterRig.turns[0].text).toBe("hi");
+  });
+
+  it("drops a user chunk that carries no text", () => {
+    // `turnIdOf` reads `_meta.turnId`; a producer that does not stamp replayed
+    // chunks, or a stray partial chunk, must not leave an empty user bubble.
+    expect(
+      applyUpdate(createSessionState(), {
+        sessionUpdate: "user_message_chunk",
+        content: { type: "text", text: "" },
+        _meta: { turnId: "t1" },
+      }).turns,
+    ).toHaveLength(0);
+    expect(
+      applyUpdate(createSessionState(), {
+        sessionUpdate: "user_message_chunk",
+      }).turns,
+    ).toHaveLength(0);
+  });
+
+  it("gives an unstamped replayed chunk its own done turn", () => {
+    const state = applyUpdate(createSessionState(), {
+      sessionUpdate: "user_message_chunk",
+      content: { type: "text", text: "hi" },
+    });
+    expect(state.turns).toHaveLength(1);
+    expect(state.turns[0].text).toBe("hi");
+    expect(state.turns[0].state).toBe("done");
+  });
+
+  it("keeps a live prompt single when the rig chunk arrives", () => {
+    // The echo is re-keyed to the runtime's turn id when `session/prompt`
+    // resolves, so the live chunk finds it by id and fills nothing new.
+    const { state, id } = add(createSessionState(), "hi");
+    const rekeyed = renameTurn(state, id, "t1");
+    const afterUser = applyUpdate(rekeyed, {
+      sessionUpdate: "user_message_chunk",
+      content: { type: "text", text: "hi" },
+      _meta: { turnId: "t1" },
+    });
+    expect(afterUser.turns).toHaveLength(1);
+    expect(afterUser.turns[0].text).toBe("hi");
+    expect(afterUser.turns[0].entries).toHaveLength(0);
+  });
+
+  it("adopts the runtime id when the chunk beats the prompt response", () => {
+    // The runtime streams as soon as the turn is admitted, so the live chunk
+    // can arrive while the echo still carries its internal id. It must adopt
+    // the id onto the echo, not start a second turn for the round trip.
+    const { state, id } = add(createSessionState(), "hi");
+    const afterUser = applyUpdate(state, {
+      sessionUpdate: "user_message_chunk",
+      content: { type: "text", text: "hi" },
+      _meta: { turnId: "t1" },
+    });
+    expect(afterUser.turns.map((turn) => [turn.id, turn.text])).toEqual([
+      ["t1", "hi"],
+    ]);
+    // The later response's rename is then a no-op.
+    expect(renameTurn(afterUser, id, "t1")).toBe(afterUser);
+  });
+
+  it("keeps replayed history its own turn when it arrives mid-live-turn", () => {
+    // A replayed prompt whose id the live echo does not own, and whose text
+    // differs from the echo's, is history — not the running turn.
+    const { state } = add(createSessionState(), "live");
+    const afterUser = applyUpdate(state, {
+      sessionUpdate: "user_message_chunk",
+      content: { type: "text", text: "older" },
+      _meta: { turnId: "t0" },
+    });
+    expect(afterUser.turns.map((turn) => [turn.id, turn.text])).toEqual([
+      ["p1", "live"],
+      ["t0", "older"],
+    ]);
+  });
+
+  it("gives each replayed turn its own turn, in order", () => {
+    // Mirrors the runtime's `load_replays_one_user_chunk_per_prompt_in_order`:
+    // every chunk of a turn carries that turn's id.
+    const state = applyUpdates(createSessionState(), [
+      { sessionUpdate: "user_message_chunk", content: { type: "text", text: "first" }, _meta: { turnId: "t1" } },
+      { sessionUpdate: "agent_thought_chunk", content: { type: "text", text: "thinking first" }, _meta: { turnId: "t1" } },
+      { sessionUpdate: "agent_message_chunk", content: { type: "text", text: "answer first" }, _meta: { turnId: "t1" } },
+      { sessionUpdate: "user_message_chunk", content: { type: "text", text: "second" }, _meta: { turnId: "t2" } },
+      { sessionUpdate: "agent_thought_chunk", content: { type: "text", text: "thinking second" }, _meta: { turnId: "t2" } },
+      { sessionUpdate: "agent_message_chunk", content: { type: "text", text: "answer second" }, _meta: { turnId: "t2" } },
+    ]);
+    expect(state.turns.map((turn) => [turn.id, turn.text])).toEqual([
+      ["t1", "first"],
+      ["t2", "second"],
+    ]);
+    expect(state.turns[0].entries.map((entry) => entry.kind)).toEqual([
+      "thought",
+      "assistant",
+    ]);
+    expect(state.turns[1].entries.map((entry) => entry.kind)).toEqual([
+      "thought",
+      "assistant",
+    ]);
+  });
+
+  it("keeps a replayed turn with the same prompt text separate", () => {
+    // Text equality is not turn identity. `session/load` replays the whole
+    // transcript before it responds, and the client does not send
+    // `session/prompt` until that resolves, so replayed history is always
+    // applied before the live echo exists. A replayed prompt that reads the
+    // same as the text the user later types stays its own turn and its entries
+    // stay with it.
+    const replayed = applyUpdates(createSessionState(), [
+      { sessionUpdate: "user_message_chunk", content: { type: "text", text: "yes" }, _meta: { turnId: "t0" } },
+      { sessionUpdate: "agent_message_chunk", content: { type: "text", text: "old answer" }, _meta: { turnId: "t0" } },
+    ]);
+    expect(replayed.turns.map((turn) => [turn.id, turn.text, turn.state])).toEqual([
+      ["t0", "yes", "done"],
+    ]);
+
+    const { state, id } = add(replayed, "yes");
+    const live = applyUpdates(state, [
+      { sessionUpdate: "user_message_chunk", content: { type: "text", text: "yes" }, _meta: { turnId: "t1" } },
+      { sessionUpdate: "agent_message_chunk", content: { type: "text", text: "live answer" }, _meta: { turnId: "t1" } },
+    ]);
+    expect(live.turns.map((turn) => [turn.id, turn.text, turn.state])).toEqual([
+      ["t0", "yes", "done"],
+      ["t1", "yes", "running"],
+    ]);
+    expect(live.turns[0].entries).toMatchObject([{ text: "old answer" }]);
+    expect(live.turns[1].entries).toMatchObject([{ text: "live answer" }]);
+    expect(renameTurn(live, id, "t1")).toBe(live);
+  });
+
+  it("does not adopt a replayed id onto a text-less live echo", () => {
+    // An attachment-only prompt has no text. A replayed prompt arriving while
+    // that echo waits must keep its own turn rather than become the live one.
+    const { state } = add(createSessionState(), "");
+    const after = applyUpdates(state, [
+      { sessionUpdate: "user_message_chunk", content: { type: "text", text: "older prompt" }, _meta: { turnId: "t0" } },
+      { sessionUpdate: "agent_message_chunk", content: { type: "text", text: "old answer" }, _meta: { turnId: "t0" } },
+    ]);
+    expect(after.turns.map((turn) => [turn.id, turn.text, turn.state])).toEqual([
+      ["p1", "", "running"],
+      ["t0", "older prompt", "done"],
+    ]);
+    expect(after.turns[1].entries).toMatchObject([{ text: "old answer" }]);
+  });
+
+  it("keeps the live turn when the replay of the same text arrives later", () => {
+    const { state } = add(createSessionState(), "yes");
+    const after = applyUpdates(state, [
+      { sessionUpdate: "user_message_chunk", content: { type: "text", text: "yes" }, _meta: { turnId: "t1" } },
+      { sessionUpdate: "agent_message_chunk", content: { type: "text", text: "live answer" }, _meta: { turnId: "t1" } },
+      { sessionUpdate: "user_message_chunk", content: { type: "text", text: "yes" }, _meta: { turnId: "t0" } },
+      { sessionUpdate: "agent_message_chunk", content: { type: "text", text: "old answer" }, _meta: { turnId: "t0" } },
+    ]);
+    expect(after.turns.map((turn) => [turn.id, turn.text])).toEqual([
+      ["t1", "yes"],
+      ["t0", "yes"],
+    ]);
+    expect(after.turns[0].entries).toMatchObject([{ text: "live answer" }]);
+    expect(after.turns[1].entries).toMatchObject([{ text: "old answer" }]);
+  });
+
+  it("renames a turn to the runtime's id", () => {
+    const { state, id } = add(createSessionState(), "hi");
+    const renamed = renameTurn(state, id, "t9");
+    expect(renamed.turns[0].id).toBe("t9");
+    expect(renamed.turns[0].text).toBe("hi");
+    // The awaiting mark is consumed by the rename.
+    expect(renamed.awaitingId).toBeUndefined();
+    expect(renameTurn(state, "missing", "t9")).toBe(state);
+    // Renaming to the id the echo already carries just clears the mark.
+    expect(renameTurn(state, id, id).awaitingId).toBeUndefined();
+  });
+
+  it("folds the echo into a turn the runtime id already owns", () => {
+    // The runtime streams as soon as the turn is admitted, so a live chunk can
+    // land before `session/prompt` resolves and create the turn under its own
+    // id. Renaming the echo must merge, not duplicate.
+    const { state, id } = add(createSessionState(), "hi");
+    const withLive = applyUpdate(state, {
+      sessionUpdate: "agent_message_chunk",
+      content: { type: "text", text: "hey" },
+      _meta: { turnId: "t1" },
+    });
+    expect(withLive.turns.map((turn) => turn.id)).toEqual([id, "t1"]);
+    const merged = renameTurn(withLive, id, "t1");
+    expect(merged.turns).toHaveLength(1);
+    expect(merged.turns[0].id).toBe("t1");
+    expect(merged.turns[0].text).toBe("hi");
+    expect(merged.turns[0].entries).toMatchObject([{ text: "hey" }]);
   });
 
   it("applies an array of updates in order", () => {
@@ -200,7 +420,6 @@ describe("acp update mapping", () => {
     state = applyUpdate(state, {
       sessionUpdate: "agent_message_chunk",
       content: { type: "text", text: "all good" },
-      _meta: { turnId: "t1" },
     });
     expect(state.turns[0].entries[0]).toMatchObject({
       kind: "assistant",
@@ -285,5 +504,142 @@ describe("tool call parsing", () => {
       "fallback",
     );
     expect(call.diff).toBeUndefined();
+  });
+
+  it("reads a Flue tool name in the title without repeating it as a target", () => {
+    const call = parseToolCall(
+      {
+        title: "bash",
+        status: "in_progress",
+        rawInput: { command: "ls -la /home" },
+      },
+      "fallback",
+    );
+    expect(call.name).toBe("bash");
+    expect(call.title).toBeUndefined();
+    expect(call.input).toEqual({ command: "ls -la /home" });
+  });
+
+  it("reads an OpenCode command title with only a kind", () => {
+    const call = parseToolCall(
+      {
+        title: "ls -la /home",
+        kind: "execute",
+        status: "completed",
+        rawInput: { command: "ls -la /home" },
+      },
+      "fallback",
+    );
+    expect(call.name).toBe("bash");
+    expect(call.title).toBe("ls -la /home");
+  });
+
+  it("canonicalizes a human title into a tool label", () => {
+    const call = parseToolCall(
+      { name: "Read", title: "Read src/a.ts", status: "completed" },
+      "fallback",
+    );
+    expect(call.name).toBe("read");
+    expect(call.title).toBe("src/a.ts");
+  });
+
+  it("keeps an unknown tool's name and title", () => {
+    const call = parseToolCall(
+      { name: "spec_split_to_plans", title: "spec_split_to_plans" },
+      "fallback",
+    );
+    expect(call.name).toBe("spec_split_to_plans");
+    expect(call.title).toBeUndefined();
+  });
+
+  it("labels every built-in tool the same way for Flue and OpenCode", () => {
+    const cases: Array<{
+      rec: Record<string, unknown>;
+      name: string;
+      title?: string;
+    }> = [
+      {
+        rec: { title: "bash", rawInput: { command: "ls" } },
+        name: "bash",
+      },
+      {
+        rec: { title: "ls", kind: "execute", rawInput: { command: "ls" } },
+        name: "bash",
+        title: "ls",
+      },
+      {
+        rec: { title: "read", rawInput: { file_path: "a.ts" } },
+        name: "read",
+      },
+      {
+        rec: { title: "a.ts", kind: "read", rawInput: { file_path: "a.ts" } },
+        name: "read",
+        title: "a.ts",
+      },
+      {
+        rec: { title: "grep", rawInput: { pattern: "foo" } },
+        name: "grep",
+      },
+      {
+        rec: { title: "foo", kind: "search", rawInput: { pattern: "foo" } },
+        name: "grep",
+        title: "foo",
+      },
+      {
+        rec: {
+          title: "edit",
+          rawInput: { path: "a.ts", old_string: "x", new_string: "y" },
+        },
+        name: "edit",
+      },
+      {
+        rec: {
+          title: "a.ts",
+          kind: "edit",
+          rawInput: { path: "a.ts", old_string: "x", new_string: "y" },
+        },
+        name: "edit",
+        title: "a.ts",
+      },
+    ];
+    for (const { rec, name, title } of cases) {
+      const call = parseToolCall({ ...rec, status: "completed" }, "x");
+      expect(call.name).toBe(name);
+      expect(call.title).toBe(title);
+    }
+  });
+
+  it("reads the exit code from a completed shell call", () => {
+    const call = parseToolCall(
+      {
+        name: "bash",
+        status: "completed",
+        rawOutput: { metadata: { exit: 2 } },
+      },
+      "fallback",
+    );
+    expect(call.exitCode).toBe(2);
+  });
+
+  it("keeps a zero exit code as a success", () => {
+    const call = parseToolCall(
+      {
+        name: "bash",
+        status: "completed",
+        rawOutput: { metadata: { exit: 0 } },
+      },
+      "fallback",
+    );
+    expect(call.exitCode).toBe(0);
+  });
+
+  it("keeps the error text of a failed call as its output", () => {
+    const call = parseToolCall(
+      { name: "bash", status: "failed", error: "command exited with code 1" },
+      "fallback",
+    );
+    expect(call.status).toBe("error");
+    expect(call.exitCode).toBe(1);
+    expect(call.output).toBe("command exited with code 1");
   });
 });

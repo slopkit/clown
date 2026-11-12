@@ -8,12 +8,38 @@ import type {
   ToolLocation,
   ToolStatus,
   Turn,
+  TurnState,
 } from "./types.js";
+import {
+  canonicalToolName,
+  inferToolName,
+  knownToolName,
+  stripVerb,
+} from "./tool-label.js";
 
 export type SessionState = {
   turns: Turn[];
   queue: QueuedPrompt[];
   counter: number;
+  /**
+   * The internal id of a live echo whose runtime turn id is still unknown.
+   *
+   * `startPrompt` mints a turn before `session/prompt` resolves, so the echo
+   * carries an internal id while the runtime's chunks carry the real one. This
+   * is the only turn that may adopt an arriving id; text equality is not turn
+   * identity, so a replayed prompt that happens to read the same must not take
+   * the echo's place.
+   */
+  awaitingId?: string;
+  /**
+   * The text of the prompt whose echo is awaiting its runtime id.
+   *
+   * The echo's own chunk repeats this text, so adopting an arriving id only
+   * when the text matches keeps a replayed prompt with different text from
+   * taking the echo's place. A textless prompt (attachments only) matches the
+   * empty string, which is the best signal available for that case.
+   */
+  awaitingText?: string;
 };
 
 export function createSessionState(): SessionState {
@@ -30,8 +56,13 @@ export function makePrompt(
   return { state: { ...state, counter: next }, prompt };
 }
 
-function newTurn(id: string, text: string, attachments: Attachment[]): Turn {
-  return { id, text, state: "running", entries: [], attachments };
+function newTurn(
+  id: string,
+  text: string,
+  attachments: Attachment[],
+  state: TurnState = "running",
+): Turn {
+  return { id, text, state, entries: [], attachments };
 }
 
 export function startPrompt(
@@ -40,8 +71,54 @@ export function startPrompt(
 ): SessionState {
   return {
     ...state,
+    awaitingId: prompt.id,
+    awaitingText: prompt.text,
     turns: [...state.turns, newTurn(prompt.id, prompt.text, prompt.attachments)],
   };
+}
+
+/**
+ * Rename a running turn to the id the runtime gave it.
+ *
+ * The local echo is minted before `session/prompt` resolves, so it starts with
+ * an internal id. The runtime stamps every chunk of the turn — including the
+ * prompt chunk and replayed history — with its own turn id, so re-keying the
+ * echo when the response arrives lets the live chunks find it by id instead of
+ * starting a second turn.
+ *
+ * A live chunk can arrive before the response (the runtime streams as soon as
+ * the turn is admitted), so the target id may already own a turn. In that case
+ * the echoed turn is folded into it — the existing turn keeps its entries and
+ * the echo contributes its text only if the target has none.
+ */
+export function renameTurn(
+  state: SessionState,
+  fromId: string,
+  toId: string,
+): SessionState {
+  if (fromId === toId) {
+    return state.awaitingId === fromId ? { ...state, awaitingId: undefined } : state;
+  }
+  const index = state.turns.findIndex((turn) => turn.id === fromId);
+  if (index === -1) return state;
+  const turns = state.turns.slice();
+  const echoed = turns[index];
+  const cleared =
+    state.awaitingId === fromId ? { ...state, awaitingId: undefined } : state;
+  const existing = turns.findIndex((turn) => turn.id === toId);
+  if (existing === -1) {
+    turns[index] = { ...echoed, id: toId };
+    return { ...cleared, turns };
+  }
+  const target = turns[existing];
+  turns[existing] = {
+    ...target,
+    text: target.text || echoed.text,
+    attachments:
+      target.attachments.length > 0 ? target.attachments : echoed.attachments,
+  };
+  turns.splice(index, 1);
+  return { ...cleared, turns };
 }
 
 export function enqueuePrompt(
@@ -78,6 +155,8 @@ export function flushQueue(
       ...state,
       counter: state.counter + 1,
       queue: [],
+      awaitingId: prompt.id,
+      awaitingText: prompt.text,
       turns: [...state.turns, newTurn(prompt.id, prompt.text, prompt.attachments)],
     },
     prompt,
@@ -88,6 +167,10 @@ function targetIndex(state: SessionState, turnId: string | undefined): number {
   if (turnId) {
     const index = state.turns.findIndex((t) => t.id === turnId);
     if (index !== -1) return index;
+    // A named turn we do not have is replayed history, not the live turn. The
+    // fallback scan would otherwise bind every replayed chunk to the running
+    // turn, stacking a second prompt's entries on the first prompt's turn.
+    return -1;
   }
   for (let i = state.turns.length - 1; i >= 0; i -= 1) {
     const turn = state.turns[i];
@@ -99,12 +182,13 @@ function targetIndex(state: SessionState, turnId: string | undefined): number {
 function ensureTurn(
   state: SessionState,
   turnId: string | undefined,
+  turnState: TurnState = "running",
 ): { state: SessionState; index: number } {
   const index = targetIndex(state, turnId);
   if (index !== -1) return { state, index };
   const counter = state.counter + 1;
   const id = turnId ?? `turn-${counter}`;
-  const turn = newTurn(id, "", []);
+  const turn = newTurn(id, "", [], turnState);
   return {
     state: { ...state, counter, turns: [...state.turns, turn] },
     index: state.turns.length,
@@ -133,6 +217,25 @@ export function endTurn(
     state: stopReason === "error" || stopReason === "refusal" ? "error" : "done",
   }));
   return stateAfter;
+}
+
+/**
+ * Mark every running turn done.
+ *
+ * The runtime reports `status: "idle"` when a turn has settled. When that
+ * notification arrives without a matching `session/prompt` response (a dropped
+ * response, a replayed transcript, a reload), the local turn would stay
+ * `running` forever and every later message would queue. Idle is the
+ * authoritative end-of-turn signal, so use it.
+ */
+export function finishRunning(state: SessionState): SessionState {
+  if (!state.turns.some((turn) => turn.state === "running")) return state;
+  return {
+    ...state,
+    turns: state.turns.map((turn) =>
+      turn.state === "running" ? { ...turn, state: "done" } : turn,
+    ),
+  };
 }
 
 /* ------------------------------------------------------------------ parse */
@@ -291,7 +394,96 @@ function extractOutput(rec: Record<string, unknown>): string | undefined {
   }
   if (typeof rec.output === "string") return rec.output;
   if (typeof rec.result === "string") return rec.result;
+  const raw = asRecord(rec.rawOutput) ?? asRecord(rec.raw_output);
+  const fromRaw = str(raw?.output) ?? str(asRecord(raw?.metadata)?.output);
+  if (fromRaw !== undefined) return fromRaw;
+  return errorTextOf(rec);
+}
+
+function errorTextOf(rec: Record<string, unknown>): string | undefined {
+  const raw = asRecord(rec.rawOutput) ?? asRecord(rec.raw_output);
+  return (
+    str(rec.error) ??
+    str(raw?.error) ??
+    str(asRecord(rec.metadata)?.error) ??
+    str(asRecord(raw?.metadata)?.error)
+  );
+}
+
+function asNumber(value: unknown): number | undefined {
+  if (typeof value === "number" && Number.isFinite(value)) return Math.trunc(value);
+  if (typeof value === "string" && /^-?\d+$/.test(value.trim())) {
+    return Number(value.trim());
+  }
   return undefined;
+}
+
+/**
+ * Read the process exit code from the places harnesses put it.
+ *
+ * OpenCode reports a completed shell call with `rawOutput.metadata.exit`; a
+ * harness may also put it at the top level or in `_meta`. A failed call with
+ * only text often spells the code out ("command exited with code 2"), so the
+ * message is the last resort.
+ */
+function exitCodeOf(
+  rec: Record<string, unknown>,
+  output: string | undefined,
+): number | undefined {
+  const raw = asRecord(rec.rawOutput) ?? asRecord(rec.raw_output);
+  const sources = [
+    rec,
+    raw,
+    asRecord(raw?.metadata),
+    asRecord(rec.metadata),
+    meta(rec),
+    asRecord(raw?._meta),
+  ];
+  for (const source of sources) {
+    if (!source) continue;
+    for (const key of ["exitCode", "exit_code", "exit"]) {
+      const code = asNumber(source[key]);
+      if (code !== undefined) return code;
+    }
+  }
+  const texts = [str(rec.error), raw ? str(raw.error) : undefined, output];
+  for (const text of texts) {
+    if (!text) continue;
+    const match = /(?:exited with code|exit code|exit status)\s*[:=]?\s*(-?\d+)/i.exec(
+      text,
+    );
+    if (match) return Number(match[1]);
+  }
+  return undefined;
+}
+
+/**
+ * Split an ACP update into a canonical tool label and a target worth showing.
+ *
+ * The label must not be the title when the title is a human description, and a
+ * title equal to the label is not a target. Harnesses disagree here: Flue puts
+ * the tool name in the title, older OpenCode builds put the command there with
+ * only a `kind`, and rig normalizes both before they reach the client.
+ */
+function toolLabel(
+  rec: Record<string, unknown>,
+  input: unknown,
+): { name: string; title?: string } {
+  const rawName = str(rec.name) ?? str(rec.toolName);
+  const kind = str(rec.kind);
+  const title = str(rec.title);
+  const name =
+    canonicalToolName(rawName, kind) ??
+    inferToolName(asRecord(input)) ??
+    knownToolName(title) ??
+    title?.trim() ??
+    "tool";
+  const stripped = stripVerb(title, [rawName, kind, name]) ?? title;
+  const clean = stripped?.trim();
+  return {
+    name,
+    title: clean && clean.toLowerCase() !== name.toLowerCase() ? clean : undefined,
+  };
 }
 
 function extractLocations(value: unknown): ToolLocation[] | undefined {
@@ -318,8 +510,9 @@ export function parseToolCall(
   fallbackId: string,
 ): ToolCall {
   const id = str(rec.toolCallId) ?? str(rec.id) ?? fallbackId;
-  const name =
-    str(rec.name) ?? str(rec.toolName) ?? str(rec.title) ?? str(rec.kind) ?? "tool";
+  const input = rec.rawInput ?? rec.input;
+  const label = toolLabel(rec, input);
+  const name = label.name;
   const call: ToolCall = {
     id,
     name,
@@ -327,12 +520,14 @@ export function parseToolCall(
   };
   const kind = str(rec.kind);
   if (kind) call.kind = kind;
-  const title = str(rec.title);
-  if (title) call.title = title;
-  const input = rec.rawInput ?? rec.input;
+  if (label.title) call.title = label.title;
   if (input !== undefined) call.input = input;
   const output = extractOutput(rec);
   if (output !== undefined) call.output = output;
+  const errorText = errorTextOf(rec);
+  if (errorText !== undefined) call.errorText = errorText;
+  const exitCode = exitCodeOf(rec, output);
+  if (exitCode !== undefined) call.exitCode = exitCode;
   const diff = extractDiff(rec);
   if (diff) call.diff = diff;
   else if (EDIT_NAMES.has(name) || (call.kind ? EDIT_NAMES.has(call.kind) : false)) {
@@ -389,11 +584,90 @@ function patchTool(prev: ToolCall, next: ToolCall): ToolCall {
     name,
     input: next.input ?? prev.input,
     output: next.output ?? prev.output,
+    exitCode: next.exitCode ?? prev.exitCode,
+    errorText: next.errorText ?? prev.errorText,
     diff: next.diff ?? prev.diff,
     locations: next.locations ?? prev.locations,
     title: next.title ?? prev.title,
     kind: next.kind ?? prev.kind,
   };
+}
+
+/**
+ * Fold a `user_message_chunk` into the turn it belongs to.
+ *
+ * Replayed history arrives as exactly these chunks, one per prompt, each
+ * stamped with the turn id the runtime gave it. The live path also receives
+ * one for the same turn, but the echo still carries its internal id until
+ * `session/prompt` resolves, so that window sees two different ids.
+ *
+ * - The id owns a turn: fill its text only when empty. For a live chunk that
+ *   is a no-op; the echo already set it.
+ * - The id owns no turn and names the echo `startPrompt` created
+ *   (`awaitingId`), whose text is the one we submitted: that is the live turn's
+ *   own chunk arriving before the response. Adopt the id onto the echo so the
+ *   round trip does not render the prompt twice.
+ * - Anything else with an id is replayed history: its own turn, in replay
+ *   order, already `done` so a historical turn does not show the busy
+ *   affordance forever.
+ * - A chunk with no text carries nothing a bubble could show, so drop it
+ *   rather than leave an empty turn behind.
+ */
+function applyUserChunk(
+  state: SessionState,
+  rec: Record<string, unknown>,
+): SessionState {
+  const text = textOf(rec);
+  if (!text) return state;
+  const turnId = turnIdOf(rec);
+  if (turnId) {
+    if (turnId === state.awaitingId) {
+      // A loopback of the echo's own chunk: the text is already there.
+      return clearAwaiting(state);
+    }
+    const mine = state.turns.findIndex((turn) => turn.id === turnId);
+    if (mine !== -1) {
+      if (state.turns[mine].text) return state;
+      return updateTurn(state, mine, (turn) => ({ ...turn, text }));
+    }
+    // A named id no turn owns is its own turn; the runtime's id sticks. When
+    // an echo is waiting, folding it in here is only safe for the chunk that
+    // actually is that live turn's prompt. The prompt we sent is the one
+    // signal the client owns, so a chunk that repeats it adopts the echo. A
+    // replayed prompt that reads the same cannot be told apart at this point,
+    // but it also arrives before `session/load` resolves, so it is out of this
+    // window: the client does not send `session/prompt` until replay is done.
+    const awaiting = state.awaitingId;
+    const echoIndex =
+      awaiting === undefined
+        ? -1
+        : state.turns.findIndex((turn) => turn.id === awaiting);
+    const adopting = awaiting !== undefined && echoIndex !== -1 && state.awaitingText === text;
+    const created = ensureTurn(
+      state,
+      turnId,
+      adopting ? state.turns[echoIndex].state : "done",
+    );
+    const withText = updateTurn(created.state, created.index, (turn) => ({
+      ...turn,
+      text,
+    }));
+    if (adopting && awaiting !== undefined) {
+      return renameTurn(withText, awaiting, turnId);
+    }
+    return withText;
+  }
+  const running = targetIndex(state, undefined);
+  if (running === -1) {
+    const created = ensureTurn(state, undefined, "done");
+    return updateTurn(created.state, created.index, (turn) => ({ ...turn, text }));
+  }
+  if (state.turns[running].text) return state;
+  return updateTurn(state, running, (turn) => ({ ...turn, text }));
+}
+
+function clearAwaiting(state: SessionState): SessionState {
+  return { ...state, awaitingId: undefined, awaitingText: undefined };
 }
 
 function entryFrom(
@@ -440,7 +714,9 @@ export function applyUpdate(
   if (!rec) return state;
   const kind = rec.sessionUpdate;
   if (typeof kind === "string" && kind.startsWith("_")) return state;
-  if (kind === "user_message_chunk") return state;
+  if (kind === "user_message_chunk") {
+    return applyUserChunk(state, rec);
+  }
   const ensured = ensureTurn(state, turnIdOf(rec));
   const entry = entryFrom(rec, `e${ensured.state.counter}`);
   if (!entry) return ensured.state;

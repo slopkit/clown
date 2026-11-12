@@ -833,6 +833,13 @@ export function generateRandomTheme() {
  * Preview bridge (iframe + demo page)
  * ------------------------------------------------------------------ */
 
+/** Target origin for preview postMessages; '*' only when the origin is opaque (e.g. file://). */
+function previewTargetOrigin() {
+  return window.location.origin && window.location.origin !== 'null'
+    ? window.location.origin
+    : '*';
+}
+
 /**
  * Notify preview iframe / broadcast theme.
  * @param {{ light?: TokenMap, dark?: TokenMap }} theme
@@ -841,10 +848,10 @@ export function generateRandomTheme() {
 export function broadcastThemePreview(theme, targetWindow = null) {
   const payload = { type: PREVIEW_MESSAGE, theme };
   if (targetWindow) {
-    targetWindow.postMessage(payload, '*');
+    targetWindow.postMessage(payload, previewTargetOrigin());
     return;
   }
-  window.postMessage(payload, '*');
+  window.postMessage(payload, previewTargetOrigin());
 }
 
 /**
@@ -860,10 +867,11 @@ export function subscribeThemePreview() {
   };
 
   window.addEventListener('message', (e) => {
+    if (e.source !== window.parent) return;
     if (e.data?.type === PREVIEW_MESSAGE) apply(e.data.theme);
   });
 
-  window.parent.postMessage({ type: PREVIEW_READY }, '*');
+  window.parent.postMessage({ type: PREVIEW_READY }, previewTargetOrigin());
 }
 
 export const PREVIEW_MSG = PREVIEW_MESSAGE;

@@ -40,6 +40,11 @@ export const IconFile = (p: P) => (
     <path d="M14 3v4h4" />
   </svg>
 );
+export const IconPaperclip = (p: P) => (
+  <svg {...base} className={p.class}>
+    <path d="M20 11.5l-7.8 7.8a4.5 4.5 0 1 1-6.4-6.4l8-8a3 3 0 1 1 4.2 4.2l-8 8a1.5 1.5 0 1 1-2.1-2.1l7.1-7.1" />
+  </svg>
+);
 export const IconEdit = (p: P) => (
   <svg {...base} className={p.class}>
     <path d="M4 20h4l10-10-4-4L4 16z" />
@@ -158,6 +163,12 @@ export const IconLock = (p: P) => (
     <path d="M8 10.5V8a4 4 0 018 0v2.5" />
   </svg>
 );
+export const IconUnlock = (p: P) => (
+  <svg {...base} className={p.class}>
+    <rect x="5" y="10.5" width="14" height="9.5" rx="2" />
+    <path d="M8 10.5V8a4 4 0 017.6-1.7" />
+  </svg>
+);
 export const IconCopy = (p: P) => (
   <svg {...base} className={p.class}>
     <rect x="9" y="9" width="11" height="11" rx="2" />
@@ -221,6 +232,22 @@ export const IconShot = (p: P) => (
     <rect x="3" y="6" width="18" height="14" rx="2" />
     <circle cx="12" cy="13" r="3.2" />
     <path d="M8 6l1.4-2h5.2L16 6" />
+  </svg>
+);
+
+export const IconMenu = (p: P) => (
+  <svg {...base} className={p.class}>
+    <path d="M4 7h16M4 12h16M4 17h16" />
+  </svg>
+);
+export const IconMaximize = (p: P) => (
+  <svg {...base} className={p.class}>
+    <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7" />
+  </svg>
+);
+export const IconFullscreen = (p: P) => (
+  <svg {...base} className={p.class}>
+    <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
   </svg>
 );
 

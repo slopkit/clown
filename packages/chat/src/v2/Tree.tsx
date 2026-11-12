@@ -1,10 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import type {
-  FileTreeOptions,
-  GitStatus,
-  GitStatusEntry,
-} from "@pierre/trees";
+import type { FileTreeOptions, GitStatus, GitStatusEntry } from "@pierre/trees";
 import type { FileDiff, GitEntry } from "./types.js";
+import { CodeBlock } from "./CodeBlock.js";
 import { DiffView } from "./Diff.js";
 import { IconChevron, IconExternal, IconTree } from "./icons.js";
 
@@ -102,13 +99,55 @@ export function FileTreeView({
   );
 }
 
+export type FilePreview = {
+  content?: string;
+  binary?: boolean;
+  truncated?: boolean;
+  size?: number;
+};
+
 export function FilesPane({
   paths,
   loading,
+  readFile,
+  rootLabel = "/",
+  dark,
 }: {
   paths: string[];
   loading?: boolean;
+  readFile?: (path: string) => Promise<FilePreview | null>;
+  rootLabel?: string;
+  dark?: boolean;
 }) {
+  const [selected, setSelected] = useState("");
+  const [preview, setPreview] = useState<FilePreview | null>(null);
+  const [previewLoading, setPreviewLoading] = useState(false);
+  const isFile = selected !== "" && paths.includes(selected);
+  useEffect(() => {
+    if (!isFile || !readFile) {
+      setPreview(null);
+      setPreviewLoading(false);
+      return;
+    }
+    let alive = true;
+    setPreviewLoading(true);
+    void readFile(selected)
+      .then((next) => {
+        if (alive) {
+          setPreview(next);
+          setPreviewLoading(false);
+        }
+      })
+      .catch(() => {
+        if (alive) {
+          setPreview(null);
+          setPreviewLoading(false);
+        }
+      });
+    return () => {
+      alive = false;
+    };
+  }, [isFile, readFile, selected]);
   if (loading) {
     return (
       <div className="pane-pad empty">
@@ -124,9 +163,66 @@ export function FilesPane({
       </div>
     );
   }
+  const bytes = preview?.size;
   return (
-    <div className="files-pane">
-      <FileTreeView id="files" paths={paths} />
+    <div className="files-split">
+      <section className="gsec files-tree">
+        <header className="gsec-head">
+          <h3>Filesystem</h3>
+          <span className="gsec-sub">
+            <code>{rootLabel}</code> · {paths.length} files
+          </span>
+        </header>
+        <div className="gsec-body tree-body">
+          <FileTreeView
+            id="files"
+            paths={paths}
+            onSelectionChange={(next) => {
+              const last = next[next.length - 1];
+              if (last) setSelected(last);
+            }}
+          />
+        </div>
+      </section>
+      <div
+        className="splitter-h"
+        role="separator"
+        aria-label="Resize file preview"
+      />
+      <section className="gsec files-preview">
+        <header className="gsec-head">
+          <h3>{selected || "Preview"}</h3>
+          <span className="gsec-sub">
+            {preview?.binary
+              ? "binary"
+              : bytes !== undefined
+                ? `${bytes} bytes`
+                : ""}
+            {preview?.truncated ? " · truncated" : ""}
+          </span>
+        </header>
+        <div className="gsec-body files-preview-body">
+          {!selected ? (
+            <p className="git-empty">Select a file to preview it.</p>
+          ) : !isFile ? (
+            <p className="git-empty">Directory selected.</p>
+          ) : previewLoading ? (
+            <p className="git-empty">Loading preview…</p>
+          ) : preview === null ? (
+            <p className="git-empty">Could not read this file.</p>
+          ) : preview.binary ? (
+            <p className="git-empty">Binary file — no text preview.</p>
+          ) : (
+            <CodeBlock
+              code={preview.content ?? ""}
+              name={selected}
+              dark={dark}
+              lineNumbers
+              className="files-code"
+            />
+          )}
+        </div>
+      </section>
     </div>
   );
 }
@@ -175,7 +271,10 @@ export function GitPane({
           </span>
         </header>
         {topOpen ? (
-          <div className="gsec-body tree-body" style={{ height: 190, flex: "none" }}>
+          <div
+            className="gsec-body tree-body"
+            style={{ height: 190, flex: "none" }}
+          >
             <FileTreeView
               id="git"
               paths={paths}
@@ -189,7 +288,11 @@ export function GitPane({
         ) : null}
       </section>
       {topOpen && botOpen ? (
-        <div className="splitter-h" role="separator" aria-label="Resize git panes" />
+        <div
+          className="splitter-h"
+          role="separator"
+          aria-label="Resize git panes"
+        />
       ) : null}
       <section className="gsec" data-open={botOpen} style={{ flex: 1 }}>
         <header className="gsec-head">
@@ -232,7 +335,10 @@ export function GitPane({
   );
 }
 
-function diffStat(oldText: string, newText: string): { adds: number; dels: number } {
+function diffStat(
+  oldText: string,
+  newText: string,
+): { adds: number; dels: number } {
   const counts = new Map<string, number>();
   for (const line of oldText.split("\n")) {
     counts.set(line, (counts.get(line) ?? 0) + 1);

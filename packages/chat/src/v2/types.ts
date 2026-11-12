@@ -14,6 +14,13 @@ export type Attachment =
       w: number;
       h: number;
       elements: { label: string; selector: string }[];
+    }
+  | {
+      id: string;
+      kind: "file";
+      name: string;
+      path: string;
+      size?: number;
     };
 
 export type QueuedPrompt = {
@@ -36,6 +43,10 @@ export type ToolCall = {
   status: ToolStatus;
   input?: unknown;
   output?: string;
+  /** Process exit code, when the harness reports one. */
+  exitCode?: number;
+  /** Harness error text for a failed call with no content block. */
+  errorText?: string;
   diff?: ToolDiff;
   locations?: ToolLocation[];
 };
@@ -65,12 +76,7 @@ export type SessionUsage = { used: number; size: number };
 export type SessionLayer = { name: string; href?: string; role?: string };
 
 export type GitStatus =
-  | "added"
-  | "modified"
-  | "deleted"
-  | "renamed"
-  | "untracked"
-  | "ignored";
+  "added" | "modified" | "deleted" | "renamed" | "untracked" | "ignored";
 
 export type GitEntry = { path: string; status: GitStatus };
 
@@ -81,6 +87,10 @@ export type SessionInfo = {
   agentHref?: string;
   status?: string;
   sessionId?: string;
+  /** Human uptime of the runtime session, e.g. `14h 40m`. */
+  uptime?: string;
+  /** Agent image reference, shown in Context → Session. */
+  image?: string;
   branch?: string;
   branchHref?: string;
   repo?: string;

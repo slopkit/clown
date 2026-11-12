@@ -39,13 +39,19 @@
   --fs-body: 13px;
   --lh: 1.6;
   --pad: 14px;
+  --composer-control-h: 38px;
   display: flex;
   flex-direction: column;
   height: 100%;
   min-height: 0;
   background: var(--panel);
   color: var(--ink);
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-family:
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
   container-type: inline-size;
   container-name: dock;
 
@@ -76,6 +82,30 @@
   --add: #5fb37e;
   --del: #d9705f;
   --code: #0d1013;
+}
+
+/* Fill the browser window. When the Popover API is available the root is also
+   promoted to the top layer (see ChatV2), so transformed ancestors cannot
+   trap it; the fixed positioning is the fallback. */
+.sk-chat[data-fill] {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  width: auto;
+  height: auto;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  overflow: hidden;
+  background: var(--panel);
+}
+.sk-chat:fullscreen {
+  width: 100%;
+  height: 100%;
+  background: var(--panel);
 }
 
 .sk-chat :is(.files-pane, .tree-body, .gsec-body.tree-body) {
@@ -174,6 +204,7 @@ a.ext:hover {
   padding: 0 1px 9px;
   position: relative;
   white-space: nowrap;
+  flex: none;
 }
 .nav-item svg {
   width: 14px;
@@ -341,6 +372,60 @@ a.ext:hover {
   letter-spacing: 0.02em;
   text-transform: uppercase;
 }
+.turn-busy {
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  gap: 10px;
+  align-items: center;
+  margin: 11px 0 4px;
+  padding: 10px 12px 10px 10px;
+  background: var(--raised);
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  box-shadow: inset 3px 0 0 color-mix(in oklab, var(--accent) 62%, transparent);
+}
+.turn-busy-mark {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--accent) 16%, var(--panel));
+  color: var(--accent);
+  display: grid;
+  place-items: center;
+}
+.turn-busy-mark svg {
+  width: 13px;
+  height: 13px;
+}
+.turn-busy-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.turn-busy-dots i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--muted);
+  animation: turn-busy-pulse 1.2s ease-in-out infinite;
+}
+.turn-busy-dots i:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.turn-busy-dots i:nth-child(3) {
+  animation-delay: 0.3s;
+}
+@keyframes turn-busy-pulse {
+  0%,
+  100% {
+    opacity: 0.3;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
 
 /* markdown bodies */
 .md {
@@ -483,6 +568,8 @@ a.ext:hover {
   font-weight: 570;
   font-family: var(--mono);
   font-size: 12px;
+  flex: none;
+  white-space: nowrap;
 }
 .tool-target {
   color: var(--muted);
@@ -492,6 +579,54 @@ a.ext:hover {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+/* A shell command fades into the header when collapsed, and wraps at the
+   logical operators when expanded. */
+.tool-head[data-shell] .tool-target {
+  text-overflow: clip;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    #000 calc(100% - 2.5rem),
+    transparent
+  );
+  mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
+}
+.tool-head[data-shell][aria-expanded="true"] {
+  align-items: flex-start;
+}
+.tool-head[data-shell][aria-expanded="true"] .tool-target {
+  white-space: normal;
+  overflow: visible;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.tool-badge {
+  flex: none;
+  border-radius: 4px;
+  padding: 0 5px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  line-height: 16px;
+  color: var(--panel);
+  background: var(--del);
+}
+.tool-stat {
+  flex: none;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--add);
+  white-space: nowrap;
+}
+.tool-stat i {
+  font-style: normal;
+  color: var(--del);
+}
+.tool-head[data-state="error"] .tool-ic,
+.tool-head[data-state="error"] .tool-name {
+  color: var(--del);
+}
+.tool[data-state="error"] > .out {
+  border-left: 2px solid var(--del);
 }
 .tool-live {
   flex: none;
@@ -700,6 +835,7 @@ a.ext:hover {
   height: 12px;
 }
 .composer-row {
+  position: relative;
   display: flex;
   align-items: flex-end;
   gap: 8px;
@@ -708,10 +844,10 @@ a.ext:hover {
 .sk-chat textarea {
   flex: 1;
   min-width: 0;
-  min-height: 36px;
+  min-height: var(--composer-control-h);
   max-height: 140px;
   resize: none;
-  padding: 9px 11px;
+  padding: 8px 11px;
   border: 1px solid var(--rule);
   border-radius: 9px;
   background: var(--input);
@@ -732,8 +868,8 @@ a.ext:hover {
 }
 .send {
   flex: none;
-  width: 36px;
-  height: 36px;
+  width: var(--composer-control-h);
+  height: var(--composer-control-h);
   border: 1px solid transparent;
   border-radius: 9px;
   background: var(--accent);
@@ -741,6 +877,11 @@ a.ext:hover {
   display: grid;
   place-items: center;
   cursor: pointer;
+}
+.send-wrap {
+  position: relative;
+  flex: none;
+  display: flex;
 }
 .send:hover:not(:disabled) {
   filter: brightness(1.06);
@@ -752,6 +893,37 @@ a.ext:hover {
 .send svg {
   width: 17px;
   height: 17px;
+}
+.send-hint {
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 120;
+  display: grid;
+  gap: 5px;
+  padding: 8px 10px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--panel);
+  box-shadow: 0 12px 28px -16px rgba(0, 0, 0, 0.6);
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+.send-hint > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.send-hint kbd {
+  font-size: 9.5px;
+}
+/* The embed already owns the page frame; it does not own the gutter inside the
+   chat. Keep `--pad` on every section so the header, transcript, and composer
+   share one inset even when the host paints edge to edge. */
+.sk-chat.flush .dock-title {
+  display: none;
 }
 .hint {
   margin-top: 7px;
@@ -774,7 +946,7 @@ kbd {
 }
 .composer-tools button {
   width: 32px;
-  height: 36px;
+  height: var(--composer-control-h);
   border: 1px solid var(--rule);
   border-radius: 9px;
   background: var(--raised);
@@ -1084,6 +1256,35 @@ kbd {
   flex: 1;
   min-width: 0;
 }
+.files-split {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.files-split .gsec-body {
+  flex: 1;
+  min-height: 0;
+}
+.files-tree {
+  flex: 0 0 42%;
+  min-height: 120px;
+}
+.files-preview {
+  flex: 1;
+  min-height: 0;
+}
+.files-preview-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+.files-code {
+  margin: 0;
+}
+.files-code pre {
+  margin: 0;
+}
 .tree-loading {
   flex: 1;
   min-height: 40px;
@@ -1193,6 +1394,7 @@ kbd {
 .tb-group button {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 5px;
   border: 0;
   background: none;
@@ -1307,6 +1509,49 @@ kbd {
   position: relative;
   border-left: 1px solid var(--rule);
   background: var(--panel);
+  touch-action: none;
+  cursor: pointer;
+}
+.mm-track {
+  position: absolute;
+  inset: 0;
+}
+.mm-hit {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  cursor: pointer;
+}
+.mm-rail {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 4px;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+.mm-lock {
+  pointer-events: auto;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--panel);
+  color: var(--muted);
+  box-shadow: 0 0 0 1px var(--rule);
+  cursor: pointer;
+}
+.mm-lock svg {
+  width: 11px;
+  height: 11px;
+}
+.mm-lock[data-on="true"] {
+  color: var(--accent);
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--accent) 45%, transparent);
 }
 .mm-window {
   position: absolute;
@@ -1315,7 +1560,8 @@ kbd {
   min-height: 8px;
   border-radius: 4px;
   background: color-mix(in oklab, var(--accent) 12%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--accent) 45%, transparent);
+  box-shadow: inset 0 0 0 1px
+    color-mix(in oklab, var(--accent) 45%, transparent);
 }
 .mm-dot {
   position: absolute;
@@ -1370,11 +1616,11 @@ kbd {
 }
 .topbar {
   flex: none;
-  padding: 10px 12px 0;
+  padding: 10px var(--pad) 0;
   border-bottom: 1px solid var(--rule);
 }
 .topbar.slim {
-  padding: 0 12px;
+  padding: 0 var(--pad);
   display: flex;
   align-items: center;
   min-height: 46px;
@@ -1384,6 +1630,43 @@ kbd {
   align-items: center;
   gap: 8px;
   min-width: 0;
+}
+/* The tabs scroll; the layout/theme controls stay pinned at the right edge. */
+.tabs-bar {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  min-width: 0;
+  height: 38px;
+  margin-top: 4px;
+}
+.tabs-bar .nav {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin-top: 0;
+  align-items: stretch;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.tabs-bar .nav::-webkit-scrollbar {
+  display: none;
+}
+/* The strip clips at its own edge, so the selected underline cannot use the
+   default -1px overhang; keep it on the strip instead. */
+.tabs-bar .nav-item[aria-selected="true"]::after {
+  bottom: 0;
+}
+.tabs-bar .nav-item {
+  padding: 0 1px;
+}
+.tabs-actions {
+  flex: none;
+  display: flex;
+  align-items: center;
+  align-self: center;
 }
 .pane-side {
   display: flex;
@@ -1447,25 +1730,37 @@ kbd {
 }
 .inspector-head {
   display: flex;
-  align-items: center;
+  align-items: stretch;
   gap: 8px;
   flex: none;
-  padding: 10px 12px 0;
+  height: 38px;
+  padding: 0 12px;
   border-bottom: 1px solid var(--rule);
 }
 .inspector .nav.inspector-nav {
-  flex: 1;
+  flex: 1 1 auto;
+  min-width: 0;
   flex-direction: row;
+  align-items: stretch;
   gap: 14px;
   margin: 0;
-  padding: 0 0 10px;
+  padding: 0;
   overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
   scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.inspector .nav.inspector-nav::-webkit-scrollbar {
+  display: none;
 }
 .inspector .nav-item {
   width: auto;
-  padding: 0 1px 10px;
+  padding: 0 1px;
   border-radius: 0;
+}
+.inspector .nav-item[aria-selected="true"]::after {
+  bottom: 0;
 }
 @keyframes pane-in-l {
   from {
@@ -1490,8 +1785,7 @@ kbd {
   flex: none;
   gap: 6px;
 }
-.layout-btn,
-.theme-btn {
+.layout-btn {
   width: 28px;
   height: 28px;
   border: 1px solid var(--rule);
@@ -1502,8 +1796,7 @@ kbd {
   place-items: center;
   cursor: pointer;
 }
-.layout-btn:hover,
-.theme-btn:hover {
+.layout-btn:hover {
   color: var(--accent);
   border-color: color-mix(in oklab, var(--accent) 45%, var(--rule));
 }
@@ -1512,95 +1805,82 @@ kbd {
   color: var(--accent-ink);
   border-color: var(--accent);
 }
-.layout-btn svg,
-.theme-btn svg {
+.layout-btn svg {
   width: 16px;
   height: 16px;
 }
 
-/* layout picker */
-.layout-pop {
-  position: fixed;
-  z-index: 90;
+/* display settings popover (vk-popover) */
+.sk-chat vk-popover {
+  --vk-color-surface: var(--panel);
+  --vk-color-border: var(--rule);
+  --vk-color-text-secondary: var(--ink);
+  --vk-radius-lg: 12px;
+  --vk-shadow-lg: 0 24px 50px -22px rgba(0, 0, 0, 0.55);
+  --vk-font-family: inherit;
+  --vk-font-size-sm: 12.5px;
+  --vk-line-height: 1.4;
+  --vk-duration-base: 120ms;
+}
+.sk-chat vk-popover::part(popover) {
+  box-sizing: border-box;
   width: 272px;
-  background: var(--panel);
-  border: 1px solid var(--rule);
-  border-radius: 12px;
-  padding: 6px;
-  box-shadow: 0 24px 50px -22px rgba(0, 0, 0, 0.55);
+  padding: 10px;
 }
-.layout-opt {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  width: 100%;
-  text-align: left;
-  border: 0;
-  background: none;
-  cursor: pointer;
-  padding: 8px 9px;
-  border-radius: 9px;
-  color: var(--ink);
+.display-pop {
+  display: grid;
+  gap: 10px;
 }
-.layout-opt:hover {
-  background: var(--hover);
+.pop-group {
+  display: grid;
+  gap: 6px;
 }
-.layout-opt[data-on="true"] {
-  background: color-mix(in oklab, var(--accent) 10%, transparent);
-}
-.opt-text {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  min-width: 0;
-}
-.opt-text b {
-  font-size: 12.5px;
-  font-weight: 600;
-}
-.opt-text span {
-  font-size: 11px;
+.pop-group-label {
+  padding-left: 2px;
+  font-size: 10.5px;
+  font-weight: 650;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
   color: var(--muted);
 }
-.opt-check {
-  margin-left: auto;
-  flex: none;
-  color: var(--accent);
-  display: grid;
-  place-items: center;
-}
-.opt-check svg {
-  width: 15px;
-  height: 15px;
-}
-.diagram {
-  flex: none;
-  width: 38px;
-  height: 28px;
+.seg {
   display: flex;
-  flex-direction: column;
-  border: 1.5px solid var(--rule-strong);
-  border-radius: 5px;
   overflow: hidden;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
   background: var(--panel);
 }
-.d-top {
-  height: 8px;
-  background: var(--rule);
+.seg-btn {
+  flex: 1 1 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 0;
+  background: none;
+  padding: 7px 8px;
+  color: var(--muted);
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 550;
+  white-space: nowrap;
+  cursor: pointer;
 }
-.d-body {
-  flex: 1;
-  display: flex;
+.seg-btn + .seg-btn {
+  border-left: 1px solid var(--rule);
 }
-.d-side {
-  width: 12px;
-  background: color-mix(in oklab, var(--accent) 55%, var(--panel));
+.seg-btn:hover {
+  background: var(--hover);
+  color: var(--ink);
 }
-.d-main {
-  flex: 1;
+.seg-btn[data-on="true"] {
+  background: var(--accent);
+  color: var(--accent-ink);
 }
-.layout-opt[data-on="true"] .diagram {
-  border-color: var(--accent);
+.seg-btn svg {
+  flex: none;
+  width: 15px;
+  height: 15px;
 }
 
 /* popover */
@@ -1906,8 +2186,7 @@ body.dragging {
   .layout-switch {
     width: 100%;
   }
-  .layout-btn,
-  .theme-btn {
+  .layout-btn {
     flex: 1;
     height: 30px;
     border-radius: 7px;
@@ -1919,6 +2198,72 @@ body.dragging {
   .nav.side-nav .nav-item span {
     display: none;
   }
+}
+
+/* Phone layout: keyed on the attribute ChatV2 sets from the element's own width
+   (an element cannot answer its own @container query). Below sm the minimap
+   shrinks to a marks-free rail — the transcript keeps the width the marks used
+   to steal — and the visible controls grow to 44px touch targets. Nothing here
+   adds a width the columns cannot shrink away from, so 390px never overflows. */
+
+/* The rail is chrome only: no marks, and nothing gets a hit box inside it. */
+.sk-chat[data-vk-phone] .mm-dot {
+  display: none;
+}
+
+/* The topbar title (agent · repo branch) only fits a wide stage. On a phone the
+   tabs and the toggles are the whole header; the name stays in the side pane
+   and in the Context tab. */
+.sk-chat[data-vk-phone] .topbar .dock-title {
+  display: none;
+}
+
+/* With no title above them, the tabs fill the header so the labels and the
+   action buttons share its vertical centre. */
+.sk-chat[data-vk-phone] .topbar {
+  padding-top: 0;
+}
+.sk-chat[data-vk-phone] .tabs-bar {
+  margin-top: 0;
+}
+
+/* 44px short side on the controls a thumb actually presses. The glyph keeps its
+   size; only the box grows. The hidden `.mm-dot` is deliberately excluded — a
+   marks-free rail has nothing to tap, and its 44px box would be dead width. */
+.sk-chat[data-vk-phone] .composer-tools button,
+.sk-chat[data-vk-phone] .send,
+.sk-chat[data-vk-phone] textarea,
+.sk-chat[data-vk-phone] .pane-toolbar .tb-group button {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+/* Contain width at the columns: a 1fr track floors at min-content, and a wide
+   fenced code block would otherwise push the grid past the stage. */
+.sk-chat[data-vk-phone] .chat-grid,
+.sk-chat[data-vk-phone] .stream,
+.sk-chat[data-vk-phone] .msg {
+  min-width: 0;
+}
+.sk-chat[data-vk-phone] .stream {
+  overflow-x: hidden;
+}
+.sk-chat[data-vk-phone] .msg {
+  overflow-wrap: anywhere;
+}
+/* The code/scroll boxes already scroll horizontally; `min-width: 0` lets their
+   1fr parents shrink instead of pinning the column at min-content. */
+.sk-chat[data-vk-phone] .md pre,
+.sk-chat[data-vk-phone] .out,
+.sk-chat[data-vk-phone] .tool-code,
+.sk-chat[data-vk-phone] .md ul,
+.sk-chat[data-vk-phone] .md ol {
+  min-width: 0;
+}
+/* A `1fr` track floors at min-content; `minmax(0, 1fr)` lets the message body
+   shrink so a wide code block scrolls inside it instead of widening the grid. */
+.sk-chat[data-vk-phone] .user-msg {
+  grid-template-columns: 22px minmax(0, 1fr);
 }
 
 @keyframes pulse {

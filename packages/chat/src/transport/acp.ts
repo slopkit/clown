@@ -12,7 +12,7 @@ export type AcpChatOptions = {
   clientVersion?: string;
 };
 
-export type AcpPromptResult = { stopReason: string };
+export type AcpPromptResult = { stopReason: string; turnId?: string };
 
 export type AcpChat = {
   /** Receive stream: `session/update` notifications become `onUpdate`. */
@@ -28,7 +28,12 @@ type Rpc = {
   id?: number | null;
   method?: string;
   params?: { update?: unknown; options?: Array<{ optionId: string; kind?: string }> };
-  result?: { protocolVersion?: unknown; sessionId?: unknown; stopReason?: unknown };
+  result?: {
+    protocolVersion?: unknown;
+    sessionId?: unknown;
+    stopReason?: unknown;
+    _meta?: { turnId?: unknown };
+  };
   error?: { message?: string };
 };
 
@@ -193,7 +198,11 @@ export function acpChat(options: AcpChatOptions): AcpChat {
       });
       if (response.error) return { stopReason: "error" };
       const stopReason = response.result?.stopReason;
-      return { stopReason: typeof stopReason === "string" ? stopReason : "end_turn" };
+      const turnId = response.result?._meta?.turnId;
+      return {
+        stopReason: typeof stopReason === "string" ? stopReason : "end_turn",
+        ...(typeof turnId === "string" ? { turnId } : {}),
+      };
     },
     async cancel(): Promise<void> {
       const id = sessionId ?? (await ready.catch(() => undefined));

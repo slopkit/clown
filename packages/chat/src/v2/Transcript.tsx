@@ -74,20 +74,38 @@ function TurnAttachments({ attachments }: { attachments: Attachment[] }) {
   );
 }
 
+function TurnBusy() {
+  return (
+    <div className="turn-busy" role="status" aria-label="Working">
+      <span className="turn-busy-mark" aria-hidden="true">
+        <IconSpark />
+      </span>
+      <span className="turn-busy-dots" aria-hidden="true">
+        <i />
+        <i />
+        <i />
+      </span>
+    </div>
+  );
+}
+
 export function Transcript({
   turns,
   dark,
   streamRef,
   density = "comfortable",
+  id,
 }: {
   turns: Turn[];
   dark: boolean;
   streamRef?: RefObject<HTMLDivElement | null>;
   density?: "comfortable" | "compact";
+  id?: string;
 }) {
   return (
     <div
       className="stream"
+      id={id}
       ref={streamRef}
       data-chat-transcript
       data-density={density}
@@ -111,6 +129,9 @@ export function Transcript({
           {groupEntries(turn.entries).map((group, index) => (
             <EntryView key={index} group={group} dark={dark} />
           ))}
+          {turn.state === "running" && turn.entries.length === 0 ? (
+            <TurnBusy />
+          ) : null}
         </section>
       ))}
     </div>

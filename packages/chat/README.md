@@ -99,7 +99,7 @@ as soon as the host defines a height.
 
 | Element | Reflected attributes | JS properties / methods | Events |
 |---|---|---|---|
-| `<slopkit-chat>` | `density` (`comfortable` \| `compact`), `disabled`, `readonly`, `theme` (`light` \| `dark`), `side` (`none` \| `left` \| `right`) | `connect(source)`, `setSession(patch)`, `setItems(items)`, `appendUpdate(update)`, `clear()`, `addAttachment(a)`, `finishTurn(turnId?)`, `setTheme`, `setLayout`, `toolRenderers`, `attachments`, `theme`, `layout` | `prompt` (`detail.text`, `detail.attachments`), `stop`, `cancel` (`detail.turnId`), `layout` (`detail.side`), `tab` (`detail.tab`), `attachment` (`detail.attachment`), `pick-request` (`detail.mode`), `shot-request`, `status` |
+| `<slopkit-chat>` | `density` (`comfortable` \| `compact`), `disabled`, `readonly`, `theme` (`light` \| `dark`), `side` (`none` \| `left` \| `right`) | `connect(source)`, `setSession(patch)`, `setItems(items)`, `appendUpdate(update)`, `clear()`, `addAttachment(a)`, `finishTurn(turnId?)`, `setAutoscroll(on)`, `setTheme`, `setLayout`, `toolRenderers`, `attachments`, `theme`, `layout`, `autoscroll` | `prompt` (`detail.text`, `detail.attachments`), `stop`, `cancel` (`detail.turnId`), `layout` (`detail.side`), `tab` (`detail.tab`), `attachment` (`detail.attachment`), `pick-request` (`detail.mode`), `shot-request`, `status` |
 | `<slopkit-chat-transcript>` | `density` (`comfortable` \| `compact`) | `setItems(items)`, `appendUpdate(update)`, `clear()`, `scrollToLatest()` | — |
 | `<slopkit-chat-composer>` | `value`, `disabled`, `read-only`, `running` | — | `prompt-submit` (`detail.text`), `stop` |
 | `<slopkit-chat-prompt-nav>` | — | `prompts` property, `setPrompts(prompts)` | `navigate` (`detail.id`) |
@@ -142,12 +142,26 @@ connection; remove or add the attribute to change the state.
 ### `<slopkit-chat>` v2
 
 `<slopkit-chat>` is the full session dock: tabs (`Chat · Context · Files · Git ·
-Diff`), a `data-side` layout (`none` / `left` / `right`) with a single layout
-button and picker popover, the composer (attachments above the input, queued
-items carry attachments), a right-edge minimap, light/dark theming, and tool
-rendering through a registry. It reads `disabled`/`readonly`/`density`/`theme`/
-`side` from markup and persists layout, theme, and tab choices to
-`localStorage`.
+Diff`), a `data-side` layout (`none` / `left` / `right`), a display settings menu
+(layout, theme, and fill-window/fullscreen), the composer (attachments above
+the input, queued items carry attachments), a right-edge minimap, light/dark
+theming, and tool rendering through a registry. It reads
+`disabled`/`readonly`/`density`/`theme`/`side` from markup and persists layout,
+theme, and tab choices to `localStorage`.
+
+The display settings menu is one button in the toolbar that opens a
+`vk-popover` anchored to it, with three groups: layout (dock to no side, left,
+or right), theme (light or dark), and fullscreen. Fill window pins the dock to
+the viewport: the root takes `data-fill` and goes into the top layer with the
+Popover API, so a transformed ancestor cannot clip it. Escape leaves the mode.
+Fullscreen calls the Fullscreen API on the dock root instead. The menu
+re-anchors itself after a layout switch.
+
+```js
+chat.setLayout("right"); // same as picking Right in the menu
+chat.setTheme("dark");
+chat.setLayout("none");  // back to the dock
+```
 
 ```js
 import { registerTool } from "@slopkit/chat";
@@ -199,6 +213,25 @@ Pick and screenshot are host hooks: the element emits `pick-request` /
 `shot-request`, and the host calls `chat.addAttachment(payload)`, which emits
 `attachment`. `captureElement(el)` and `captureRegion(rect, document)` in
 `@slopkit/chat` build those payloads.
+
+The right-edge minimap works as a scrollbar. Clicking the track scrolls the
+transcript to that position; dragging scrubs it; the marks on the track still
+jump to their message. The track exposes `role="scrollbar"` with the current
+position in `aria-valuenow`.
+
+The lock button at the bottom of the minimap controls whether new content
+follows. Autoscroll is on by default: appending a turn or an entry scrolls the
+transcript to the bottom. Turn it off to leave the viewport where the user put
+it, and read or set the state through the element:
+
+```js
+chat.setAutoscroll(false); // stop following new content
+chat.autoscroll;           // false
+chat.setAutoscroll(true);  // re-pin to the bottom and follow again
+```
+
+The button carries `aria-pressed` for the same state. It does not change on its
+own when the user scrolls; the lock is explicit.
 
 Events bubble and are composed so they cross the shadow boundary.
 

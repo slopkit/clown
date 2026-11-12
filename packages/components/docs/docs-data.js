@@ -3761,6 +3761,11 @@ export const DOC_CATEGORIES = [
             "type": "boolean",
             "default": "true",
             "description": "— close on outside click"
+          },
+          {
+            "name": "arrow",
+            "type": "boolean",
+            "description": "— draw a wedge pointing at the anchor"
           }
         ],
         "events": [

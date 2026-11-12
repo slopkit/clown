@@ -17,7 +17,8 @@ Web component library for AI-generated static HTML pages.
 - [Navigation](components/navigation.md) — Tabs, Navbar, Sidebar, Breadcrumb, Steps, Pagination, Menu
 - [Forms](components/forms.md) — Button, Input, Select, Checkbox, Radio, Switch, Rating, Fieldset, Item Group, Form
 - [Media](components/media.md) — Icon, Image, Avatar
-- [Charts](components/charts.md) — Chart (ECharts wrapper)
+- [Charts](components/charts.md) — Chart, Radar (ECharts wrappers)
+- [Dashboards](components/dashboards.md) — Dashboard, Dashboard Tile
 - [Communication](components/chat.md) — Chat Bubble, Chat History, Agent Chat
-- [Date](components/calendar.md) — Calendar
+- [Date](components/date.md) — Calendar, Date Range, Heatmap
 - [Editor](components/editor.md) — Editable (inline editing)

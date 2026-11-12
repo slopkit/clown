@@ -42,6 +42,7 @@ type ChatElement = HTMLElement & {
   clear: () => void;
   addAttachment: (attachment: Attachment) => void;
   finishTurn: (turnId?: string) => void;
+  setAutoscroll: (on: boolean) => void;
   setTheme: (theme: Theme) => void;
   setLayout: (side: Side) => void;
   readonly toolRenderers: ReturnType<typeof getToolRenderers>;
@@ -67,7 +68,7 @@ function sideAttr(element: HTMLElement): Side | undefined {
 }
 
 defineReactElement<ChatV2Props>(TAG, ChatV2, {
-  observed: ["density", "disabled", "readonly", "theme", "side"],
+  observed: ["density", "disabled", "flush", "readonly", "theme", "side"],
   styles: v2Css,
   mapProps: (element) => {
     const el = element as ChatElement;
@@ -76,11 +77,14 @@ defineReactElement<ChatV2Props>(TAG, ChatV2, {
     const side = sideAttr(element);
     return {
       density:
-        density === "compact" || density === "comfortable" ? density : undefined,
+        density === "compact" || density === "comfortable"
+          ? density
+          : undefined,
       disabled:
         element.hasAttribute("disabled") ||
         element.hasAttribute("readonly") ||
         undefined,
+      flush: element.hasAttribute("flush") || undefined,
       ...(theme ? { theme } : {}),
       ...(side ? { side } : {}),
       onReady: (handle) => {
@@ -109,6 +113,7 @@ defineReactElement<ChatV2Props>(TAG, ChatV2, {
       onPickRequest: (mode: PickMode) =>
         bridge(element, "pick-request", { mode }),
       onShotRequest: () => bridge(element, "shot-request"),
+      onFileRequest: () => bridge(element, "file-request"),
     };
   },
   extend: (element) => {
@@ -136,6 +141,7 @@ defineReactElement<ChatV2Props>(TAG, ChatV2, {
       run((handle) => handle.addAttachment(attachment));
     };
     el.finishTurn = (turnId) => run((handle) => handle.finishTurn(turnId));
+    el.setAutoscroll = (on) => run((handle) => handle.setAutoscroll(on));
     el.setTheme = (next) => {
       el._theme = next;
       if (el.handle) el.handle.setTheme(next);
@@ -162,6 +168,11 @@ defineReactElement<ChatV2Props>(TAG, ChatV2, {
     Object.defineProperty(el, "layout", {
       get: () => el._side ?? sideAttr(el) ?? "none",
       set: (next: Side) => el.setLayout(next),
+      configurable: true,
+    });
+    Object.defineProperty(el, "autoscroll", {
+      get: () => el.handle?.getAutoscroll() ?? true,
+      set: (next: boolean) => el.setAutoscroll(next),
       configurable: true,
     });
   },

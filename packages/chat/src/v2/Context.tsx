@@ -115,11 +115,28 @@ export function ContextPane({ session }: { session: SessionInfo }) {
             </dd>
           </div>
           <div className="fact">
+            <dt>Image</dt>
+            <dd className="with-copy">
+              {session.image?.startsWith("http") ? (
+                <Ext href={session.image}>
+                  <code>{session.image}</code>
+                </Ext>
+              ) : (
+                <code>{session.image ?? "—"}</code>
+              )}
+              {session.image ? <CopyBtn value={session.image} /> : null}
+            </dd>
+          </div>
+          <div className="fact">
             <dt>Session</dt>
             <dd className="with-copy">
               <code>{session.sessionId ?? "—"}</code>
               <CopyBtn value={session.sessionId ?? ""} />
             </dd>
+          </div>
+          <div className="fact">
+            <dt>Uptime</dt>
+            <dd>{session.uptime ?? "—"}</dd>
           </div>
         </dl>
       </section>
