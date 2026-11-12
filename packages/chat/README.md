@@ -189,6 +189,14 @@ cover `edit`/`write`/`multiedit`/`patch` (rendered with `@pierre/diffs` on
 `@pierre/trees` are imported lazily per tab, so Shiki stays out of the base
 bundle.
 
+A failed turn is not an agent bubble. When an `agent_message_chunk` carries
+`_meta.error`, the transcript renders the chunk text as an error block — danger
+bar, `Error` label — and marks it with `role="alert"`, so a screen reader
+announces the failure. Any truthy marker works (`true` or a string such as
+`"429"`); the block shows the chunk text, not the marker. An item passed to
+`setItems` with `kind: "error"` renders the same block. The turn-level `error`
+state from `stopReason` is separate and still marks the turn.
+
 Once a session has a `baseUrl`, the panes read the runtime over HTTP. Each
 request carries `Authorization: Bearer <token>` when the session has a `token`:
 
