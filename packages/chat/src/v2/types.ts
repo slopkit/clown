@@ -56,6 +56,7 @@ export type PlanStep = { s: "done" | "active" | "todo"; t: string };
 export type ChatEntry =
   | { kind: "user"; id: string; text: string }
   | { kind: "assistant"; id: string; text: string }
+  | { kind: "error"; id: string; text: string }
   | { kind: "thought"; id: string; text: string }
   | { kind: "plan"; id: string; steps: PlanStep[] }
   | { kind: "tool"; id: string; tool: ToolCall };

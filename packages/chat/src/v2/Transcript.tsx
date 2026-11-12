@@ -41,6 +41,19 @@ function EntryView({ group, dark }: { group: RenderGroup; dark: boolean }) {
       </div>
     );
   }
+  if (entry.kind === "error") {
+    return (
+      <div className="error-msg" role="alert">
+        <span className="error-mark" aria-hidden="true">
+          !
+        </span>
+        <p className="msg error">
+          <span className="error-label">Error</span>
+          {entry.text}
+        </p>
+      </div>
+    );
+  }
   if (entry.kind === "thought") {
     return <p className="msg thought">{entry.text}</p>;
   }

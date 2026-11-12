@@ -13,6 +13,7 @@ type ChatElement = HTMLElement & {
   connect: (input?: ChatSource | AcpChatLike) => void;
   setSession: (patch: Record<string, unknown>) => void;
   setLayout: (side: string) => void;
+  setItems: (items: unknown[]) => void;
   addAttachment: (attachment: unknown) => void;
   toolRenderers: { name: string }[];
   attachments: unknown[];
@@ -216,6 +217,45 @@ describe("slopkit-chat v2 element", () => {
     });
     await waitFor(() =>
       expect(el.shadowRoot!.textContent).toContain("streamed"),
+    );
+    unmount(el);
+  });
+
+  it("renders an error chunk as an alert block", async () => {
+    const el = mount();
+    const source: ChatSource = (handlers) => {
+      handlers.onStatus("open");
+      handlers.onUpdate({
+        sessionUpdate: "agent_message_chunk",
+        content: { type: "text", text: "provider exploded" },
+        _meta: { error: true },
+      });
+      return () => {};
+    };
+    act(() => {
+      el.connect(source);
+    });
+    await waitFor(() => {
+      const alert = el.shadowRoot!.querySelector('[role="alert"]');
+      expect(alert).not.toBeNull();
+      expect(alert!.textContent).toContain("Error");
+      expect(alert!.textContent).toContain("provider exploded");
+    });
+    expect(el.shadowRoot!.querySelector(".agent-msg")).toBeNull();
+    unmount(el);
+  });
+
+  it("renders an error item passed to setItems as an alert block", async () => {
+    const el = mount();
+    act(() => {
+      el.setItems([
+        { key: "e1", kind: "error", text: "the agent requires a model" },
+      ]);
+    });
+    await waitFor(() =>
+      expect(
+        el.shadowRoot!.querySelector('[role="alert"]')?.textContent,
+      ).toContain("the agent requires a model"),
     );
     unmount(el);
   });
