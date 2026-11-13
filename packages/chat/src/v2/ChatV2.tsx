@@ -7,7 +7,6 @@ import {
   useRef,
   useState,
   useId,
-  type ReactNode,
 } from "react";
 import "../../../components/overlay/vk-popover.js";
 import type { ChatItem } from "../model/types.js";
@@ -17,9 +16,7 @@ import { ContextPane } from "./Context.js";
 import { Composer } from "./Composer.js";
 import { DiffPane } from "./Diff.js";
 import { FilesPane, GitPane } from "./Tree.js";
-import { Minimap } from "./Minimap.js";
-import { Transcript, useMinimap } from "./Transcript.js";
-import { startDrag } from "./drag.js";
+import { useMinimap } from "./Transcript.js";
 import { clamp } from "./minimap.js";
 import {
   applyUpdates,
@@ -45,21 +42,13 @@ import type {
   Theme,
   Turn,
 } from "./types.js";
-import {
-  IconChat,
-  IconDiff,
-  IconFullscreen,
-  IconGit,
-  IconLayers,
-  IconMaximize,
-  IconMenu,
-  IconMoon,
-  IconPaneLeft,
-  IconPaneRight,
-  IconPaneTop,
-  IconSun,
-  IconTree,
-} from "./icons.js";
+import { DockTitle, DisplayToggle } from "./views/Chrome.js";
+import { ChatColumn } from "./views/ChatColumn.js";
+import { DisplayPopover } from "./views/DisplayPopover.js";
+import { MessagePopover } from "./views/MessagePopover.js";
+import { LayoutNone } from "./views/LayoutNone.js";
+import { LayoutLeft } from "./views/LayoutLeft.js";
+import { LayoutRight } from "./views/LayoutRight.js";
 
 export type AcpPromptResultLike = { stopReason: string; turnId?: string };
 
@@ -118,30 +107,6 @@ export type ChatV2Props = {
   onFileRequest?: () => void;
   onReady?: (handle: ChatV2Handle) => void;
 };
-
-const TABS: {
-  k: Tab;
-  label: string;
-  icon: (p: { class?: string }) => ReactNode;
-}[] = [
-  { k: "chat", label: "Chat", icon: IconChat },
-  { k: "context", label: "Context", icon: IconLayers },
-  { k: "files", label: "Files", icon: IconTree },
-  { k: "git", label: "Git", icon: IconGit },
-  { k: "diff", label: "Diff", icon: IconDiff },
-];
-const INSPECT_TABS = TABS.filter((tab) => tab.k !== "chat");
-
-const LAYOUTS: {
-  k: Side;
-  label: string;
-  hint: string;
-  icon: (p: { class?: string }) => ReactNode;
-}[] = [
-  { k: "none", label: "Top", hint: "Top tabs", icon: IconPaneTop },
-  { k: "left", label: "Left", hint: "Left pane", icon: IconPaneLeft },
-  { k: "right", label: "Right", hint: "Right inspector", icon: IconPaneRight },
-];
 
 const PREFS_KEY = "slopkit.chat.prefs";
 
@@ -1141,81 +1106,40 @@ export function ChatV2({
 
   useEffect(() => () => disposeRef.current?.(), []);
 
-  const titleBlock = (
-    <div className="dock-title">
-      <span className="agent">{session.agent ?? "agent"}</span>
-      <span className="dot-sep" />
-      <span className="repo">{session.repo ?? "repository"}</span>
-      <code>{session.branch ?? "main"}</code>
-    </div>
-  );
+  const titleBlock = <DockTitle session={session} />;
 
   const toggles = (
-    <span className="layout-switch">
-      <button
-        ref={layoutBtnRef}
-        className="layout-btn"
-        onClick={() => setLayoutOpen((value) => !value)}
-        title="Display settings"
-        aria-label="Display settings"
-        aria-haspopup="dialog"
-        aria-expanded={layoutOpen}
-      >
-        <IconMenu />
-      </button>
-    </span>
-  );
-
-  const nav = (
-    tabs: typeof TABS,
-    value: Tab,
-    set: (next: Tab) => void,
-    cls = "",
-  ) => (
-    <nav className={`nav ${cls}`}>
-      {tabs.map((item) => {
-        const Icon = item.icon;
-        return (
-          <button
-            key={item.k}
-            className="nav-item"
-            aria-selected={value === item.k}
-            onClick={() => set(item.k)}
-          >
-            <Icon />
-            <span>{item.label}</span>
-          </button>
-        );
-      })}
-    </nav>
+    <DisplayToggle
+      buttonRef={layoutBtnRef}
+      open={layoutOpen}
+      onToggle={() => setLayoutOpen((value) => !value)}
+    />
   );
 
   const chatColumn = (
-    <div className="chat-grid">
-      <Minimap
-        marks={marks}
-        win={win}
-        onJump={scrollTop}
-        onHover={showPop}
-        onLeave={hidePop}
-        onScrub={(fraction) => {
+    <ChatColumn
+      turns={state.turns}
+      dark={dark}
+      density={density}
+      streamRef={streamRef}
+      streamId={streamId}
+      minimap={{
+        marks,
+        win,
+        onJump: scrollTop,
+        onHover: showPop,
+        onLeave: hidePop,
+        onScrub: (fraction) => {
           setDragging(true);
           scrubTo(fraction);
-        }}
-        onScrubEnd={() => setDragging(false)}
-        autoscroll={autoscroll}
-        onToggleAutoscroll={toggleAutoscroll}
-        streamId={streamId}
-        scrolled={win.top}
-      />
-      <Transcript
-        turns={state.turns}
-        dark={dark}
-        streamRef={streamRef}
-        density={density}
-        id={streamId}
-      />
-    </div>
+        },
+        onScrubEnd: () => setDragging(false),
+        autoscroll,
+        onToggleAutoscroll: toggleAutoscroll,
+        streamId,
+        scrolled: win.top,
+      }}
+    />
   );
 
   const paneFor = (value: Tab) => {
@@ -1285,79 +1209,34 @@ export function ChatV2({
       data-vk-phone={phone ? "" : undefined}
     >
       {side === "none" ? (
-        <div className="content">
-          <header className="topbar">
-            <div className="topbar-main">{titleBlock}</div>
-            <div className="tabs-bar">
-              {nav(TABS, tab, setTabAndEmit)}
-              <div className="tabs-actions">{toggles}</div>
-            </div>
-          </header>
-          <div className="panes">{paneEl(tab)}</div>
-        </div>
-      ) : null}
-
-      {side === "left" ? (
-        <div
-          className="layout left"
-          style={{ ["--panew" as string]: `${paneW}px` }}
-        >
-          <aside className="pane-side">
-            <div className="side-top">
-              {toggles}
-              {titleBlock}
-            </div>
-            {nav(TABS, tab, setTabAndEmit, "side-nav")}
-          </aside>
-          <div
-            className="splitter-v"
-            onPointerDown={(event) => {
-              const start = paneW;
-              startDrag(event, (dx) => setPaneW(clamp(start + dx, 56, 420)));
-            }}
-            onDoubleClick={() => setPaneW(240)}
-            role="separator"
-            aria-label="Resize pane"
-          />
-          <div className="content">
-            <div className="panes">{paneEl(tab)}</div>
-          </div>
-        </div>
-      ) : null}
-
-      {side === "right" ? (
-        <div
-          className="layout right"
-          style={{ ["--panew" as string]: `${inspW}px` }}
-        >
-          <div className="content">
-            <header className="topbar slim">
-              <div className="topbar-main">{titleBlock}</div>
-            </header>
-            <div className="panes">
-              <div className="pane chat-pane">{chatColumn}</div>
-            </div>
-          </div>
-          <div
-            className="splitter-v"
-            onPointerDown={(event) => {
-              const start = inspW;
-              startDrag(event, (dx) => setInspW(clamp(start - dx, 240, 620)));
-            }}
-            onDoubleClick={() => setInspW(380)}
-            role="separator"
-            aria-label="Resize inspector"
-          />
-          <aside className="pane-side inspector">
-            <div className="inspector-head">
-              {nav(INSPECT_TABS, inspect, setInspect, "inspector-nav")}
-              <div className="tabs-actions">{toggles}</div>
-            </div>
-            <div className="panes">
-              <div className="pane">{paneFor(inspect)}</div>
-            </div>
-          </aside>
-        </div>
+        <LayoutNone
+          title={titleBlock}
+          toggle={toggles}
+          tab={tab}
+          onTab={setTabAndEmit}
+          pane={paneEl(tab)}
+        />
+      ) : side === "left" ? (
+        <LayoutLeft
+          title={titleBlock}
+          toggle={toggles}
+          tab={tab}
+          onTab={setTabAndEmit}
+          pane={paneEl(tab)}
+          width={paneW}
+          onWidth={setPaneW}
+        />
+      ) : side === "right" ? (
+        <LayoutRight
+          title={titleBlock}
+          toggle={toggles}
+          inspect={inspect}
+          onInspect={setInspect}
+          pane={paneFor(inspect)}
+          chatColumn={chatColumn}
+          width={inspW}
+          onWidth={setInspW}
+        />
       ) : null}
 
       <div
@@ -1376,107 +1255,26 @@ export function ChatV2({
           dismissible: "false",
           "aria-label": "Display settings",
         },
-        <div slot="content" className="display-pop">
-          <div className="pop-group">
-            <span className="pop-group-label">Layout</span>
-            <div className="seg" role="group" aria-label="Layout">
-              {LAYOUTS.map((option) => {
-                const Icon = option.icon;
-                return (
-                  <button
-                    key={option.k}
-                    type="button"
-                    className="seg-btn"
-                    data-on={side === option.k}
-                    aria-pressed={side === option.k}
-                    title={option.hint}
-                    onClick={() => setSideAndEmit(option.k)}
-                  >
-                    <Icon />
-                    <span>{option.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-          <div className="pop-group">
-            <span className="pop-group-label">Theme</span>
-            <div className="seg" role="group" aria-label="Theme">
-              <button
-                type="button"
-                className="seg-btn"
-                data-on={!dark}
-                aria-pressed={!dark}
-                onClick={() => setTheme("light")}
-              >
-                <IconSun />
-                <span>Light</span>
-              </button>
-              <button
-                type="button"
-                className="seg-btn"
-                data-on={dark}
-                aria-pressed={dark}
-                onClick={() => setTheme("dark")}
-              >
-                <IconMoon />
-                <span>Dark</span>
-              </button>
-            </div>
-          </div>
-          <div className="pop-group">
-            <span className="pop-group-label">Fullscreen</span>
-            <div className="seg" role="group" aria-label="Fullscreen">
-              <button
-                type="button"
-                className="seg-btn"
-                data-on={fill}
-                aria-pressed={fill}
-                title="Fill the browser window"
-                onClick={toggleFill}
-              >
-                <IconMaximize />
-                <span>Fill window</span>
-              </button>
-              <button
-                type="button"
-                className="seg-btn"
-                data-on={nativeFull}
-                aria-pressed={nativeFull}
-                title="Enter true fullscreen"
-                onClick={toggleNativeFull}
-              >
-                <IconFullscreen />
-                <span>Fullscreen</span>
-              </button>
-            </div>
-          </div>
-        </div>,
+        <DisplayPopover
+          side={side}
+          dark={dark}
+          fill={fill}
+          nativeFull={nativeFull}
+          onLayout={setSideAndEmit}
+          onTheme={setTheme}
+          onFill={toggleFill}
+          onNativeFull={toggleNativeFull}
+        />,
       )}
 
       {pop ? (
-        <div
-          className="rail-pop"
-          style={{ left: pop.x, top: pop.y }}
-          onMouseEnter={() => {
+        <MessagePopover
+          pop={pop}
+          onKeepOpen={() => {
             if (hideTimer.current) window.clearTimeout(hideTimer.current);
           }}
-          onMouseLeave={hidePop}
-        >
-          <div className="rail-pop-head">
-            {pop.kind === "bot" ? "Agent message" : "User message"}
-          </div>
-          <div className="rail-pop-full">{pop.text}</div>
-          <div className="rail-pop-acts">
-            <button
-              onClick={() => {
-                void navigator.clipboard?.writeText(pop.text);
-              }}
-            >
-              Copy
-            </button>
-          </div>
-        </div>
+          onLeave={hidePop}
+        />
       ) : null}
     </div>
   );
