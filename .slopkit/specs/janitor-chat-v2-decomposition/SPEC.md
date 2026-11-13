@@ -1,3 +1,6 @@
+---
+mr_iid: 20
+---
 # Split the chat window into session-feed, prefs, and view
 
 Status: draft (kit::spec). Scope: `packages/chat`, the v2 chat window.
