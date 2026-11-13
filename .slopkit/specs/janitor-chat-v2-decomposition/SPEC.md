@@ -10,7 +10,7 @@ Status: draft (kit::spec). Scope: `packages/chat`, the v2 chat window.
 The chat window lives in one component that holds everything: layout prefs,
 REST hydration, `_rig/*` update routing, file fetching, prompt dispatch,
 popover anchoring, fullscreen, and the whole render tree. That file is about
-1500 lines today, and the component calls 21 `useState`, 21 `useEffect`, and 20
+1500 lines today, and the component calls 21 `useState`, 21 `useEffect`, and 19
 `useCallback` hooks in one body ([ChatV2.tsx](../../../packages/chat/src/v2/ChatV2.tsx)).
 
 Two costs follow, both visible in this repository:
@@ -22,11 +22,10 @@ Two costs follow, both visible in this repository:
   plan and review in this area opens with a re-orientation pass.
 - Work on one concern touches every other concern's code. Adding an autoscroll
   lock, a display menu, or an error entry each edited the same 1500-line file,
-  the layout stylesheet, and the element bridge. The file is the churn leader
-  of the package: 17 commits in the last three months.
+  the layout stylesheet, and the element bridge.
 
-The same coupling shows up one layer out. The element wrapper re-declares all
-16 handle methods by hand ([chat.tsx](../../../packages/chat/src/elements/chat.tsx)),
+The same coupling shows up one layer out. The element wrapper re-declares 11 of
+the 13 handle methods by hand ([chat.tsx](../../../packages/chat/src/elements/chat.tsx)),
 so a new handle capability is three coordinated edits: the handle type, the
 implementation inside the monolith, and the string-named bridge.
 
@@ -90,11 +89,11 @@ it renders.
 **View.** The three layout shapes (`none`, `left`, `right`) become separate
 view components that take props and callbacks, and the chat column, the display
 popover, and the message popover each get their own component. The root keeps
-the `sk-chat` element, the `data-*` state attributes it already sets, the
-popover and fullscreen effects, and the phone-width observer.
+the `sk-chat` class, the `data-*` state attributes it already sets, the popover
+and fullscreen effects, and the phone-width observer.
 
 **Contracts that stay fixed.** The `slopkit-chat` tag, its attributes and
-properties, the 16 methods on `ChatV2Handle`, the `data-theme` / `data-side` /
+properties, the 13 methods on `ChatV2Handle`, the `data-theme` / `data-side` /
 `data-status` / `data-fill` / `data-vk-phone` attributes, and every CSS class
 name used by the layout stylesheet. No new dependency, no state library.
 
@@ -135,8 +134,8 @@ element and the pure session functions.
 
 A companion janitor MR moves the session-context merge and the end-of-prompt
 transition into the session module, so the feed hook starts from a smaller
-surface. That change kept behaviour: 192 tests pass, `tsc --noEmit` is
-clean, and `node rebuild.js` regenerates identical artifacts.
+surface. That change kept behaviour: the suite and `tsc --noEmit` are green,
+and `node rebuild.js` regenerates identical artifacts.
 
 A rejected alternative: introducing a state machine library or an event bus to
 mediate between the panes. Nothing here needs one. The concerns are separated
