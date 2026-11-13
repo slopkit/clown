@@ -205,6 +205,11 @@ function updateTurn(
   return { ...state, turns };
 }
 
+/** The state a settled turn ends in, as reported by `session/prompt`. */
+function settledState(stopReason?: string): TurnState {
+  return stopReason === "error" || stopReason === "refusal" ? "error" : "done";
+}
+
 export function endTurn(
   state: SessionState,
   turnId: string | undefined,
@@ -212,11 +217,42 @@ export function endTurn(
 ): SessionState {
   const index = targetIndex(state, turnId);
   if (index === -1) return state;
-  const stateAfter = updateTurn(state, index, (turn) => ({
+  return updateTurn(state, index, (turn) => ({
     ...turn,
-    state: stopReason === "error" || stopReason === "refusal" ? "error" : "done",
+    state: settledState(stopReason),
   }));
-  return stateAfter;
+}
+
+/**
+ * End the turn a `session/prompt` response names, else the latest running turn.
+ *
+ * A response can arrive without a turn id (an older runtime) or with an id the
+ * local echo has not adopted yet. Falling back to the last running turn keeps
+ * that response from leaving the echo running forever, so this differs from
+ * `endTurn`, which treats an unknown id as replayed history and leaves the
+ * state alone.
+ */
+export function finishPromptTurn(
+  state: SessionState,
+  turnId: string | undefined,
+  stopReason: string,
+): SessionState {
+  const named =
+    turnId !== undefined
+      ? state.turns.findIndex((turn) => turn.id === turnId)
+      : -1;
+  const index =
+    named !== -1
+      ? named
+      : state.turns.reduce(
+          (acc, turn, i) => (turn.state === "running" ? i : acc),
+          -1,
+        );
+  if (index === -1) return state;
+  return updateTurn(state, index, (turn) => ({
+    ...turn,
+    state: settledState(stopReason),
+  }));
 }
 
 /**

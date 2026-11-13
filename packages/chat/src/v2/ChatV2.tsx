@@ -24,6 +24,7 @@ import { clamp } from "./minimap.js";
 import {
   applyUpdates,
   createSessionState,
+  finishPromptTurn,
   finishRunning,
   makePrompt,
   removeQueued,
@@ -37,6 +38,7 @@ import type {
   FileDiff,
   GitEntry,
   PickMode,
+  QueuedPrompt,
   SessionInfo,
   Side,
   Tab,
@@ -380,25 +382,49 @@ function parseUnifiedDiff(text: unknown): FileDiff[] {
   return files;
 }
 
+/** Fields the runtime may send as plain strings, in merge order. */
+const CONTEXT_STRINGS = [
+  "agent",
+  "status",
+  "backend",
+  "workdir",
+  "base",
+  "branch",
+  "repo",
+] as const;
+
+/**
+ * Copy a session-context payload onto a session.
+ *
+ * The runtime sends the same payload as `_rig/session_context` updates and as
+ * the REST `/v1/sessions/:id/context` body, so both paths merge through here
+ * and a field added to `SessionInfo` is read once. Fields the payload omits
+ * keep their value, and `context` is accepted as a pair array or object map.
+ */
+function mergeSessionContext(
+  session: SessionInfo,
+  value: unknown,
+): SessionInfo {
+  const rec = asRecord(value);
+  if (!rec) return session;
+  const patch: Partial<SessionInfo> = {};
+  const pairs = contextPairs(rec.context);
+  if (pairs) patch.context = pairs;
+  if (Array.isArray(rec.paths)) patch.paths = rec.paths as string[];
+  if (rec.usage) patch.usage = rec.usage as SessionInfo["usage"];
+  for (const key of CONTEXT_STRINGS) {
+    const next = rec[key];
+    if (typeof next === "string") patch[key] = next;
+  }
+  return Object.keys(patch).length > 0 ? { ...session, ...patch } : session;
+}
+
 function mergeRigUpdate(session: SessionInfo, update: unknown): SessionInfo {
   if (!update || typeof update !== "object") return session;
   const rec = update as Record<string, unknown>;
   const kind = rec.sessionUpdate;
   if (kind === "_rig/session_context") {
-    const pairs = contextPairs(rec.context);
-    return {
-      ...session,
-      ...(pairs ? { context: pairs } : {}),
-      ...(Array.isArray(rec.paths) ? { paths: rec.paths as string[] } : {}),
-      ...(rec.usage ? { usage: rec.usage as SessionInfo["usage"] } : {}),
-      ...(typeof rec.agent === "string" ? { agent: rec.agent } : {}),
-      ...(typeof rec.status === "string" ? { status: rec.status } : {}),
-      ...(typeof rec.backend === "string" ? { backend: rec.backend } : {}),
-      ...(typeof rec.workdir === "string" ? { workdir: rec.workdir } : {}),
-      ...(typeof rec.base === "string" ? { base: rec.base } : {}),
-      ...(typeof rec.branch === "string" ? { branch: rec.branch } : {}),
-      ...(typeof rec.repo === "string" ? { repo: rec.repo } : {}),
-    };
+    return mergeSessionContext(session, rec);
   }
   if (kind === "_rig/git_status") {
     const parsed = gitEntriesFrom(rec.status ?? rec.git ?? rec);
@@ -426,24 +452,7 @@ function mergeRemote(
   git: unknown,
   diff: unknown,
 ): SessionInfo {
-  let next = session;
-  const ctx = asRecord(context);
-  if (ctx) {
-    const pairs = contextPairs(ctx.context);
-    if (pairs) next = { ...next, context: pairs };
-    if (Array.isArray(ctx.paths))
-      next = { ...next, paths: ctx.paths as string[] };
-    if (ctx.usage) next = { ...next, usage: ctx.usage as SessionInfo["usage"] };
-    if (typeof ctx.agent === "string") next = { ...next, agent: ctx.agent };
-    if (typeof ctx.branch === "string") next = { ...next, branch: ctx.branch };
-    if (typeof ctx.repo === "string") next = { ...next, repo: ctx.repo };
-    if (typeof ctx.status === "string") next = { ...next, status: ctx.status };
-    if (typeof ctx.backend === "string")
-      next = { ...next, backend: ctx.backend };
-    if (typeof ctx.workdir === "string")
-      next = { ...next, workdir: ctx.workdir };
-    if (typeof ctx.base === "string") next = { ...next, base: ctx.base };
-  }
+  let next = mergeSessionContext(session, context);
   const parsedGit = gitEntriesFrom(git);
   // `git` is the changed-file subset; the file tree is fetched separately.
   if (parsedGit) next = { ...next, git: parsedGit.git };
@@ -794,57 +803,50 @@ export function ChatV2({
     setState((prev) => applyUpdates(prev, update));
   }, []);
 
+  /**
+   * Hand a started prompt to the agent and settle its turn when the runtime
+   * answers. `renameTurn` adopts the runtime's turn id first, so chunks that
+   * already arrived attach to the echo instead of starting a second turn.
+   */
+  const runPrompt = useCallback(
+    (prompt: QueuedPrompt, atts: Attachment[]) => {
+      onPrompt?.(prompt.text, atts);
+      const acp = acpRef.current;
+      if (!acp) return;
+      acp
+        .prompt(promptText(prompt.text, atts))
+        .then((result) => {
+          setState((prev) =>
+            finishPromptTurn(
+              result.turnId ? renameTurn(prev, prompt.id, result.turnId) : prev,
+              result.turnId ?? prompt.id,
+              result.stopReason,
+            ),
+          );
+        })
+        .catch(() => {
+          setState((prev) => finishPromptTurn(prev, prompt.id, "error"));
+        });
+    },
+    [onPrompt],
+  );
+
   const send = useCallback(
     (text: string, atts: Attachment[]) => {
       const base = makePrompt(stateRef.current, text, atts);
-      const prompt = base.prompt;
-      setState(startPrompt(base.state, prompt));
-      onPrompt?.(text, atts);
-      const acp = acpRef.current;
-      if (acp) {
-        acp
-          .prompt(promptText(text, atts))
-          .then((result) => {
-            setState((prev) =>
-              finish(
-                result.turnId
-                  ? renameTurn(prev, prompt.id, result.turnId)
-                  : prev,
-                result.turnId ?? prompt.id,
-                result.stopReason,
-              ),
-            );
-          })
-          .catch(() => {
-            setState((prev) => finish(prev, prompt.id, "error"));
-          });
-      }
+      setState(startPrompt(base.state, base.prompt));
+      runPrompt(base.prompt, atts);
     },
-    [onPrompt],
+    [runPrompt],
   );
 
   const flushNext = useCallback(() => {
     const queued = stateRef.current.queue;
     if (queued.length === 0) return;
     const [next, ...rest] = queued;
-    const prompt = next;
-    setState((prev) => startPrompt({ ...prev, queue: rest }, prompt));
-    onPrompt?.(prompt.text, prompt.attachments);
-    acpRef.current
-      ?.prompt(promptText(prompt.text, prompt.attachments))
-      .then((result) => {
-        setState((prev) =>
-          finish(
-            result.turnId ? renameTurn(prev, prompt.id, result.turnId) : prev,
-            result.turnId ?? prompt.id,
-            result.stopReason,
-          ),
-        );
-      })
-      .catch(() => {
-        setState((prev) => finish(prev, prompt.id, "error"));
-      });
-  }, [onPrompt]);
+    setState((prev) => startPrompt({ ...prev, queue: rest }, next));
+    runPrompt(next, next.attachments);
+  }, [runPrompt]);
 
   useEffect(() => {
     if (!running && state.queue.length > 0) flushNext();
@@ -1117,7 +1119,7 @@ export function ChatV2({
         onAttachment?.(attachment);
       },
       finishTurn: (turnId) => {
-        setState((prev) => finish(prev, turnId, "end_turn"));
+        setState((prev) => finishPromptTurn(prev, turnId, "end_turn"));
       },
       getAutoscroll: () => autoscrollRef.current,
       setAutoscroll: (on) => {
@@ -1478,30 +1480,4 @@ export function ChatV2({
       ) : null}
     </div>
   );
-}
-
-function finish(
-  state: SessionState,
-  turnId: string | undefined,
-  stopReason: string,
-): SessionState {
-  const index =
-    turnId !== undefined
-      ? state.turns.findIndex((turn) => turn.id === turnId)
-      : -1;
-  const target =
-    index !== -1
-      ? index
-      : state.turns.reduce(
-          (acc, turn, i) => (turn.state === "running" ? i : acc),
-          -1,
-        );
-  if (target === -1) return state;
-  const turns = state.turns.slice();
-  turns[target] = {
-    ...turns[target],
-    state:
-      stopReason === "error" || stopReason === "refusal" ? "error" : "done",
-  };
-  return { ...state, turns };
 }
