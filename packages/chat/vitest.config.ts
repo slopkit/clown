@@ -4,5 +4,10 @@ import tailwind from "@tailwindcss/vite";
 
 export default defineConfig({
   plugins: [react(), tailwind()],
-  test: { environment: "jsdom", globals: true, css: true },
+  test: {
+    environment: "jsdom",
+    setupFiles: ["./tests/setup.ts"],
+    globals: true,
+    css: true,
+  },
 });
