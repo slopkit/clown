@@ -149,6 +149,12 @@ theming, and tool rendering through a registry. It reads
 `disabled`/`readonly`/`density`/`theme`/`side` from markup and persists layout,
 theme, and tab choices to `localStorage`.
 
+The stored window lives under the `slopkit.chat.prefs` key: the layout side,
+both pane widths, the theme, and the main and inspector tab selections. It is
+read on the first render, so a reload paints the stored window rather than the
+defaults. A record that is not a JSON object — invalid JSON, `null`, an array —
+counts as no record, and removing the key resets the window the same way.
+
 The display settings menu is one button in the toolbar that opens a
 `vk-popover` anchored to it, with three groups: layout (dock to no side, left,
 or right), theme (light or dark), and fullscreen. Fill window pins the dock to

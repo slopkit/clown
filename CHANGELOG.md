@@ -8,4 +8,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 - Added a labelled `role="alert"` error block to the chat transcript: a failed turn's `agent_message_chunk` marked `_meta.error`, and a `setItems` item with `kind: "error"`, now render their text as a distinct error block instead of an agent bubble.
 
+### Fixed
+
+- Fixed the chat window failing to open when its stored `slopkit.chat.prefs` record is not a JSON object, such as `null`: it now opens with the default layout, theme, and tabs.
+
 [Unreleased]: https://gitlab.techtailors.net/slopkit/ui/-/commits/main
