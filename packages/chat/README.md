@@ -151,9 +151,17 @@ theme, and tab choices to `localStorage`.
 
 The stored window lives under the `slopkit.chat.prefs` key: the layout side,
 both pane widths, the theme, and the main and inspector tab selections. It is
-read on the first render, so a reload paints the stored window rather than the
-defaults. A record that is not a JSON object — invalid JSON, `null`, an array —
-counts as no record, and removing the key resets the window the same way.
+read once during the first render, so a reload paints the stored window rather
+than the defaults. The host still has the last word: a `side` or `theme` given
+to the element wins over the stored value and is re-applied whenever it
+changes. Pane widths and tab selections come only from the record.
+
+A record that is not a JSON object — invalid JSON, `null`, an array — counts as
+no record, so the window opens with the defaults instead of failing. Removing
+the key has the same effect on the next load: the window opens with the
+defaults, or the host's `side` and `theme`, and writes a fresh record as soon as
+it renders. Removing the key from a window that is already open changes nothing,
+because the live values are in memory.
 
 The display settings menu is one button in the toolbar that opens a
 `vk-popover` anchored to it, with three groups: layout (dock to no side, left,

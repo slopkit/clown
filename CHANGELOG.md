@@ -10,6 +10,6 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Fixed
 
-- Fixed the chat window failing to open when its stored `slopkit.chat.prefs` record is not a JSON object, such as `null`: it now opens with the default layout, theme, and tabs.
+- Fixed the chat window failing to open when its stored `slopkit.chat.prefs` record is not a JSON object, such as `null` or an array: it now opens with the default window, or with the `side` and `theme` the host supplies.
 
 [Unreleased]: https://gitlab.techtailors.net/slopkit/ui/-/commits/main
