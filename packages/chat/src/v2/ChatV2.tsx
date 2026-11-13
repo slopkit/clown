@@ -22,6 +22,7 @@ import { Transcript, useMinimap } from "./Transcript.js";
 import { startDrag } from "./drag.js";
 import { useSessionFeed } from "./session-feed.js";
 import { clamp } from "./minimap.js";
+import { useLayoutPrefs } from "./prefs.js";
 import {
   applyUpdates,
   createSessionState,
@@ -142,34 +143,6 @@ const LAYOUTS: {
   { k: "right", label: "Right", hint: "Right inspector", icon: IconPaneRight },
 ];
 
-const PREFS_KEY = "slopkit.chat.prefs";
-
-type Prefs = {
-  pane?: Side;
-  sidew?: number;
-  inspw?: number;
-  theme?: Theme;
-  tab?: Tab;
-  insp?: Tab;
-};
-
-function loadPrefs(): Prefs {
-  try {
-    const raw = localStorage.getItem(PREFS_KEY);
-    return raw ? (JSON.parse(raw) as Prefs) : {};
-  } catch {
-    return {};
-  }
-}
-
-function savePrefs(prefs: Prefs): void {
-  try {
-    localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
-  } catch {
-    /* ignore */
-  }
-}
-
 /** Fallback when `--vk-breakpoint-sm` is unreadable (matches vk-breakpoints-init). */
 const PHONE_BREAKPOINT_FALLBACK = 640;
 
@@ -279,15 +252,27 @@ export function ChatV2({
   onFileRequest,
   onReady,
 }: ChatV2Props) {
-  const saved = useRef<Prefs>(loadPrefs()).current;
-  const [side, setSide] = useState<Side>(sideProp ?? saved.pane ?? "none");
-  const [paneW, setPaneW] = useState(Number(saved.sidew ?? 240));
-  const [inspW, setInspW] = useState(Number(saved.inspw ?? 380));
-  const [theme, setTheme] = useState<Theme>(
-    themeProp ?? saved.theme ?? "light",
-  );
-  const [tab, setTab] = useState<Tab>(saved.tab ?? "chat");
-  const [inspect, setInspect] = useState<Tab>(saved.insp ?? "diff");
+  const {
+    side,
+    paneW,
+    inspW,
+    theme,
+    tab,
+    inspect,
+    setSide,
+    setPaneW,
+    setInspW,
+    setTheme,
+    setSideAndEmit,
+    setTabAndEmit,
+    setInspect,
+  } = useLayoutPrefs({
+    initialSide: sideProp,
+    initialTheme: themeProp,
+    onLayout,
+    onTab,
+    onTheme,
+  });
   const [state, setState] = useState<SessionState>(createSessionState);
   // The runtime reports a settled turn through an idle `_rig/session_context`;
   // the feed owns the session and calls back here, so turn state stays local.
@@ -490,36 +475,6 @@ export function ChatV2({
       size?: number;
     } | null;
   }, [getSession]);
-
-  useEffect(() => {
-    savePrefs({
-      pane: side,
-      sidew: paneW,
-      inspw: inspW,
-      theme,
-      tab,
-      insp: inspect,
-    });
-  }, [side, paneW, inspW, theme, tab, inspect]);
-
-  useEffect(() => {
-    onTheme?.(theme);
-  }, [theme, onTheme]);
-
-  const setSideAndEmit = useCallback(
-    (next: Side) => {
-      setSide(next);
-      onLayout?.(next);
-    },
-    [onLayout],
-  );
-  const setTabAndEmit = useCallback(
-    (next: Tab) => {
-      setTab(next);
-      onTab?.(next);
-    },
-    [onTab],
-  );
 
   const handleUpdate = useCallback(
     (update: unknown) => {

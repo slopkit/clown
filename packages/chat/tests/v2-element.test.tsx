@@ -9,16 +9,30 @@ import type { ChatSource } from "../src/transport/source.js";
   globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
 ).IS_REACT_ACT_ENVIRONMENT = true;
 
+const PREFS_KEY = "slopkit.chat.prefs";
+
+type PrefsRecord = {
+  pane: string;
+  sidew: number;
+  inspw: number;
+  theme: string;
+  tab: string;
+  insp: string;
+};
+
 type ChatElement = HTMLElement & {
   handle?: ChatV2Handle;
   connect: (input?: ChatSource | AcpChatLike) => void;
   setSession: (patch: Record<string, unknown>) => void;
   setLayout: (side: string) => void;
+  setTheme: (theme: string) => void;
   setItems: (items: unknown[]) => void;
   appendUpdate: (update: unknown) => void;
   addAttachment: (attachment: unknown) => void;
   toolRenderers: { name: string }[];
   attachments: unknown[];
+  theme: string;
+  layout: string;
 };
 
 function mount(): ChatElement {
@@ -41,6 +55,49 @@ function unmount(el: ChatElement): void {
 
 function detailOf(event: Event): unknown {
   return (event as CustomEvent<unknown>).detail;
+}
+
+/**
+ * jsdom's PointerEvent drops clientX through fireEvent, so dispatch a
+ * MouseEvent-based pointer event that still carries the coordinate. `composed`
+ * lets it cross the shadow boundary on its way to the window drag listeners.
+ */
+function pointer(node: Element, type: string, clientX: number): void {
+  const event = new MouseEvent(type, {
+    bubbles: true,
+    composed: true,
+    clientX,
+  });
+  Object.defineProperty(event, "pointerId", { value: 1 });
+  fireEvent(node, event);
+}
+
+function stored(): PrefsRecord | null {
+  const raw = localStorage.getItem(PREFS_KEY);
+  return raw ? (JSON.parse(raw) as PrefsRecord) : null;
+}
+
+function navItem(el: ChatElement, label: string, scope = ""): HTMLElement {
+  const item = Array.from(
+    el.shadowRoot!.querySelectorAll<HTMLElement>(`${scope} .nav-item`),
+  ).find((button) => button.textContent?.includes(label));
+  if (!item) throw new Error(`missing nav item: ${label}`);
+  return item;
+}
+
+function create(attributes: Record<string, string> = {}): ChatElement {
+  const el = document.createElement("slopkit-chat") as ChatElement;
+  for (const [name, value] of Object.entries(attributes)) {
+    el.setAttribute(name, value);
+  }
+  return el;
+}
+
+function append(el: ChatElement): ChatElement {
+  act(() => {
+    document.body.appendChild(el);
+  });
+  return el;
 }
 
 describe("slopkit-chat v2 element", () => {
@@ -497,6 +554,269 @@ describe("slopkit-chat v2 element", () => {
     );
     globalThis.fetch = original;
     unmount(el);
+  });
+
+  it("restores the window across a remount", async () => {
+    const first = mount();
+    act(() => {
+      first.setLayout("left");
+    });
+    await waitFor(() =>
+      expect(first.shadowRoot!.querySelector(".layout.left")).toBeTruthy(),
+    );
+    const layout = () =>
+      first.shadowRoot!.querySelector<HTMLElement>(".layout.left")!;
+    expect(layout().style.getPropertyValue("--panew")).toBe("240px");
+
+    // Drag the pane 60px wider; jsdom drops pointer coordinates through
+    // fireEvent, so the coordinates ride on a plain MouseEvent.
+    act(() => {
+      pointer(first.shadowRoot!.querySelector(".splitter-v")!, "pointerdown", 100);
+    });
+    act(() => {
+      pointer(first.shadowRoot!.querySelector(".splitter-v")!, "pointermove", 160);
+    });
+    act(() => {
+      pointer(first.shadowRoot!.querySelector(".splitter-v")!, "pointerup", 160);
+    });
+    await waitFor(() =>
+      expect(layout().style.getPropertyValue("--panew")).toBe("300px"),
+    );
+
+    act(() => {
+      fireEvent.click(first.shadowRoot!.querySelector(".layout-btn")!);
+    });
+    await waitFor(() =>
+      expect(
+        first.shadowRoot!.querySelector("vk-popover")?.hasAttribute("open"),
+      ).toBe(true),
+    );
+    const dark = Array.from(
+      first.shadowRoot!.querySelectorAll<HTMLButtonElement>(".seg-btn"),
+    ).find((button) => button.textContent === "Dark")!;
+    act(() => {
+      fireEvent.click(dark);
+    });
+    await waitFor(() =>
+      expect(
+        first.shadowRoot!.querySelector(".sk-chat")?.getAttribute("data-theme"),
+      ).toBe("dark"),
+    );
+
+    act(() => {
+      fireEvent.click(navItem(first, "Git", ".side-nav"));
+    });
+    await waitFor(() =>
+      expect(
+        first.shadowRoot!.querySelector(
+          '.side-nav .nav-item[aria-selected="true"]',
+        )?.textContent,
+      ).toContain("Git"),
+    );
+    await waitFor(() => {
+      expect(stored()).toMatchObject({
+        pane: "left",
+        sidew: 300,
+        theme: "dark",
+        tab: "git",
+      });
+    });
+    expect(stored()).not.toBeNull();
+    expect(Object.keys(stored()!).sort()).toEqual([
+      "insp",
+      "inspw",
+      "pane",
+      "sidew",
+      "tab",
+      "theme",
+    ]);
+    expect(typeof stored()!.pane).toBe("string");
+    expect(typeof stored()!.theme).toBe("string");
+    expect(typeof stored()!.tab).toBe("string");
+    expect(typeof stored()!.insp).toBe("string");
+    expect(typeof stored()!.sidew).toBe("number");
+    expect(typeof stored()!.inspw).toBe("number");
+
+    unmount(first);
+    const second = append(create());
+    // The record is read during the first render, so the very first paint
+    // already shows the stored window.
+    expect(
+      second.shadowRoot!.querySelector<HTMLElement>(".layout.left"),
+    ).toBeTruthy();
+    expect(
+      second.shadowRoot!
+        .querySelector<HTMLElement>(".layout.left")!
+        .style.getPropertyValue("--panew"),
+    ).toBe("300px");
+    expect(
+      second.shadowRoot!.querySelector(".sk-chat")!.getAttribute("data-theme"),
+    ).toBe("dark");
+    expect(
+      second.shadowRoot!.querySelector(
+        '.side-nav .nav-item[aria-selected="true"]',
+      )?.textContent,
+    ).toContain("Git");
+    unmount(second);
+  });
+
+  it("starts from the default window when no record is stored", () => {
+    // Runs straight after the round-trip test, which leaves left/dark/Git in
+    // storage: the per-test reset is what makes this default.
+    const el = append(create());
+    expect(el.shadowRoot!.querySelector(".layout")).toBeNull();
+    expect(
+      el.shadowRoot!.querySelector(".sk-chat")!.getAttribute("data-theme"),
+    ).toBe("light");
+    expect(
+      el.shadowRoot!.querySelector('.nav-item[aria-selected="true"]')
+        ?.textContent,
+    ).toContain("Chat");
+    unmount(el);
+  });
+
+  it("reports layout and tab changes only from user actions", async () => {
+    const el = create();
+    const layouts: unknown[] = [];
+    const tabs: unknown[] = [];
+    el.addEventListener("layout", (event) => layouts.push(detailOf(event)));
+    el.addEventListener("tab", (event) => tabs.push(detailOf(event)));
+    append(el);
+    await act(async () => {});
+    expect(layouts).toEqual([]);
+    expect(tabs).toEqual([]);
+
+    act(() => {
+      el.setLayout("left");
+    });
+    await waitFor(() => expect(layouts).toEqual([{ side: "left" }]));
+    expect(tabs).toEqual([]);
+
+    act(() => {
+      fireEvent.click(navItem(el, "Git", ".side-nav"));
+    });
+    await waitFor(() => expect(tabs).toEqual([{ tab: "git" }]));
+    expect(layouts).toEqual([{ side: "left" }]);
+
+    act(() => {
+      el.setLayout("right");
+    });
+    await waitFor(() =>
+      expect(el.shadowRoot!.querySelector(".layout.right")).toBeTruthy(),
+    );
+    const layoutCount = layouts.length;
+    const tabCount = tabs.length;
+    act(() => {
+      fireEvent.click(navItem(el, "Files", ".inspector-nav"));
+    });
+    await waitFor(() =>
+      expect(
+        el.shadowRoot!.querySelector(
+          '.inspector-nav .nav-item[aria-selected="true"]',
+        )?.textContent,
+      ).toContain("Files"),
+    );
+    await waitFor(() => expect(stored()?.insp).toBe("files"));
+    // The inspector tab persists but never reaches the host.
+    expect(tabs).toHaveLength(tabCount);
+    expect(layouts).toHaveLength(layoutCount);
+    unmount(el);
+  });
+
+  it("reports a stored theme on mount", async () => {
+    localStorage.setItem(PREFS_KEY, JSON.stringify({ theme: "dark" }));
+    const el = append(create());
+    await act(async () => {});
+    expect(
+      el.shadowRoot!.querySelector(".sk-chat")!.getAttribute("data-theme"),
+    ).toBe("dark");
+    expect(el.theme).toBe("dark");
+    unmount(el);
+  });
+
+  it("keeps a side prop over the record and reports nothing", async () => {
+    localStorage.setItem(PREFS_KEY, JSON.stringify({ pane: "left" }));
+    const el = create({ side: "right" });
+    const layouts = vi.fn();
+    el.addEventListener("layout", layouts);
+    append(el);
+    await waitFor(() =>
+      expect(el.shadowRoot!.querySelector(".layout.right")).toBeTruthy(),
+    );
+    expect(el.shadowRoot!.querySelector(".layout.left")).toBeNull();
+    await act(async () => {});
+    expect(layouts).not.toHaveBeenCalled();
+    await waitFor(() => expect(stored()?.pane).toBe("right"));
+    unmount(el);
+  });
+
+  it("keeps a theme prop over the record and reports it", async () => {
+    localStorage.setItem(PREFS_KEY, JSON.stringify({ theme: "light" }));
+    const el = append(create({ theme: "dark" }));
+    await waitFor(() =>
+      expect(
+        el.shadowRoot!.querySelector(".sk-chat")!.getAttribute("data-theme"),
+      ).toBe("dark"),
+    );
+    await waitFor(() => expect(stored()?.theme).toBe("dark"));
+    expect(el.theme).toBe("dark");
+    unmount(el);
+  });
+
+  it("opens the default window for unreadable records", () => {
+    for (const raw of ["{oops", "null", "[]"]) {
+      localStorage.setItem(PREFS_KEY, raw);
+      const el = append(create());
+      expect(el.shadowRoot!.querySelector(".layout")).toBeNull();
+      expect(
+        el.shadowRoot!.querySelector(".sk-chat")!.getAttribute("data-theme"),
+      ).toBe("light");
+      expect(
+        el.shadowRoot!.querySelector('.nav-item[aria-selected="true"]')
+          ?.textContent,
+      ).toContain("Chat");
+      unmount(el);
+      localStorage.clear();
+    }
+  });
+
+  it("keeps the window working when storage throws", async () => {
+    const getItem = vi
+      .spyOn(Storage.prototype, "getItem")
+      .mockImplementation(() => {
+        throw new Error("storage denied");
+      });
+    const setItem = vi
+      .spyOn(Storage.prototype, "setItem")
+      .mockImplementation(() => {
+        throw new Error("storage denied");
+      });
+    try {
+      const el = append(create());
+      await act(async () => {});
+      expect(
+        el.shadowRoot!.querySelector(".sk-chat")!.getAttribute("data-theme"),
+      ).toBe("light");
+
+      act(() => {
+        el.setTheme("dark");
+      });
+      await waitFor(() =>
+        expect(
+          el.shadowRoot!.querySelector(".sk-chat")!.getAttribute("data-theme"),
+        ).toBe("dark"),
+      );
+      act(() => {
+        el.setLayout("left");
+      });
+      await waitFor(() =>
+        expect(el.shadowRoot!.querySelector(".layout.left")).toBeTruthy(),
+      );
+      unmount(el);
+    } finally {
+      getItem.mockRestore();
+      setItem.mockRestore();
+    }
   });
 });
 
