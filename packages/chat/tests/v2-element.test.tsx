@@ -1,9 +1,57 @@
 import { act } from "react";
 import { fireEvent, waitFor } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import "../src/elements/chat.js";
 import type { AcpChatLike } from "../src/v2/ChatV2.js";
 import type { ChatSource } from "../src/transport/source.js";
+
+// The real tree renders inside its own shadow root and cannot be selected from
+// a test, so the preview read is exercised through a stub that paints one
+// button per path and reports the click as a selection.
+const fakeTree = vi.hoisted(() => ({
+  paths: [] as string[],
+  select: undefined as ((path: string) => void) | undefined,
+}));
+
+vi.mock("@pierre/trees/react", () => ({
+  useFileTree: (options: {
+    paths?: string[];
+    onSelectionChange?: (selected: readonly string[]) => void;
+  }) => {
+    fakeTree.paths = options.paths ?? [];
+    fakeTree.select = (path) => options.onSelectionChange?.([path]);
+    return {
+      model: {
+        resetPaths: (next: string[]) => {
+          fakeTree.paths = next;
+        },
+        setGitStatus: () => undefined,
+      },
+    };
+  },
+  FileTree: () => (
+    <div className="fake-tree">
+      {fakeTree.paths.map((path) => (
+        <button
+          key={path}
+          className="fake-tree-item"
+          onClick={() => fakeTree.select?.(path)}
+        >
+          {path}
+        </button>
+      ))}
+    </div>
+  ),
+}));
+
+// The highlighter needs a browser stylesheet API jsdom lacks; the preview text
+// is what these tests read.
+vi.mock("../src/v2/CodeBlock.js", () => ({
+  CodeBlock: ({ code }: { code: string }) => (
+    <pre className="fake-code">{code}</pre>
+  ),
+}));
+
 
 (
   globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
@@ -34,22 +82,25 @@ function unmount(el: ChatElement): void {
   });
 }
 
-/** Answer runtime requests by URL, and record each one. */
+/** Answer runtime requests by URL, and record each one with its init. */
 function stubRuntime(answer: (url: string) => Promise<unknown>) {
-  const original = globalThis.fetch;
   const calls: string[] = [];
-  globalThis.fetch = (async (url: RequestInfo | URL) => {
+  const requests: { url: string; init?: RequestInit }[] = [];
+  globalThis.fetch = (async (url: RequestInfo | URL, init?: RequestInit) => {
     const href = String(url);
     calls.push(href);
+    requests.push({ url: href, init });
     return answer(href);
   }) as unknown as typeof fetch;
-  return {
-    calls,
-    restore: () => {
-      globalThis.fetch = original;
-    },
-  };
+  return { calls, requests };
 }
+
+const realFetch = globalThis.fetch;
+
+// One failed assertion must not leave a stubbed runtime behind for later tests.
+afterEach(() => {
+  globalThis.fetch = realFetch;
+});
 
 function json(body: unknown): Promise<unknown> {
   return Promise.resolve({ ok: true, json: async () => body });
@@ -570,7 +621,6 @@ describe("slopkit-chat v2 element", () => {
     expect(countOf(runtime.calls, "/s1/files")).toBe(1);
     expect(countOf(runtime.calls, "/s1/files?root=1")).toBe(1);
 
-    runtime.restore();
     unmount(el);
   });
 
@@ -615,7 +665,6 @@ describe("slopkit-chat v2 element", () => {
       timeout: 3000,
     });
 
-    runtime.restore();
     unmount(el);
   });
 
@@ -649,7 +698,6 @@ describe("slopkit-chat v2 element", () => {
       timeout: 3000,
     });
 
-    runtime.restore();
     unmount(el);
   });
 
@@ -680,7 +728,6 @@ describe("slopkit-chat v2 element", () => {
     expect(countOf(runtime.calls, "/s1/files?root=1")).toBe(1);
     expect(paneText(el)).toContain("No files in this session.");
 
-    runtime.restore();
     unmount(el);
   });
 
@@ -720,7 +767,6 @@ describe("slopkit-chat v2 element", () => {
     });
     expect(paneText(el)).not.toContain("2 files");
 
-    runtime.restore();
     unmount(el);
   });
 
@@ -766,7 +812,118 @@ describe("slopkit-chat v2 element", () => {
     expect(paneText(el)).toContain("No files in this session.");
     expect(paneText(el)).not.toContain("2 files");
 
-    runtime.restore();
+    unmount(el);
+  });
+
+  it("reads the selected file once and does not re-read it on a session update", async () => {
+    const el = mount();
+    act(() => {
+      el.setLayout("none");
+    });
+    const runtime = stubRuntime((url) => {
+      if (url.endsWith("/files?root=1")) return json({ files: ["home/a.ts"] });
+      if (url.includes("/file?path=")) return json({ content: "contents of a" });
+      return json(null);
+    });
+    act(() => {
+      el.setSession({
+        baseUrl: "http://runtime.test",
+        sessionId: "s1",
+        token: "t",
+      });
+    });
+
+    await openPane(el, "Files");
+    await waitFor(() => expect(fakeTree.paths).toEqual(["home/a.ts"]), {
+      timeout: 3000,
+    });
+    await act(async () => {
+      fireEvent.click(
+        el.shadowRoot!.querySelector<HTMLElement>(".fake-tree-item")!,
+      );
+    });
+
+    // The body renders, and the request carries the encoded path and the token
+    // in the header only.
+    await waitFor(() => expect(paneText(el)).toContain("contents of a"), {
+      timeout: 3000,
+    });
+    const reads = runtime.requests.filter((request) =>
+      request.url.includes("/file?path="),
+    );
+    expect(reads).toEqual([
+      {
+        url: "http://runtime.test/v1/sessions/s1/file?path=home%2Fa.ts",
+        init: { headers: { authorization: "Bearer t" } },
+      },
+    ]);
+
+    // A session update must not disturb the open preview: the reader keeps one
+    // identity, so the preview effect has no reason to run again.
+    act(() => {
+      el.appendUpdate({ sessionUpdate: "_rig/session_context", status: "idle" });
+    });
+    await act(async () => undefined);
+    expect(
+      runtime.requests.filter((request) => request.url.includes("/file?path=")),
+    ).toHaveLength(1);
+    expect(paneText(el)).toContain("contents of a");
+
+    unmount(el);
+  });
+
+  it("reads the file from the session that is current at call time", async () => {
+    const el = mount();
+    act(() => {
+      el.setLayout("none");
+    });
+    const runtime = stubRuntime((url) => {
+      if (url.endsWith("/files?root=1")) return json({ files: ["home/a.ts"] });
+      if (url.includes("/file?path=")) return json({ content: "contents of a" });
+      return json(null);
+    });
+    act(() => {
+      el.setSession({
+        baseUrl: "http://runtime.test",
+        sessionId: "s1",
+        token: "t",
+      });
+    });
+
+    await openPane(el, "Files");
+    await waitFor(() => expect(fakeTree.paths).toEqual(["home/a.ts"]), {
+      timeout: 3000,
+    });
+
+    // Switch with the preview open: the next read goes to the new session.
+    act(() => {
+      el.setSession({ sessionId: "s2" });
+    });
+    await waitFor(
+      () => expect(countOf(runtime.calls, "/s2/files?root=1")).toBe(1),
+      { timeout: 3000 },
+    );
+    await waitFor(() => expect(fakeTree.paths).toEqual(["home/a.ts"]), {
+      timeout: 3000,
+    });
+    await act(async () => {
+      fireEvent.click(
+        el.shadowRoot!.querySelector<HTMLElement>(".fake-tree-item")!,
+      );
+    });
+
+    await waitFor(
+      () =>
+        expect(
+          runtime.requests.some(
+            (request) =>
+              request.url ===
+              "http://runtime.test/v1/sessions/s2/file?path=home%2Fa.ts",
+          ),
+        ).toBe(true),
+      { timeout: 3000 },
+    );
+
     unmount(el);
   });
 });

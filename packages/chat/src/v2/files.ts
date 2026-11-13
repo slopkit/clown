@@ -34,7 +34,7 @@ export type FileQuery = {
  */
 export async function requestSessionJson(
   session: FileSession,
-  route: string,
+  route: `/${string}`,
   query: FileQuery = {},
 ): Promise<unknown> {
   const { baseUrl, sessionId, token } = session;
