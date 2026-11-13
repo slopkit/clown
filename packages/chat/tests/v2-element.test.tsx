@@ -34,6 +34,47 @@ function unmount(el: ChatElement): void {
   });
 }
 
+/** Answer runtime requests by URL, and record each one. */
+function stubRuntime(answer: (url: string) => Promise<unknown>) {
+  const original = globalThis.fetch;
+  const calls: string[] = [];
+  globalThis.fetch = (async (url: RequestInfo | URL) => {
+    const href = String(url);
+    calls.push(href);
+    return answer(href);
+  }) as unknown as typeof fetch;
+  return {
+    calls,
+    restore: () => {
+      globalThis.fetch = original;
+    },
+  };
+}
+
+function json(body: unknown): Promise<unknown> {
+  return Promise.resolve({ ok: true, json: async () => body });
+}
+
+function countOf(calls: string[], suffix: string): number {
+  return calls.filter((url) => url.endsWith(suffix)).length;
+}
+
+/** The text of the pane the layout shows; the chat chrome is not part of it. */
+function paneText(el: ChatElement): string {
+  return el.shadowRoot!.querySelector(".pane")?.textContent ?? "";
+}
+
+async function openPane(el: ChatElement, label: string): Promise<void> {
+  const button = Array.from(el.shadowRoot!.querySelectorAll(".nav-item")).find(
+    (item) => item.textContent?.includes(label),
+  );
+  if (!button) throw new Error(`no ${label} tab`);
+  await act(async () => {
+    fireEvent.click(button);
+  });
+}
+
+
 function detailOf(event: Event): unknown {
   return (event as CustomEvent<unknown>).detail;
 }
@@ -491,6 +532,241 @@ describe("slopkit-chat v2 element", () => {
       ),
     );
     globalThis.fetch = original;
+    unmount(el);
+  });
+
+  it("fetches each tree once per session and keeps it across pane visits", async () => {
+    const el = mount();
+    act(() => {
+      el.setLayout("none");
+    });
+    const runtime = stubRuntime((url) => {
+      if (url.endsWith("/files?root=1")) return json({ files: ["home/a.ts"] });
+      if (url.endsWith("/files")) return json({ files: ["src/a.ts"] });
+      return json(null);
+    });
+    act(() => {
+      el.setSession({
+        baseUrl: "http://runtime.test",
+        sessionId: "s1",
+        token: "t",
+      });
+    });
+
+    await openPane(el, "Git");
+    await waitFor(
+      () => expect(countOf(runtime.calls, "/s1/files")).toBe(1),
+      { timeout: 3000 },
+    );
+    await openPane(el, "Files");
+    await waitFor(
+      () => expect(countOf(runtime.calls, "/s1/files?root=1")).toBe(1),
+      { timeout: 3000 },
+    );
+
+    await openPane(el, "Chat");
+    await openPane(el, "Git");
+    await openPane(el, "Files");
+    expect(countOf(runtime.calls, "/s1/files")).toBe(1);
+    expect(countOf(runtime.calls, "/s1/files?root=1")).toBe(1);
+
+    runtime.restore();
+    unmount(el);
+  });
+
+  it("shows no error and retries a failed tree read on the next open", async () => {
+    const el = mount();
+    act(() => {
+      el.setLayout("none");
+    });
+    let attempts = 0;
+    const runtime = stubRuntime((url) => {
+      if (!url.endsWith("/files?root=1")) return json(null);
+      attempts += 1;
+      // A non-ok status and a thrown request are both a failed read.
+      if (attempts === 1)
+        return Promise.resolve({ ok: false, json: async () => null });
+      if (attempts === 2) return Promise.reject(new Error("offline"));
+      return json({ files: ["home/a.ts"] });
+    });
+    act(() => {
+      el.setSession({
+        baseUrl: "http://runtime.test",
+        sessionId: "s1",
+        token: "t",
+      });
+    });
+
+    await openPane(el, "Files");
+    await waitFor(() => expect(attempts).toBe(1), { timeout: 3000 });
+    // A failed read keeps the loading copy: no error, nothing stale.
+    expect(paneText(el)).toContain("Loading files…");
+    expect(paneText(el)).not.toMatch(/error|failed|could not/i);
+
+    await openPane(el, "Chat");
+    await openPane(el, "Files");
+    await waitFor(() => expect(attempts).toBe(2), { timeout: 3000 });
+    expect(paneText(el)).toContain("Loading files…");
+
+    await openPane(el, "Chat");
+    await openPane(el, "Files");
+    await waitFor(() => expect(attempts).toBe(3), { timeout: 3000 });
+    await waitFor(() => expect(paneText(el)).toContain("1 files"), {
+      timeout: 3000,
+    });
+
+    runtime.restore();
+    unmount(el);
+  });
+
+  it("retries a tree body that carries no files array", async () => {
+    const el = mount();
+    act(() => {
+      el.setLayout("none");
+    });
+    let attempts = 0;
+    const runtime = stubRuntime((url) => {
+      if (!url.endsWith("/files?root=1")) return json(null);
+      attempts += 1;
+      return json(attempts === 1 ? {} : { files: ["home/a.ts"] });
+    });
+    act(() => {
+      el.setSession({
+        baseUrl: "http://runtime.test",
+        sessionId: "s1",
+        token: "t",
+      });
+    });
+
+    await openPane(el, "Files");
+    await waitFor(() => expect(attempts).toBe(1), { timeout: 3000 });
+    expect(paneText(el)).toContain("Loading files…");
+
+    await openPane(el, "Chat");
+    await openPane(el, "Files");
+    await waitFor(() => expect(attempts).toBe(2), { timeout: 3000 });
+    await waitFor(() => expect(paneText(el)).toContain("1 files"), {
+      timeout: 3000,
+    });
+
+    runtime.restore();
+    unmount(el);
+  });
+
+  it("treats an empty tree as an answer and does not refetch it", async () => {
+    const el = mount();
+    act(() => {
+      el.setLayout("none");
+    });
+    const runtime = stubRuntime((url) =>
+      url.endsWith("/files?root=1") ? json({ files: [] }) : json(null),
+    );
+    act(() => {
+      el.setSession({
+        baseUrl: "http://runtime.test",
+        sessionId: "s1",
+        token: "t",
+      });
+    });
+
+    await openPane(el, "Files");
+    await waitFor(
+      () => expect(paneText(el)).toContain("No files in this session."),
+      { timeout: 3000 },
+    );
+
+    await openPane(el, "Chat");
+    await openPane(el, "Files");
+    expect(countOf(runtime.calls, "/s1/files?root=1")).toBe(1);
+    expect(paneText(el)).toContain("No files in this session.");
+
+    runtime.restore();
+    unmount(el);
+  });
+
+  it("empties the trees and reads the new session after a switch", async () => {
+    const el = mount();
+    act(() => {
+      el.setLayout("none");
+    });
+    const runtime = stubRuntime((url) => {
+      if (!url.endsWith("/files?root=1")) return json(null);
+      return url.includes("/s2/")
+        ? json({ files: ["s2/a.ts"] })
+        : json({ files: ["s1/a.ts", "s1/b.ts"] });
+    });
+    act(() => {
+      el.setSession({
+        baseUrl: "http://runtime.test",
+        sessionId: "s1",
+        token: "t",
+      });
+    });
+    await openPane(el, "Files");
+    await waitFor(() => expect(paneText(el)).toContain("2 files"), {
+      timeout: 3000,
+    });
+
+    act(() => {
+      el.setSession({ sessionId: "s2" });
+    });
+    await waitFor(
+      () => expect(countOf(runtime.calls, "/s2/files?root=1")).toBe(1),
+      { timeout: 3000 },
+    );
+    // The new tree replaces the old one instead of merging with it.
+    await waitFor(() => expect(paneText(el)).toContain("1 files"), {
+      timeout: 3000,
+    });
+    expect(paneText(el)).not.toContain("2 files");
+
+    runtime.restore();
+    unmount(el);
+  });
+
+  it("never paints a tree that resolves after the session switched", async () => {
+    const el = mount();
+    act(() => {
+      el.setLayout("none");
+    });
+    let release: ((response: unknown) => void) | null = null;
+    const runtime = stubRuntime((url) => {
+      if (url.endsWith("/s1/files?root=1"))
+        return new Promise((resolve) => {
+          release = resolve;
+        });
+      if (url.endsWith("/s2/files?root=1")) return json({ files: [] });
+      return json(null);
+    });
+    act(() => {
+      el.setSession({
+        baseUrl: "http://runtime.test",
+        sessionId: "s1",
+        token: "t",
+      });
+    });
+    await openPane(el, "Files");
+    await waitFor(() => expect(release).not.toBeNull(), { timeout: 3000 });
+
+    act(() => {
+      el.setSession({ sessionId: "s2" });
+    });
+    await waitFor(
+      () => expect(paneText(el)).toContain("No files in this session."),
+      { timeout: 3000 },
+    );
+
+    // The old session's tree arrives late and must not paint over the new one.
+    await act(async () => {
+      release!({
+        ok: true,
+        json: async () => ({ files: ["s1/stale.ts", "s1/more.ts"] }),
+      });
+    });
+    expect(paneText(el)).toContain("No files in this session.");
+    expect(paneText(el)).not.toContain("2 files");
+
+    runtime.restore();
     unmount(el);
   });
 });

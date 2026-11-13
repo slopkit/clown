@@ -8,4 +8,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 - Added a labelled `role="alert"` error block to the chat transcript: a failed turn's `agent_message_chunk` marked `_meta.error`, and a `setItems` item with `kind: "error"`, now render their text as a distinct error block instead of an agent bubble.
 
+### Fixed
+
+- The Files and Git trees no longer paint a finished read that belongs to the session the pane has left, so switching sessions cannot show the previous one's paths.
+
 [Unreleased]: https://gitlab.techtailors.net/slopkit/ui/-/commits/main
