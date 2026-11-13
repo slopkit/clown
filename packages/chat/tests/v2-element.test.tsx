@@ -2,7 +2,7 @@ import { act } from "react";
 import { fireEvent, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import "../src/elements/chat.js";
-import type { AcpChatLike } from "../src/v2/ChatV2.js";
+import type { AcpChatLike, ChatV2Handle } from "../src/v2/ChatV2.js";
 import type { ChatSource } from "../src/transport/source.js";
 
 (
@@ -10,6 +10,7 @@ import type { ChatSource } from "../src/transport/source.js";
 ).IS_REACT_ACT_ENVIRONMENT = true;
 
 type ChatElement = HTMLElement & {
+  handle?: ChatV2Handle;
   connect: (input?: ChatSource | AcpChatLike) => void;
   setSession: (patch: Record<string, unknown>) => void;
   setLayout: (side: string) => void;
@@ -26,6 +27,10 @@ function mount(): ChatElement {
     document.body.appendChild(el);
   });
   return el;
+}
+
+function jsonResponse(body: unknown): Response {
+  return { ok: true, json: async () => body } as Response;
 }
 
 function unmount(el: ChatElement): void {
@@ -491,6 +496,235 @@ describe("slopkit-chat v2 element", () => {
       ),
     );
     globalThis.fetch = original;
+    unmount(el);
+  });
+});
+
+describe("slopkit-chat session feed", () => {
+  it("carries the bearer token on the three session reads", async () => {
+    const el = mount();
+    const original = globalThis.fetch;
+    const fetchMock = vi.fn(
+      async (_url: RequestInfo | URL, _init?: RequestInit) => jsonResponse(null),
+    );
+    globalThis.fetch = fetchMock as unknown as typeof fetch;
+
+    act(() => {
+      el.setSession({
+        baseUrl: "http://runtime.test",
+        sessionId: "s1",
+        token: "t",
+      });
+    });
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(3));
+    const calls = fetchMock.mock.calls.map(
+      ([url, init]) => [String(url), init] as const,
+    );
+    expect(calls.map(([url]) => url)).toEqual([
+      "http://runtime.test/v1/sessions/s1/context",
+      "http://runtime.test/v1/sessions/s1/git/status",
+      "http://runtime.test/v1/sessions/s1/git/diff",
+    ]);
+    for (const [, init] of calls) {
+      expect(init?.headers).toEqual({ authorization: "Bearer t" });
+    }
+
+    globalThis.fetch = original;
+    unmount(el);
+  });
+
+  it("sends no authorization header when the host sets no token", async () => {
+    const el = mount();
+    const original = globalThis.fetch;
+    const fetchMock = vi.fn(
+      async (_url: RequestInfo | URL, _init?: RequestInit) => jsonResponse(null),
+    );
+    globalThis.fetch = fetchMock as unknown as typeof fetch;
+
+    act(() => {
+      el.setSession({ baseUrl: "http://runtime.test", sessionId: "s1" });
+    });
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(3));
+    for (const [, init] of fetchMock.mock.calls) {
+      expect(init?.headers).toEqual({});
+    }
+
+    globalThis.fetch = original;
+    unmount(el);
+  });
+
+  it("reads nothing without a base URL or a session id", async () => {
+    const el = mount();
+    const original = globalThis.fetch;
+    const fetchMock = vi.fn(
+      async (_url: RequestInfo | URL, _init?: RequestInit) => jsonResponse(null),
+    );
+    globalThis.fetch = fetchMock as unknown as typeof fetch;
+
+    act(() => {
+      el.setSession({ sessionId: "s1" });
+    });
+    act(() => {
+      el.setSession({ baseUrl: "http://runtime.test", sessionId: "" });
+    });
+    await act(async () => {});
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    globalThis.fetch = original;
+    unmount(el);
+  });
+
+  it("ignores a hydration that lands after the session changed", async () => {
+    const el = mount();
+    const original = globalThis.fetch;
+    const pending: Array<(response: Response) => void> = [];
+    globalThis.fetch = vi.fn(
+      () => new Promise<Response>((resolve) => pending.push(resolve)),
+    ) as unknown as typeof fetch;
+
+    act(() => {
+      el.setSession({ baseUrl: "http://runtime.test", sessionId: "old" });
+    });
+    expect(pending).toHaveLength(3);
+    act(() => {
+      el.setSession({ sessionId: "new" });
+    });
+    expect(pending).toHaveLength(6);
+
+    // The old read settles late, after its session is gone.
+    await act(async () => {
+      pending[0]?.(jsonResponse({ agent: "stale-agent" }));
+      pending[1]?.(jsonResponse(null));
+      pending[2]?.(jsonResponse(null));
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    expect(el.shadowRoot!.textContent).not.toContain("stale-agent");
+
+    await act(async () => {
+      pending[3]?.(jsonResponse({ agent: "new-agent" }));
+      pending[4]?.(jsonResponse(null));
+      pending[5]?.(jsonResponse(null));
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    await waitFor(() =>
+      expect(el.shadowRoot!.textContent).toContain("new-agent"),
+    );
+
+    globalThis.fetch = original;
+    unmount(el);
+  });
+
+  it("does not re-read the session after a rig merge", async () => {
+    const el = mount();
+    const original = globalThis.fetch;
+    const fetchMock = vi.fn(
+      async (_url: RequestInfo | URL, _init?: RequestInit) => jsonResponse(null),
+    );
+    globalThis.fetch = fetchMock as unknown as typeof fetch;
+
+    act(() => {
+      el.setSession({ baseUrl: "http://runtime.test", sessionId: "s1" });
+    });
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(3));
+    act(() => {
+      el.appendUpdate({
+        sessionUpdate: "_rig/session_context",
+        agent: "rig-agent",
+        backend: "rig-backend",
+      });
+    });
+    await waitFor(() =>
+      expect(el.shadowRoot!.textContent).toContain("rig-agent"),
+    );
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+
+    globalThis.fetch = original;
+    unmount(el);
+  });
+
+  it("reads the newest session through getSession", async () => {
+    const el = mount();
+    act(() => {
+      el.setSession({ agent: "x", repo: "acme/site" });
+    });
+    expect(el.handle!.getSession().agent).toBe("x");
+    expect(el.handle!.getSession().repo).toBe("acme/site");
+
+    act(() => {
+      el.setSession({ branch: "main" });
+    });
+    expect(el.handle!.getSession()).toMatchObject({
+      agent: "x",
+      repo: "acme/site",
+      branch: "main",
+    });
+
+    act(() => {
+      el.appendUpdate({
+        sessionUpdate: "_rig/session_context",
+        backend: "rig-backend",
+      });
+    });
+    expect(el.handle!.getSession().backend).toBe("rig-backend");
+    unmount(el);
+  });
+
+  it("settles a running turn on an idle session context", async () => {
+    const el = mount();
+    const resolvers: Array<
+      (value: { stopReason: string; turnId?: string }) => void
+    > = [];
+    const prompt = vi.fn(
+      () =>
+        new Promise<{ stopReason: string; turnId?: string }>((resolve) => {
+          resolvers.push(resolve);
+        }),
+    );
+    const acp: AcpChatLike = {
+      source: (handlers) => {
+        handlers.onStatus("open");
+        return () => {};
+      },
+      prompt,
+      cancel: vi.fn(),
+    };
+    act(() => {
+      el.connect(acp);
+    });
+    const textarea = el.shadowRoot!.querySelector("textarea")!;
+    fireEvent.change(textarea, { target: { value: "first" } });
+    fireEvent.keyDown(textarea, { key: "Enter" });
+    await waitFor(() => expect(prompt).toHaveBeenCalledWith("first"));
+
+    fireEvent.change(textarea, { target: { value: "second" } });
+    fireEvent.keyDown(textarea, { key: "Enter" });
+    await waitFor(() =>
+      expect(el.shadowRoot!.querySelector(".queue")?.textContent).toContain(
+        "second",
+      ),
+    );
+
+    // A working context is not a settle.
+    act(() => {
+      el.appendUpdate({
+        sessionUpdate: "_rig/session_context",
+        status: "working",
+        agent: "busy-agent",
+      });
+    });
+    expect(prompt).toHaveBeenCalledTimes(1);
+    expect(el.shadowRoot!.querySelector(".queue")).not.toBeNull();
+
+    // The prompt response is lost; only the idle context reports the settle.
+    act(() => {
+      el.appendUpdate({
+        sessionUpdate: "_rig/session_context",
+        status: "idle",
+        agent: "idle-agent",
+      });
+    });
+    await waitFor(() => expect(prompt).toHaveBeenCalledWith("second"));
+    expect(prompt).toHaveBeenCalledTimes(2);
     unmount(el);
   });
 });
