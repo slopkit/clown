@@ -14,6 +14,7 @@ type ChatElement = HTMLElement & {
   setSession: (patch: Record<string, unknown>) => void;
   setLayout: (side: string) => void;
   setItems: (items: unknown[]) => void;
+  appendUpdate: (update: unknown) => void;
   addAttachment: (attachment: unknown) => void;
   toolRenderers: { name: string }[];
   attachments: unknown[];
@@ -393,6 +394,58 @@ describe("slopkit-chat v2 element", () => {
       await Promise.resolve();
     });
     expect(el.shadowRoot!.querySelector(".queue")).toBeNull();
+    unmount(el);
+  });
+
+  it("merges session context from the REST refresh and from rig updates", async () => {
+    const el = mount();
+    act(() => {
+      el.setLayout("none");
+    });
+    const original = globalThis.fetch;
+    const fetchMock = vi.fn(async (url: RequestInfo | URL) => {
+      if (String(url).endsWith("/context")) {
+        return {
+          ok: true,
+          json: async () => ({
+            agent: "remote-agent",
+            repo: "acme/remote",
+            branch: "main",
+            context: [["model", "opus"]],
+          }),
+        } as Response;
+      }
+      return { ok: true, json: async () => null } as Response;
+    });
+    globalThis.fetch = fetchMock as typeof fetch;
+
+    act(() => {
+      el.setSession({
+        baseUrl: "http://runtime.test",
+        sessionId: "s2",
+        agent: "local-agent",
+      });
+    });
+    // The REST context body keeps the fields it carries and the ones it omits.
+    await waitFor(() =>
+      expect(el.shadowRoot!.textContent).toContain("remote-agent"),
+    );
+    expect(el.shadowRoot!.textContent).toContain("acme/remote");
+
+    // A rig update merges on top of the same session.
+    act(() => {
+      el.appendUpdate({
+        sessionUpdate: "_rig/session_context",
+        agent: "rig-agent",
+        branch: "feature/x",
+      });
+    });
+    await waitFor(() =>
+      expect(el.shadowRoot!.textContent).toContain("rig-agent"),
+    );
+    expect(el.shadowRoot!.textContent).toContain("feature/x");
+
+    globalThis.fetch = original;
     unmount(el);
   });
 
