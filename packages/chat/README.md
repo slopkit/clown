@@ -220,6 +220,8 @@ request carries `Authorization: Bearer <token>` when the session has a `token`:
 | `GET /v1/sessions/{id}/git/status` | the changed files the Git pane lists |
 | `GET /v1/sessions/{id}/git/diff` | the Diff pane |
 | `GET /v1/sessions/{id}/files` | the workdir tree, as `{ "files": ["src/a.ts"] }` |
+| `GET /v1/sessions/{id}/files?root=1` | the Files pane's tree, from the agent's home |
+| `GET /v1/sessions/{id}/file?path=` | the selected file's preview, as `{ "content": "…" }` |
 
 The context, status, and diff reads run once the session has an id and a base
 URL. The file tree waits until the Files or Git pane is opened, and again after
@@ -230,6 +232,16 @@ longer feeds the Files pane. While the read is in flight the pane shows
 `Loading files…`; without a `baseUrl` and `sessionId` it never fires, so the
 pane stays on that message, and a failed request retries the next time the pane
 is shown.
+
+The two trees and the single-file read go through `requestSessionJson` in
+`src/v2/files.ts`. It owns the guard, the bearer header, the query encoding, and
+the rule that a non-ok status, a thrown request, and an unparsable body are all
+nothing at all; each caller decides whether the body it gets is usable. A tree
+needs a `files` array (`{ "files": [] }` is a real answer; a body without one is
+a failure that retries), and a file read wants whatever parsed. The read
+resolves the session at call time, so one made after a switch goes to the new
+id, and `sessionFileReader` keeps one identity so a session update does not
+re-read the file already open in the preview.
 
 Pick and screenshot are host hooks: the element emits `pick-request` /
 `shot-request`, and the host calls `chat.addAttachment(payload)`, which emits

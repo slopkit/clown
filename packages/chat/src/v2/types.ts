@@ -113,6 +113,15 @@ export type SessionInfo = {
 };
 
 export type Tab = "chat" | "context" | "files" | "git" | "diff";
+
+/** The body of a `/file?path=` read: one file's text, or a marker that it is not. */
+export type FilePreview = {
+  content?: string;
+  binary?: boolean;
+  truncated?: boolean;
+  size?: number;
+};
+
 export type Side = "none" | "left" | "right";
 export type Theme = "light" | "dark";
 export type PickMode = "none" | "element" | "shot";

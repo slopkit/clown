@@ -18,6 +18,11 @@ import { Composer } from "./Composer.js";
 import { DiffPane } from "./Diff.js";
 import { FilesPane, GitPane } from "./Tree.js";
 import { useMinimap } from "./Transcript.js";
+import {
+  requestSessionJson,
+  sessionFileReader,
+  type FileQuery,
+} from "./files.js";
 import { useSessionFeed } from "./session-feed.js";
 import { clamp } from "./minimap.js";
 import { useLayoutPrefs } from "./prefs.js";
@@ -200,6 +205,24 @@ function turnsFromItems(items: ChatItem[]): Turn[] {  const turns: Turn[] = [];
   return turns;
 }
 
+/**
+ * The paths in a `/files` body, or null when the body cannot be trusted.
+ *
+ * A 200 without a `files` array is a failure like any other: the pane keeps its
+ * loading copy and retries on the next open. `{files: []}` is a real answer —
+ * the session has no files — and must not retry.
+ */
+function pathsFrom(body: unknown): string[] | null {
+  const files =
+    body !== null && typeof body === "object"
+      ? (body as { files?: unknown }).files
+      : undefined;
+  if (!Array.isArray(files)) return null;
+  const paths = files.filter((path): path is string => typeof path === "string");
+  // A tree with a non-string entry is broken, not partly usable.
+  return paths.length === files.length ? paths : null;
+}
+
 export function ChatV2({
   session: sessionProp,
   density = "comfortable",
@@ -379,67 +402,38 @@ export function ChatV2({
   const rootVisible = side === "right" ? inspect === "files" : tab === "files";
   const requestFiles = useCallback(
     (
-      path: string,
+      query: FileQuery,
       requested: { current: boolean },
       set: (next: string[] | null) => void,
     ) => {
-      const base = session.baseUrl;
-      const id = session.sessionId;
-      if (!base || !id || typeof fetch !== "function" || requested.current)
-        return;
+      if (requested.current) return;
       requested.current = true;
-      const headers: Record<string, string> = {};
-      if (session.token) headers.authorization = `Bearer ${session.token}`;
-      void fetch(`${base}${path}`, { headers })
-        .then((response) => (response.ok ? response.json() : null))
-        .then((body: { files?: string[] } | null) => {
-          if (body && Array.isArray(body.files)) set(body.files);
-          else requested.current = false;
-        })
-        .catch(() => {
-          requested.current = false;
-        });
+      const current = getSession();
+      void requestSessionJson(current, "/files", query).then((body) => {
+        // A response for a session the pane has left must not paint over the
+        // tree the switch already re-requested, so it leaves every value alone.
+        if (getSession().sessionId !== current.sessionId) return;
+        const paths = pathsFrom(body);
+        if (paths !== null) set(paths);
+        else requested.current = false;
+      });
     },
-    [session.baseUrl, session.sessionId, session.token],
+    [getSession],
   );
   useEffect(() => {
-    if (filesVisible)
-      requestFiles(
-        `/v1/sessions/${session.sessionId}/files`,
-        filesRequestedRef,
-        setFiles,
-      );
+    if (filesVisible) requestFiles({}, filesRequestedRef, setFiles);
   }, [filesVisible, requestFiles, session.sessionId]);
   useEffect(() => {
     if (rootVisible)
-      requestFiles(
-        `/v1/sessions/${session.sessionId}/files?root=1`,
-        rootFilesRequestedRef,
-        setRootFiles,
-      );
+      requestFiles({ root: 1 }, rootFilesRequestedRef, setRootFiles);
   }, [rootVisible, requestFiles, session.sessionId]);
 
-  const readFile = useCallback(async (path: string) => {
-    const current = getSession();
-    const base = current.baseUrl;
-    const id = current.sessionId;
-    if (!base || !id || typeof fetch !== "function") return null;
-    const headers: Record<string, string> = {};
-    if (current.token) {
-      headers.authorization = `Bearer ${current.token}`;
-    }
-    const response = await fetch(
-      `${base}/v1/sessions/${id}/file?path=${encodeURIComponent(path)}`,
-      { headers },
-    ).catch(() => null);
-    if (!response?.ok) return null;
-    return (await response.json().catch(() => null)) as {
-      content?: string;
-      binary?: boolean;
-      truncated?: boolean;
-      size?: number;
-    } | null;
-  }, [getSession]);
+  // Built once so a session update does not re-read the open file, while a read
+  // made after a switch still goes to the new session's id.
+  const readFile = useMemo(
+    () => sessionFileReader(() => getSession()),
+    [getSession],
+  );
 
   const handleUpdate = useCallback(
     (update: unknown) => {

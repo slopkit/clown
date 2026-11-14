@@ -1,9 +1,56 @@
 import { act } from "react";
 import { fireEvent, waitFor } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import "../src/elements/chat.js";
 import type { AcpChatLike, ChatV2Handle } from "../src/v2/ChatV2.js";
 import type { ChatSource } from "../src/transport/source.js";
+
+// The real tree renders inside its own shadow root and cannot be selected from
+// a test, so the preview read runs against a stub that paints one button per
+// path and reports a click as a selection.
+const fakeTree = vi.hoisted(() => ({
+  paths: [] as string[],
+  select: undefined as ((path: string) => void) | undefined,
+}));
+
+vi.mock("@pierre/trees/react", () => ({
+  useFileTree: (options: {
+    paths?: string[];
+    onSelectionChange?: (selected: readonly string[]) => void;
+  }) => {
+    fakeTree.paths = options.paths ?? [];
+    fakeTree.select = (path) => options.onSelectionChange?.([path]);
+    return {
+      model: {
+        resetPaths: (next: string[]) => {
+          fakeTree.paths = next;
+        },
+        setGitStatus: () => undefined,
+      },
+    };
+  },
+  FileTree: () => (
+    <div className="fake-tree">
+      {fakeTree.paths.map((path) => (
+        <button
+          key={path}
+          className="fake-tree-item"
+          onClick={() => fakeTree.select?.(path)}
+        >
+          {path}
+        </button>
+      ))}
+    </div>
+  ),
+}));
+
+// The highlighter needs a browser stylesheet API jsdom lacks; the preview text
+// is what these tests read.
+vi.mock("../src/v2/CodeBlock.js", () => ({
+  CodeBlock: ({ code }: { code: string }) => (
+    <pre className="fake-code">{code}</pre>
+  ),
+}));
 
 (
   globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
@@ -98,6 +145,62 @@ function append(el: ChatElement): ChatElement {
     document.body.appendChild(el);
   });
   return el;
+}
+
+/** Answer runtime requests by URL, and record each one with its init. */
+function stubRuntime(answer: (url: string) => unknown) {
+  const calls: string[] = [];
+  const requests: { url: string; init?: RequestInit }[] = [];
+  globalThis.fetch = (async (url: RequestInfo | URL, init?: RequestInit) => {
+    const href = String(url);
+    calls.push(href);
+    requests.push({ url: href, init });
+    return answer(href);
+  }) as unknown as typeof fetch;
+  return { calls, requests };
+}
+
+const realFetch = globalThis.fetch;
+
+// One failed assertion must not leave a stubbed runtime behind for later tests.
+afterEach(() => {
+  globalThis.fetch = realFetch;
+});
+
+function countOf(calls: string[], suffix: string): number {
+  return calls.filter((url) => url.endsWith(suffix)).length;
+}
+
+/** The text of the pane the layout shows; the chat chrome is not part of it. */
+function paneText(el: ChatElement): string {
+  return el.shadowRoot!.querySelector(".pane")?.textContent ?? "";
+}
+
+async function openPane(el: ChatElement, label: string): Promise<void> {
+  await act(async () => {
+    fireEvent.click(navItem(el, label));
+  });
+}
+
+/**
+ * Click the stubbed tree's item for `path`, once the tree has painted it. The
+ * stub records the paths during render, so the buttons commit a frame later —
+ * waiting on `fakeTree.paths` resolves before the click has a target.
+ */
+async function clickFile(el: ChatElement, path: string): Promise<void> {
+  const item = await waitFor(
+    () => {
+      const node = Array.from(
+        el.shadowRoot!.querySelectorAll<HTMLElement>(".fake-tree-item"),
+      ).find((button) => button.textContent === path);
+      expect(node).toBeTruthy();
+      return node!;
+    },
+    { timeout: 3000 },
+  );
+  await act(async () => {
+    fireEvent.click(item);
+  });
 }
 
 describe("slopkit-chat v2 element", () => {
@@ -1045,6 +1148,332 @@ describe("slopkit-chat session feed", () => {
     });
     await waitFor(() => expect(prompt).toHaveBeenCalledWith("second"));
     expect(prompt).toHaveBeenCalledTimes(2);
+    unmount(el);
+  });
+
+  it("fetches each tree once per session and keeps it across pane visits", async () => {
+    const el = mount();
+    act(() => {
+      el.setLayout("none");
+    });
+    const runtime = stubRuntime((url) => {
+      if (url.endsWith("/files?root=1"))
+        return jsonResponse({ files: ["home/a.ts"] });
+      if (url.endsWith("/files"))
+        return jsonResponse({ files: ["src/a.ts"] });
+      return jsonResponse(null);
+    });
+    act(() => {
+      el.setSession({
+        baseUrl: "http://runtime.test",
+        sessionId: "s1",
+        token: "t",
+      });
+    });
+
+    await openPane(el, "Git");
+    await waitFor(
+      () => expect(countOf(runtime.calls, "/s1/files")).toBe(1),
+      { timeout: 3000 },
+    );
+    await openPane(el, "Files");
+    await waitFor(
+      () => expect(countOf(runtime.calls, "/s1/files?root=1")).toBe(1),
+      { timeout: 3000 },
+    );
+
+    await openPane(el, "Chat");
+    await openPane(el, "Git");
+    await openPane(el, "Files");
+    expect(countOf(runtime.calls, "/s1/files")).toBe(1);
+    expect(countOf(runtime.calls, "/s1/files?root=1")).toBe(1);
+
+    unmount(el);
+  });
+
+  it("shows no error and retries a failed tree read on the next open", async () => {
+    const el = mount();
+    act(() => {
+      el.setLayout("none");
+    });
+    let attempts = 0;
+    const runtime = stubRuntime((url) => {
+      if (!url.endsWith("/files?root=1")) return jsonResponse(null);
+      attempts += 1;
+      // A non-ok status and a thrown request are both a failed read.
+      if (attempts === 1)
+        return Promise.resolve({ ok: false, json: async () => null });
+      if (attempts === 2) return Promise.reject(new Error("offline"));
+      return jsonResponse({ files: ["home/a.ts"] });
+    });
+    act(() => {
+      el.setSession({
+        baseUrl: "http://runtime.test",
+        sessionId: "s1",
+        token: "t",
+      });
+    });
+
+    await openPane(el, "Files");
+    await waitFor(() => expect(attempts).toBe(1), { timeout: 3000 });
+    // A failed read keeps the loading copy: no error, nothing stale.
+    expect(paneText(el)).toContain("Loading files…");
+    expect(paneText(el)).not.toMatch(/error|failed|could not/i);
+
+    await openPane(el, "Chat");
+    await openPane(el, "Files");
+    await waitFor(() => expect(attempts).toBe(2), { timeout: 3000 });
+    expect(paneText(el)).toContain("Loading files…");
+
+    await openPane(el, "Chat");
+    await openPane(el, "Files");
+    await waitFor(() => expect(attempts).toBe(3), { timeout: 3000 });
+    await waitFor(() => expect(paneText(el)).toContain("1 files"), {
+      timeout: 3000,
+    });
+
+    unmount(el);
+  });
+
+  it("retries a tree body that carries no files array", async () => {
+    const el = mount();
+    act(() => {
+      el.setLayout("none");
+    });
+    let attempts = 0;
+    const runtime = stubRuntime((url) => {
+      if (!url.endsWith("/files?root=1")) return jsonResponse(null);
+      attempts += 1;
+      return jsonResponse(attempts === 1 ? {} : { files: ["home/a.ts"] });
+    });
+    act(() => {
+      el.setSession({
+        baseUrl: "http://runtime.test",
+        sessionId: "s1",
+        token: "t",
+      });
+    });
+
+    await openPane(el, "Files");
+    await waitFor(() => expect(attempts).toBe(1), { timeout: 3000 });
+    expect(paneText(el)).toContain("Loading files…");
+
+    await openPane(el, "Chat");
+    await openPane(el, "Files");
+    await waitFor(() => expect(attempts).toBe(2), { timeout: 3000 });
+    await waitFor(() => expect(paneText(el)).toContain("1 files"), {
+      timeout: 3000,
+    });
+
+    unmount(el);
+  });
+
+  it("treats an empty tree as an answer and does not refetch it", async () => {
+    const el = mount();
+    act(() => {
+      el.setLayout("none");
+    });
+    const runtime = stubRuntime((url) =>
+      url.endsWith("/files?root=1")
+        ? jsonResponse({ files: [] })
+        : jsonResponse(null),
+    );
+    act(() => {
+      el.setSession({
+        baseUrl: "http://runtime.test",
+        sessionId: "s1",
+        token: "t",
+      });
+    });
+
+    await openPane(el, "Files");
+    await waitFor(
+      () => expect(paneText(el)).toContain("No files in this session."),
+      { timeout: 3000 },
+    );
+
+    await openPane(el, "Chat");
+    await openPane(el, "Files");
+    expect(countOf(runtime.calls, "/s1/files?root=1")).toBe(1);
+    expect(paneText(el)).toContain("No files in this session.");
+
+    unmount(el);
+  });
+
+  it("empties the trees and reads the new session after a switch", async () => {
+    const el = mount();
+    act(() => {
+      el.setLayout("none");
+    });
+    const runtime = stubRuntime((url) => {
+      if (!url.endsWith("/files?root=1")) return jsonResponse(null);
+      return url.includes("/s2/")
+        ? jsonResponse({ files: ["s2/a.ts"] })
+        : jsonResponse({ files: ["s1/a.ts", "s1/b.ts"] });
+    });
+    act(() => {
+      el.setSession({
+        baseUrl: "http://runtime.test",
+        sessionId: "s1",
+        token: "t",
+      });
+    });
+    await openPane(el, "Files");
+    await waitFor(() => expect(paneText(el)).toContain("2 files"), {
+      timeout: 3000,
+    });
+
+    act(() => {
+      el.setSession({ sessionId: "s2" });
+    });
+    await waitFor(
+      () => expect(countOf(runtime.calls, "/s2/files?root=1")).toBe(1),
+      { timeout: 3000 },
+    );
+    // The new tree replaces the old one instead of merging with it.
+    await waitFor(() => expect(paneText(el)).toContain("1 files"), {
+      timeout: 3000,
+    });
+    expect(paneText(el)).not.toContain("2 files");
+
+    unmount(el);
+  });
+
+  it("never paints a tree that resolves after the session switched", async () => {
+    const el = mount();
+    act(() => {
+      el.setLayout("none");
+    });
+    let release: ((response: unknown) => void) | null = null;
+    const runtime = stubRuntime((url) => {
+      if (url.endsWith("/s1/files?root=1"))
+        return new Promise((resolve) => {
+          release = resolve;
+        });
+      if (url.endsWith("/s2/files?root=1")) return jsonResponse({ files: [] });
+      return jsonResponse(null);
+    });
+    act(() => {
+      el.setSession({
+        baseUrl: "http://runtime.test",
+        sessionId: "s1",
+        token: "t",
+      });
+    });
+    await openPane(el, "Files");
+    await waitFor(() => expect(release).not.toBeNull(), { timeout: 3000 });
+
+    act(() => {
+      el.setSession({ sessionId: "s2" });
+    });
+    await waitFor(
+      () => expect(paneText(el)).toContain("No files in this session."),
+      { timeout: 3000 },
+    );
+
+    // The old session's tree arrives late and must not paint over the new one.
+    await act(async () => {
+      release!({
+        ok: true,
+        json: async () => ({ files: ["s1/stale.ts", "s1/more.ts"] }),
+      });
+    });
+    expect(paneText(el)).toContain("No files in this session.");
+    expect(paneText(el)).not.toContain("2 files");
+
+    unmount(el);
+  });
+
+  it("reads the selected file once and does not re-read it on a session update", async () => {
+    const el = mount();
+    act(() => {
+      el.setLayout("none");
+    });
+    const runtime = stubRuntime((url) => {
+      if (url.endsWith("/files?root=1"))
+        return jsonResponse({ files: ["home/a.ts"] });
+      if (url.includes("/file?path="))
+        return jsonResponse({ content: "contents of a" });
+      return jsonResponse(null);
+    });
+    act(() => {
+      el.setSession({
+        baseUrl: "http://runtime.test",
+        sessionId: "s1",
+        token: "t",
+      });
+    });
+
+    await openPane(el, "Files");
+    await clickFile(el, "home/a.ts");
+
+    // The body renders, and the request carries the encoded path and the token
+    // in the header only.
+    await waitFor(() => expect(paneText(el)).toContain("contents of a"), {
+      timeout: 3000,
+    });
+    const reads = runtime.requests.filter((request) =>
+      request.url.includes("/file?path="),
+    );
+    expect(reads).toEqual([
+      {
+        url: "http://runtime.test/v1/sessions/s1/file?path=home%2Fa.ts",
+        init: { headers: { authorization: "Bearer t" } },
+      },
+    ]);
+
+    // A session update must not disturb the open preview: the reader keeps one
+    // identity, so the preview effect has no reason to run again.
+    act(() => {
+      el.appendUpdate({ sessionUpdate: "_rig/session_context", status: "idle" });
+    });
+    await act(async () => undefined);
+    expect(
+      runtime.requests.filter((request) => request.url.includes("/file?path=")),
+    ).toHaveLength(1);
+    expect(paneText(el)).toContain("contents of a");
+
+    unmount(el);
+  });
+
+  it("reads the open preview from the session that is current at call time", async () => {
+    const el = mount();
+    act(() => {
+      el.setLayout("none");
+    });
+    const runtime = stubRuntime((url) => {
+      if (url.endsWith("/files?root=1"))
+        return jsonResponse({ files: ["home/a.ts"] });
+      if (url.includes("/file?path="))
+        return jsonResponse({ content: "contents of a" });
+      return jsonResponse(null);
+    });
+    act(() => {
+      el.setSession({
+        baseUrl: "http://runtime.test",
+        sessionId: "s1",
+        token: "t",
+      });
+    });
+
+    await openPane(el, "Files");
+    // A preview is open in s1 before the switch.
+    await clickFile(el, "home/a.ts");
+    const readTo = (sid: string) =>
+      runtime.requests.some(
+        (request) =>
+          request.url ===
+          `http://runtime.test/v1/sessions/${sid}/file?path=home%2Fa.ts`,
+      );
+    await waitFor(() => expect(readTo("s1")).toBe(true), { timeout: 3000 });
+
+    // The switch re-reads the tree, and the still-open preview follows it to
+    // the new session's id without another click.
+    act(() => {
+      el.setSession({ sessionId: "s2" });
+    });
+    await waitFor(() => expect(readTo("s2")).toBe(true), { timeout: 3000 });
+
     unmount(el);
   });
 });
