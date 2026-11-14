@@ -3,7 +3,7 @@
  * the two callbacks keep the hover grace in one place — entering the popover
  * cancels the close timer the mark's `mouseleave` started, leaving restarts it.
  */
-export type MessagePop = {
+type MessagePop = {
   text: string;
   x: number;
   y: number;
