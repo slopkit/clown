@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
   useId,
+  type ComponentProps,
 } from "react";
 import "../../../components/overlay/vk-popover.js";
 import type { ChatItem } from "../model/types.js";
@@ -258,12 +259,10 @@ export function ChatV2({
   const [layoutOpen, setLayoutOpen] = useState(false);
   const [fill, setFill] = useState(false);
   const [nativeFull, setNativeFull] = useState(false);
-  const [pop, setPop] = useState<{
-    text: string;
-    x: number;
-    y: number;
-    kind: "user" | "bot";
-  } | null>(null);
+  // The same shape MessagePopover takes, so the two cannot drift.
+  const [pop, setPop] = useState<
+    ComponentProps<typeof MessagePopover>["pop"] | null
+  >(null);
   // The workdir file tree is fetched lazily, only once a pane that needs it is
   // shown, so a huge repository never rides along with the session context.
   const [files, setFiles] = useState<string[] | null>(null);

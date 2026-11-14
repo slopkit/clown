@@ -63,16 +63,64 @@ function paneWidth(box: HTMLElement): number {
 }
 
 describe("slopkit-chat v2 layout shapes", () => {
-  const shapes = [
-    { side: "none", strip: ".topbar .tabs-bar .nav", items: 5, splitters: 0 },
-    { side: "left", strip: ".pane-side .nav.side-nav", items: 5, splitters: 1 },
+  type ShapeSpec = {
+    side: "none" | "left" | "right";
+    strip: string;
+    items: number;
+    splitters: number;
+    /** Where this shape places the title, the strip, and the toggle. */
+    checkPlacement: (root: HTMLElement) => void;
+  };
+
+  const shapes: ShapeSpec[] = [
+    {
+      side: "none",
+      strip: ".topbar .tabs-bar .nav",
+      items: 5,
+      splitters: 0,
+      checkPlacement(root) {
+        // The toggle sits in the header's action slot after the tab strip.
+        const bar = root.querySelector(".topbar .tabs-bar")!;
+        expect(bar.children[0]?.classList.contains("nav")).toBe(true);
+        expect(bar.children[1]?.classList.contains("tabs-actions")).toBe(true);
+        expect(bar.querySelector(".tabs-actions .layout-btn")).toBeTruthy();
+        expect(root.querySelector(".topbar-main .dock-title")).toBeTruthy();
+      },
+    },
+    {
+      side: "left",
+      strip: ".pane-side .nav.side-nav",
+      items: 5,
+      splitters: 1,
+      checkPlacement(root) {
+        // The toggle and title share the side top; the strip sits below them.
+        const sideTop = root.querySelector(".pane-side .side-top")!;
+        expect(
+          sideTop.querySelector(".layout-switch .layout-btn"),
+        ).toBeTruthy();
+        expect(sideTop.querySelector(".dock-title")).toBeTruthy();
+        expect(sideTop.nextElementSibling).toBe(
+          root.querySelector(".pane-side .nav.side-nav"),
+        );
+      },
+    },
     {
       side: "right",
       strip: ".inspector .nav.inspector-nav",
       items: 4,
       splitters: 1,
+      checkPlacement(root) {
+        // The inspector strip comes first; the toggle follows it in the head.
+        const head = root.querySelector(".inspector .inspector-head")!;
+        expect(head.children[0]?.classList.contains("nav")).toBe(true);
+        expect(head.children[1]?.classList.contains("tabs-actions")).toBe(true);
+        expect(head.querySelector(".tabs-actions .layout-btn")).toBeTruthy();
+        expect(
+          root.querySelector(".topbar.slim .topbar-main .dock-title"),
+        ).toBeTruthy();
+      },
     },
-  ] as const;
+  ];
 
   for (const spec of shapes) {
     it(`draws the same chrome in the ${spec.side} shape`, async () => {
@@ -80,9 +128,15 @@ describe("slopkit-chat v2 layout shapes", () => {
       seed(el);
       const root = await shape(el, spec.side);
 
-      // One toggle, in the slot the shape expects.
+      // Exactly one title and one toggle, and the shape places them where the
+      // plan's acceptance criteria say.
+      expect(root.querySelectorAll(".dock-title")).toHaveLength(1);
+      expect(root.querySelector(".dock-title .agent")).toBeTruthy();
+      expect(root.querySelector(".dock-title .repo")).toBeTruthy();
+      expect(root.querySelector(".dock-title code")).toBeTruthy();
       expect(root.querySelectorAll(".layout-btn")).toHaveLength(1);
       expect(root.querySelector(".layout-switch .layout-btn")).toBeTruthy();
+      spec.checkPlacement(root);
 
       // The shape's own tab strip, with the tabs that belong to it.
       const strip = root.querySelector(spec.strip);
