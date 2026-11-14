@@ -7,13 +7,20 @@ import {
   enqueuePrompt,
   flushQueue,
   finishRunning,
+  gitEntriesFrom,
   makePrompt,
+  mergeRemote,
+  mergeRigUpdate,
+  mergeSessionContext,
+  normalizeGitStatus,
   parseToolCall,
+  parseUnifiedDiff,
   removeQueued,
   renameTurn,
   startPrompt,
   type SessionState,
 } from "../src/v2/session.js";
+import type { SessionInfo } from "../src/v2/types.js";
 
 const attachment: Attachment = {
   id: "a1",
@@ -641,5 +648,129 @@ describe("tool call parsing", () => {
     expect(call.status).toBe("error");
     expect(call.exitCode).toBe(1);
     expect(call.output).toBe("command exited with code 1");
+  });
+});
+
+describe("session payload translations", () => {
+  const base: SessionInfo = { agent: "local", repo: "acme/site" };
+
+  it("reads a context pair array and an object map the same way", () => {
+    expect(
+      mergeSessionContext(base, { context: [["model", "opus"]] }).context,
+    ).toEqual([["model", "opus"]]);
+    expect(
+      mergeSessionContext(base, { context: { model: "opus" } }).context,
+    ).toEqual([["model", "opus"]]);
+  });
+
+  it("stringifies a non-string value in a context object map", () => {
+    const merged = mergeSessionContext(base, { context: { turns: 3 } });
+    expect(merged.context).toEqual([["turns", "3"]]);
+  });
+
+  it("leaves the context alone for a malformed payload", () => {
+    const seeded: SessionInfo = { ...base, context: [["model", "opus"]] };
+    expect(mergeSessionContext(seeded, { context: "nope" }).context).toEqual([
+      ["model", "opus"],
+    ]);
+  });
+
+  it("keeps the fields a context payload omits", () => {
+    const merged = mergeSessionContext(base, { branch: "feature/x" });
+    expect(merged.agent).toBe("local");
+    expect(merged.branch).toBe("feature/x");
+  });
+
+  it("maps porcelain codes to the element statuses", () => {
+    expect(normalizeGitStatus("A ")).toBe("added");
+    expect(normalizeGitStatus("C ")).toBe("added");
+    expect(normalizeGitStatus(" M")).toBe("modified");
+    expect(normalizeGitStatus("D ")).toBe("deleted");
+    expect(normalizeGitStatus("R ")).toBe("renamed");
+    expect(normalizeGitStatus("??")).toBe("untracked");
+    expect(normalizeGitStatus("!!")).toBe("ignored");
+    expect(normalizeGitStatus("XY")).toBe("modified");
+  });
+
+  it("accepts the entries, git, and bare-array git payloads", () => {
+    const entries = [{ path: "src/one.ts", status: "M" }];
+    const expected = {
+      git: [{ path: "src/one.ts", status: "modified" }],
+      paths: ["src/one.ts"],
+    };
+    expect(gitEntriesFrom({ entries })).toEqual(expected);
+    expect(gitEntriesFrom({ git: entries })).toEqual(expected);
+    expect(gitEntriesFrom(entries)).toEqual(expected);
+  });
+
+  it("skips a git entry without a path", () => {
+    expect(
+      gitEntriesFrom([
+        { status: "M" },
+        { path: "src/one.ts", status: "A" },
+      ]),
+    ).toEqual({
+      git: [{ path: "src/one.ts", status: "added" }],
+      paths: ["src/one.ts"],
+    });
+  });
+
+  it("reconstructs per-file text from a multi-file unified diff", () => {
+    const diff = [
+      "diff --git a/src/one.ts b/src/one.ts",
+      "index 111..222 100644",
+      "--- a/src/one.ts",
+      "+++ b/src/one.ts",
+      "@@ -1,2 +1,2 @@",
+      " keep",
+      "-old",
+      "+new",
+      "\\ No newline at end of file",
+      "diff --git a/old.ts b/renamed.ts",
+      "similarity index 100%",
+      "rename from old.ts",
+      "rename to renamed.ts",
+    ].join("\n");
+    expect(parseUnifiedDiff(diff)).toEqual([
+      { name: "src/one.ts", old: "keep\nold", new: "keep\nnew" },
+      { name: "renamed.ts", old: "", new: "" },
+    ]);
+  });
+
+  it("reads a structured files payload from the REST diff", () => {
+    const merged = mergeRemote(base, { agent: "remote" }, null, {
+      files: [{ path: "src/one.ts", oldText: "1", newText: "2" }],
+    });
+    expect(merged.agent).toBe("remote");
+    expect(merged.diffs).toEqual([
+      { name: "src/one.ts", old: "1", new: "2" },
+    ]);
+  });
+
+  it("turns untracked names into empty diffs on the rig route", () => {
+    const merged = mergeRigUpdate(base, {
+      sessionUpdate: "_rig/file_diff",
+      diff: { diff: "", untracked: ["new.ts"] },
+    });
+    expect(merged.diffs).toEqual([{ name: "new.ts", old: "", new: "" }]);
+  });
+
+  it("keeps git status out of the file tree", () => {
+    const seeded: SessionInfo = { ...base, paths: ["README.md"] };
+    const merged = mergeRigUpdate(seeded, {
+      sessionUpdate: "_rig/git_status",
+      status: [{ path: "src/one.ts", status: "M" }],
+    });
+    expect(merged.git).toEqual([{ path: "src/one.ts", status: "modified" }]);
+    expect(merged.paths).toEqual(["README.md"]);
+  });
+
+  it("returns the same object when a payload carries nothing", () => {
+    expect(mergeSessionContext(base, null)).toBe(base);
+    expect(mergeRemote(base, null, null, null)).toBe(base);
+    expect(
+      mergeRigUpdate(base, { sessionUpdate: "_rig/file_diff", diff: "" }),
+    ).toBe(base);
+    expect(mergeRigUpdate(base, { sessionUpdate: "_rig/unknown" })).toBe(base);
   });
 });

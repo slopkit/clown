@@ -2,22 +2,37 @@ import { act } from "react";
 import { fireEvent, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import "../src/elements/chat.js";
-import type { AcpChatLike } from "../src/v2/ChatV2.js";
+import type { AcpChatLike, ChatV2Handle } from "../src/v2/ChatV2.js";
 import type { ChatSource } from "../src/transport/source.js";
 
 (
   globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
 ).IS_REACT_ACT_ENVIRONMENT = true;
 
+const PREFS_KEY = "slopkit.chat.prefs";
+
+type PrefsRecord = {
+  pane: string;
+  sidew: number;
+  inspw: number;
+  theme: string;
+  tab: string;
+  insp: string;
+};
+
 type ChatElement = HTMLElement & {
+  handle?: ChatV2Handle;
   connect: (input?: ChatSource | AcpChatLike) => void;
   setSession: (patch: Record<string, unknown>) => void;
   setLayout: (side: string) => void;
+  setTheme: (theme: string) => void;
   setItems: (items: unknown[]) => void;
   appendUpdate: (update: unknown) => void;
   addAttachment: (attachment: unknown) => void;
   toolRenderers: { name: string }[];
   attachments: unknown[];
+  theme: string;
+  layout: string;
 };
 
 function mount(): ChatElement {
@@ -28,6 +43,10 @@ function mount(): ChatElement {
   return el;
 }
 
+function jsonResponse(body: unknown): Response {
+  return { ok: true, json: async () => body } as Response;
+}
+
 function unmount(el: ChatElement): void {
   act(() => {
     el.remove();
@@ -36,6 +55,49 @@ function unmount(el: ChatElement): void {
 
 function detailOf(event: Event): unknown {
   return (event as CustomEvent<unknown>).detail;
+}
+
+/**
+ * jsdom's PointerEvent drops clientX through fireEvent, so dispatch a
+ * MouseEvent-based pointer event that still carries the coordinate. `composed`
+ * lets it cross the shadow boundary on its way to the window drag listeners.
+ */
+function pointer(node: Element, type: string, clientX: number): void {
+  const event = new MouseEvent(type, {
+    bubbles: true,
+    composed: true,
+    clientX,
+  });
+  Object.defineProperty(event, "pointerId", { value: 1 });
+  fireEvent(node, event);
+}
+
+function stored(): PrefsRecord | null {
+  const raw = localStorage.getItem(PREFS_KEY);
+  return raw ? (JSON.parse(raw) as PrefsRecord) : null;
+}
+
+function navItem(el: ChatElement, label: string, scope = ""): HTMLElement {
+  const item = Array.from(
+    el.shadowRoot!.querySelectorAll<HTMLElement>(`${scope} .nav-item`),
+  ).find((button) => button.textContent?.includes(label));
+  if (!item) throw new Error(`missing nav item: ${label}`);
+  return item;
+}
+
+function create(attributes: Record<string, string> = {}): ChatElement {
+  const el = document.createElement("slopkit-chat") as ChatElement;
+  for (const [name, value] of Object.entries(attributes)) {
+    el.setAttribute(name, value);
+  }
+  return el;
+}
+
+function append(el: ChatElement): ChatElement {
+  act(() => {
+    document.body.appendChild(el);
+  });
+  return el;
 }
 
 describe("slopkit-chat v2 element", () => {
@@ -491,6 +553,498 @@ describe("slopkit-chat v2 element", () => {
       ),
     );
     globalThis.fetch = original;
+    unmount(el);
+  });
+
+  it("restores the window across a remount", async () => {
+    const first = mount();
+    act(() => {
+      first.setLayout("left");
+    });
+    await waitFor(() =>
+      expect(first.shadowRoot!.querySelector(".layout.left")).toBeTruthy(),
+    );
+    const layout = () =>
+      first.shadowRoot!.querySelector<HTMLElement>(".layout.left")!;
+    expect(layout().style.getPropertyValue("--panew")).toBe("240px");
+
+    // Drag the pane 60px wider; jsdom drops pointer coordinates through
+    // fireEvent, so the coordinates ride on a plain MouseEvent.
+    act(() => {
+      pointer(first.shadowRoot!.querySelector(".splitter-v")!, "pointerdown", 100);
+    });
+    act(() => {
+      pointer(first.shadowRoot!.querySelector(".splitter-v")!, "pointermove", 160);
+    });
+    act(() => {
+      pointer(first.shadowRoot!.querySelector(".splitter-v")!, "pointerup", 160);
+    });
+    await waitFor(() =>
+      expect(layout().style.getPropertyValue("--panew")).toBe("300px"),
+    );
+
+    act(() => {
+      fireEvent.click(first.shadowRoot!.querySelector(".layout-btn")!);
+    });
+    await waitFor(() =>
+      expect(
+        first.shadowRoot!.querySelector("vk-popover")?.hasAttribute("open"),
+      ).toBe(true),
+    );
+    const dark = Array.from(
+      first.shadowRoot!.querySelectorAll<HTMLButtonElement>(".seg-btn"),
+    ).find((button) => button.textContent === "Dark")!;
+    act(() => {
+      fireEvent.click(dark);
+    });
+    await waitFor(() =>
+      expect(
+        first.shadowRoot!.querySelector(".sk-chat")?.getAttribute("data-theme"),
+      ).toBe("dark"),
+    );
+
+    act(() => {
+      fireEvent.click(navItem(first, "Git", ".side-nav"));
+    });
+    await waitFor(() =>
+      expect(
+        first.shadowRoot!.querySelector(
+          '.side-nav .nav-item[aria-selected="true"]',
+        )?.textContent,
+      ).toContain("Git"),
+    );
+    await waitFor(() => {
+      expect(stored()).toMatchObject({
+        pane: "left",
+        sidew: 300,
+        theme: "dark",
+        tab: "git",
+      });
+    });
+    expect(stored()).not.toBeNull();
+    expect(Object.keys(stored()!).sort()).toEqual([
+      "insp",
+      "inspw",
+      "pane",
+      "sidew",
+      "tab",
+      "theme",
+    ]);
+    expect(typeof stored()!.pane).toBe("string");
+    expect(typeof stored()!.theme).toBe("string");
+    expect(typeof stored()!.tab).toBe("string");
+    expect(typeof stored()!.insp).toBe("string");
+    expect(typeof stored()!.sidew).toBe("number");
+    expect(typeof stored()!.inspw).toBe("number");
+
+    unmount(first);
+    const second = append(create());
+    // The record is read during the first render, so the very first paint
+    // already shows the stored window.
+    expect(
+      second.shadowRoot!.querySelector<HTMLElement>(".layout.left"),
+    ).toBeTruthy();
+    expect(
+      second.shadowRoot!
+        .querySelector<HTMLElement>(".layout.left")!
+        .style.getPropertyValue("--panew"),
+    ).toBe("300px");
+    expect(
+      second.shadowRoot!.querySelector(".sk-chat")!.getAttribute("data-theme"),
+    ).toBe("dark");
+    expect(
+      second.shadowRoot!.querySelector(
+        '.side-nav .nav-item[aria-selected="true"]',
+      )?.textContent,
+    ).toContain("Git");
+    unmount(second);
+  });
+
+  it("starts from the default window when no record is stored", () => {
+    // Runs straight after the round-trip test, which leaves left/dark/Git in
+    // storage: the per-test reset is what makes this default.
+    const el = append(create());
+    expect(el.shadowRoot!.querySelector(".layout")).toBeNull();
+    expect(
+      el.shadowRoot!.querySelector(".sk-chat")!.getAttribute("data-theme"),
+    ).toBe("light");
+    expect(
+      el.shadowRoot!.querySelector('.nav-item[aria-selected="true"]')
+        ?.textContent,
+    ).toContain("Chat");
+    unmount(el);
+  });
+
+  it("reports layout and tab changes only from user actions", async () => {
+    const el = create();
+    const layouts: unknown[] = [];
+    const tabs: unknown[] = [];
+    el.addEventListener("layout", (event) => layouts.push(detailOf(event)));
+    el.addEventListener("tab", (event) => tabs.push(detailOf(event)));
+    append(el);
+    await act(async () => {});
+    expect(layouts).toEqual([]);
+    expect(tabs).toEqual([]);
+
+    act(() => {
+      el.setLayout("left");
+    });
+    await waitFor(() => expect(layouts).toEqual([{ side: "left" }]));
+    expect(tabs).toEqual([]);
+
+    act(() => {
+      fireEvent.click(navItem(el, "Git", ".side-nav"));
+    });
+    await waitFor(() => expect(tabs).toEqual([{ tab: "git" }]));
+    expect(layouts).toEqual([{ side: "left" }]);
+
+    act(() => {
+      el.setLayout("right");
+    });
+    await waitFor(() =>
+      expect(el.shadowRoot!.querySelector(".layout.right")).toBeTruthy(),
+    );
+    const layoutCount = layouts.length;
+    const tabCount = tabs.length;
+    act(() => {
+      fireEvent.click(navItem(el, "Files", ".inspector-nav"));
+    });
+    await waitFor(() =>
+      expect(
+        el.shadowRoot!.querySelector(
+          '.inspector-nav .nav-item[aria-selected="true"]',
+        )?.textContent,
+      ).toContain("Files"),
+    );
+    await waitFor(() => expect(stored()?.insp).toBe("files"));
+    // The inspector tab persists but never reaches the host.
+    expect(tabs).toHaveLength(tabCount);
+    expect(layouts).toHaveLength(layoutCount);
+    unmount(el);
+  });
+
+  it("reports a stored theme on mount", async () => {
+    localStorage.setItem(PREFS_KEY, JSON.stringify({ theme: "dark" }));
+    const el = append(create());
+    await act(async () => {});
+    expect(
+      el.shadowRoot!.querySelector(".sk-chat")!.getAttribute("data-theme"),
+    ).toBe("dark");
+    expect(el.theme).toBe("dark");
+    unmount(el);
+  });
+
+  it("keeps a side prop over the record and reports nothing", async () => {
+    localStorage.setItem(PREFS_KEY, JSON.stringify({ pane: "left" }));
+    const el = create({ side: "right" });
+    const layouts = vi.fn();
+    el.addEventListener("layout", layouts);
+    append(el);
+    await waitFor(() =>
+      expect(el.shadowRoot!.querySelector(".layout.right")).toBeTruthy(),
+    );
+    expect(el.shadowRoot!.querySelector(".layout.left")).toBeNull();
+    await act(async () => {});
+    expect(layouts).not.toHaveBeenCalled();
+    await waitFor(() => expect(stored()?.pane).toBe("right"));
+    unmount(el);
+  });
+
+  it("keeps a theme prop over the record and reports it", async () => {
+    localStorage.setItem(PREFS_KEY, JSON.stringify({ theme: "light" }));
+    const el = append(create({ theme: "dark" }));
+    await waitFor(() =>
+      expect(
+        el.shadowRoot!.querySelector(".sk-chat")!.getAttribute("data-theme"),
+      ).toBe("dark"),
+    );
+    await waitFor(() => expect(stored()?.theme).toBe("dark"));
+    expect(el.theme).toBe("dark");
+    unmount(el);
+  });
+
+  it("opens the default window for unreadable records", () => {
+    for (const raw of ["{oops", "null", "[]"]) {
+      localStorage.setItem(PREFS_KEY, raw);
+      const el = append(create());
+      expect(el.shadowRoot!.querySelector(".layout")).toBeNull();
+      expect(
+        el.shadowRoot!.querySelector(".sk-chat")!.getAttribute("data-theme"),
+      ).toBe("light");
+      expect(
+        el.shadowRoot!.querySelector('.nav-item[aria-selected="true"]')
+          ?.textContent,
+      ).toContain("Chat");
+      unmount(el);
+      localStorage.clear();
+    }
+  });
+
+  it("keeps the window working when storage throws", async () => {
+    const getItem = vi
+      .spyOn(Storage.prototype, "getItem")
+      .mockImplementation(() => {
+        throw new Error("storage denied");
+      });
+    const setItem = vi
+      .spyOn(Storage.prototype, "setItem")
+      .mockImplementation(() => {
+        throw new Error("storage denied");
+      });
+    try {
+      const el = append(create());
+      await act(async () => {});
+      expect(
+        el.shadowRoot!.querySelector(".sk-chat")!.getAttribute("data-theme"),
+      ).toBe("light");
+
+      act(() => {
+        el.setTheme("dark");
+      });
+      await waitFor(() =>
+        expect(
+          el.shadowRoot!.querySelector(".sk-chat")!.getAttribute("data-theme"),
+        ).toBe("dark"),
+      );
+      act(() => {
+        el.setLayout("left");
+      });
+      await waitFor(() =>
+        expect(el.shadowRoot!.querySelector(".layout.left")).toBeTruthy(),
+      );
+      unmount(el);
+    } finally {
+      getItem.mockRestore();
+      setItem.mockRestore();
+    }
+  });
+});
+
+describe("slopkit-chat session feed", () => {
+  it("carries the bearer token on the three session reads", async () => {
+    const el = mount();
+    const original = globalThis.fetch;
+    const fetchMock = vi.fn(
+      async (_url: RequestInfo | URL, _init?: RequestInit) => jsonResponse(null),
+    );
+    globalThis.fetch = fetchMock as unknown as typeof fetch;
+
+    act(() => {
+      el.setSession({
+        baseUrl: "http://runtime.test",
+        sessionId: "s1",
+        token: "t",
+      });
+    });
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(3));
+    const calls = fetchMock.mock.calls.map(
+      ([url, init]) => [String(url), init] as const,
+    );
+    expect(calls.map(([url]) => url)).toEqual([
+      "http://runtime.test/v1/sessions/s1/context",
+      "http://runtime.test/v1/sessions/s1/git/status",
+      "http://runtime.test/v1/sessions/s1/git/diff",
+    ]);
+    for (const [, init] of calls) {
+      expect(init?.headers).toEqual({ authorization: "Bearer t" });
+    }
+
+    globalThis.fetch = original;
+    unmount(el);
+  });
+
+  it("sends no authorization header when the host sets no token", async () => {
+    const el = mount();
+    const original = globalThis.fetch;
+    const fetchMock = vi.fn(
+      async (_url: RequestInfo | URL, _init?: RequestInit) => jsonResponse(null),
+    );
+    globalThis.fetch = fetchMock as unknown as typeof fetch;
+
+    act(() => {
+      el.setSession({ baseUrl: "http://runtime.test", sessionId: "s1" });
+    });
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(3));
+    for (const [, init] of fetchMock.mock.calls) {
+      expect(init?.headers).toEqual({});
+    }
+
+    globalThis.fetch = original;
+    unmount(el);
+  });
+
+  it("reads nothing without a base URL or a session id", async () => {
+    const el = mount();
+    const original = globalThis.fetch;
+    const fetchMock = vi.fn(
+      async (_url: RequestInfo | URL, _init?: RequestInit) => jsonResponse(null),
+    );
+    globalThis.fetch = fetchMock as unknown as typeof fetch;
+
+    act(() => {
+      el.setSession({ sessionId: "s1" });
+    });
+    act(() => {
+      el.setSession({ baseUrl: "http://runtime.test", sessionId: "" });
+    });
+    await act(async () => {});
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    globalThis.fetch = original;
+    unmount(el);
+  });
+
+  it("ignores a hydration that lands after the session changed", async () => {
+    const el = mount();
+    const original = globalThis.fetch;
+    const pending: Array<(response: Response) => void> = [];
+    globalThis.fetch = vi.fn(
+      () => new Promise<Response>((resolve) => pending.push(resolve)),
+    ) as unknown as typeof fetch;
+
+    act(() => {
+      el.setSession({ baseUrl: "http://runtime.test", sessionId: "old" });
+    });
+    expect(pending).toHaveLength(3);
+    act(() => {
+      el.setSession({ sessionId: "new" });
+    });
+    expect(pending).toHaveLength(6);
+
+    // The old read settles late, after its session is gone.
+    await act(async () => {
+      pending[0]?.(jsonResponse({ agent: "stale-agent" }));
+      pending[1]?.(jsonResponse(null));
+      pending[2]?.(jsonResponse(null));
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    expect(el.shadowRoot!.textContent).not.toContain("stale-agent");
+
+    await act(async () => {
+      pending[3]?.(jsonResponse({ agent: "new-agent" }));
+      pending[4]?.(jsonResponse(null));
+      pending[5]?.(jsonResponse(null));
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    await waitFor(() =>
+      expect(el.shadowRoot!.textContent).toContain("new-agent"),
+    );
+
+    globalThis.fetch = original;
+    unmount(el);
+  });
+
+  it("does not re-read the session after a rig merge", async () => {
+    const el = mount();
+    const original = globalThis.fetch;
+    const fetchMock = vi.fn(
+      async (_url: RequestInfo | URL, _init?: RequestInit) => jsonResponse(null),
+    );
+    globalThis.fetch = fetchMock as unknown as typeof fetch;
+
+    act(() => {
+      el.setSession({ baseUrl: "http://runtime.test", sessionId: "s1" });
+    });
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(3));
+    act(() => {
+      el.appendUpdate({
+        sessionUpdate: "_rig/session_context",
+        agent: "rig-agent",
+        backend: "rig-backend",
+      });
+    });
+    await waitFor(() =>
+      expect(el.shadowRoot!.textContent).toContain("rig-agent"),
+    );
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+
+    globalThis.fetch = original;
+    unmount(el);
+  });
+
+  it("reads the newest session through getSession", async () => {
+    const el = mount();
+    act(() => {
+      el.setSession({ agent: "x", repo: "acme/site" });
+    });
+    expect(el.handle!.getSession().agent).toBe("x");
+    expect(el.handle!.getSession().repo).toBe("acme/site");
+
+    act(() => {
+      el.setSession({ branch: "main" });
+    });
+    expect(el.handle!.getSession()).toMatchObject({
+      agent: "x",
+      repo: "acme/site",
+      branch: "main",
+    });
+
+    act(() => {
+      el.appendUpdate({
+        sessionUpdate: "_rig/session_context",
+        backend: "rig-backend",
+      });
+    });
+    expect(el.handle!.getSession().backend).toBe("rig-backend");
+    unmount(el);
+  });
+
+  it("settles a running turn on an idle session context", async () => {
+    const el = mount();
+    const resolvers: Array<
+      (value: { stopReason: string; turnId?: string }) => void
+    > = [];
+    const prompt = vi.fn(
+      () =>
+        new Promise<{ stopReason: string; turnId?: string }>((resolve) => {
+          resolvers.push(resolve);
+        }),
+    );
+    const acp: AcpChatLike = {
+      source: (handlers) => {
+        handlers.onStatus("open");
+        return () => {};
+      },
+      prompt,
+      cancel: vi.fn(),
+    };
+    act(() => {
+      el.connect(acp);
+    });
+    const textarea = el.shadowRoot!.querySelector("textarea")!;
+    fireEvent.change(textarea, { target: { value: "first" } });
+    fireEvent.keyDown(textarea, { key: "Enter" });
+    await waitFor(() => expect(prompt).toHaveBeenCalledWith("first"));
+
+    fireEvent.change(textarea, { target: { value: "second" } });
+    fireEvent.keyDown(textarea, { key: "Enter" });
+    await waitFor(() =>
+      expect(el.shadowRoot!.querySelector(".queue")?.textContent).toContain(
+        "second",
+      ),
+    );
+
+    // A working context is not a settle.
+    act(() => {
+      el.appendUpdate({
+        sessionUpdate: "_rig/session_context",
+        status: "working",
+        agent: "busy-agent",
+      });
+    });
+    expect(prompt).toHaveBeenCalledTimes(1);
+    expect(el.shadowRoot!.querySelector(".queue")).not.toBeNull();
+
+    // The prompt response is lost; only the idle context reports the settle.
+    act(() => {
+      el.appendUpdate({
+        sessionUpdate: "_rig/session_context",
+        status: "idle",
+        agent: "idle-agent",
+      });
+    });
+    await waitFor(() => expect(prompt).toHaveBeenCalledWith("second"));
+    expect(prompt).toHaveBeenCalledTimes(2);
     unmount(el);
   });
 });
