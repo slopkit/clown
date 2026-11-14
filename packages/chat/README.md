@@ -231,7 +231,8 @@ payload carry only the changed subset and never seed it, and `session.paths` no
 longer feeds the Files pane. While the read is in flight the pane shows
 `Loading files…`; without a `baseUrl` and `sessionId` it never fires, so the
 pane stays on that message, and a failed request retries the next time the pane
-is shown.
+is shown. A response that lands after the pane has switched sessions is dropped,
+so the tree never shows the previous session's paths.
 
 The two trees and the single-file read go through `requestSessionJson` in
 `src/v2/files.ts`. It owns the guard, the bearer header, the query encoding, and
