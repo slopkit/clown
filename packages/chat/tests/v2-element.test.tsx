@@ -147,7 +147,6 @@ function append(el: ChatElement): ChatElement {
   return el;
 }
 
-
 /** Answer runtime requests by URL, and record each one with its init. */
 function stubRuntime(answer: (url: string) => unknown) {
   const calls: string[] = [];
@@ -180,6 +179,27 @@ function paneText(el: ChatElement): string {
 async function openPane(el: ChatElement, label: string): Promise<void> {
   await act(async () => {
     fireEvent.click(navItem(el, label));
+  });
+}
+
+/**
+ * Click the stubbed tree's item for `path`, once the tree has painted it. The
+ * stub records the paths during render, so the buttons commit a frame later —
+ * waiting on `fakeTree.paths` resolves before the click has a target.
+ */
+async function clickFile(el: ChatElement, path: string): Promise<void> {
+  const item = await waitFor(
+    () => {
+      const node = Array.from(
+        el.shadowRoot!.querySelectorAll<HTMLElement>(".fake-tree-item"),
+      ).find((button) => button.textContent === path);
+      expect(node).toBeTruthy();
+      return node!;
+    },
+    { timeout: 3000 },
+  );
+  await act(async () => {
+    fireEvent.click(item);
   });
 }
 
@@ -1130,14 +1150,17 @@ describe("slopkit-chat session feed", () => {
     expect(prompt).toHaveBeenCalledTimes(2);
     unmount(el);
   });
+
   it("fetches each tree once per session and keeps it across pane visits", async () => {
     const el = mount();
     act(() => {
       el.setLayout("none");
     });
     const runtime = stubRuntime((url) => {
-      if (url.endsWith("/files?root=1")) return jsonResponse({ files: ["home/a.ts"] });
-      if (url.endsWith("/files")) return jsonResponse({ files: ["src/a.ts"] });
+      if (url.endsWith("/files?root=1"))
+        return jsonResponse({ files: ["home/a.ts"] });
+      if (url.endsWith("/files"))
+        return jsonResponse({ files: ["src/a.ts"] });
       return jsonResponse(null);
     });
     act(() => {
@@ -1251,7 +1274,9 @@ describe("slopkit-chat session feed", () => {
       el.setLayout("none");
     });
     const runtime = stubRuntime((url) =>
-      url.endsWith("/files?root=1") ? jsonResponse({ files: [] }) : jsonResponse(null),
+      url.endsWith("/files?root=1")
+        ? jsonResponse({ files: [] })
+        : jsonResponse(null),
     );
     act(() => {
       el.setSession({
@@ -1365,8 +1390,10 @@ describe("slopkit-chat session feed", () => {
       el.setLayout("none");
     });
     const runtime = stubRuntime((url) => {
-      if (url.endsWith("/files?root=1")) return jsonResponse({ files: ["home/a.ts"] });
-      if (url.includes("/file?path=")) return jsonResponse({ content: "contents of a" });
+      if (url.endsWith("/files?root=1"))
+        return jsonResponse({ files: ["home/a.ts"] });
+      if (url.includes("/file?path="))
+        return jsonResponse({ content: "contents of a" });
       return jsonResponse(null);
     });
     act(() => {
@@ -1378,14 +1405,7 @@ describe("slopkit-chat session feed", () => {
     });
 
     await openPane(el, "Files");
-    await waitFor(() => expect(fakeTree.paths).toEqual(["home/a.ts"]), {
-      timeout: 3000,
-    });
-    await act(async () => {
-      fireEvent.click(
-        el.shadowRoot!.querySelector<HTMLElement>(".fake-tree-item")!,
-      );
-    });
+    await clickFile(el, "home/a.ts");
 
     // The body renders, and the request carries the encoded path and the token
     // in the header only.
@@ -1416,14 +1436,16 @@ describe("slopkit-chat session feed", () => {
     unmount(el);
   });
 
-  it("reads the file from the session that is current at call time", async () => {
+  it("reads the open preview from the session that is current at call time", async () => {
     const el = mount();
     act(() => {
       el.setLayout("none");
     });
     const runtime = stubRuntime((url) => {
-      if (url.endsWith("/files?root=1")) return jsonResponse({ files: ["home/a.ts"] });
-      if (url.includes("/file?path=")) return jsonResponse({ content: "contents of a" });
+      if (url.endsWith("/files?root=1"))
+        return jsonResponse({ files: ["home/a.ts"] });
+      if (url.includes("/file?path="))
+        return jsonResponse({ content: "contents of a" });
       return jsonResponse(null);
     });
     act(() => {
@@ -1435,38 +1457,22 @@ describe("slopkit-chat session feed", () => {
     });
 
     await openPane(el, "Files");
-    await waitFor(() => expect(fakeTree.paths).toEqual(["home/a.ts"]), {
-      timeout: 3000,
-    });
+    // A preview is open in s1 before the switch.
+    await clickFile(el, "home/a.ts");
+    const readTo = (sid: string) =>
+      runtime.requests.some(
+        (request) =>
+          request.url ===
+          `http://runtime.test/v1/sessions/${sid}/file?path=home%2Fa.ts`,
+      );
+    await waitFor(() => expect(readTo("s1")).toBe(true), { timeout: 3000 });
 
-    // Switch with the preview open: the next read goes to the new session.
+    // The switch re-reads the tree, and the still-open preview follows it to
+    // the new session's id without another click.
     act(() => {
       el.setSession({ sessionId: "s2" });
     });
-    await waitFor(
-      () => expect(countOf(runtime.calls, "/s2/files?root=1")).toBe(1),
-      { timeout: 3000 },
-    );
-    await waitFor(() => expect(fakeTree.paths).toEqual(["home/a.ts"]), {
-      timeout: 3000,
-    });
-    await act(async () => {
-      fireEvent.click(
-        el.shadowRoot!.querySelector<HTMLElement>(".fake-tree-item")!,
-      );
-    });
-
-    await waitFor(
-      () =>
-        expect(
-          runtime.requests.some(
-            (request) =>
-              request.url ===
-              "http://runtime.test/v1/sessions/s2/file?path=home%2Fa.ts",
-          ),
-        ).toBe(true),
-      { timeout: 3000 },
-    );
+    await waitFor(() => expect(readTo("s2")).toBe(true), { timeout: 3000 });
 
     unmount(el);
   });
