@@ -7,7 +7,7 @@ import {
   useRef,
   useState,
   useId,
-  type ReactNode,
+  type ComponentProps,
 } from "react";
 import "../../../components/overlay/vk-popover.js";
 import type { ChatItem } from "../model/types.js";
@@ -17,10 +17,15 @@ import { ContextPane } from "./Context.js";
 import { Composer } from "./Composer.js";
 import { DiffPane } from "./Diff.js";
 import { FilesPane, GitPane } from "./Tree.js";
-import { Minimap } from "./Minimap.js";
-import { Transcript, useMinimap } from "./Transcript.js";
-import { startDrag } from "./drag.js";
+import { useMinimap } from "./Transcript.js";
+import {
+  requestSessionJson,
+  sessionFileReader,
+  type FileQuery,
+} from "./files.js";
+import { useSessionFeed } from "./session-feed.js";
 import { clamp } from "./minimap.js";
+import { useLayoutPrefs } from "./prefs.js";
 import {
   applyUpdates,
   createSessionState,
@@ -35,8 +40,6 @@ import {
 import type { ToolRendererEntry } from "./registry.js";
 import type {
   Attachment,
-  FileDiff,
-  GitEntry,
   PickMode,
   QueuedPrompt,
   SessionInfo,
@@ -45,21 +48,13 @@ import type {
   Theme,
   Turn,
 } from "./types.js";
-import {
-  IconChat,
-  IconDiff,
-  IconFullscreen,
-  IconGit,
-  IconLayers,
-  IconMaximize,
-  IconMenu,
-  IconMoon,
-  IconPaneLeft,
-  IconPaneRight,
-  IconPaneTop,
-  IconSun,
-  IconTree,
-} from "./icons.js";
+import { DockTitle, DisplayToggle } from "./views/Chrome.js";
+import { ChatColumn } from "./views/ChatColumn.js";
+import { DisplayPopover } from "./views/DisplayPopover.js";
+import { MessagePopover } from "./views/MessagePopover.js";
+import { LayoutNone } from "./views/LayoutNone.js";
+import { LayoutLeft } from "./views/LayoutLeft.js";
+import { LayoutRight } from "./views/LayoutRight.js";
 
 export type AcpPromptResultLike = { stopReason: string; turnId?: string };
 
@@ -119,57 +114,6 @@ export type ChatV2Props = {
   onReady?: (handle: ChatV2Handle) => void;
 };
 
-const TABS: {
-  k: Tab;
-  label: string;
-  icon: (p: { class?: string }) => ReactNode;
-}[] = [
-  { k: "chat", label: "Chat", icon: IconChat },
-  { k: "context", label: "Context", icon: IconLayers },
-  { k: "files", label: "Files", icon: IconTree },
-  { k: "git", label: "Git", icon: IconGit },
-  { k: "diff", label: "Diff", icon: IconDiff },
-];
-const INSPECT_TABS = TABS.filter((tab) => tab.k !== "chat");
-
-const LAYOUTS: {
-  k: Side;
-  label: string;
-  hint: string;
-  icon: (p: { class?: string }) => ReactNode;
-}[] = [
-  { k: "none", label: "Top", hint: "Top tabs", icon: IconPaneTop },
-  { k: "left", label: "Left", hint: "Left pane", icon: IconPaneLeft },
-  { k: "right", label: "Right", hint: "Right inspector", icon: IconPaneRight },
-];
-
-const PREFS_KEY = "slopkit.chat.prefs";
-
-type Prefs = {
-  pane?: Side;
-  sidew?: number;
-  inspw?: number;
-  theme?: Theme;
-  tab?: Tab;
-  insp?: Tab;
-};
-
-function loadPrefs(): Prefs {
-  try {
-    const raw = localStorage.getItem(PREFS_KEY);
-    return raw ? (JSON.parse(raw) as Prefs) : {};
-  } catch {
-    return {};
-  }
-}
-
-function savePrefs(prefs: Prefs): void {
-  try {
-    localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
-  } catch {
-    /* ignore */
-  }
-}
 
 /** Fallback when `--vk-breakpoint-sm` is unreadable (matches vk-breakpoints-init). */
 const PHONE_BREAKPOINT_FALLBACK = 640;
@@ -261,239 +205,22 @@ function turnsFromItems(items: ChatItem[]): Turn[] {  const turns: Turn[] = [];
   return turns;
 }
 
-function asRecord(value: unknown): Record<string, unknown> | null {
-  return value && typeof value === "object"
-    ? (value as Record<string, unknown>)
-    : null;
-}
-
-/** Normalize a context payload (pair array or object map) to key/value pairs. */
-function contextPairs(value: unknown): [string, string][] | undefined {
-  if (Array.isArray(value)) {
-    const pairs = value
-      .map((item) => {
-        if (Array.isArray(item) && item.length >= 2) {
-          return [String(item[0]), String(item[1])] as [string, string];
-        }
-        const rec = asRecord(item);
-        if (rec && typeof rec.key === "string") {
-          return [rec.key, String(rec.value ?? "")] as [string, string];
-        }
-        return null;
-      })
-      .filter((pair): pair is [string, string] => pair !== null);
-    return pairs;
-  }
-  const rec = asRecord(value);
-  if (rec) {
-    return Object.entries(rec).map(
-      ([key, entry]) =>
-        [key, typeof entry === "string" ? entry : JSON.stringify(entry)] as [
-          string,
-          string,
-        ],
-    );
-  }
-  return undefined;
-}
-
-/** Map a `git status --porcelain` XY code to the element's GitStatus. */
-function normalizeGitStatus(code: unknown): GitEntry["status"] {
-  const value = String(code ?? "");
-  if (value.includes("?")) return "untracked";
-  if (value.includes("!")) return "ignored";
-  const ch = value.trim()[0] ?? "";
-  if (ch === "A" || ch === "C") return "added";
-  if (ch === "D") return "deleted";
-  if (ch === "R") return "renamed";
-  if (ch === "M") return "modified";
-  return "modified";
-}
-
-/** Accept a route/extension git payload (`{entries}` / `{git}` / array). */
-function gitEntriesFrom(
-  value: unknown,
-): { git: GitEntry[]; paths: string[] } | null {
-  const rec = asRecord(value);
-  let raw: unknown[] | undefined;
-  if (Array.isArray(value)) raw = value;
-  else if (rec) {
-    if (Array.isArray(rec.entries)) raw = rec.entries;
-    else if (Array.isArray(rec.git)) raw = rec.git;
-  }
-  if (!raw) return null;
-  const git: GitEntry[] = [];
-  for (const item of raw) {
-    const entry = asRecord(item);
-    if (!entry) continue;
-    const path = typeof entry.path === "string" ? entry.path : undefined;
-    if (!path) continue;
-    git.push({ path, status: normalizeGitStatus(entry.status) });
-  }
-  return { git, paths: git.map((entry) => entry.path) };
-}
-
 /**
- * Reconstruct per-file old/new text from a unified diff. The runtime returns a
- * single `git diff` string; the Diff/Git panes render `{name, old, new}`.
- */
-function parseUnifiedDiff(text: unknown): FileDiff[] {
-  if (typeof text !== "string" || !text.trim()) return [];
-  const files: FileDiff[] = [];
-  let current: { name: string; old: string[]; new: string[] } | null = null;
-  const finalize = () => {
-    if (current) {
-      files.push({
-        name: current.name,
-        old: current.old.join("\n"),
-        new: current.new.join("\n"),
-      });
-    }
-  };
-  for (const line of text.split("\n")) {
-    if (line.startsWith("diff --git ")) {
-      finalize();
-      const match = line.match(/ b\/(.+)$/);
-      current = { name: match ? match[1] : line.slice(11), old: [], new: [] };
-      continue;
-    }
-    if (!current) continue;
-    if (line.startsWith("@@")) continue;
-    if (line.startsWith("--- ") || line.startsWith("+++ ")) continue;
-    if (
-      /^(index |new file|deleted file|similarity |rename |copy |old mode|new mode)/.test(
-        line,
-      )
-    ) {
-      continue;
-    }
-    if (line.startsWith("\\ No newline")) continue;
-    if (line.startsWith("+")) current.new.push(line.slice(1));
-    else if (line.startsWith("-")) current.old.push(line.slice(1));
-    else if (line.startsWith(" ")) {
-      current.old.push(line.slice(1));
-      current.new.push(line.slice(1));
-    } else if (line.length > 0) {
-      current.old.push(line);
-      current.new.push(line);
-    }
-  }
-  finalize();
-  return files;
-}
-
-/** Fields the runtime may send as plain strings, in merge order. */
-const CONTEXT_STRINGS = [
-  "agent",
-  "status",
-  "backend",
-  "workdir",
-  "base",
-  "branch",
-  "repo",
-] as const;
-
-/**
- * Copy a session-context payload onto a session.
+ * The paths in a `/files` body, or null when the body cannot be trusted.
  *
- * The runtime sends the same payload as `_rig/session_context` updates and as
- * the REST `/v1/sessions/:id/context` body, so both paths merge through here
- * and a field added to `SessionInfo` is read once. Fields the payload omits
- * keep their value, and `context` is accepted as a pair array or object map.
+ * A 200 without a `files` array is a failure like any other: the pane keeps its
+ * loading copy and retries on the next open. `{files: []}` is a real answer —
+ * the session has no files — and must not retry.
  */
-function mergeSessionContext(
-  session: SessionInfo,
-  value: unknown,
-): SessionInfo {
-  const rec = asRecord(value);
-  if (!rec) return session;
-  const patch: Partial<SessionInfo> = {};
-  const pairs = contextPairs(rec.context);
-  if (pairs) patch.context = pairs;
-  if (Array.isArray(rec.paths)) patch.paths = rec.paths as string[];
-  if (rec.usage) patch.usage = rec.usage as SessionInfo["usage"];
-  for (const key of CONTEXT_STRINGS) {
-    const next = rec[key];
-    if (typeof next === "string") patch[key] = next;
-  }
-  return Object.keys(patch).length > 0 ? { ...session, ...patch } : session;
-}
-
-function mergeRigUpdate(session: SessionInfo, update: unknown): SessionInfo {
-  if (!update || typeof update !== "object") return session;
-  const rec = update as Record<string, unknown>;
-  const kind = rec.sessionUpdate;
-  if (kind === "_rig/session_context") {
-    return mergeSessionContext(session, rec);
-  }
-  if (kind === "_rig/git_status") {
-    const parsed = gitEntriesFrom(rec.status ?? rec.git ?? rec);
-    if (!parsed) return session;
-    // git status is the changed-file subset; it must not clobber the file tree,
-    // which the Files pane fetches separately.
-    return { ...session, git: parsed.git };
-  }
-  if (kind === "_rig/file_diff") {
-    const diffRec = asRecord(rec.diff) ?? rec;
-    const diffs = parseUnifiedDiff(diffRec.diff);
-    const untracked = Array.isArray(diffRec.untracked)
-      ? (diffRec.untracked as string[])
-      : [];
-    for (const name of untracked) diffs.push({ name, old: "", new: "" });
-    if (diffs.length === 0) return session;
-    return { ...session, diffs };
-  }
-  return session;
-}
-
-function mergeRemote(
-  session: SessionInfo,
-  context: unknown,
-  git: unknown,
-  diff: unknown,
-): SessionInfo {
-  let next = mergeSessionContext(session, context);
-  const parsedGit = gitEntriesFrom(git);
-  // `git` is the changed-file subset; the file tree is fetched separately.
-  if (parsedGit) next = { ...next, git: parsedGit.git };
-
-  const diffRec = asRecord(diff);
-  const diffs = parseUnifiedDiff(diffRec?.diff);
-  // Structured `{files|diffs:[{path,oldText,newText}]}` payloads also accepted.
-  const files = Array.isArray(diff)
-    ? diff
-    : Array.isArray(diffRec?.files)
-      ? diffRec.files
-      : Array.isArray(diffRec?.diffs)
-        ? diffRec.diffs
-        : [];
-  for (const item of files as unknown[]) {
-    const rec = asRecord(item);
-    if (!rec) continue;
-    const name =
-      typeof rec.path === "string"
-        ? rec.path
-        : typeof rec.name === "string"
-          ? rec.name
-          : undefined;
-    const oldText =
-      typeof rec.oldText === "string"
-        ? rec.oldText
-        : typeof rec.old === "string"
-          ? rec.old
-          : undefined;
-    const newText =
-      typeof rec.newText === "string"
-        ? rec.newText
-        : typeof rec.new === "string"
-          ? rec.new
-          : undefined;
-    if (name && oldText !== undefined && newText !== undefined) {
-      diffs.push({ name, old: oldText, new: newText });
-    }
-  }
-  if (diffs.length > 0) next = { ...next, diffs };
-  return next;
+function pathsFrom(body: unknown): string[] | null {
+  const files =
+    body !== null && typeof body === "object"
+      ? (body as { files?: unknown }).files
+      : undefined;
+  if (!Array.isArray(files)) return null;
+  const paths = files.filter((path): path is string => typeof path === "string");
+  // A tree with a non-string entry is broken, not partly usable.
+  return paths.length === files.length ? paths : null;
 }
 
 export function ChatV2({
@@ -515,17 +242,37 @@ export function ChatV2({
   onFileRequest,
   onReady,
 }: ChatV2Props) {
-  const saved = useRef<Prefs>(loadPrefs()).current;
-  const [side, setSide] = useState<Side>(sideProp ?? saved.pane ?? "none");
-  const [paneW, setPaneW] = useState(Number(saved.sidew ?? 240));
-  const [inspW, setInspW] = useState(Number(saved.inspw ?? 380));
-  const [theme, setTheme] = useState<Theme>(
-    themeProp ?? saved.theme ?? "light",
-  );
-  const [tab, setTab] = useState<Tab>(saved.tab ?? "chat");
-  const [inspect, setInspect] = useState<Tab>(saved.insp ?? "diff");
-  const [session, setSessionState] = useState<SessionInfo>(sessionProp ?? {});
+  const {
+    side,
+    paneW,
+    inspW,
+    theme,
+    tab,
+    inspect,
+    setSide,
+    setPaneW,
+    setInspW,
+    setTheme,
+    setSideAndEmit,
+    setTabAndEmit,
+    setInspect,
+  } = useLayoutPrefs({
+    initialSide: sideProp,
+    initialTheme: themeProp,
+    onLayout,
+    onTab,
+    onTheme,
+  });
   const [state, setState] = useState<SessionState>(createSessionState);
+  // The runtime reports a settled turn through an idle `_rig/session_context`;
+  // the feed owns the session and calls back here, so turn state stays local.
+  const settledTurn = useCallback(() => {
+    setState((prev) => finishRunning(prev));
+  }, []);
+  const { session, setSession, getSession, applyRigUpdate } = useSessionFeed({
+    session: sessionProp,
+    onSettledTurn: settledTurn,
+  });
   const [status, setStatus] = useState<ChatStatus>("idle");
   const [draft, setDraft] = useState("");
   const [attachments, setAttachments] = useState<Attachment[]>([]);
@@ -535,12 +282,10 @@ export function ChatV2({
   const [layoutOpen, setLayoutOpen] = useState(false);
   const [fill, setFill] = useState(false);
   const [nativeFull, setNativeFull] = useState(false);
-  const [pop, setPop] = useState<{
-    text: string;
-    x: number;
-    y: number;
-    kind: "user" | "bot";
-  } | null>(null);
+  // The same shape MessagePopover takes, so the two cannot drift.
+  const [pop, setPop] = useState<
+    ComponentProps<typeof MessagePopover>["pop"] | null
+  >(null);
   // The workdir file tree is fetched lazily, only once a pane that needs it is
   // shown, so a huge repository never rides along with the session context.
   const [files, setFiles] = useState<string[] | null>(null);
@@ -555,19 +300,15 @@ export function ChatV2({
   const acpRef = useRef<AcpChatLike | null>(null);
   const disposeRef = useRef<(() => void) | null>(null);
   const stateRef = useRef(state);
-  const sessionRef = useRef(session);
   const autoscrollRef = useRef(autoscroll);
   autoscrollRef.current = autoscroll;
   const hideTimer = useRef<number | null>(null);
-  // The handle the element holds is the one built on the first render, so every
-  // callback it reaches has to read the latest prop through a ref. See the
-  // `handle` memo below.
-  const onLayoutRef = useRef(onLayout);
-  onLayoutRef.current = onLayout;
+  // The element keeps the first handle it is given and `onReady` fires once per
+  // mount, so every callback the handle reaches has to read the latest prop
+  // through a ref. See the `handle` memo below.
   const onAttachmentRef = useRef(onAttachment);
   onAttachmentRef.current = onAttachment;
   stateRef.current = state;
-  sessionRef.current = session;
   const dark = theme === "dark";
 
   const running = state.turns.some((turn) => turn.state === "running");
@@ -654,34 +395,6 @@ export function ChatV2({
   useEffect(() => {
     if (sideProp) setSide(sideProp);
   }, [sideProp]);
-  useEffect(() => {
-    if (sessionProp) setSessionState(sessionProp);
-  }, [sessionProp]);
-
-  useEffect(() => {
-    const base = session.baseUrl;
-    const id = session.sessionId;
-    if (!base || !id || typeof fetch !== "function") return;
-    let alive = true;
-    const headers: Record<string, string> = {};
-    if (session.token) headers.authorization = `Bearer ${session.token}`;
-    const get = (path: string): Promise<unknown> =>
-      fetch(`${base}${path}`, { headers })
-        .then((response) => (response.ok ? response.json() : null))
-        .catch(() => null);
-    void Promise.all([
-      get(`/v1/sessions/${id}/context`),
-      get(`/v1/sessions/${id}/git/status`),
-      get(`/v1/sessions/${id}/git/diff`),
-    ]).then(([context, git, diff]) => {
-      if (!alive) return;
-      setSessionState((prev) => mergeRemote(prev, context, git, diff));
-    });
-    return () => {
-      alive = false;
-    };
-  }, [session.baseUrl, session.sessionId, session.token]);
-
   // A new session invalidates the cached trees.
   useEffect(() => {
     filesRequestedRef.current = false;
@@ -697,118 +410,48 @@ export function ChatV2({
   const rootVisible = side === "right" ? inspect === "files" : tab === "files";
   const requestFiles = useCallback(
     (
-      path: string,
+      query: FileQuery,
       requested: { current: boolean },
       set: (next: string[] | null) => void,
     ) => {
-      const base = session.baseUrl;
-      const id = session.sessionId;
-      if (!base || !id || typeof fetch !== "function" || requested.current)
-        return;
+      if (requested.current) return;
       requested.current = true;
-      const headers: Record<string, string> = {};
-      if (session.token) headers.authorization = `Bearer ${session.token}`;
-      void fetch(`${base}${path}`, { headers })
-        .then((response) => (response.ok ? response.json() : null))
-        .then((body: { files?: string[] } | null) => {
-          if (body && Array.isArray(body.files)) set(body.files);
-          else requested.current = false;
-        })
-        .catch(() => {
-          requested.current = false;
-        });
+      const current = getSession();
+      void requestSessionJson(current, "/files", query).then((body) => {
+        // A response for a session the pane has left must not paint over the
+        // tree the switch already re-requested, so it leaves every value alone.
+        if (getSession().sessionId !== current.sessionId) return;
+        const paths = pathsFrom(body);
+        if (paths !== null) set(paths);
+        else requested.current = false;
+      });
     },
-    [session.baseUrl, session.sessionId, session.token],
+    [getSession],
   );
   useEffect(() => {
-    if (filesVisible)
-      requestFiles(
-        `/v1/sessions/${session.sessionId}/files`,
-        filesRequestedRef,
-        setFiles,
-      );
+    if (filesVisible) requestFiles({}, filesRequestedRef, setFiles);
   }, [filesVisible, requestFiles, session.sessionId]);
   useEffect(() => {
     if (rootVisible)
-      requestFiles(
-        `/v1/sessions/${session.sessionId}/files?root=1`,
-        rootFilesRequestedRef,
-        setRootFiles,
-      );
+      requestFiles({ root: 1 }, rootFilesRequestedRef, setRootFiles);
   }, [rootVisible, requestFiles, session.sessionId]);
 
-  const readFile = useCallback(async (path: string) => {
-    const base = sessionRef.current.baseUrl;
-    const id = sessionRef.current.sessionId;
-    if (!base || !id || typeof fetch !== "function") return null;
-    const headers: Record<string, string> = {};
-    if (sessionRef.current.token) {
-      headers.authorization = `Bearer ${sessionRef.current.token}`;
-    }
-    const response = await fetch(
-      `${base}/v1/sessions/${id}/file?path=${encodeURIComponent(path)}`,
-      { headers },
-    ).catch(() => null);
-    if (!response?.ok) return null;
-    return (await response.json().catch(() => null)) as {
-      content?: string;
-      binary?: boolean;
-      truncated?: boolean;
-      size?: number;
-    } | null;
-  }, []);
-
-  useEffect(() => {
-    savePrefs({
-      pane: side,
-      sidew: paneW,
-      inspw: inspW,
-      theme,
-      tab,
-      insp: inspect,
-    });
-  }, [side, paneW, inspW, theme, tab, inspect]);
-
-  useEffect(() => {
-    onTheme?.(theme);
-  }, [theme, onTheme]);
-
-  const setSideAndEmit = useCallback((next: Side) => {
-    setSide(next);
-    onLayoutRef.current?.(next);
-  }, []);
-  const setTabAndEmit = useCallback(
-    (next: Tab) => {
-      setTab(next);
-      onTab?.(next);
-    },
-    [onTab],
+  // Built once so a session update does not re-read the open file, while a read
+  // made after a switch still goes to the new session's id.
+  const readFile = useMemo(
+    () => sessionFileReader(() => getSession()),
+    [getSession],
   );
 
-  const handleUpdate = useCallback((update: unknown) => {
-    const rec =
-      update && typeof update === "object"
-        ? (update as Record<string, unknown>)
-        : undefined;
-    if (
-      rec &&
-      typeof rec.sessionUpdate === "string" &&
-      rec.sessionUpdate.startsWith("_rig/")
-    ) {
-      setSessionState((prev) => mergeRigUpdate(prev, update));
-      // The runtime sends `_rig/session_context` after a turn settles. When the
-      // `session/prompt` response is lost, this idle status is the only signal
-      // that the turn ended; without it every later message queues.
-      if (
-        rec.sessionUpdate === "_rig/session_context" &&
-        rec.status === "idle"
-      ) {
-        setState((prev) => finishRunning(prev));
-      }
-      return;
-    }
-    setState((prev) => applyUpdates(prev, update));
-  }, []);
+  const handleUpdate = useCallback(
+    (update: unknown) => {
+      // A `_rig/*` route belongs to the session feed; everything else is
+      // transcript content.
+      if (applyRigUpdate(update)) return;
+      setState((prev) => applyUpdates(prev, update));
+    },
+    [applyRigUpdate],
+  );
 
   /**
    * Hand a started prompt to the agent and settle its turn when the runtime
@@ -1088,8 +731,8 @@ export function ChatV2({
 
   // The element keeps the first handle it is given and `onReady` fires once per
   // mount, so this object must stay valid for the life of the mount: every
-  // value it reads is a state setter, a ref, or a callback held in a ref. That
-  // is also why the memo deps are the stable callbacks it calls directly.
+  // value it reads is a state setter, a ref, or a callback held in a ref. Its
+  // deps are therefore the stable callbacks it calls directly.
   const handle = useMemo<ChatV2Handle>(() => {
     return {
       connect: (input) => {
@@ -1113,10 +756,8 @@ export function ChatV2({
         disposeRef.current?.();
         disposeRef.current = null;
       },
-      setSession: (patch) => {
-        setSessionState((prev) => ({ ...prev, ...patch }));
-      },
-      getSession: () => sessionRef.current,
+      setSession,
+      getSession,
       setItems: (items) => {
         setState((prev) => ({ ...prev, turns: turnsFromItems(items) }));
       },
@@ -1135,7 +776,7 @@ export function ChatV2({
       getAutoscroll: () => autoscrollRef.current,
       setAutoscroll: applyAutoscroll,
     };
-  }, [handleUpdate, setSideAndEmit, applyAutoscroll]);
+  }, [handleUpdate, setSideAndEmit, setSession, getSession, applyAutoscroll]);
 
   const readyRef = useRef(false);
   useEffect(() => {
@@ -1146,81 +787,40 @@ export function ChatV2({
 
   useEffect(() => () => disposeRef.current?.(), []);
 
-  const titleBlock = (
-    <div className="dock-title">
-      <span className="agent">{session.agent ?? "agent"}</span>
-      <span className="dot-sep" />
-      <span className="repo">{session.repo ?? "repository"}</span>
-      <code>{session.branch ?? "main"}</code>
-    </div>
-  );
+  const titleBlock = <DockTitle session={session} />;
 
   const toggles = (
-    <span className="layout-switch">
-      <button
-        ref={layoutBtnRef}
-        className="layout-btn"
-        onClick={() => setLayoutOpen((value) => !value)}
-        title="Display settings"
-        aria-label="Display settings"
-        aria-haspopup="dialog"
-        aria-expanded={layoutOpen}
-      >
-        <IconMenu />
-      </button>
-    </span>
-  );
-
-  const nav = (
-    tabs: typeof TABS,
-    value: Tab,
-    set: (next: Tab) => void,
-    cls = "",
-  ) => (
-    <nav className={`nav ${cls}`}>
-      {tabs.map((item) => {
-        const Icon = item.icon;
-        return (
-          <button
-            key={item.k}
-            className="nav-item"
-            aria-selected={value === item.k}
-            onClick={() => set(item.k)}
-          >
-            <Icon />
-            <span>{item.label}</span>
-          </button>
-        );
-      })}
-    </nav>
+    <DisplayToggle
+      buttonRef={layoutBtnRef}
+      open={layoutOpen}
+      onToggle={() => setLayoutOpen((value) => !value)}
+    />
   );
 
   const chatColumn = (
-    <div className="chat-grid">
-      <Minimap
-        marks={marks}
-        win={win}
-        onJump={scrollTop}
-        onHover={showPop}
-        onLeave={hidePop}
-        onScrub={(fraction) => {
+    <ChatColumn
+      turns={state.turns}
+      dark={dark}
+      density={density}
+      streamRef={streamRef}
+      streamId={streamId}
+      minimap={{
+        marks,
+        win,
+        onJump: scrollTop,
+        onHover: showPop,
+        onLeave: hidePop,
+        onScrub: (fraction) => {
           setDragging(true);
           scrubTo(fraction);
-        }}
-        onScrubEnd={() => setDragging(false)}
-        autoscroll={autoscroll}
-        onToggleAutoscroll={toggleAutoscroll}
-        streamId={streamId}
-        scrolled={win.top}
-      />
-      <Transcript
-        turns={state.turns}
-        dark={dark}
-        streamRef={streamRef}
-        density={density}
-        id={streamId}
-      />
-    </div>
+        },
+        onScrubEnd: () => setDragging(false),
+        autoscroll,
+        onToggleAutoscroll: toggleAutoscroll,
+        streamId,
+        scrolled: win.top,
+      }}
+    />
   );
 
   const paneFor = (value: Tab) => {
@@ -1290,79 +890,34 @@ export function ChatV2({
       data-vk-phone={phone ? "" : undefined}
     >
       {side === "none" ? (
-        <div className="content">
-          <header className="topbar">
-            <div className="topbar-main">{titleBlock}</div>
-            <div className="tabs-bar">
-              {nav(TABS, tab, setTabAndEmit)}
-              <div className="tabs-actions">{toggles}</div>
-            </div>
-          </header>
-          <div className="panes">{paneEl(tab)}</div>
-        </div>
-      ) : null}
-
-      {side === "left" ? (
-        <div
-          className="layout left"
-          style={{ ["--panew" as string]: `${paneW}px` }}
-        >
-          <aside className="pane-side">
-            <div className="side-top">
-              {toggles}
-              {titleBlock}
-            </div>
-            {nav(TABS, tab, setTabAndEmit, "side-nav")}
-          </aside>
-          <div
-            className="splitter-v"
-            onPointerDown={(event) => {
-              const start = paneW;
-              startDrag(event, (dx) => setPaneW(clamp(start + dx, 56, 420)));
-            }}
-            onDoubleClick={() => setPaneW(240)}
-            role="separator"
-            aria-label="Resize pane"
-          />
-          <div className="content">
-            <div className="panes">{paneEl(tab)}</div>
-          </div>
-        </div>
-      ) : null}
-
-      {side === "right" ? (
-        <div
-          className="layout right"
-          style={{ ["--panew" as string]: `${inspW}px` }}
-        >
-          <div className="content">
-            <header className="topbar slim">
-              <div className="topbar-main">{titleBlock}</div>
-            </header>
-            <div className="panes">
-              <div className="pane chat-pane">{chatColumn}</div>
-            </div>
-          </div>
-          <div
-            className="splitter-v"
-            onPointerDown={(event) => {
-              const start = inspW;
-              startDrag(event, (dx) => setInspW(clamp(start - dx, 240, 620)));
-            }}
-            onDoubleClick={() => setInspW(380)}
-            role="separator"
-            aria-label="Resize inspector"
-          />
-          <aside className="pane-side inspector">
-            <div className="inspector-head">
-              {nav(INSPECT_TABS, inspect, setInspect, "inspector-nav")}
-              <div className="tabs-actions">{toggles}</div>
-            </div>
-            <div className="panes">
-              <div className="pane">{paneFor(inspect)}</div>
-            </div>
-          </aside>
-        </div>
+        <LayoutNone
+          title={titleBlock}
+          toggle={toggles}
+          tab={tab}
+          onTab={setTabAndEmit}
+          pane={paneEl(tab)}
+        />
+      ) : side === "left" ? (
+        <LayoutLeft
+          title={titleBlock}
+          toggle={toggles}
+          tab={tab}
+          onTab={setTabAndEmit}
+          pane={paneEl(tab)}
+          width={paneW}
+          onWidth={setPaneW}
+        />
+      ) : side === "right" ? (
+        <LayoutRight
+          title={titleBlock}
+          toggle={toggles}
+          inspect={inspect}
+          onInspect={setInspect}
+          pane={paneFor(inspect)}
+          chatColumn={chatColumn}
+          width={inspW}
+          onWidth={setInspW}
+        />
       ) : null}
 
       <div
@@ -1381,107 +936,26 @@ export function ChatV2({
           dismissible: "false",
           "aria-label": "Display settings",
         },
-        <div slot="content" className="display-pop">
-          <div className="pop-group">
-            <span className="pop-group-label">Layout</span>
-            <div className="seg" role="group" aria-label="Layout">
-              {LAYOUTS.map((option) => {
-                const Icon = option.icon;
-                return (
-                  <button
-                    key={option.k}
-                    type="button"
-                    className="seg-btn"
-                    data-on={side === option.k}
-                    aria-pressed={side === option.k}
-                    title={option.hint}
-                    onClick={() => setSideAndEmit(option.k)}
-                  >
-                    <Icon />
-                    <span>{option.label}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-          <div className="pop-group">
-            <span className="pop-group-label">Theme</span>
-            <div className="seg" role="group" aria-label="Theme">
-              <button
-                type="button"
-                className="seg-btn"
-                data-on={!dark}
-                aria-pressed={!dark}
-                onClick={() => setTheme("light")}
-              >
-                <IconSun />
-                <span>Light</span>
-              </button>
-              <button
-                type="button"
-                className="seg-btn"
-                data-on={dark}
-                aria-pressed={dark}
-                onClick={() => setTheme("dark")}
-              >
-                <IconMoon />
-                <span>Dark</span>
-              </button>
-            </div>
-          </div>
-          <div className="pop-group">
-            <span className="pop-group-label">Fullscreen</span>
-            <div className="seg" role="group" aria-label="Fullscreen">
-              <button
-                type="button"
-                className="seg-btn"
-                data-on={fill}
-                aria-pressed={fill}
-                title="Fill the browser window"
-                onClick={toggleFill}
-              >
-                <IconMaximize />
-                <span>Fill window</span>
-              </button>
-              <button
-                type="button"
-                className="seg-btn"
-                data-on={nativeFull}
-                aria-pressed={nativeFull}
-                title="Enter true fullscreen"
-                onClick={toggleNativeFull}
-              >
-                <IconFullscreen />
-                <span>Fullscreen</span>
-              </button>
-            </div>
-          </div>
-        </div>,
+        <DisplayPopover
+          side={side}
+          dark={dark}
+          fill={fill}
+          nativeFull={nativeFull}
+          onLayout={setSideAndEmit}
+          onTheme={setTheme}
+          onFill={toggleFill}
+          onNativeFull={toggleNativeFull}
+        />,
       )}
 
       {pop ? (
-        <div
-          className="rail-pop"
-          style={{ left: pop.x, top: pop.y }}
-          onMouseEnter={() => {
+        <MessagePopover
+          pop={pop}
+          onKeepOpen={() => {
             if (hideTimer.current) window.clearTimeout(hideTimer.current);
           }}
-          onMouseLeave={hidePop}
-        >
-          <div className="rail-pop-head">
-            {pop.kind === "bot" ? "Agent message" : "User message"}
-          </div>
-          <div className="rail-pop-full">{pop.text}</div>
-          <div className="rail-pop-acts">
-            <button
-              onClick={() => {
-                void navigator.clipboard?.writeText(pop.text);
-              }}
-            >
-              Copy
-            </button>
-          </div>
-        </div>
+          onLeave={hidePop}
+        />
       ) : null}
     </div>
   );
