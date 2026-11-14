@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { FileTreeOptions, GitStatus, GitStatusEntry } from "@pierre/trees";
-import type { FileDiff, GitEntry } from "./types.js";
+import type { FileDiff, FilePreview, GitEntry } from "./types.js";
 import { CodeBlock } from "./CodeBlock.js";
 import { DiffView } from "./Diff.js";
 import { IconChevron, IconExternal, IconTree } from "./icons.js";
@@ -98,13 +98,6 @@ export function FileTreeView({
     />
   );
 }
-
-export type FilePreview = {
-  content?: string;
-  binary?: boolean;
-  truncated?: boolean;
-  size?: number;
-};
 
 export function FilesPane({
   paths,

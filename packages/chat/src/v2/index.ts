@@ -37,5 +37,11 @@ export {
   selectorOf,
   type Rect,
 } from "./attachments.js";
+export {
+  requestSessionJson,
+  sessionFileReader,
+  type FileQuery,
+  type FileSession,
+} from "./files.js";
 export { clamp, computeMarks, computeWindow, percent } from "./minimap.js";
 export type * from "./types.js";
