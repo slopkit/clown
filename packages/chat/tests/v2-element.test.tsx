@@ -70,16 +70,21 @@ type PrefsRecord = {
 type ChatElement = HTMLElement & {
   handle?: ChatV2Handle;
   connect: (input?: ChatSource | AcpChatLike) => void;
+  disconnect: () => void;
   setSession: (patch: Record<string, unknown>) => void;
   setLayout: (side: string) => void;
   setTheme: (theme: string) => void;
   setItems: (items: unknown[]) => void;
   appendUpdate: (update: unknown) => void;
+  clear: () => void;
+  finishTurn: (turnId?: string) => void;
+  setAutoscroll: (on: boolean) => void;
   addAttachment: (attachment: unknown) => void;
   toolRenderers: { name: string }[];
   attachments: unknown[];
   theme: string;
   layout: string;
+  autoscroll: boolean;
 };
 
 function mount(): ChatElement {
@@ -611,6 +616,305 @@ describe("slopkit-chat v2 element", () => {
     expect(el.shadowRoot!.textContent).toContain("feature/x");
 
     globalThis.fetch = original;
+    unmount(el);
+  });
+
+  it("settles calls made before mount once, after mount", async () => {
+    const el = create();
+    const layouts: unknown[] = [];
+    const attachmentEvents: unknown[] = [];
+    el.addEventListener("layout", (event) => layouts.push(detailOf(event)));
+    el.addEventListener("attachment", (event) =>
+      attachmentEvents.push(detailOf(event)),
+    );
+    const started = vi.fn(() => () => {});
+    const source: ChatSource = (handlers) => {
+      handlers.onStatus("open");
+      handlers.onUpdate({
+        sessionUpdate: "agent_message_chunk",
+        content: { type: "text", text: "pre-mount stream" },
+      });
+      return started();
+    };
+    const attachment = { id: "a1", kind: "shot", w: 10, h: 10, elements: [] };
+
+    el.connect(source);
+    el.setSession({ agent: "pre-mount-agent", repo: "acme/pre" });
+    el.setLayout("left");
+    el.setTheme("dark");
+    el.setAutoscroll(false);
+    el.finishTurn();
+    el.addAttachment(attachment);
+
+    // Nothing reaches the component before the element is connected.
+    expect(el.shadowRoot).toBeNull();
+    expect(started).not.toHaveBeenCalled();
+    expect(layouts).toEqual([]);
+    expect(attachmentEvents).toEqual([]);
+    expect(el.attachments).toEqual([attachment]);
+    expect(el.theme).toBe("dark");
+    expect(el.layout).toBe("left");
+    expect(el.autoscroll).toBe(false);
+
+    append(el);
+    await waitFor(() =>
+      expect(el.shadowRoot!.textContent).toContain("pre-mount stream"),
+    );
+
+    expect(started).toHaveBeenCalledTimes(1);
+    expect(layouts).toEqual([{ side: "left" }]);
+    expect(attachmentEvents).toEqual([{ attachment }]);
+    expect(el.shadowRoot!.textContent).toContain("pre-mount-agent");
+    expect(el.shadowRoot!.querySelector("[data-theme='dark']")).toBeTruthy();
+    expect(el.getAttribute("theme")).toBe("dark");
+    expect(el.getAttribute("side")).toBe("left");
+    expect(el.theme).toBe("dark");
+    expect(el.layout).toBe("left");
+    expect(el.autoscroll).toBe(false);
+    unmount(el);
+  });
+
+  it("settles a running turn queued before mount", async () => {
+    const el = create();
+    el.appendUpdate({
+      sessionUpdate: "agent_message_chunk",
+      content: { type: "text", text: "settle me" },
+      _meta: { turnId: "t9" },
+    });
+    el.finishTurn("t9");
+    append(el);
+    await waitFor(() =>
+      expect(el.shadowRoot!.textContent).toContain("settle me"),
+    );
+    expect(el.shadowRoot!.querySelector(".turn.done")).toBeTruthy();
+    expect(el.shadowRoot!.querySelector(".turn.running")).toBeNull();
+    unmount(el);
+  });
+
+  it("starts no source when a pre-mount connect is disconnected", () => {
+    const el = create();
+    const first = vi.fn(() => () => {});
+    const source: ChatSource = () => first();
+    el.connect(source);
+    el.disconnect();
+    append(el);
+    expect(first).not.toHaveBeenCalled();
+    unmount(el);
+  });
+
+  it("starts the last source when connect, disconnect, connect run before mount", () => {
+    const el = create();
+    const first = vi.fn(() => () => {});
+    const second = vi.fn(() => () => {});
+    el.connect(() => first());
+    el.disconnect();
+    el.connect(() => second());
+    append(el);
+    expect(first).not.toHaveBeenCalled();
+    expect(second).toHaveBeenCalledTimes(1);
+    unmount(el);
+  });
+
+  it("does not restart a source the host disconnected", () => {
+    const el = mount();
+    const started = vi.fn(() => () => {});
+    const source: ChatSource = () => started();
+    act(() => {
+      el.connect(source);
+    });
+    act(() => {
+      el.disconnect();
+    });
+    act(() => {
+      el.connect();
+    });
+    // The bare call reaches the handle with no source, as it always has, so a
+    // transport the host just closed stays closed.
+    expect(started).toHaveBeenCalledTimes(1);
+    unmount(el);
+  });
+
+  it("reconnects the stored source when the element is re-attached", () => {
+    const el = mount();
+    const started = vi.fn(() => () => {});
+    const source: ChatSource = () => started();
+    act(() => {
+      el.connect(source);
+    });
+    act(() => {
+      el.remove();
+    });
+    append(el);
+    expect(started).toHaveBeenCalledTimes(2);
+    unmount(el);
+  });
+
+  it("restarts the last source on a bare connect after mount", () => {
+    const el = mount();
+    const started = vi.fn(() => () => {});
+    const source: ChatSource = () => started();
+    act(() => {
+      el.connect(source);
+    });
+    act(() => {
+      el.connect();
+    });
+    expect(started).toHaveBeenCalledTimes(2);
+    unmount(el);
+  });
+
+  it("disposes the running source on a disconnect after mount", () => {
+    const el = mount();
+    const dispose = vi.fn();
+    act(() => {
+      el.connect(() => dispose);
+    });
+    act(() => {
+      el.disconnect();
+    });
+    expect(dispose).toHaveBeenCalledTimes(1);
+    unmount(el);
+  });
+
+  it("settles repeated pre-mount calls on the last value or in call order", async () => {
+    const el = create();
+    const layouts: unknown[] = [];
+    const attachmentEvents: unknown[] = [];
+    el.addEventListener("layout", (event) => layouts.push(detailOf(event)));
+    el.addEventListener("attachment", (event) =>
+      attachmentEvents.push(detailOf(event)),
+    );
+    const first = { id: "a1", kind: "shot", w: 1, h: 1, elements: [] };
+    const second = { id: "a2", kind: "shot", w: 2, h: 2, elements: [] };
+    el.addAttachment(first);
+    el.addAttachment(second);
+    el.setLayout("left");
+    el.setLayout("right");
+    append(el);
+    await waitFor(() => expect(el.layout).toBe("right"));
+    // Attachments accumulate in call order; the layout calls settle on the last
+    // one, so the host sees a single layout event.
+    expect(el.attachments).toEqual([first, second]);
+    expect(attachmentEvents).toEqual([
+      { attachment: first },
+      { attachment: second },
+    ]);
+    expect(layouts).toEqual([{ side: "right" }]);
+    unmount(el);
+  });
+
+  it("keeps the pre-mount calls of two elements apart", async () => {
+    const one = create();
+    const two = create();
+    const oneLayouts: unknown[] = [];
+    const twoLayouts: unknown[] = [];
+    one.addEventListener("layout", (event) =>
+      oneLayouts.push(detailOf(event)),
+    );
+    two.addEventListener("layout", (event) =>
+      twoLayouts.push(detailOf(event)),
+    );
+    one.setSession({ agent: "agent-one" });
+    two.setSession({ agent: "agent-two" });
+    two.setLayout("left");
+    append(one);
+    append(two);
+    await waitFor(() =>
+      expect(one.shadowRoot!.textContent).toContain("agent-one"),
+    );
+    expect(one.shadowRoot!.textContent).not.toContain("agent-two");
+    expect(two.shadowRoot!.textContent).toContain("agent-two");
+    expect(two.shadowRoot!.textContent).not.toContain("agent-one");
+    expect(oneLayouts).toEqual([]);
+    expect(twoLayouts).toEqual([{ side: "left" }]);
+    expect(one.layout).toBe("none");
+    unmount(one);
+    unmount(two);
+  });
+
+  it("exposes eleven handle methods and five accessors, not getSession", () => {
+    const el = create();
+    const methods = [
+      "connect",
+      "disconnect",
+      "setSession",
+      "setItems",
+      "appendUpdate",
+      "clear",
+      "addAttachment",
+      "finishTurn",
+      "setAutoscroll",
+      "setTheme",
+      "setLayout",
+    ];
+    for (const name of methods) {
+      expect(typeof (el as unknown as Record<string, unknown>)[name]).toBe(
+        "function",
+      );
+    }
+    for (const name of [
+      "toolRenderers",
+      "attachments",
+      "theme",
+      "layout",
+      "autoscroll",
+    ]) {
+      expect(name in el).toBe(true);
+    }
+    expect("getSession" in el).toBe(false);
+    expect(el.handle).toBeUndefined();
+    append(el);
+    expect(typeof el.handle!.getSession).toBe("function");
+    expect(el.handle!.getAutoscroll()).toBe(true);
+    expect(el.autoscroll).toBe(true);
+    unmount(el);
+  });
+
+  it("acts on state written after onReady through the first handle", async () => {
+    const el = mount();
+    const handle = el.handle!;
+    act(() => {
+      el.setSession({ agent: "late-agent" });
+      el.setAutoscroll(false);
+      el.setLayout("left");
+    });
+    // The element kept the handle from the first render; it still reads the
+    // session and the autoscroll written after onReady fired.
+    await waitFor(() => expect(handle.getSession().agent).toBe("late-agent"));
+    expect(handle.getAutoscroll()).toBe(false);
+    expect(el.handle).toBe(handle);
+    unmount(el);
+  });
+
+  it("leaves the theme and layout attributes alone for calls after mount", async () => {
+    const el = mount();
+    act(() => {
+      el.setTheme("dark");
+      el.setLayout("left");
+    });
+    expect(el.getAttribute("theme")).toBeNull();
+    expect(el.getAttribute("side")).toBeNull();
+    expect(el.theme).toBe("dark");
+    expect(el.layout).toBe("left");
+    unmount(el);
+  });
+
+  it("wins over a host prop change made after onReady", async () => {
+    const el = mount();
+    act(() => {
+      el.setAttribute("side", "right");
+      el.setAttribute("theme", "dark");
+    });
+    await waitFor(() => expect(el.layout).toBe("right"));
+    expect(el.theme).toBe("dark");
+    act(() => {
+      el.setLayout("left");
+      el.setTheme("light");
+    });
+    expect(el.layout).toBe("left");
+    expect(el.theme).toBe("light");
+    expect(el.getAttribute("side")).toBe("right");
+    expect(el.getAttribute("theme")).toBe("dark");
     unmount(el);
   });
 

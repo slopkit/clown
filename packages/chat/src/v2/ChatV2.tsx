@@ -303,6 +303,11 @@ export function ChatV2({
   const autoscrollRef = useRef(autoscroll);
   autoscrollRef.current = autoscroll;
   const hideTimer = useRef<number | null>(null);
+  // The element keeps the first handle it is given and `onReady` fires once per
+  // mount, so every callback the handle reaches has to read the latest prop
+  // through a ref. See the `handle` memo below.
+  const onAttachmentRef = useRef(onAttachment);
+  onAttachmentRef.current = onAttachment;
   stateRef.current = state;
   const dark = theme === "dark";
 
@@ -317,14 +322,17 @@ export function ChatV2({
     el.scrollTop = clamp(fraction, 0, 1) * max;
   }, []);
 
-  const toggleAutoscroll = useCallback(() => {
-    const next = !autoscrollRef.current;
-    setAutoscroll(next);
-    if (next) {
+  const applyAutoscroll = useCallback((on: boolean) => {
+    setAutoscroll(on);
+    if (on) {
       const el = streamRef.current;
       if (el) el.scrollTop = el.scrollHeight;
     }
   }, []);
+
+  const toggleAutoscroll = useCallback(() => {
+    applyAutoscroll(!autoscrollRef.current);
+  }, [applyAutoscroll]);
 
   // Follow new content while the lock is on and the user is not scrubbing.
   useEffect(() => {
@@ -721,6 +729,10 @@ export function ChatV2({
     }
   }, [nativeFull]);
 
+  // The element keeps the first handle it is given and `onReady` fires once per
+  // mount, so this object must stay valid for the life of the mount: every
+  // value it reads is a state setter, a ref, or a callback held in a ref. Its
+  // deps are therefore the stable callbacks it calls directly.
   const handle = useMemo<ChatV2Handle>(() => {
     return {
       connect: (input) => {
@@ -756,21 +768,15 @@ export function ChatV2({
       addAttachment: (attachment) => {
         setAttachments((prev) => [...prev, attachment]);
         setPickMode("none");
-        onAttachment?.(attachment);
+        onAttachmentRef.current?.(attachment);
       },
       finishTurn: (turnId) => {
         setState((prev) => finishPromptTurn(prev, turnId, "end_turn"));
       },
       getAutoscroll: () => autoscrollRef.current,
-      setAutoscroll: (on) => {
-        setAutoscroll(on);
-        if (on) {
-          const el = streamRef.current;
-          if (el) el.scrollTop = el.scrollHeight;
-        }
-      },
+      setAutoscroll: applyAutoscroll,
     };
-  }, [handleUpdate, setSideAndEmit, setSession, getSession, onAttachment]);
+  }, [handleUpdate, setSideAndEmit, setSession, getSession, applyAutoscroll]);
 
   const readyRef = useRef(false);
   useEffect(() => {

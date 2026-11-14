@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { Side, Tab, Theme } from "./types.js";
 
 const PREFS_KEY = "slopkit.chat.prefs";
@@ -107,22 +107,25 @@ export function useLayoutPrefs({
     onTheme?.(theme);
   }, [theme, onTheme]);
 
+  // The root rebuilds its callbacks on every render, and the chat element keeps
+  // the handle it was given first, which calls `setSideAndEmit`. Reading the
+  // reports through refs keeps both setters stable without freezing the
+  // callbacks they call.
+  const onLayoutRef = useRef(onLayout);
+  onLayoutRef.current = onLayout;
+  const onTabRef = useRef(onTab);
+  onTabRef.current = onTab;
+
   // The two reporting setter paths stay apart from the plain setters: a prop
   // override sets a value silently, a menu or tab strip reports it.
-  const setSideAndEmit = useCallback(
-    (next: Side) => {
-      setSide(next);
-      onLayout?.(next);
-    },
-    [onLayout],
-  );
-  const setTabAndEmit = useCallback(
-    (next: Tab) => {
-      setTab(next);
-      onTab?.(next);
-    },
-    [onTab],
-  );
+  const setSideAndEmit = useCallback((next: Side) => {
+    setSide(next);
+    onLayoutRef.current?.(next);
+  }, []);
+  const setTabAndEmit = useCallback((next: Tab) => {
+    setTab(next);
+    onTabRef.current?.(next);
+  }, []);
 
   return {
     side,
