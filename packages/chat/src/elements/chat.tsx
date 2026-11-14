@@ -80,8 +80,8 @@ type HandleEntry<K extends HandleName = HandleName> = {
   /**
    * What a call with no handle yet leaves behind: the replays `onReady` runs,
    * held in one slot per method (`latest: true`) or queued in call order, or
-   * `null` when the element state the call kept settles it on its own
-   * (`disconnect` clears the source a queued `connect` reads when it runs).
+   * `null` when element state settles it instead — `connect` records the
+   * source for `onAttach`, `disconnect` clears it.
    *
    * Omitting the hook queues the call with its own arguments.
    */
@@ -89,6 +89,13 @@ type HandleEntry<K extends HandleName = HandleName> = {
     el: BridgeElement,
     args: HandleArgs<K>,
   ) => Pending;
+  /**
+   * Runs when `onReady` hands over a handle, in list order and before the
+   * replays. `connect` resolves the source the element kept, so a host that
+   * moves the element gets its stream back and the source starts once per
+   * attach rather than once per call.
+   */
+  readonly onAttach?: (el: BridgeElement, handle: ChatV2Handle) => void;
 };
 
 /** Ties an entry to its handle method, so `name` and the args share one key. */
@@ -111,23 +118,22 @@ const HANDLE_ENTRIES = [
       if (input) el.pendingSource = input;
     },
     // The stored source is what the handle sees, so a bare `connect()` after
-    // mount restarts the last one instead of tearing the transport down.
+    // mount reaches the handle with no source once `disconnect` cleared it.
     args: (el) => [el.pendingSource as ChatInput],
-    beforeMount: (el) => ({
-      latest: true,
-      // Resolved when the replay runs, not when the call was made: a pre-mount
-      // disconnect then leaves nothing to start.
-      replay: (handle) => {
-        if (el.pendingSource) handle.connect(el.pendingSource);
-      },
-    }),
+    // Pre-mount the call only records the source; `onAttach` starts it, which
+    // is what keeps a pre-mount `disconnect` from starting anything.
+    beforeMount: () => null,
+    onAttach: (el, handle) => {
+      if (el.pendingSource) handle.connect(el.pendingSource);
+    },
   }),
   handleEntry({
     name: "disconnect",
-    beforeMount: (el) => {
+    keep: (el) => {
       el.pendingSource = undefined;
-      return null;
     },
+    // Never replayed: it only clears the source that `connect` resolves.
+    beforeMount: () => null,
   }),
   handleEntry({ name: "setSession" }),
   handleEntry({ name: "setItems" }),
@@ -219,12 +225,20 @@ function sideAttr(element: HTMLElement): Side | undefined {
     : undefined;
 }
 
+/** The handle seen as a map of callables, so a generic `K` can call one. */
+type CallableHandle = {
+  [K in HandleName]: (...args: HandleArgs<K>) => void;
+};
+
 function invoke<K extends HandleName>(
   handle: ChatV2Handle,
   name: K,
   args: HandleArgs<K>,
 ): void {
-  (handle[name] as (...call: HandleArgs<K>) => unknown)(...args);
+  // Type-only view: TS will not call `handle[name]` with a generic `K`, because
+  // it cannot relate an indexed function type to its own parameters.
+  const callable: CallableHandle = handle;
+  callable[name](...args);
 }
 
 /**
@@ -259,6 +273,7 @@ function installDelegate<K extends HandleName>(
  */
 function attachHandle(el: ChatElement, handle: ChatV2Handle): void {
   el.handle = handle;
+  for (const entry of HANDLE_ENTRIES) entry.onAttach?.(el, handle);
   const latest = [...el.pendingLatest.values()];
   el.pendingLatest.clear();
   const calls = el.pendingCalls;

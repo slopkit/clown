@@ -565,6 +565,40 @@ describe("slopkit-chat v2 element", () => {
     unmount(el);
   });
 
+  it("does not restart a source the host disconnected", () => {
+    const el = mount();
+    const started = vi.fn(() => () => {});
+    const source: ChatSource = () => started();
+    act(() => {
+      el.connect(source);
+    });
+    act(() => {
+      el.disconnect();
+    });
+    act(() => {
+      el.connect();
+    });
+    // The bare call reaches the handle with no source, as it always has, so a
+    // transport the host just closed stays closed.
+    expect(started).toHaveBeenCalledTimes(1);
+    unmount(el);
+  });
+
+  it("reconnects the stored source when the element is re-attached", () => {
+    const el = mount();
+    const started = vi.fn(() => () => {});
+    const source: ChatSource = () => started();
+    act(() => {
+      el.connect(source);
+    });
+    act(() => {
+      el.remove();
+    });
+    attach(el);
+    expect(started).toHaveBeenCalledTimes(2);
+    unmount(el);
+  });
+
   it("restarts the last source on a bare connect after mount", () => {
     const el = mount();
     const started = vi.fn(() => () => {});
@@ -592,12 +626,43 @@ describe("slopkit-chat v2 element", () => {
     unmount(el);
   });
 
+  it("settles repeated pre-mount calls on the last value or in call order", async () => {
+    const el = create();
+    const layouts: unknown[] = [];
+    const attachmentEvents: unknown[] = [];
+    el.addEventListener("layout", (event) => layouts.push(detailOf(event)));
+    el.addEventListener("attachment", (event) =>
+      attachmentEvents.push(detailOf(event)),
+    );
+    const first = { id: "a1", kind: "shot", w: 1, h: 1, elements: [] };
+    const second = { id: "a2", kind: "shot", w: 2, h: 2, elements: [] };
+    el.addAttachment(first);
+    el.addAttachment(second);
+    el.setLayout("left");
+    el.setLayout("right");
+    attach(el);
+    await waitFor(() => expect(el.layout).toBe("right"));
+    // Attachments accumulate in call order; the layout calls settle on the last
+    // one, so the host sees a single layout event.
+    expect(el.attachments).toEqual([first, second]);
+    expect(attachmentEvents).toEqual([
+      { attachment: first },
+      { attachment: second },
+    ]);
+    expect(layouts).toEqual([{ side: "right" }]);
+    unmount(el);
+  });
+
   it("keeps the pre-mount calls of two elements apart", async () => {
     const one = create();
     const two = create();
     const oneLayouts: unknown[] = [];
-    two.addEventListener("layout", (event) =>
+    const twoLayouts: unknown[] = [];
+    one.addEventListener("layout", (event) =>
       oneLayouts.push(detailOf(event)),
+    );
+    two.addEventListener("layout", (event) =>
+      twoLayouts.push(detailOf(event)),
     );
     one.setSession({ agent: "agent-one" });
     two.setSession({ agent: "agent-two" });
@@ -610,7 +675,8 @@ describe("slopkit-chat v2 element", () => {
     expect(one.shadowRoot!.textContent).not.toContain("agent-two");
     expect(two.shadowRoot!.textContent).toContain("agent-two");
     expect(two.shadowRoot!.textContent).not.toContain("agent-one");
-    expect(oneLayouts).toEqual([{ side: "left" }]);
+    expect(oneLayouts).toEqual([]);
+    expect(twoLayouts).toEqual([{ side: "left" }]);
     expect(one.layout).toBe("none");
     unmount(one);
     unmount(two);
