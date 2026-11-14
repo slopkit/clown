@@ -11,5 +11,6 @@ All notable changes to this project are documented here. The format follows [Kee
 ### Fixed
 
 - The Files and Git trees no longer paint a finished read that belongs to the session the pane has left, so switching sessions cannot show the previous one's paths.
+- Fixed the chat window failing to open when its stored `slopkit.chat.prefs` record is `null`: it now opens with the default window, or with the `side` and `theme` the host supplies.
 
 [Unreleased]: https://gitlab.techtailors.net/slopkit/ui/-/commits/main
