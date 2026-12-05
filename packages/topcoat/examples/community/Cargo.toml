@@ -1,0 +1,11 @@
+[package]
+name = "community-example"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+slopkit-ui = { path = "../.." }
+tokio = { version = "1", features = ["rt-multi-thread", "macros"] }
+topcoat = "0.12.1"

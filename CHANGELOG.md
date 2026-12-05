@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- Added the `slopkit-ui` Rust crate (`packages/topcoat`) for Topcoat apps. It is a `topcoat ui` registry with a typed `#[component]` wrapper for every documented `vk-*` tag (`topcoat ui add vk_button --registry slopkit-ui`): enum attributes become enums (`VkButtonVariant::Danger`), boolean attributes become `bool`, everything else passes through `attrs`, and content goes in as children. The palettes, including Community, are registry themes and a `Theme` enum. `slopkit_ui::head()` emits the stylesheet, a palette, the bundled fonts, the import map and the component modules, all served from the crate through Topcoat's asset bundler, with DOMPurify vendored, so a page loads nothing from ui.slopkit.dev or a CDN. `node rebuild.js` regenerates the wrappers and assets, and CI fails when they drift. Use it as a git dependency; `examples/community` shows a server-rendered sign-in form that works with and without JavaScript.
+
 - Added the **Community** theme: near-black ground, sky blue `#5ab9fc` primary, Schibsted Grotesk with JetBrains Mono, sharp corners. Dark is its natural mode and its light mode uses the inverse values. Every text pair meets WCAG AA (4.5:1) in both modes, and borders, status fills and chart series meet 3:1. Pick it in the header palette picker or the theme editor, or link `themes/community.css`.
 - Added bundled Schibsted Grotesk and JetBrains Mono font files (`fonts/`, SIL OFL 1.1), declared in `slopkit-ui.css`, so a page that bundles the library loads them without a font CDN.
 - Added `themes/{preset}.css`: `node rebuild.js` writes every palette preset as a stylesheet.
@@ -18,6 +20,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Fixed
 
+- Fixed `@attr` types in the doc blocks of `vk-progress` (`variant`, `size`), `vk-rating`, `vk-tooltip` and `vk-chat-bubble` (`size`), `vk-text` (`align`) and `vk-avatar` (`alt`): they were documented as booleans, so the docs, the agent skills and the generated wrappers offered a flag instead of the values.
 - Fixed `vk-table` rendering unstyled: an unclosed `:not(` in its stylesheet dropped every rule after it.
 - `vk-input` no longer indents its text by the empty prefix and suffix areas.
 - The Files and Git trees no longer paint a finished read that belongs to the session the pane has left, so switching sessions cannot show the previous one's paths.

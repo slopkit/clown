@@ -63,6 +63,24 @@ Or self-hosted:
 </script>
 ```
 
+## Rust (Topcoat)
+
+`packages/topcoat` is the `slopkit-ui` crate for [Topcoat](https://github.com/tokio-rs/topcoat) apps: a
+`topcoat ui` registry of typed `#[component]` wrappers for every `vk-*` tag, the palettes as
+registry themes, and a `head()` component that serves the library from the app through
+Topcoat's asset bundler (no CDN at runtime).
+
+```toml
+slopkit-ui = { git = "https://gitlab.techtailors.net/slopkit/ui.git" }
+```
+
+```sh
+topcoat ui add vk_button vk_input --registry slopkit-ui
+```
+
+`node rebuild.js` regenerates the wrappers from the `@vk-component` doc blocks. See
+[packages/topcoat/README.md](packages/topcoat/README.md).
+
 ## Themes
 
 Every palette in the header picker and the theme editor is a preset in
@@ -102,6 +120,7 @@ from its own module URL.
 ```
 slopkit-ui/
 ├── packages/components/   Web component library
+├── packages/topcoat/      slopkit-ui Rust crate (Topcoat registry + head())
 ├── .cursor/skills/        AI agent skillsets (slopkit-ui)
 └── docs/                  Documentation
 ```

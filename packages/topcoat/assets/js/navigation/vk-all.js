@@ -1,0 +1,9 @@
+import '@slopkit/navigation/vk-tabs.js';
+import '@slopkit/navigation/vk-navbar.js';
+import '@slopkit/navigation/vk-breadcrumb.js';
+import '@slopkit/navigation/vk-pagination.js';
+import '@slopkit/navigation/vk-sidebar.js';
+import '@slopkit/navigation/vk-steps.js';
+import '@slopkit/navigation/vk-menu.js';
+import '@slopkit/navigation/vk-command-palette.js';
+import '@slopkit/navigation/vk-tree.js';

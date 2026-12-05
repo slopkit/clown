@@ -1,0 +1,11 @@
+import '@slopkit/feedback/vk-alert.js';
+import '@slopkit/feedback/vk-badge.js';
+import '@slopkit/feedback/vk-progress.js';
+import '@slopkit/feedback/vk-spinner.js';
+import '@slopkit/feedback/vk-skeleton.js';
+import '@slopkit/feedback/vk-toast.js';
+import '@slopkit/feedback/vk-tooltip.js';
+import '@slopkit/feedback/vk-callout.js';
+import '@slopkit/feedback/vk-tag.js';
+import '@slopkit/feedback/vk-log.js';
+import '@slopkit/feedback/vk-meter.js';

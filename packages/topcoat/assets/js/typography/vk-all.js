@@ -1,0 +1,9 @@
+import '@slopkit/typography/vk-text.js';
+import '@slopkit/typography/vk-heading.js';
+import '@slopkit/typography/vk-code.js';
+import '@slopkit/typography/vk-blockquote.js';
+import '@slopkit/typography/vk-source-code.js';
+import '@slopkit/typography/vk-markdown.js';
+import '@slopkit/typography/vk-citation.js';
+import '@slopkit/typography/vk-link.js';
+import '@slopkit/typography/vk-highlight.js';

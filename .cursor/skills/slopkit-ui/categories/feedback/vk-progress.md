@@ -9,8 +9,8 @@ value: num = 0
 max: num = 100
 label: string
 indeterminate: bool
-variant: bool
-size: bool
+variant: primary|success|warning|danger = primary
+size: sm|md|lg = md
 
 ## slots
 default — Main content

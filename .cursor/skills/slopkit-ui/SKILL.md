@@ -42,6 +42,8 @@ Each component skill file ends with a **mentions** line (same codes as before).
 
 Self-hosted paths above; hosted: point `@slopkit/` at `https://ui.slopkit.dev/`. Link CSS **before** scripts (FOUC cloak).
 
+**Rust / Topcoat apps**: use the `slopkit-ui` crate (`packages/topcoat`, README there) instead of the snippet above. `slopkit_ui::head(theme: Theme::Community)` in `<head>` serves the CSS, palette, fonts, import map and modules from the crate; `topcoat ui add vk_button --registry slopkit-ui` installs a typed wrapper per tag (`vk-chip-select` → `vk_chip_select`; enum attrs → `VkButtonVariant::…`, booleans → `bool`, everything else via `attrs: attributes! { … }`, content and `slot="…"` elements as children). Dark mode: `<html data-vk-theme=(ColorMode::Dark.as_str())>`.
+
 ## Markup rules
 
 - Tags: `vk-*` kebab-case. Attrs: kebab-case. Events: `vk-*`, bubble + composed.
