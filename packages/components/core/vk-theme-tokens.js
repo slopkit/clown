@@ -86,6 +86,8 @@ export const TOKEN_GROUPS = [
       { name: '--vk-font-family', label: 'Body font', type: 'font' },
       { name: '--vk-font-display', label: 'Display font', type: 'font' },
       { name: '--vk-font-mono', label: 'Mono font', type: 'font' },
+      { name: '--vk-font-weight-heading', label: 'Heading weight', type: 'text' },
+      { name: '--vk-tracking-tight', label: 'Display tracking', type: 'text' },
       { name: '--vk-font-size-base', label: 'Base size', type: 'length' },
       { name: '--vk-font-size-sm', label: 'Small size', type: 'length' },
       { name: '--vk-font-size-lg', label: 'Large size', type: 'length' },

@@ -8,7 +8,7 @@ const styles = `
     line-height: var(--vk-line-height); color: var(--vk-color-text);
   }
   :host([prose]) .content { max-width: 65ch; }
-  h1,h2,h3,h4 { font-family: var(--vk-font-display); letter-spacing: var(--vk-tracking-tight); line-height: var(--vk-line-height-tight); margin: 1.25em 0 0.5em; color: var(--vk-color-text); }
+  h1,h2,h3,h4 { font-family: var(--vk-font-display); font-weight: var(--vk-font-weight-heading); letter-spacing: var(--vk-tracking-tight); line-height: var(--vk-line-height-tight); margin: 1.25em 0 0.5em; color: var(--vk-color-text); }
   h1 { font-size: var(--vk-font-size-2xl); }
   h2 { font-size: var(--vk-font-size-xl); }
   h3 { font-size: var(--vk-font-size-lg); }

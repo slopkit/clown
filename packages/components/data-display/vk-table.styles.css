@@ -28,7 +28,7 @@ table {
 }
 
 :host(:not([data-stacked])) th:not(:first-child),
-:host(:not([data-stacked])) td:not(:first-child {
+:host(:not([data-stacked])) td:not(:first-child) {
   width: auto;
   white-space: normal;
 }

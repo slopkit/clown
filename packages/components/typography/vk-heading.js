@@ -7,7 +7,7 @@ function getStyles() {
   :host {
     display: block;
     font-family: var(--vk-font-display);
-    font-weight: var(--vk-font-weight-bold);
+    font-weight: var(--vk-font-weight-heading);
     line-height: var(--vk-line-height-tight);
     letter-spacing: var(--vk-tracking-tight);
     color: var(--vk-color-text);

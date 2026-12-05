@@ -246,13 +246,16 @@ export class VkChartMap extends VkBase {
     const border = this._cssVar('--vk-color-border', '#e2e8f0');
     const surface = this._cssVar('--vk-color-surface', '#ffffff');
     const fontFamily = this._cssVar('--vk-font-family', 'system-ui, sans-serif');
+    // Series colors: a theme may set --vk-chart-1…6; otherwise fall back to
+    // the brand and status tokens.
     const palette = [
-      this._cssVar('--vk-color-primary', '#5b5bd6'),
-      this._cssVar('--vk-color-success', '#16a34a'),
-      this._cssVar('--vk-color-warning', '#d97706'),
-      this._cssVar('--vk-color-danger', '#e5484d'),
-      this._cssVar('--vk-color-info', '#0a8acb'),
-    ];
+      ['--vk-color-primary', '#5b5bd6'],
+      ['--vk-color-success', '#16a34a'],
+      ['--vk-color-warning', '#d97706'],
+      ['--vk-color-danger', '#e5484d'],
+      ['--vk-color-info', '#0a8acb'],
+    ].map(([token, fallback], i) =>
+      this._cssVar(`--vk-chart-${i + 1}`, this._cssVar(token, fallback)));
     const noGlow = {
       textBorderWidth: 0,
       textBorderColor: 'transparent',
