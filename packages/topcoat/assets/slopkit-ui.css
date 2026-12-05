@@ -1397,6 +1397,58 @@ html[data-vk-bp-sm] :where(vk-vote[size="lg"]):not(:defined) > :is(button, a) {
   color: var(--vk-color-text);
   box-shadow: inset 2px 0 0 0 var(--vk-color-primary);
 }
+/* Phone strip without JS: below the strip breakpoint (see vk-sidebar.js
+ * STRIP_FALLBACKS) the links scroll in one row, as the upgraded strip does. */
+@media (max-width: 1024px) {
+  :where(vk-sidebar[strip="lg"]):not(:defined) {
+    flex-direction: row; width: 100%; min-width: 0; overflow-x: auto; height: auto;
+    padding: var(--vk-spacing-xs); border-right: 0; border-bottom: 1px solid var(--vk-color-border);
+  }
+  :where(vk-sidebar[strip="lg"]):not(:defined)::before,
+  :where(vk-sidebar[strip="lg"]):not(:defined) > :is(h2, h3, h4, hr) { display: none; }
+  :where(vk-sidebar[strip="lg"]):not(:defined) > a { flex: none; }
+  :where(vk-sidebar[strip="lg"]):not(:defined) > a[aria-current]:not([aria-current="false"]) { box-shadow: inset 0 -2px 0 0 var(--vk-color-primary); }
+}
+@media (max-width: 880px) {
+  :where(vk-sidebar:not([strip]), vk-sidebar[strip="sidebar"]):not(:defined) {
+    flex-direction: row; width: 100%; min-width: 0; overflow-x: auto; height: auto;
+    padding: var(--vk-spacing-xs); border-right: 0; border-bottom: 1px solid var(--vk-color-border);
+  }
+  :where(vk-sidebar:not([strip]), vk-sidebar[strip="sidebar"]):not(:defined)::before,
+  :where(vk-sidebar:not([strip]), vk-sidebar[strip="sidebar"]):not(:defined) > :is(h2, h3, h4, hr) { display: none; }
+  :where(vk-sidebar:not([strip]), vk-sidebar[strip="sidebar"]):not(:defined) > a { flex: none; }
+  :where(vk-sidebar:not([strip]), vk-sidebar[strip="sidebar"]):not(:defined) > a[aria-current]:not([aria-current="false"]) { box-shadow: inset 0 -2px 0 0 var(--vk-color-primary); }
+}
+@media (max-width: 768px) {
+  :where(vk-sidebar[strip="md"]):not(:defined) {
+    flex-direction: row; width: 100%; min-width: 0; overflow-x: auto; height: auto;
+    padding: var(--vk-spacing-xs); border-right: 0; border-bottom: 1px solid var(--vk-color-border);
+  }
+  :where(vk-sidebar[strip="md"]):not(:defined)::before,
+  :where(vk-sidebar[strip="md"]):not(:defined) > :is(h2, h3, h4, hr) { display: none; }
+  :where(vk-sidebar[strip="md"]):not(:defined) > a { flex: none; }
+  :where(vk-sidebar[strip="md"]):not(:defined) > a[aria-current]:not([aria-current="false"]) { box-shadow: inset 0 -2px 0 0 var(--vk-color-primary); }
+}
+@media (max-width: 640px) {
+  :where(vk-sidebar[strip="sm"]):not(:defined) {
+    flex-direction: row; width: 100%; min-width: 0; overflow-x: auto; height: auto;
+    padding: var(--vk-spacing-xs); border-right: 0; border-bottom: 1px solid var(--vk-color-border);
+  }
+  :where(vk-sidebar[strip="sm"]):not(:defined)::before,
+  :where(vk-sidebar[strip="sm"]):not(:defined) > :is(h2, h3, h4, hr) { display: none; }
+  :where(vk-sidebar[strip="sm"]):not(:defined) > a { flex: none; }
+  :where(vk-sidebar[strip="sm"]):not(:defined) > a[aria-current]:not([aria-current="false"]) { box-shadow: inset 0 -2px 0 0 var(--vk-color-primary); }
+}
+@media (max-width: 480px) {
+  :where(vk-sidebar[strip="xs"]):not(:defined) {
+    flex-direction: row; width: 100%; min-width: 0; overflow-x: auto; height: auto;
+    padding: var(--vk-spacing-xs); border-right: 0; border-bottom: 1px solid var(--vk-color-border);
+  }
+  :where(vk-sidebar[strip="xs"]):not(:defined)::before,
+  :where(vk-sidebar[strip="xs"]):not(:defined) > :is(h2, h3, h4, hr) { display: none; }
+  :where(vk-sidebar[strip="xs"]):not(:defined) > a { flex: none; }
+  :where(vk-sidebar[strip="xs"]):not(:defined) > a[aria-current]:not([aria-current="false"]) { box-shadow: inset 0 -2px 0 0 var(--vk-color-primary); }
+}
 /* Collapsed rail (upgraded): a link's <span> label stays for screen readers only. */
 :where(vk-sidebar[collapsed]:defined:not([data-strip])) > a > :where(span) {
   position: absolute;
