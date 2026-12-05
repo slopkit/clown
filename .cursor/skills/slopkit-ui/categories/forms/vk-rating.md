@@ -9,7 +9,7 @@ value: num = 0
 max: num = 5
 readonly: bool
 show-value: bool
-size: bool
+size: sm|md|lg|xl = md
 
 ## slots
 default — Main content

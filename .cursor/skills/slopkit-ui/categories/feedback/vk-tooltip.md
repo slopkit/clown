@@ -7,7 +7,7 @@ Tooltip on hover and keyboard focus.
 ## attrs
 label: string — Tooltip text
 position: top|bottom|left|right
-size: bool
+size: sm|md|lg = md
 text: string
 
 ## slots

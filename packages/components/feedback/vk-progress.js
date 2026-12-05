@@ -72,8 +72,8 @@ const styles = `
  * @attr max number default=100
  * @attr label string
  * @attr indeterminate boolean
- * @attr variant boolean
- * @attr size boolean
+ * @attr variant string values=primary|success|warning|danger default=primary
+ * @attr size string values=sm|md|lg default=md
  * @slot default - Main content
  * @example <vk-progress value="65" label="Uploading"></vk-progress>
  */

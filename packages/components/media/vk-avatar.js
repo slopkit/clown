@@ -79,7 +79,7 @@ const styles = `
  * @attr size string|number values=sm|md|lg
  * @attr square boolean
  * @attr status string values=online|away|offline|busy
- * @attr alt boolean
+ * @attr alt string default=avatar - Image alt text
  * @slot default - Main content
  * @example <vk-avatar initials="AB" status="online"></vk-avatar>
  */

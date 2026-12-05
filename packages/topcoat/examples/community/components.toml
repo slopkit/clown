@@ -1,0 +1,43 @@
+# Topcoat UI install state. Managed by `topcoat ui`.
+version = 1
+components_dir = "src/components"
+
+[registries.slopkit-ui.components.vk_alert]
+hash = "sha256:d696d9f60fbcc9500401a20142a90a4db1176675b2ade6b768a51fd43dd67d67"
+file = "src/components/vk_alert.rs"
+
+[registries.slopkit-ui.components.vk_badge]
+hash = "sha256:e325d4270c04dcca41c02c2c44fcd2cdaed2e47b7fcaaa289cdd8b1c463ef08d"
+file = "src/components/vk_badge.rs"
+
+[registries.slopkit-ui.components.vk_button]
+hash = "sha256:900c66ab001451b679944f99f400f25b0c162192acddbab55fff8bf61181b8b3"
+file = "src/components/vk_button.rs"
+
+[registries.slopkit-ui.components.vk_card]
+hash = "sha256:f0597875fb0709aeeccba3417be715f35a6e4edcddb8a0d1e431de8d1d036fb2"
+file = "src/components/vk_card.rs"
+
+[registries.slopkit-ui.components.vk_container]
+hash = "sha256:04739ac3e20ad3eaff350c1064ead62877778fab8c8bc11a019dfb147773d852"
+file = "src/components/vk_container.rs"
+
+[registries.slopkit-ui.components.vk_heading]
+hash = "sha256:423060af1bee4d205d3c0edc98847f716ea6cdac87f249960fc315662e4f38ff"
+file = "src/components/vk_heading.rs"
+
+[registries.slopkit-ui.components.vk_input]
+hash = "sha256:3312049e154d64b5dbf8c0cdd6862698a987ad060692efd95ef20c19c431adeb"
+file = "src/components/vk_input.rs"
+
+[registries.slopkit-ui.components.vk_otp]
+hash = "sha256:439e89227ce3eb26e2dd9b2d32a24ae856543176df0db5a691b0dde321fd617b"
+file = "src/components/vk_otp.rs"
+
+[registries.slopkit-ui.components.vk_stack]
+hash = "sha256:0c0cd884f2830701ffff70c32ae701883dc43aac9b04d9f0cffd54b088d1c46d"
+file = "src/components/vk_stack.rs"
+
+[registries.slopkit-ui.components.vk_text]
+hash = "sha256:396bfd9b589bb371d8310eb9c5aaea02a4ca680376f4da80d00da333043247b9"
+file = "src/components/vk_text.rs"

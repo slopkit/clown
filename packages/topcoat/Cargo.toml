@@ -1,0 +1,35 @@
+[workspace]
+resolver = "3"
+members = [".", "examples/community"]
+
+[package]
+name = "slopkit-ui"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99"
+license = "MIT"
+description = "SlopKit UI (Clown) web components for Topcoat: a `topcoat ui` registry of typed `vk-*` wrappers, the palettes, and a `head()` that serves the library from your app."
+repository = "https://gitlab.techtailors.net/slopkit/ui"
+homepage = "https://ui.slopkit.dev"
+keywords = ["topcoat", "web-components", "ui", "design-system"]
+categories = ["web-programming"]
+include = ["/src", "/registry", "/assets", "/vendor", "/README.md"]
+
+# Declares this crate as a topcoat-ui component registry: `topcoat ui` reads
+# `registry/registry.toml` and the theme and component sources it names.
+[package.metadata.topcoat-ui]
+registry = "registry"
+
+[dependencies]
+topcoat = { version = "0.12.1", default-features = false, features = ["asset", "view"] }
+
+[dev-dependencies]
+tokio = { version = "1", features = ["macros", "rt"] }
+topcoat = { version = "0.12.1", default-features = false, features = ["asset", "view", "router"] }
+
+[lints.rust]
+missing_docs = "warn"
+unsafe_code = "forbid"
+
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }

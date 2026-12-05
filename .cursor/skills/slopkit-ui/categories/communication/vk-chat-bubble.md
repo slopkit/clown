@@ -10,7 +10,7 @@ name: string
 time: string
 status: sent|delivered|read
 variant: filled|outlined
-size: bool
+size: sm|md = md — Avatar size
 
 ## slots
 default — Message text

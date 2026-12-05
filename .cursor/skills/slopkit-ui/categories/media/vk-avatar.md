@@ -10,7 +10,7 @@ initials: string
 size: sm|md|lg
 square: bool
 status: online|away|offline|busy
-alt: bool
+alt: string = avatar — Image alt text
 
 ## slots
 default — Main content

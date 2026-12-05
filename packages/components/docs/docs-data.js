@@ -678,7 +678,12 @@ export const DOC_CATEGORIES = [
           },
           {
             "name": "align",
-            "type": "boolean"
+            "type": "string",
+            "values": [
+              "left",
+              "center",
+              "right"
+            ]
           }
         ],
         "events": [],
@@ -1664,7 +1669,14 @@ export const DOC_CATEGORIES = [
           },
           {
             "name": "size",
-            "type": "boolean"
+            "type": "string",
+            "default": "md",
+            "values": [
+              "sm",
+              "md",
+              "lg",
+              "xl"
+            ]
           }
         ],
         "events": [
@@ -3474,11 +3486,24 @@ export const DOC_CATEGORIES = [
           },
           {
             "name": "variant",
-            "type": "boolean"
+            "type": "string",
+            "default": "primary",
+            "values": [
+              "primary",
+              "success",
+              "warning",
+              "danger"
+            ]
           },
           {
             "name": "size",
-            "type": "boolean"
+            "type": "string",
+            "default": "md",
+            "values": [
+              "sm",
+              "md",
+              "lg"
+            ]
           }
         ],
         "events": [],
@@ -3656,7 +3681,13 @@ export const DOC_CATEGORIES = [
           },
           {
             "name": "size",
-            "type": "boolean"
+            "type": "string",
+            "default": "md",
+            "values": [
+              "sm",
+              "md",
+              "lg"
+            ]
           },
           {
             "name": "text",
@@ -4915,7 +4946,9 @@ export const DOC_CATEGORIES = [
           },
           {
             "name": "alt",
-            "type": "boolean"
+            "type": "string",
+            "default": "avatar",
+            "description": "Image alt text"
           }
         ],
         "events": [],
@@ -5668,7 +5701,13 @@ export const DOC_CATEGORIES = [
           },
           {
             "name": "size",
-            "type": "boolean"
+            "type": "string",
+            "default": "md",
+            "values": [
+              "sm",
+              "md"
+            ],
+            "description": "Avatar size"
           }
         ],
         "events": [],
