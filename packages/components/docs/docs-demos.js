@@ -163,6 +163,18 @@ export const DOC_DEMOS = {
     "demo": "<div style=\"display:flex;gap:0.5rem;flex-wrap:wrap\"><vk-button>Primary</vk-button><vk-button variant=\"secondary\">Secondary</vk-button><vk-button variant=\"subtle\">Subtle</vk-button><vk-button loading>Loading</vk-button></div>",
     "variantDemos": [
       {
+        "label": "link (href)",
+        "html": "<vk-button href=\"#/forms/button\" variant=\"secondary\">Read the docs</vk-button>"
+      },
+      {
+        "label": "submit with name/value",
+        "html": "<form method=\"post\" onsubmit=\"event.preventDefault()\" style=\"display:flex;gap:0.5rem\"><vk-button type=\"submit\" name=\"intent\" value=\"publish\" variant=\"primary\">Publish</vk-button><vk-button type=\"submit\" name=\"intent\" value=\"draft\" variant=\"secondary\">Save draft</vk-button></form>"
+      },
+      {
+        "label": "slotted native button",
+        "html": "<vk-button variant=\"primary\"><button type=\"button\">Works without JS</button></vk-button>"
+      },
+      {
         "label": "primary",
         "html": "<vk-button variant=\"primary\">Primary</vk-button>"
       },
@@ -206,13 +218,45 @@ export const DOC_DEMOS = {
     ]
   },
   "input": {
-    "demo": "<vk-input label=\"Name\" placeholder=\"Enter your name\" style=\"max-width:320px\"></vk-input>"
+    "demo": "<vk-input label=\"Name\" placeholder=\"Enter your name\" style=\"max-width:320px\"></vk-input>",
+    "variantDemos": [
+      {
+        "label": "slotted native input",
+        "html": "<form method=\"post\" style=\"max-width:320px\"><vk-input label=\"Email\" hint=\"Server-rendered: posts without JS, autofill sees it\"><input name=\"email\" type=\"email\" autocomplete=\"email\" placeholder=\"you@example.com\"></vk-input></form>"
+      },
+      {
+        "label": "form-associated",
+        "html": "<vk-input label=\"Name\" name=\"name\" autocomplete=\"name\" placeholder=\"Enter your name\" style=\"max-width:320px\"></vk-input>"
+      },
+      {
+        "label": "error",
+        "html": "<vk-input label=\"Password\" error=\"At least 8 characters\" style=\"max-width:320px\"><input name=\"password\" type=\"password\" autocomplete=\"new-password\"></vk-input>"
+      },
+      {
+        "label": "prefix",
+        "html": "<vk-input label=\"Website\" style=\"max-width:320px\"><span slot=\"prefix\">https://</span><input name=\"site\" autocomplete=\"url\"></vk-input>"
+      }
+    ]
   },
   "select": {
-    "demo": "<vk-select label=\"Role\" options=\"Engineer,Designer,PM\" style=\"max-width:280px\"></vk-select>"
+    "demo": "<vk-select label=\"Role\" options=\"Engineer,Designer,PM\" style=\"max-width:280px\"></vk-select>",
+    "variantDemos": [
+      {
+        "label": "slotted native select",
+        "html": "<vk-select label=\"Country\" style=\"max-width:280px\"><select name=\"country\" autocomplete=\"country\"><option value=\"pl\">Poland</option><option value=\"de\">Germany</option><option value=\"fr\">France</option></select></vk-select>"
+      },
+      {
+        "label": "options attribute",
+        "html": "<vk-select label=\"Role\" name=\"role\" options=\"Engineer,Designer,PM\" style=\"max-width:280px\"></vk-select>"
+      }
+    ]
   },
   "checkbox": {
     "variantDemos": [
+      {
+        "label": "slotted native checkbox",
+        "html": "<vk-checkbox><input type=\"checkbox\" name=\"newsletter\" value=\"yes\" checked> Subscribe to the newsletter</vk-checkbox>"
+      },
       {
         "label": "vertical",
         "html": "<vk-stack gap=\"sm\" align=\"start\"><vk-checkbox checked>Email notifications</vk-checkbox><vk-checkbox>Push notifications</vk-checkbox><vk-checkbox>SMS alerts</vk-checkbox></vk-stack>"
@@ -289,7 +333,38 @@ export const DOC_DEMOS = {
     ]
   },
   "textarea": {
-    "demo": "<vk-textarea label=\"Prompt\" rows=\"4\" placeholder=\"Describe your idea…\" style=\"max-width:420px\"></vk-textarea>"
+    "demo": "<vk-textarea label=\"Prompt\" rows=\"4\" placeholder=\"Describe your idea…\" style=\"max-width:420px\"></vk-textarea>",
+    "variantDemos": [
+      {
+        "label": "slotted native textarea",
+        "html": "<vk-textarea label=\"About you\" hint=\"Shown on your profile\" style=\"max-width:420px\"><textarea name=\"bio\" rows=\"3\" maxlength=\"280\"></textarea></vk-textarea>"
+      },
+      {
+        "label": "form-associated",
+        "html": "<vk-textarea label=\"Prompt\" name=\"prompt\" rows=\"3\" maxlength=\"200\" placeholder=\"Describe your idea…\" style=\"max-width:420px\"></vk-textarea>"
+      }
+    ]
+  },
+  "otp": {
+    "demo": "<vk-otp label=\"Verification code\" hint=\"We emailed you a 6-digit code\"><input name=\"code\" autocomplete=\"one-time-code\" inputmode=\"numeric\" pattern=\"[0-9]{6}\" maxlength=\"6\"></vk-otp>",
+    "variantDemos": [
+      {
+        "label": "slotted native input",
+        "html": "<vk-otp label=\"Verification code\" hint=\"Paste the whole code\"><input name=\"code\" autocomplete=\"one-time-code\" inputmode=\"numeric\" maxlength=\"6\"></vk-otp>"
+      },
+      {
+        "label": "form-associated",
+        "html": "<vk-otp label=\"Code\" name=\"code\" length=\"4\"></vk-otp>"
+      },
+      {
+        "label": "error",
+        "html": "<vk-otp label=\"Verification code\" error=\"That code has expired\" value=\"123456\"></vk-otp>"
+      },
+      {
+        "label": "alphanumeric",
+        "html": "<vk-otp label=\"Backup code\" mode=\"alphanumeric\" length=\"8\"></vk-otp>"
+      }
+    ]
   },
   "search": {
     "demo": "<vk-search placeholder=\"Search components…\" style=\"max-width:320px\"></vk-search>"

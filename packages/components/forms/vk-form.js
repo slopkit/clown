@@ -92,7 +92,7 @@ export class VkForm extends VkBase {
       const label = el.getAttribute('label') || el.tagName.toLowerCase();
       const tag = el.tagName;
       let valid;
-      if (BOOL_TAGS.has(tag)) {
+      if (BOOL_TAGS.has(tag) || (tag === 'INPUT' && el.type === 'checkbox')) {
         valid = !!el.checked;
       } else if (tag === 'VK-RADIO') {
         const name = el.getAttribute('name') || '';
@@ -132,10 +132,14 @@ export class VkForm extends VkBase {
 
   _getData() {
     const data = {};
-    this.querySelectorAll('[name]').forEach(el => {
+    this.querySelectorAll('[name]:not([data-vk-proxy])').forEach(el => {
       const name = el.getAttribute('name');
       const tag = el.tagName;
-      if (BOOL_TAGS.has(tag)) {
+      if (tag === 'INPUT' && (el.type === 'checkbox' || el.type === 'radio')) {
+        if (el.type === 'radio' && !(name in data)) data[name] = '';
+        if (el.checked) data[name] = el.type === 'checkbox' ? (el.value === 'on' ? true : el.value) : el.value;
+        else if (el.type === 'checkbox' && !(name in data)) data[name] = false;
+      } else if (BOOL_TAGS.has(tag)) {
         data[name] = el.checked;
       } else if (tag === 'VK-RADIO') {
         if (!(name in data)) data[name] = '';

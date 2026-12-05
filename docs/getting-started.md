@@ -134,6 +134,11 @@ with `@view-transition` (in `slopkit-ui.css`) and the shared header’s
 - **Content tags** (`vk-text`, `vk-heading`, `vk-card`, layout containers, …):
   slotted text stays visible when JS has not run.
 - **Interactive tags** (buttons, inputs, tabs, charts, …): hidden until defined.
+- **Form controls wrapping a native control** (`<vk-input><input name="email"></vk-input>`,
+  same for `vk-textarea`, `vk-select`, `vk-checkbox`, `vk-otp`, and `vk-button`
+  around a `<button>` / `<a>`): stay visible with fallback styles, so a
+  server-rendered `<form method="post">` works and posts without JS. See
+  [Server-rendered forms](components/forms.md#server-rendered-forms-primary-path).
 - **Overlays** (modal, drawer, toast, …): `display: none` until defined.
 
 ### `html.no-js` and `<noscript>`

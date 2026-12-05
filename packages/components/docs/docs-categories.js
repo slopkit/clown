@@ -55,6 +55,7 @@ export const DOC_CATEGORIES_META = [
       "vk-fieldset",
       "vk-item-group",
       "vk-textarea",
+      "vk-otp",
       "vk-search",
       "vk-combobox",
       "vk-slider",

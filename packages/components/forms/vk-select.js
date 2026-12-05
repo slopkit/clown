@@ -1,8 +1,11 @@
 import { VkBase } from '../core/vk-base.js';
 import { escapeHtml } from '../core/vk-utils.js';
 import { groupFieldStyles, groupHostStyles, groupLabeledFieldStyles } from '../core/vk-group-item-styles.js';
+import {
+  FormAssociated, forwardedAttrs, mirrorValidity, nativeChild, nextId, wireNativeField,
+} from '../core/vk-form-control.js';
 
-let uid = 0;
+const FORWARD = ['autocomplete', 'autofocus'];
 
 const styles = `
   :host {
@@ -11,7 +14,7 @@ const styles = `
     font-size: var(--vk-font-size-sm);
   }
 
-  label {
+  label, ::slotted([slot="label"]) {
     display: block;
     margin-bottom: var(--vk-spacing-xs);
     font-weight: var(--vk-font-weight-medium);
@@ -35,8 +38,11 @@ const styles = `
     box-shadow: var(--vk-shadow-focus);
   }
 
-  select {
+  select, ::slotted(select) {
     flex: 1;
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0;
     border: none;
     outline: none;
     background: transparent;
@@ -60,6 +66,14 @@ const styles = `
   }
   .wrapper:focus-within .arrow { color: var(--vk-color-primary); }
 
+  .hint, ::slotted([slot="hint"]) {
+    display: block;
+    margin-top: var(--vk-spacing-xs);
+    font-size: var(--vk-font-size-xs);
+    color: var(--vk-color-text-muted);
+    line-height: 1.4;
+  }
+  :host([error]) .hint, :host([error]) ::slotted([slot="hint"]) { color: var(--vk-color-danger-text); }
   :host([error]) .wrapper { border-color: var(--vk-color-danger); }
   :host([disabled]) .wrapper { opacity: 0.6; background: var(--vk-color-surface-alt); }
 
@@ -70,32 +84,52 @@ const styles = `
 
 /**
  * @vk-component
- * Dropdown select with JSON or CSV options.
+ * Dropdown select with JSON or CSV options. Server-rendered forms: slot a native `<select>` with `<option>`s; without one the element is form-associated.
  * @category forms
  * @attr label string
+ * @attr name string - Form field name (form-associated mode)
  * @attr value string
  * @attr options string - JSON array or comma-separated labels
- * @attr error string
+ * @attr autocomplete string
+ * @attr hint string
+ * @attr error string - Error message (sets invalid state)
  * @attr required boolean
  * @attr disabled boolean
- * @slot default - Main content
+ * @slot default - Optional native `<select>` (primary path for server-rendered forms)
+ * @slot label - Optional `<label>` (otherwise generated from `label`)
  * @event vk-change - { value: string }
- * @example <vk-select label="Role" options='[{"label":"Engineer","value":"eng"},{"label":"Designer","value":"des"}]'></vk-select>
+ * @example <vk-select label="Country"><select name="country" autocomplete="country"><option value="pl">Poland</option><option value="de">Germany</option></select></vk-select> <vk-select label="Role" name="role" options='[{"label":"Engineer","value":"eng"},{"label":"Designer","value":"des"}]'></vk-select>
  */
-export class VkSelect extends VkBase {
+export class VkSelect extends FormAssociated(VkBase) {
   static tag = 'vk-select';
-  static observedAttributes = ['label', 'value', 'options', 'error', 'disabled', 'required'];
+  static shadowOptions = { delegatesFocus: true };
+  static observedAttributes = ['label', 'name', 'value', 'options', 'hint', 'error', 'disabled', 'required', ...FORWARD];
 
-  get _fieldId() { return this.__fieldId || (this.__fieldId = `vk-select-${++uid}`); }
+  get _fieldId() { return this.__fieldId || (this.__fieldId = nextId('vk-select')); }
+  _findNative() { return nativeChild(this, 'select'); }
 
   get label() { return this.getAttribute('label') || ''; }
   set label(v) { this.setAttribute('label', v); }
 
-  get value() { return this.getAttribute('value') || ''; }
-  set value(v) { this.setAttribute('value', v); }
+  get value() {
+    if (this._native) return this._native.value;
+    const sel = this.$('select');
+    if (sel) return sel.value;
+    return this._value ?? this.getAttribute('value') ?? '';
+  }
+  set value(v) {
+    const next = v == null ? '' : String(v);
+    if (this._native) { this._native.value = next; return; }
+    this._value = next;
+    const sel = this.$('select');
+    if (sel && sel.value !== next) sel.value = next;
+    this._updateFormState();
+  }
 
   get options() { return this.getAttribute('options') || ''; }
   set options(v) { this.setAttribute('options', v); }
+
+  get hint() { return this.getAttribute('hint') || ''; }
 
   get error() { return this.hasAttribute('error'); }
   set error(v) { this.toggleAttribute('error', v); }
@@ -107,42 +141,69 @@ export class VkSelect extends VkBase {
   set required(v) { this.toggleAttribute('required', v); }
 
   connectedCallback() {
+    if (!this._init) {
+      this._init = true;
+      this._native = this._findNative();
+      this._watchSlot();
+      this._shadow.addEventListener('change', this);
+      this._shadow.addEventListener('input', this);
+    }
     super.connectedCallback();
-    this._shadow.addEventListener('change', this);
-  }
-
-  disconnectedCallback() {
-    super.disconnectedCallback();
-    this._shadow.removeEventListener('change', this);
+    this._updateFormState();
   }
 
   attributeChangedCallback(name, oldVal, newVal) {
     if (oldVal === newVal) return;
     if (name === 'value') {
-      const sel = this.$('select');
-      if (sel && sel.value !== (newVal ?? '')) sel.value = newVal ?? '';
+      if (this._native || this._dirty) return;
+      this.value = newVal ?? '';
       return;
     }
     super.attributeChangedCallback(name, oldVal, newVal);
+    this._updateFormState();
   }
 
   handleEvent(e) {
-    const sel = e.target.closest('select');
-    if (!sel) return;
-    this.value = sel.value;
-    this.emit('vk-change', { value: this.value });
+    const sel = e.composedPath()[0];
+    if (!(sel instanceof HTMLSelectElement)) return;
+    if (sel !== this._native && sel.getRootNode() !== this._shadow) return;
+    if (!this._native) {
+      this._dirty = true;
+      this._value = sel.value;
+      this._updateFormState();
+    }
+    if (e.type === 'change') this.emit('vk-change', { value: this.value });
   }
 
-  render() {
-    const id = this._fieldId;
-    const labelHtml = this.label
-      ? `<label for="${id}" part="label">${escapeHtml(this.label)}</label>`
-      : '';
-    let optHtml = '';
+  _updateFormState() {
+    if (!this._internals || this._native) return;
+    const sel = this.$('select');
+    this._internals.setFormValue(this.value);
+    if (sel) {
+      sel.setCustomValidity(this._customValidity || '');
+      mirrorValidity(this._internals, sel);
+    }
+  }
+
+  formResetCallback() {
+    this._dirty = false;
+    this._value = undefined;
+    this.render();
+    this._updateFormState();
+  }
+
+  formStateRestoreCallback(state) {
+    if (typeof state === 'string') this.value = state;
+  }
+
+  _optionsHtml() {
+    const current = this._value ?? this.getAttribute('value') ?? '';
+    let html = '';
     const addOption = (val, text) => {
-      const selected = String(val) === this.value ? ' selected' : '';
-      optHtml += `<option value="${escapeHtml(val)}"${selected}>${escapeHtml(text)}</option>`;
+      const selected = String(val) === current ? ' selected' : '';
+      html += `<option value="${escapeHtml(val)}"${selected}>${escapeHtml(text)}</option>`;
     };
+    if (!this.options) return html;
     try {
       const parsed = JSON.parse(this.options);
       parsed.forEach(opt => {
@@ -156,21 +217,40 @@ export class VkSelect extends VkBase {
         addOption(t, t);
       });
     }
+    return html;
+  }
+
+  render() {
+    const native = this._native;
+    if (native) wireNativeField(this, native, 'vk-select');
+    const id = this._fieldId;
+    const hintId = `${id}-hint`;
+    const message = (this.getAttribute('error') || '') || this.hint;
+    const labelHtml = native
+      ? '<slot name="label"></slot>'
+      : (this.label ? `<label for="${id}" part="label">${escapeHtml(this.label)}</label>` : '');
+    const hintHtml = native
+      ? '<slot name="hint"></slot>'
+      : (message ? `<div class="hint" id="${hintId}" part="hint"${this.error ? ' role="alert"' : ''}>${escapeHtml(message)}</div>` : '');
 
     const attrs = [
       `id="${id}"`,
-      this.disabled ? 'disabled' : '',
+      forwardedAttrs(this, FORWARD, escapeHtml),
+      (this.disabled || this._formDisabled) ? 'disabled' : '',
       this.required ? 'required aria-required="true"' : '',
       this.error ? 'aria-invalid="true"' : '',
+      message ? `aria-describedby="${hintId}"` : '',
     ].filter(Boolean).join(' ');
 
     this._shadow.innerHTML = `
       <style>${styles}</style>
       ${labelHtml}
       <div class="wrapper" part="wrapper">
-        <select ${attrs} part="select">${optHtml}</select>
+        <slot></slot>
+        ${native ? '' : `<select ${attrs} part="select">${this._optionsHtml()}</select>`}
         <span class="arrow" part="arrow"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
       </div>
+      ${hintHtml}
     `;
   }
 }

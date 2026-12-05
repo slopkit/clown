@@ -17,4 +17,4 @@ slide-N — One slot per child (auto-assigned)
 
 ## mentions
 
-src · bundle · demo · docs(api,example) · docs-md · skill
+src · bundle · docs(api,example) · docs-md · skill

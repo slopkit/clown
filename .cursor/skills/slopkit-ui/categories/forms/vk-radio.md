@@ -22,4 +22,4 @@ vk-change — { value: string }
 
 ## mentions
 
-src · bundle · demo · docs(api,example,live,variants) · docs-md · skill
+src · bundle · docs(api,example,live,variants) · docs-md · skill

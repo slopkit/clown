@@ -23,4 +23,4 @@ vk-close — {}
 
 ## mentions
 
-src · bundle · demo · docs(api,example,live,init:modal) · docs-md · skill
+src · bundle · docs(api,example,live,init:modal) · docs-md · skill

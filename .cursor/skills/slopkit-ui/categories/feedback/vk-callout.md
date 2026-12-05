@@ -17,4 +17,4 @@ default — Main content
 
 ## mentions
 
-src · bundle · docs(api,example,live,variants) · skill
+src · bundle · demo · docs(api,example,live,variants) · skill

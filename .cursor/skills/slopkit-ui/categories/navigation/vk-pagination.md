@@ -21,4 +21,4 @@ vk-change — { page: number }
 
 ## mentions
 
-src · bundle · demo · docs(api,example,live) · docs-md · skill
+src · bundle · docs(api,example,live) · docs-md · skill

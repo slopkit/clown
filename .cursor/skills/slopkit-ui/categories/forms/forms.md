@@ -16,6 +16,7 @@ Inputs, buttons, and form controls.
 - vk-fieldset.md
 - vk-item-group.md
 - vk-textarea.md
+- vk-otp.md
 - vk-search.md
 - vk-combobox.md
 - vk-slider.md

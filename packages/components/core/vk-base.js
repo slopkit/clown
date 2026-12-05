@@ -1,6 +1,8 @@
 export class VkBase extends HTMLElement {
   static tag = 'vk-unknown';
   static observedAttributes = [];
+  /** Extra `attachShadow` options (e.g. `{ delegatesFocus: true }`). */
+  static shadowOptions = {};
 
   /**
    * Subclasses: add a `@vk-component` doc block immediately before `export class`.
@@ -15,7 +17,7 @@ export class VkBase extends HTMLElement {
   constructor() {
     super();
     this._bound = {};
-    this._shadow = this.attachShadow({ mode: 'open' });
+    this._shadow = this.attachShadow({ ...this.constructor.shadowOptions, mode: 'open' });
   }
 
   connectedCallback() {

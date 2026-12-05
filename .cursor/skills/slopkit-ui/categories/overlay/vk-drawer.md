@@ -22,4 +22,4 @@ vk-close — {}
 
 ## mentions
 
-src · bundle · demo · docs(api,example,live,variants,init:drawer) · docs-md · skill
+src · bundle · docs(api,example,live,variants,init:drawer) · docs-md · skill

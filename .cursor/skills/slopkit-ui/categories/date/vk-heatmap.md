@@ -20,4 +20,4 @@ vk-year-change — { year }
 
 ## mentions
 
-src · bundle · docs(api,example,live) · skill
+src · bundle · docs(api,example,live) · docs-md · skill
