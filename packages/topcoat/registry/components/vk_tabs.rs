@@ -15,7 +15,7 @@ use topcoat::{
 /// Values of the `variant` attribute of [`vk_tabs`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum VkTabsVariant {
-    /// `variant="underline"`
+    /// `variant="underline"` (the element's default)
     Underline,
     /// `variant="pills"`
     Pills,
@@ -32,7 +32,7 @@ impl VkTabsVariant {
     }
 }
 
-/// Tabbed panels with underline or pill variant.
+/// Tabbed panels with underline or pill variant. With only &lt;a href&gt; children it is link navigation instead (no panels): each tab is a page, the current one has aria-current="page", and a data-count attribute shows a count after the label.
 ///
 /// Renders `<vk-tabs>`. Typed props cover enum and boolean attributes; pass every
 /// other attribute (`name`, `value`, `href`, `aria-*`, `data-*`, …) through `attrs`
@@ -40,24 +40,25 @@ impl VkTabsVariant {
 ///
 /// # Props
 ///
-/// - `variant: VkTabsVariant` → `variant`
+/// - `variant: VkTabsVariant` → `variant` (default `underline`)
 /// - `embedded: bool` → `embedded` — Panel-style chrome when nested in vk-panel
 ///
 /// # Attributes (through `attrs`)
 ///
-/// `labels`, `active`
+/// `labels`, `active`, `label`
 ///
 /// # Slots
 ///
-/// - `default` — Main content
+/// - `default` — Panel mode: one element per panel. Link mode: &lt;a href&gt; tabs, the current one with aria-current="page", optional data-count="7"
 ///
 /// # Events
 ///
-/// - `vk-change` — { index: number }
+/// - `vk-change` — { index: number } (panel mode)
 ///
 /// # Markup
 ///
 /// ```html
+/// <vk-tabs label="My suggestions"><a href="?tab=written" data-count="2">Written</a><a href="?tab=voted" aria-current="page" data-count="7">Voted</a></vk-tabs>
 /// <vk-panel fill="sunken" padding="none"><vk-tabs embedded labels="Primary,Secondary"><div>...</div><div>...</div></vk-tabs></vk-panel>
 /// ```
 #[component]

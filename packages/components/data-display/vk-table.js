@@ -22,19 +22,20 @@ function getTableTemplate() {
 
 /**
  * @vk-component
- * Data table from JSON columns and rows.
+ * Data table from JSON `columns`/`rows`, or a server-rendered light-DOM `<table>` (direct child) whose cells hold any markup; the slotted table is styled by `slopkit-ui.css` so it also reads right before upgrade and with JS off (it scrolls sideways instead of stacking). `striped`, `striped-cols`, `hover` and `stack-sm` apply to both modes; with `stack-sm`, slotted cells get `data-label` from the `<thead>` text unless set (an empty header gives an unlabeled full-width cell). Rows with `aria-selected="true"` or `aria-current` are highlighted. `sortable`/`vk-sort` are JSON-mode only; the author's rows are never moved, cloned or re-rendered.
  * @category data-display
- * @attr columns string - Comma-separated column names
- * @attr rows string - JSON array of row objects
- * @attr caption string
+ * @attr columns string - Comma-separated column names (JSON mode)
+ * @attr rows string - JSON array of row objects (JSON mode)
+ * @attr caption string - Caption text (JSON mode; slotted tables use their own `<caption>`)
  * @attr striped boolean - Alternate row background stripes
  * @attr striped-cols boolean - Alternate column background stripes
- * @attr hover boolean
- * @attr sortable boolean - Clickable column headers with sort affordance
+ * @attr hover boolean - Highlight the row under the pointer
+ * @attr sortable boolean - Clickable column headers with sort affordance (JSON mode only)
  * @attr stack-sm boolean - Stack rows as labeled cards when narrower than --vk-table-stack-bp
- * @slot default - Main content
- * @event vk-sort - { key: string, dir: "asc"|"desc" }
- * @example <vk-table striped striped-cols hover stack-sm columns="Name,Role" rows='[{"Name":"Ada","Role":"Engineer"}]'> </vk-table>
+ * @slot default - A `<table>` with `<thead>`/`<tbody>` (slotted mode); otherwise fallback content shown when `rows` is empty
+ * @event vk-sort - { key: string, dir: "asc"|"desc" } (JSON mode)
+ * @css-var --vk-table-stack-bp - Width at or below which `stack-sm` stacks rows (default --vk-breakpoint-sm)
+ * @example <vk-table hover stack-sm><table><thead><tr><th>Member</th><th>Roles</th><th></th></tr></thead><tbody><tr><td>ada</td><td><vk-tag>Admin</vk-tag></td><td><vk-button size="sm" variant="ghost">Edit</vk-button></td></tr></tbody></table></vk-table>
  */
 export class VkTable extends VkBase {
   static tag = 'vk-table';
@@ -59,18 +60,57 @@ export class VkTable extends VkBase {
     super();
     this._sortDir = {};
     this._stackSync = null;
+    this._mode = null;
+  }
+
+  /** The author's light-DOM table, when the table is slotted. */
+  get slottedTable() {
+    return this.querySelector(':scope > table');
   }
 
   connectedCallback() {
     super.connectedCallback();
     this._shadow.addEventListener('click', this);
     this._bindStackWatch();
+    // Server-rendered tables can be swapped in/out after upgrade; rows can be
+    // added or reordered (e.g. by vk-sortable). Only attributes are written in
+    // response (data-label), never children, so this cannot loop.
+    this._lightMo = new MutationObserver(() => this._syncLight());
+    this._lightMo.observe(this, { childList: true, subtree: true });
   }
 
   disconnectedCallback() {
     super.disconnectedCallback();
     this._shadow.removeEventListener('click', this);
     this._teardownStackWatch();
+    this._lightMo?.disconnect();
+    this._lightMo = null;
+  }
+
+  _syncLight() {
+    const table = this.slottedTable;
+    if ((table ? 'slot' : 'json') !== this._mode) this.render();
+    else if (table) this._labelCells(table);
+  }
+
+  /** Copy thead header text into data-label on body cells that lack one. */
+  _labelCells(table) {
+    const headRow = table.tHead?.rows[table.tHead.rows.length - 1];
+    if (!headRow) return;
+    const labels = [];
+    for (const th of headRow.cells) {
+      const text = th.getAttribute('data-label') ?? th.textContent.replace(/\s+/g, ' ').trim();
+      for (let i = 0; i < (th.colSpan || 1); i++) labels.push(text);
+    }
+    for (const body of table.tBodies) {
+      for (const tr of body.rows) {
+        let col = 0;
+        for (const cell of tr.cells) {
+          if (!cell.hasAttribute('data-label')) cell.setAttribute('data-label', labels[col] ?? '');
+          col += cell.colSpan || 1;
+        }
+      }
+    }
   }
 
   attributeChangedCallback(name, oldVal, newVal) {
@@ -84,7 +124,7 @@ export class VkTable extends VkBase {
   }
 
   handleEvent(e) {
-    if (!this.sortable) return;
+    if (!this.sortable || this._mode !== 'json') return;
     const btn = e.target.closest('.sort-btn');
     if (!btn) return;
     const key = btn.dataset.key;
@@ -234,6 +274,21 @@ export class VkTable extends VkBase {
   }
 
   render() {
+    const table = this.slottedTable;
+    if (table) {
+      if (this._mode !== 'slot') {
+        // Slotted mode: the shadow only frames the author's table (host box,
+        // scroll); cell styles live in slopkit-ui.css under `vk-table > table`.
+        this._shadow.replaceChildren(document.createElement('slot'));
+        adoptShadowStyles(this._shadow, cssText);
+        this._tableReady = false;
+        this._mode = 'slot';
+      }
+      this._labelCells(table);
+      return;
+    }
+    if (this._mode === 'slot') this._shadow.replaceChildren();
+    this._mode = 'json';
     this._ensureTable();
 
     const columns = this.getAttribute('columns') || '';

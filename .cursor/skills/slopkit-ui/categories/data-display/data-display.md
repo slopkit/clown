@@ -13,6 +13,9 @@ Cards, tables, stats, and structured content.
 - vk-carousel.md
 - vk-timeline.md
 - vk-kanban.md
+- vk-sortable.md
+- vk-board.md
+- vk-board-column.md
 - vk-empty.md
 - vk-description-list.md
 - vk-json.md

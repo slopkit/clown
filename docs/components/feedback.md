@@ -25,10 +25,23 @@ Inline label/pill for counts or status.
 <vk-badge variant="danger" size="lg">3</vk-badge>
 ```
 
+Lead the label with an icon for a status. `muted` is quiet and dashed.
+
+```html
+<vk-badge variant="neutral" icon="lightbulb">Open</vk-badge>
+<vk-badge variant="primary" icon="map">On roadmap</vk-badge>
+<vk-badge variant="success" icon="rocket">Shipped</vk-badge>
+<vk-badge variant="muted" icon="copy">Duplicate</vk-badge>
+<vk-badge variant="danger" icon="ban">Rejected</vk-badge>
+```
+
 | Attribute | Values | Description |
 |---|---|---|
-| `variant` | `primary`, `success`, `warning`, `danger`, `neutral` | Color |
+| `variant` | `primary`, `success`, `warning`, `danger`, `info`, `neutral`, `muted` | Color |
 | `size` | `sm`, `md`, `lg` | Size |
+| `icon` | icon name | Leading `vk-icon` (or use the `icon` slot) |
+| `solid` | boolean | Solid background |
+| `dot` | boolean | Leading dot |
 
 ## vk-progress
 

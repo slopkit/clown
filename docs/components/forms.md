@@ -62,6 +62,82 @@ One real input sits under the cells, so SMS/email autofill and pasting the
 whole code work; non-digits are dropped, `vk-complete` fires with the full
 code and `auto-submit` submits the form.
 
+### File uploads
+
+```html
+<vk-file-input variant="inline" accept="image/*" multiple label="Drop images here or">
+  <input type="file" name="images" accept="image/*" multiple>
+</vk-file-input>
+```
+
+The slotted input posts with the form (use `enctype="multipart/form-data"`).
+Selected files show as rows: name, size, progress, done or error, remove.
+With `upload-url` the component uploads each file itself (multipart POST,
+field `upload-field`, expects JSON `{"url": "…"}`) and clears the input so the
+form does not post the files again. A cancelable `vk-upload` event fires
+first with `{ file, reject(message), respondWith(promise), progress(percent),
+signal }`, so the page can refuse a file or upload it its own way. To drive
+the rows yourself, cancel `vk-change` and call `addFile(file, { state,
+progress })`, `setProgress(id, percent)`, `setFileState(id, 'done' |
+'error', message)` and `removeFile(id)`.
+
+### Votes and scores
+
+```html
+<!-- Suggestion upvote: the button's text is the no-JS count -->
+<form method="post" action="/suggestions/12/vote">
+  <vk-vote count="37" label="Vote for Dark theme">
+    <button name="vote" value="up" aria-pressed="false">37</button>
+  </vk-vote>
+</form>
+
+<!-- Guest: a link to Sign in; closed: a disabled button -->
+<vk-vote count="26" label="Sign in to vote for Dark theme"><a href="/sign-in">26</a></vk-vote>
+<vk-vote count="33" closed label="Vote for Pull origins"><button disabled>33</button></vk-vote>
+
+<!-- Comment score: the pressed button posts the revoke value -->
+<form method="post" action="/comments/5/score">
+  <vk-score score="14" value="up">
+    <button slot="up" name="score" value="none" aria-pressed="true">Vote up</button>
+    <button slot="down" name="score" value="down" aria-pressed="false">Vote down</button>
+  </vk-score>
+</form>
+```
+
+With JS off the buttons post `vote=up` / `score=none` and the server
+re-renders. With JS, `vk-vote` (`{ voted, count }`) and `vk-score`
+(`{ value: "up"|"down"|null, score }`) fire first and are cancellable: call
+`preventDefault()` to keep the page, and the element updates optimistically
+so you can `fetch()` instead (set `voted` / `count` or `value` / `score` back
+if the request fails). Render the voted button with your "remove" value
+(e.g. `value="remove"`), since the button posts whatever value the server
+rendered.
+
+### Multi-select chips and pickers
+
+```html
+<!-- Every chosen chip posts: project=pot&project=analytics -->
+<vk-chip-select label="Projects" hint="Pick every Project it changes." max="3">
+  <label><input type="checkbox" name="project" value="clown"> Clown</label>
+  <label><input type="checkbox" name="project" value="pot" checked> Pot</label>
+  <label><input type="checkbox" name="project" value="analytics" checked> Analytics</label>
+</vk-chip-select>
+
+<!-- Inline duplicate picker; the radios are the no-JS fallback -->
+<vk-combobox inline filter="remote" label="Original suggestion" placeholder="Search suggestions…">
+  <label><input type="radio" name="duplicate_of" value="4" checked> <span data-meta>#4</span> Attach a Roast review to a line</label>
+  <label><input type="radio" name="duplicate_of" value="16"> <span data-meta>#16</span> Show Roast review comments in GitLab</label>
+</vk-combobox>
+```
+
+With JS off the checkboxes and radios post as they are. Once defined,
+`vk-chip-select` keeps the native checkboxes (focus, Space, validation),
+while `vk-combobox` reads the radios (or a `<select>`'s options, with
+`data-meta`) as its options, disables them and posts its own value under the
+same name. In `filter="remote"` mode listen to `vk-search` (`{ value }`) and
+set `options` to JSON `[{ value, meta, label }]`; the chosen option stays in
+the list while results change.
+
 ## vk-button
 
 Button with variants, sizes, and loading state.

@@ -250,6 +250,18 @@ const demoInits = {
     });
   },
   combobox(container) {
+    const inlineRemote = container.querySelector('#docsComboboxInlineRemote');
+    if (inlineRemote) {
+      const all = JSON.parse(inlineRemote.getAttribute('options') || '[]');
+      inlineRemote.addEventListener('vk-search', (e) => {
+        const q = e.detail.value.trim().toLowerCase();
+        inlineRemote.setAttribute('loading', '');
+        window.setTimeout(() => {
+          inlineRemote.setAttribute('options', JSON.stringify(all.filter((o) => `${o.meta} ${o.label}`.toLowerCase().includes(q))));
+          inlineRemote.removeAttribute('loading');
+        }, 300);
+      });
+    }
     const remote = container.querySelector('#docsComboboxRemote');
     if (!remote) return;
     const status = container.querySelector('#docsComboboxRemoteStatus');

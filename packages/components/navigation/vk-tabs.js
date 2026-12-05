@@ -6,6 +6,7 @@ const styles = `
   :host {
     display: block;
     width: 100%;
+    min-width: 0;
     font-family: var(--vk-font-family);
   }
 
@@ -71,6 +72,49 @@ const styles = `
   :host([variant="pills"]) .tab.active {
     background: var(--vk-color-surface);
     color: var(--vk-color-text);
+    box-shadow: var(--vk-shadow-sm);
+  }
+
+  /* Link mode: light-DOM <a href aria-current> children, no panels */
+  .tablist.links { gap: var(--vk-spacing-lg); }
+  ::slotted(a) {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--vk-spacing-sm);
+    padding: 0.6rem 0;
+    color: var(--vk-color-text-secondary);
+    font-size: var(--vk-font-size-sm);
+    font-weight: var(--vk-font-weight-medium);
+    letter-spacing: var(--vk-tracking-snug);
+    text-decoration: none;
+    white-space: nowrap;
+    box-shadow: inset 0 0 0 0 var(--vk-color-primary);
+    transition: color var(--vk-transition-fast), box-shadow var(--vk-transition-fast);
+  }
+  ::slotted(a:hover) { color: var(--vk-color-text); }
+  ::slotted(a:focus-visible) { outline: none; box-shadow: var(--vk-shadow-focus); }
+  ::slotted(a[aria-current]:not([aria-current="false"])) {
+    color: var(--vk-color-text);
+    box-shadow: inset 0 -2px 0 0 var(--vk-color-primary);
+  }
+  /* Count after the label: <a href data-count="7">Voted</a> */
+  ::slotted(a[data-count])::after {
+    content: attr(data-count);
+    font-family: var(--vk-font-mono);
+    font-size: var(--vk-font-size-xs);
+    font-weight: var(--vk-font-weight-medium);
+    letter-spacing: 0;
+    color: var(--vk-color-text-secondary);
+  }
+  :host([variant="pills"]) .tablist.links { gap: var(--vk-spacing-xs); }
+  :host([variant="pills"]) ::slotted(a) {
+    padding: 0.4rem var(--vk-spacing-md);
+    border-radius: var(--vk-radius-md);
+  }
+  :host([variant="pills"]) ::slotted(a:hover) { background: var(--vk-color-surface-hover); }
+  :host([variant="pills"]) ::slotted(a[aria-current]:not([aria-current="false"])) {
+    background: var(--vk-color-surface);
     box-shadow: var(--vk-shadow-sm);
   }
 
@@ -166,19 +210,27 @@ const styles = `
 
 /**
  * @vk-component
- * Tabbed panels with underline or pill variant.
+ * Tabbed panels with underline or pill variant. With only <a href> children it is link navigation instead (no panels): each tab is a page, the current one has aria-current="page", and a data-count attribute shows a count after the label.
  * @category navigation
- * @attr labels string - Comma-separated tab labels
- * @attr active number default=0
- * @attr variant string values=underline|pills
+ * @attr labels string - Comma-separated tab labels (panel mode)
+ * @attr active number default=0 - Selected tab (panel mode)
+ * @attr variant string values=underline|pills default=underline
  * @attr embedded boolean - Panel-style chrome when nested in vk-panel
- * @slot default - Main content
- * @event vk-change - { index: number }
+ * @attr label string - Accessible name of the <nav> (link mode) or tablist
+ * @slot default - Panel mode: one element per panel. Link mode: <a href> tabs, the current one with aria-current="page", optional data-count="7"
+ * @event vk-change - { index: number } (panel mode)
+ * @example <vk-tabs label="My suggestions"><a href="?tab=written" data-count="2">Written</a><a href="?tab=voted" aria-current="page" data-count="7">Voted</a></vk-tabs>
  * @example <vk-panel fill="sunken" padding="none"><vk-tabs embedded labels="Primary,Secondary"><div>...</div><div>...</div></vk-tabs></vk-panel>
  */
 export class VkTabs extends VkBase {
   static tag = 'vk-tabs';
-  static observedAttributes = ['variant', 'active', 'labels', 'embedded'];
+  static observedAttributes = ['variant', 'active', 'labels', 'embedded', 'label'];
+
+  /** Link mode: every child is an <a> and no labels were given. */
+  get linkMode() {
+    const kids = Array.from(this.children);
+    return !this.hasAttribute('labels') && kids.length > 0 && kids.every((c) => c.tagName === 'A');
+  }
 
   get variant() { return this.getAttribute('variant') || 'underline'; }
   set variant(v) { this.setAttribute('variant', v); }
@@ -294,13 +346,18 @@ export class VkTabs extends VkBase {
 
   render() {
     const uid = (this._uid ||= `vk-tabs-${Math.random().toString(36).slice(2, 9)}`);
+    const ariaLabel = this.getAttribute('label');
+    if (this.linkMode) {
+      this._shadow.innerHTML = `<style>${styles}</style><vk-scroll-strip gutter="none" part="scroll-strip" style="--vk-scroll-fade: ${this._scrollFade()}"><nav class="tablist links" part="tablist" aria-label="${escapeHtml(ariaLabel || 'Tabs')}"><slot></slot></nav></vk-scroll-strip>`;
+      return;
+    }
     const labels = this.getAttribute('labels') || '';
     const labelList = labels.split(',').map(l => l.trim()).filter(Boolean);
     const active = this._clampIndex(parseInt(this.getAttribute('active')) || 0);
     const children = Array.from(this.children);
     const fade = this._scrollFade();
 
-    let tabHtml = `<vk-scroll-strip gutter="none" part="scroll-strip" style="--vk-scroll-fade: ${fade}"><div class="tablist" role="tablist" part="tablist">`;
+    let tabHtml = `<vk-scroll-strip gutter="none" part="scroll-strip" style="--vk-scroll-fade: ${fade}"><div class="tablist" role="tablist" part="tablist"${ariaLabel ? ` aria-label="${escapeHtml(ariaLabel)}"` : ''}>`;
     const tabCount = Math.max(labelList.length, children.length);
     for (let i = 0; i < tabCount; i++) {
       const label = labelList[i] || `Tab ${i + 1}`;

@@ -21,11 +21,11 @@ import DOMPurify from '@slopkit/vendor/dompurify/purify.es.js';
 const MARKDOWN_ALLOWED_TAGS = [
   'a', 'strong', 'em', 'code', 'pre',
   'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
-  'p', 'ul', 'ol', 'li', 'blockquote', 'hr',
+  'p', 'ul', 'ol', 'li', 'blockquote', 'hr', 'img',
 ];
 
 /** Attributes kept on the generated markup. */
-const MARKDOWN_ALLOWED_ATTR = ['href', 'target', 'rel', 'data-lang'];
+const MARKDOWN_ALLOWED_ATTR = ['href', 'target', 'rel', 'data-lang', 'src', 'alt', 'loading'];
 
 /** Read back the href the HTML parser would produce for `raw` in an attribute. */
 function decodeHref(raw) {

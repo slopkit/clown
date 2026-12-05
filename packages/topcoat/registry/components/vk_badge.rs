@@ -15,7 +15,7 @@ use topcoat::{
 /// Values of the `variant` attribute of [`vk_badge`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum VkBadgeVariant {
-    /// `variant="primary"`
+    /// `variant="primary"` (the element's default)
     Primary,
     /// `variant="success"`
     Success,
@@ -27,6 +27,8 @@ pub enum VkBadgeVariant {
     Info,
     /// `variant="neutral"`
     Neutral,
+    /// `variant="muted"`
+    Muted,
 }
 
 impl VkBadgeVariant {
@@ -40,6 +42,7 @@ impl VkBadgeVariant {
             Self::Danger => "danger",
             Self::Info => "info",
             Self::Neutral => "neutral",
+            Self::Muted => "muted",
         }
     }
 }
@@ -49,7 +52,7 @@ impl VkBadgeVariant {
 pub enum VkBadgeSize {
     /// `size="sm"`
     Sm,
-    /// `size="md"`
+    /// `size="md"` (the element's default)
     Md,
     /// `size="lg"`
     Lg,
@@ -67,7 +70,7 @@ impl VkBadgeSize {
     }
 }
 
-/// Small status label or count.
+/// Small status label or count, optionally led by an icon.
 ///
 /// Renders `<vk-badge>`. Typed props cover enum and boolean attributes; pass every
 /// other attribute (`name`, `value`, `href`, `aria-*`, `data-*`, …) through `attrs`
@@ -75,19 +78,24 @@ impl VkBadgeSize {
 ///
 /// # Props
 ///
-/// - `variant: VkBadgeVariant` → `variant`
-/// - `size: VkBadgeSize` → `size`
+/// - `variant: VkBadgeVariant` → `variant` (default `primary`) — Tone; muted is quiet and dashed (e.g. a Duplicate)
+/// - `size: VkBadgeSize` → `size` (default `md`)
 /// - `solid: bool` → `solid` — Solid background
-/// - `dot: bool` → `dot` — Show status dot
+/// - `dot: bool` → `dot` — Legacy status dot; prefer icon
+///
+/// # Attributes (through `attrs`)
+///
+/// `icon`
 ///
 /// # Slots
 ///
-/// - `default` — Main content
+/// - `default` — Label
+/// - `icon` — Custom leading icon (overrides the icon attribute)
 ///
 /// # Markup
 ///
 /// ```html
-/// <vk-badge variant="success" dot>Online</vk-badge>
+/// <vk-badge variant="primary" icon="map">On roadmap</vk-badge>
 /// ```
 #[component]
 pub async fn vk_badge(

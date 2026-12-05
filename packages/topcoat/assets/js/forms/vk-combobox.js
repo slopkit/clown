@@ -1,10 +1,13 @@
 import { VkBase } from '@slopkit/core/vk-base.js';
 import { debounce, escapeHtml } from '@slopkit/core/vk-utils.js';
 import { groupFieldStyles, groupHostStyles, groupLabeledFieldStyles } from '@slopkit/core/vk-group-item-styles.js';
+import { FormAssociated, implicitSubmit } from '@slopkit/core/vk-form-control.js';
 import '@slopkit/media/vk-avatar.js';
 import '@slopkit/feedback/vk-spinner.js';
 
 let uid = 0;
+
+const SEARCH = '<svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>';
 
 const CHEVRON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>';
 
@@ -152,6 +155,76 @@ const styles = `
     line-height: 1.35;
     margin-top: 1px;
   }
+  /* Two-part options: a short mono key (e.g. "#4") before the title. */
+  .option.has-meta { align-items: baseline; }
+  .option-meta {
+    flex-shrink: 0;
+    min-width: 2.25em;
+    font-family: var(--vk-font-mono, ui-monospace, monospace);
+    font-size: var(--vk-font-size-xs);
+    color: var(--vk-color-text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .option[aria-selected="true"] .option-meta { color: inherit; opacity: 0.8; }
+
+  /* Inline mode: search field on top, the list always shown under it. */
+  :host([inline]) .box {
+    border: 1px solid var(--vk-color-border-strong);
+    border-radius: var(--vk-radius-md);
+    background: var(--vk-color-surface-sunken);
+    overflow: hidden;
+    transition: border-color var(--vk-transition-fast), box-shadow var(--vk-transition-fast);
+  }
+  :host([inline]) .box:focus-within {
+    border-color: var(--vk-color-primary);
+    box-shadow: var(--vk-shadow-focus);
+  }
+  :host([inline]) .wrapper,
+  :host([inline]) .wrapper:hover,
+  :host([inline]) .wrapper:focus-within {
+    border: 0;
+    border-bottom: 1px solid var(--vk-color-border);
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    padding-inline-start: 0.625rem;
+  }
+  :host([inline]) .search-icon {
+    flex-shrink: 0;
+    width: 0.875rem;
+    height: 0.875rem;
+    color: var(--vk-color-text-muted);
+  }
+  :host([inline]) input { padding-inline-start: 0.25rem; }
+  :host([inline]) .list {
+    position: static;
+    display: block;
+    width: auto;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    max-height: var(--vk-combobox-list-height, 16rem);
+    overflow-y: auto;
+    padding: var(--vk-spacing-xs);
+    overscroll-behavior: contain;
+  }
+  :host([inline]) .option {
+    padding: 0.45rem 0.5rem;
+    border-radius: var(--vk-radius-sm);
+  }
+  :host([inline]) .option-label { font-weight: var(--vk-font-weight-normal); }
+  :host([inline]) .option[aria-selected="true"] {
+    background: var(--vk-color-primary-subtle);
+    color: var(--vk-color-text);
+  }
+  :host([inline]) .box:focus-within .option.active {
+    outline: 1px solid var(--vk-color-border-strong);
+    outline-offset: -1px;
+  }
+  :host([inline]) .box:focus-within .option.active:not([aria-selected="true"]) { background: var(--vk-color-surface-hover); }
+  :host([inline][disabled]) .box { opacity: 0.6; }
+  :host([inline][disabled]) .option { cursor: not-allowed; }
 
   .empty, .loading-row {
     padding: var(--vk-spacing-md);
@@ -196,28 +269,33 @@ const styles = `
 
 /**
  * @vk-component
- * Searchable combobox with local or remote filtering and keyboard navigation.
+ * Searchable combobox with local or remote filtering and keyboard navigation (arrow keys, Enter, Escape; `aria-activedescendant` on a listbox). `inline` keeps the list always shown under the search field instead of a popup. Options may be two-part: a short mono `meta` key (e.g. `#4`) before the title. Form-associated: set `name` and the chosen value posts with the form. Server-rendered forms: slot a native `<select>` or radio `<label>`s as the no-JS fallback; once defined they become the options and are disabled so only the combobox posts.
  * @category forms
  * @attr label string
+ * @attr name string - Form field name (defaults to the slotted fallback's name)
  * @attr value string
  * @attr placeholder string
- * @attr options string - JSON [{ value, label, hint?, initials? }]
+ * @attr options string - JSON [{ value, label, meta?, hint?, initials? }]; when absent, read from a slotted `<select>` or radio labels
+ * @attr inline boolean - Always open: the option list is rendered under the search field, not in a popup
+ * @attr required boolean
  * @attr disabled boolean
  * @attr loading boolean
  * @attr clearable boolean default=true
- * @attr filter string values=local|remote default=local
- * @attr debounce number default=200
+ * @attr filter string values=local|remote default=local - `remote`: no local filtering; listen to `vk-search` and set `options`
+ * @attr debounce number default=200 - Milliseconds before `vk-search` fires
+ * @slot default - No-JS fallback: a native `<select name>` (`<option data-meta="#4">`) or `<label><input type="radio" name value data-meta="#4"> Title</label>` per option
+ * @css-var --vk-combobox-list-height - Max height of the inline list (default 16rem)
  * @event vk-change - { value: string, option?: object }
- * @event vk-search - { value: string }
+ * @event vk-search - { value: string } — the query changed (debounced); fetch and set `options` in remote mode
  * @event vk-open - {}
  * @event vk-close - {}
- * @example <vk-combobox label="Assignee" options='[{"value":"a","label":"Alex","initials":"AL"}]'></vk-combobox>
+ * @example <vk-combobox label="Assignee" options='[{"value":"a","label":"Alex","initials":"AL"}]'></vk-combobox> <vk-combobox inline filter="remote" name="duplicate_of" label="Original suggestion" options='[{"value":"4","meta":"#4","label":"Attach a Roast review to a line"}]'></vk-combobox>
  */
-export class VkCombobox extends VkBase {
+export class VkCombobox extends FormAssociated(VkBase) {
   static tag = 'vk-combobox';
   static observedAttributes = [
     'label', 'value', 'placeholder', 'options', 'disabled', 'loading',
-    'clearable', 'filter', 'debounce',
+    'clearable', 'filter', 'debounce', 'inline', 'name', 'required',
   ];
 
   get _fieldId() { return this.__fieldId || (this.__fieldId = `vk-combobox-${++uid}`); }
@@ -230,6 +308,14 @@ export class VkCombobox extends VkBase {
 
   get open() { return this.hasAttribute('open'); }
   set open(v) { this.toggleAttribute('open', v); }
+
+  get inline() { return this.hasAttribute('inline'); }
+
+  /** The list is visible: always in inline mode, while open otherwise. */
+  get _expanded() { return this.inline || this.open; }
+
+  get name() { return this.getAttribute('name') || this._fallbackName || ''; }
+  set name(v) { this.setAttribute('name', v); }
 
   get clearable() {
     return !this.hasAttribute('clearable') || this.getAttribute('clearable') !== 'false';
@@ -248,11 +334,17 @@ export class VkCombobox extends VkBase {
   }
 
   connectedCallback() {
+    if (!this._init) {
+      this._init = true;
+      this._readFallback();
+      this._defaultValue = this.value;
+    }
     super.connectedCallback();
     this._shadow.addEventListener('input', this);
     this._shadow.addEventListener('click', this);
     this._shadow.addEventListener('keydown', this);
     document.addEventListener('mousedown', this._onDocClick);
+    this._updateFormState();
   }
 
   disconnectedCallback() {
@@ -267,13 +359,19 @@ export class VkCombobox extends VkBase {
   attributeChangedCallback(name, oldVal, newVal) {
     if (oldVal === newVal) return;
     if (name === 'value') {
+      this._selectedCache = null;
       this._syncInputDisplay();
       this._syncClear();
-      if (this.open) this._refreshList();
+      if (this._expanded) this._refreshList();
+      this._updateFormState();
       return;
     }
     if (name === 'options' || name === 'loading') {
       this._refreshList();
+      return;
+    }
+    if (name === 'name' || name === 'required') {
+      this._updateFormState();
       return;
     }
     if (name === 'debounce') {
@@ -281,7 +379,65 @@ export class VkCombobox extends VkBase {
       this._emitSearch = debounce((value) => this.emit('vk-search', { value }), this._debounceMs);
       return;
     }
+    if (name === 'inline' && oldVal === null && this.open) {
+      this.removeAttribute('open');
+      this._unbindReposition();
+    }
     super.attributeChangedCallback(name, oldVal, newVal);
+  }
+
+  /**
+   * Server-rendered fallback (works with JS off): a native `<select>` or radio
+   * labels in light DOM. Once upgraded they become the options, the checked
+   * one the value, and they are disabled (and unslotted, so not rendered) so
+   * only the combobox posts.
+   */
+  _readFallback() {
+    const select = [...this.children].find((el) => el.tagName === 'SELECT');
+    const radios = select ? [] : [...this.querySelectorAll(':scope > label input[type="radio"], :scope > input[type="radio"]')];
+    if (!select && !radios.length) return;
+    const options = [];
+    let checked = '';
+    if (select) {
+      this._fallbackName = select.name;
+      if (select.name && !this.hasAttribute('name')) this.setAttribute('name', select.name);
+      for (const o of select.options) {
+        if (o.value === '' && !o.textContent.trim()) continue;
+        options.push(this._cleanOption({
+          value: o.value, label: o.dataset.label || o.textContent.trim(), meta: o.dataset.meta, hint: o.dataset.hint,
+        }));
+        if (o.hasAttribute('selected')) checked = o.value;
+      }
+      select.disabled = true;
+    } else {
+      this._fallbackName = radios[0].name;
+      if (radios[0].name && !this.hasAttribute('name')) this.setAttribute('name', radios[0].name);
+      for (const input of radios) {
+        const label = input.closest('label');
+        const metaEl = label?.querySelector('[data-meta]');
+        let text = '';
+        if (label) {
+          const clone = label.cloneNode(true);
+          clone.querySelectorAll('input, [data-meta], [data-hint]').forEach((el) => el.remove());
+          text = clone.textContent.replace(/\s+/g, ' ').trim();
+        }
+        options.push(this._cleanOption({
+          value: input.value,
+          label: input.dataset.label || text || input.value,
+          meta: input.dataset.meta ?? metaEl?.textContent.trim(),
+          hint: input.dataset.hint ?? label?.querySelector('[data-hint]')?.textContent.trim(),
+        }));
+        if (input.checked) checked = input.value;
+        input.disabled = true;
+      }
+    }
+    this._fallbackOptions = options;
+    if (checked && !this.hasAttribute('value')) this.setAttribute('value', checked);
+  }
+
+  _cleanOption(o) {
+    for (const k of Object.keys(o)) if (o[k] === undefined || o[k] === '') delete o[k];
+    return o;
   }
 
   handleEvent(e) {
@@ -299,6 +455,7 @@ export class VkCombobox extends VkBase {
   }
 
   _parseOptions() {
+    if (!this.hasAttribute('options') && this._fallbackOptions) return this._fallbackOptions;
     try {
       const parsed = JSON.parse(this.getAttribute('options') || '[]');
       return Array.isArray(parsed) ? parsed : [];
@@ -307,23 +464,54 @@ export class VkCombobox extends VkBase {
     }
   }
 
+  /** The selected option, remembered across remote result sets that no longer contain it. */
   _selectedOption() {
-    return this._parseOptions().find((o) => String(o.value) === String(this.value));
+    if (!this.value) return undefined;
+    const found = this._parseOptions().find((o) => String(o.value) === String(this.value));
+    if (found) this._selectedCache = found;
+    return found || (this._selectedCache && String(this._selectedCache.value) === this.value ? this._selectedCache : undefined);
   }
 
   _filteredOptions() {
     const opts = this._parseOptions();
-    if (this.filterMode === 'remote') return opts;
+    if (this.filterMode === 'remote') {
+      // Inline + remote: keep the chosen option on screen while results change.
+      const sel = this.inline ? this._selectedOption() : null;
+      if (sel && !opts.some((o) => String(o.value) === String(sel.value))) return [sel, ...opts];
+      return opts;
+    }
     const q = this._query.trim().toLowerCase();
     if (!q) return opts;
     return opts.filter((o) => {
       const label = (o.label || '').toLowerCase();
       const hint = (o.hint || '').toLowerCase();
-      return label.includes(q) || hint.includes(q);
+      const meta = (o.meta || '').toLowerCase();
+      return label.includes(q) || hint.includes(q) || meta.includes(q);
     });
   }
 
+  _updateFormState() {
+    if (!this._internals) return;
+    const v = this.value;
+    this._internals.setFormValue(v || null);
+    const anchor = this.$('input') || undefined;
+    if (this._customValidity) this._internals.setValidity({ customError: true }, this._customValidity, anchor);
+    else if (this.hasAttribute('required') && !v) this._internals.setValidity({ valueMissing: true }, 'Please choose an option.', anchor);
+    else this._internals.setValidity({});
+  }
+
+  formResetCallback() {
+    this.value = this._defaultValue || '';
+    this._query = '';
+    this._syncInputDisplay();
+  }
+
+  formStateRestoreCallback(state) {
+    if (typeof state === 'string') this.value = state;
+  }
+
   _showDropdown() {
+    if (this.inline) return;
     const dropdown = this.$('.dropdown');
     if (!dropdown) return;
     if (typeof dropdown.showPopover === 'function') {
@@ -344,7 +532,7 @@ export class VkCombobox extends VkBase {
   }
 
   _openDropdown() {
-    if (this.open || this.hasAttribute('disabled')) return;
+    if (this.inline || this.open || this.hasAttribute('disabled')) return;
     this._query = '';
     this._highlight = -1;
     this.open = true;
@@ -360,7 +548,7 @@ export class VkCombobox extends VkBase {
   }
 
   _closeDropdown() {
-    if (!this.open) return;
+    if (this.inline || !this.open) return;
     this.open = false;
     this._query = '';
     this._highlight = -1;
@@ -373,6 +561,7 @@ export class VkCombobox extends VkBase {
   }
 
   _positionDropdown() {
+    if (this.inline) return;
     const wrapper = this.$('.wrapper');
     const dropdown = this.$('.dropdown');
     if (!wrapper || !dropdown || !this.open) return;
@@ -409,19 +598,34 @@ export class VkCombobox extends VkBase {
   }
 
   _selectOption(option) {
-    if (!option) return;
+    if (!option || this.hasAttribute('disabled')) return;
+    this._selectedCache = option;
     this.value = String(option.value);
-    this._closeDropdown();
+    this._selectedCache = option;
+    if (this.inline) {
+      this._highlight = this._filteredOptions().findIndex((o) => String(o.value) === this.value);
+      this._refreshList();
+      this._announce(`Selected ${option.meta ? `${option.meta} ` : ''}${option.label || option.value}`);
+    } else {
+      this._closeDropdown();
+    }
     this.emit('vk-change', { value: this.value, option });
     this._syncClear();
+  }
+
+  _announce(text) {
+    const live = this.$('.live');
+    if (!live) return;
+    live.textContent = '';
+    requestAnimationFrame(() => { live.textContent = text; });
   }
 
   _syncInputDisplay() {
     const input = this.$('input');
     if (!input) return;
-    if (this.open) {
+    if (this._expanded) {
       input.readOnly = false;
-      input.value = this._query;
+      if (input.value !== this._query) input.value = this._query;
       input.placeholder = this.getAttribute('placeholder') || 'Search…';
     } else {
       const selected = this._selectedOption();
@@ -429,13 +633,14 @@ export class VkCombobox extends VkBase {
       input.value = selected ? selected.label : '';
       input.placeholder = this.getAttribute('placeholder') || 'Select…';
     }
-    input.setAttribute('aria-expanded', this.open ? 'true' : 'false');
+    input.setAttribute('aria-expanded', this._expanded ? 'true' : 'false');
   }
 
   _syncClear() {
     const btn = this.$('.clear');
     if (!btn) return;
-    const show = this.clearable && !!this.value && !this.hasAttribute('disabled');
+    const has = this.inline ? !!this._query : !!this.value;
+    const show = this.clearable && has && !this.hasAttribute('disabled');
     btn.classList.toggle('visible', show);
     btn.tabIndex = show ? 0 : -1;
     if (show) btn.removeAttribute('aria-hidden');
@@ -448,12 +653,14 @@ export class VkCombobox extends VkBase {
 
     if (this.hasAttribute('loading')) {
       list.innerHTML = `<div class="loading-row" role="status"><vk-spinner size="sm"></vk-spinner> Loading…</div>`;
+      this.$('input')?.removeAttribute('aria-activedescendant');
       return;
     }
 
     const options = this._filteredOptions();
     if (!options.length) {
-      list.innerHTML = `<div class="empty">${escapeHtml(this._query.trim() ? 'No matches' : 'No options')}</div>`;
+      list.innerHTML = `<div class="empty" role="status">${escapeHtml(this._query.trim() ? 'No matches' : 'No options')}</div>`;
+      this.$('input')?.removeAttribute('aria-activedescendant');
       return;
     }
 
@@ -465,13 +672,16 @@ export class VkCombobox extends VkBase {
       const avatar = opt.initials
         ? `<vk-avatar size="sm" initials="${escapeHtml(opt.initials)}"></vk-avatar>`
         : '';
+      const meta = opt.meta != null && opt.meta !== ''
+        ? `<span class="option-meta" part="option-meta">${escapeHtml(opt.meta)}</span>`
+        : '';
       const hint = opt.hint
         ? `<div class="option-hint">${escapeHtml(opt.hint)}</div>`
         : '';
       return `
-        <div class="option${active}" part="option" role="option" id="${this._fieldId}-opt-${i}"
+        <div class="option${active}${meta ? ' has-meta' : ''}" part="option" role="option" id="${this._fieldId}-opt-${i}"
           data-value="${escapeHtml(opt.value)}" aria-selected="${selected}" tabindex="-1">
-          ${avatar}
+          ${avatar}${meta}
           <div class="option-body">
             <div class="option-label">${escapeHtml(opt.label || opt.value)}</div>
             ${hint}
@@ -479,23 +689,24 @@ export class VkCombobox extends VkBase {
         </div>`;
     }).join('');
 
+    const input = this.$('input');
     if (this._highlight >= 0) {
       const activeEl = list.querySelector('.option.active');
       activeEl?.scrollIntoView({ block: 'nearest' });
-      const input = this.$('input');
-      if (input) input.setAttribute('aria-activedescendant', `${this._fieldId}-opt-${this._highlight}`);
+      input?.setAttribute('aria-activedescendant', `${this._fieldId}-opt-${this._highlight}`);
     } else {
-      this.$('input')?.removeAttribute('aria-activedescendant');
+      input?.removeAttribute('aria-activedescendant');
     }
     this._positionDropdown();
   }
 
   _onInput(e) {
     const input = e.target.closest('input');
-    if (!input || !this.open) return;
+    if (!input || !this._expanded) return;
     this._query = input.value;
-    this._highlight = -1;
+    this._highlight = this.inline && this.filterMode !== 'remote' && this._query.trim() ? 0 : -1;
     this._refreshList();
+    this._syncClear();
     if (this.filterMode === 'remote') {
       const ms = Number(this.getAttribute('debounce') || 200);
       if (this._debounceMs !== ms) {
@@ -508,6 +719,16 @@ export class VkCombobox extends VkBase {
 
   _onClick(e) {
     if (e.target.closest('.clear')) {
+      if (this.inline) {
+        this._query = '';
+        this._highlight = -1;
+        this._syncInputDisplay();
+        this._syncClear();
+        this._refreshList();
+        if (this.filterMode === 'remote') this._emitSearch('');
+        this.$('input')?.focus();
+        return;
+      }
       this.value = '';
       this._query = '';
       this._syncInputDisplay();
@@ -523,8 +744,9 @@ export class VkCombobox extends VkBase {
     const option = e.target.closest('.option');
     if (option) {
       const val = option.dataset.value;
-      const opt = this._parseOptions().find((o) => String(o.value) === String(val));
+      const opt = this._filteredOptions().find((o) => String(o.value) === String(val));
       this._selectOption(opt);
+      if (this.inline) this.$('input')?.focus({ preventScroll: true });
       return;
     }
     if (e.target.closest('input') && !this.open) {
@@ -537,6 +759,18 @@ export class VkCombobox extends VkBase {
     if (!input) return;
 
     if (e.key === 'Escape') {
+      if (this.inline) {
+        if (this._query) {
+          e.preventDefault();
+          this._query = '';
+          this._highlight = -1;
+          this._syncInputDisplay();
+          this._syncClear();
+          this._refreshList();
+          if (this.filterMode === 'remote') this._emitSearch('');
+        }
+        return;
+      }
       if (this.open) {
         e.preventDefault();
         this._closeDropdown();
@@ -545,25 +779,33 @@ export class VkCombobox extends VkBase {
       return;
     }
 
-    if (!this.open) {
-      if (e.key === 'ArrowDown' || e.key === 'Enter' || e.key === ' ') {
+    if (!this._expanded) {
+      if (e.key === 'ArrowDown' || e.key === ' ') {
         e.preventDefault();
         this._openDropdown();
+      } else if (e.key === 'Enter') {
+        // Closed popup: Enter submits the form like a native field would.
+        e.preventDefault();
+        if (this._internals?.form && this.name) implicitSubmit(this._internals.form);
+        else this._openDropdown();
       }
       return;
     }
 
     const options = this._filteredOptions();
+    const current = this._highlight >= 0
+      ? this._highlight
+      : options.findIndex((o) => String(o.value) === String(this.value));
     switch (e.key) {
       case 'ArrowDown':
         e.preventDefault();
-        this._highlight = options.length ? (this._highlight + 1) % options.length : -1;
+        this._highlight = options.length ? (current + 1) % options.length : -1;
         this._refreshList();
         break;
       case 'ArrowUp':
         e.preventDefault();
         this._highlight = options.length
-          ? (this._highlight <= 0 ? options.length - 1 : this._highlight - 1)
+          ? (current <= 0 ? options.length - 1 : current - 1)
           : -1;
         this._refreshList();
         break;
@@ -581,7 +823,7 @@ export class VkCombobox extends VkBase {
   }
 
   _onDocClick(e) {
-    if (!this.open) return;
+    if (!this.open || this.inline) return;
     const path = e.composedPath();
     if (!path.includes(this)) this._closeDropdown();
   }
@@ -590,38 +832,51 @@ export class VkCombobox extends VkBase {
     const id = this._fieldId;
     const listId = `${id}-listbox`;
     const label = this.getAttribute('label') || '';
+    const inline = this.inline;
+    const disabled = this.hasAttribute('disabled') || this._formDisabled;
     const labelHtml = label
       ? `<label for="${id}" part="label">${escapeHtml(label)}</label>`
       : '';
 
-    this._shadow.innerHTML = `
-      <style>${styles}</style>
-      ${labelHtml}
+    const field = `
       <div class="wrapper" part="wrapper">
+        ${inline ? SEARCH : ''}
         <input
           id="${id}"
           part="input"
           type="text"
           autocomplete="off"
+          spellcheck="false"
           role="combobox"
           aria-controls="${listId}"
-          aria-expanded="${this.open ? 'true' : 'false'}"
+          aria-expanded="${this._expanded ? 'true' : 'false'}"
           aria-haspopup="listbox"
           aria-autocomplete="list"
-          ${this.hasAttribute('disabled') ? 'disabled' : ''}
+          ${disabled ? 'disabled' : ''}
+          ${this.hasAttribute('required') ? 'aria-required="true"' : ''}
           aria-label="${escapeHtml(label || this.getAttribute('placeholder') || 'Combobox')}"
         >
-        <button type="button" class="clear" part="clear" aria-label="Clear selection">&times;</button>
-        <button type="button" class="toggle" part="toggle" aria-label="Toggle options" ${this.hasAttribute('disabled') ? 'disabled' : ''}>${CHEVRON}</button>
-      </div>
-      <div class="dropdown" part="dropdown" id="${listId}" role="listbox" popover="manual" aria-label="${escapeHtml(label || 'Options')}"></div>
-      <span class="sr-only" role="status" aria-live="polite"></span>
+        <button type="button" class="clear" part="clear" aria-label="${inline ? 'Clear search' : 'Clear selection'}">&times;</button>
+        ${inline ? '' : `<button type="button" class="toggle" part="toggle" aria-label="Toggle options" tabindex="-1" ${disabled ? 'disabled' : ''}>${CHEVRON}</button>`}
+      </div>`;
+    const list = inline
+      ? `<div class="dropdown list" part="dropdown list" id="${listId}" role="listbox" aria-label="${escapeHtml(label || 'Options')}"></div>`
+      : `<div class="dropdown" part="dropdown" id="${listId}" role="listbox" popover="manual" aria-label="${escapeHtml(label || 'Options')}"></div>`;
+
+    this._shadow.innerHTML = `
+      <style>${styles}</style>
+      ${labelHtml}
+      ${inline ? `<div class="box" part="box">${field}${list}</div>` : `${field}${list}`}
+      <span class="live sr-only" role="status" aria-live="polite"></span>
     `;
 
+    if (inline && this._highlight < 0 && this.value) {
+      this._highlight = this._filteredOptions().findIndex((o) => String(o.value) === this.value);
+    }
     this._syncInputDisplay();
     this._syncClear();
     this._refreshList();
-    if (this.open) {
+    if (this.open && !inline) {
       this._showDropdown();
       requestAnimationFrame(() => this._positionDropdown());
     }

@@ -56,8 +56,11 @@ export const DOC_CATEGORIES_META = [
       "vk-item-group",
       "vk-textarea",
       "vk-otp",
+      "vk-vote",
+      "vk-score",
       "vk-search",
       "vk-combobox",
+      "vk-chip-select",
       "vk-slider",
       "vk-file-input",
       "vk-copy",
@@ -79,6 +82,9 @@ export const DOC_CATEGORIES_META = [
       "vk-carousel",
       "vk-timeline",
       "vk-kanban",
+      "vk-sortable",
+      "vk-board",
+      "vk-board-column",
       "vk-empty",
       "vk-description-list",
       "vk-json",
@@ -181,7 +187,11 @@ export const DOC_CATEGORIES_META = [
     "tags": [
       "vk-chat-bubble",
       "vk-chat-history",
-      "vk-agent-chat"
+      "vk-agent-chat",
+      "vk-room-message",
+      "vk-reactions",
+      "vk-comment-thread",
+      "vk-comment"
     ]
   },
   {
@@ -197,9 +207,10 @@ export const DOC_CATEGORIES_META = [
   {
     "id": "editor",
     "label": "Editor",
-    "description": "Inline editing.",
+    "description": "Inline editing and Markdown authoring.",
     "tags": [
-      "vk-editable"
+      "vk-editable",
+      "vk-markdown-editor"
     ]
   }
 ];

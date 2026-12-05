@@ -2,20 +2,22 @@
 
 feedback · `packages/components/feedback/vk-badge.js`
 
-Small status label or count.
+Small status label or count, optionally led by an icon.
 
 ## attrs
-variant: primary|success|warning|danger|info|neutral
-size: sm|md|lg
+variant: primary|success|warning|danger|info|neutral|muted = primary — Tone; muted is quiet and dashed (e.g. a Duplicate)
+size: sm|md|lg = md
 solid: bool — Solid background
-dot: bool — Show status dot
+icon: string — vk-icon name shown before the label (e.g. lightbulb, map, rocket, copy, ban)
+dot: bool — Legacy status dot; prefer icon
 
 ## slots
-default — Main content
+default — Label
+icon — Custom leading icon (overrides the icon attribute)
 
 ## example
 
-<vk-badge variant="success" dot>Online</vk-badge>
+<vk-badge variant="primary" icon="map">On roadmap</vk-badge>
 
 ## mentions
 
