@@ -1179,6 +1179,38 @@ html[data-vk-bp-sm] :where(vk-vote[size="lg"]):not(:defined) > :is(button, a) {
   outline: 2px solid var(--vk-color-primary);
   outline-offset: 2px;
 }
+/* vk-page-header before upgrade / without JS: its title and description
+ * live in attributes, so show them from there, with slotted actions on the
+ * right as the shadow layout puts them. */
+:where(vk-page-header):not(:defined) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--vk-spacing-lg);
+  align-items: start;
+  padding: var(--vk-spacing-xl) 0 var(--vk-spacing-lg);
+}
+:where(vk-page-header[title]):not(:defined)::before {
+  content: attr(title);
+  grid-column: 1;
+  margin: 0 0 var(--vk-spacing-xs);
+  font-family: var(--vk-font-display);
+  font-size: var(--vk-font-size-2xl);
+  font-weight: var(--vk-font-weight-heading);
+  letter-spacing: var(--vk-tracking-tight);
+  line-height: var(--vk-line-height-tight);
+  color: var(--vk-color-text);
+}
+:where(vk-page-header[description]):not(:defined)::after {
+  content: attr(description);
+  grid-column: 1;
+  max-width: 42rem;
+  font-size: var(--vk-font-size-base);
+  line-height: var(--vk-line-height);
+  color: var(--vk-color-text-secondary);
+}
+:where(vk-page-header):not(:defined) > [slot="actions"] { grid-column: 2; grid-row: 1 / span 2; }
+:where(vk-page-header):not(:defined) > [slot="breadcrumb"] { grid-column: 1 / -1; order: -1; }
+
 /* Matrix reply fallbacks duplicate the quote; vk-room-message has slot="reply". */
 :where(vk-room-message, vk-comment) :where(mx-reply) { display: none; }
 
