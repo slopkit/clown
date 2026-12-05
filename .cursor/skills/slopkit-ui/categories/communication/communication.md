@@ -7,3 +7,7 @@ Chat and messaging UI.
 - vk-chat-bubble.md
 - vk-chat-history.md
 - vk-agent-chat.md
+- vk-room-message.md
+- vk-reactions.md
+- vk-comment-thread.md
+- vk-comment.md

@@ -59,6 +59,38 @@ Responsive table with sortable columns and JSON data binding.
 
 Events: `vk-sort` with `{ key, dir }` detail.
 
+## vk-sortable
+
+Reorder rows by a grip or the keyboard and post the order. Wrap a `<table>`
+(also a `vk-table` slotted table) or a list.
+
+```html
+<form method="post" action="/admin/projects/order">
+  <vk-sortable label="project">
+    <vk-table stack-sm>
+      <table>
+        <thead><tr><th></th><th>Project</th><th data-sort-fallback>Move</th></tr></thead>
+        <tbody>
+          <tr data-label="Clown"><td data-sort-grip><input type="hidden" name="order" value="clown"></td><td>Clown</td>
+            <td data-sort-fallback><button name="move" value="clown:down">Down</button></td></tr>
+          <tr data-label="Pot"><td data-sort-grip><input type="hidden" name="order" value="pot"></td><td>Pot</td>
+            <td data-sort-fallback><button name="move" value="pot:up">Up</button></td></tr>
+        </tbody>
+      </table>
+    </vk-table>
+  </vk-sortable>
+  <button>Save order</button>
+</form>
+```
+
+The hidden inputs post in DOM order (`order=clown&order=pot`). Without JS
+the `data-sort-fallback` buttons post `move=pot:up` and the server re-renders;
+once defined they are hidden and a grip button is added to each
+`[data-sort-grip]` cell. Keyboard: Space/Enter picks up, ArrowUp/ArrowDown
+(Home/End) move, Space/Enter drops, Escape cancels, Alt+ArrowUp/ArrowDown
+moves directly. `data-sort-locked` pins a row, `auto-submit` submits after
+each move, and `vk-reorder` fires `{ order, id, from, to }`.
+
 ## vk-list
 
 Ordered, unordered, or plain list with spacing control.

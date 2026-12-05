@@ -15,12 +15,22 @@ use topcoat::{
 /// Values of the `variant` attribute of [`vk_callout`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum VkCalloutVariant {
-    /// `variant="note"`
+    /// `variant="note"` (the element's default)
     Note,
     /// `variant="tip"`
     Tip,
     /// `variant="important"`
     Important,
+    /// `variant="neutral"`
+    Neutral,
+    /// `variant="accent"`
+    Accent,
+    /// `variant="success"`
+    Success,
+    /// `variant="muted"`
+    Muted,
+    /// `variant="danger"`
+    Danger,
 }
 
 impl VkCalloutVariant {
@@ -31,11 +41,16 @@ impl VkCalloutVariant {
             Self::Note => "note",
             Self::Tip => "tip",
             Self::Important => "important",
+            Self::Neutral => "neutral",
+            Self::Accent => "accent",
+            Self::Success => "success",
+            Self::Muted => "muted",
+            Self::Danger => "danger",
         }
     }
 }
 
-/// Neutral aside box for tips and research notes.
+/// Aside box for research notes and status notes, with an optional leading icon.
 ///
 /// Renders `<vk-callout>`. Typed props cover enum and boolean attributes; pass every
 /// other attribute (`name`, `value`, `href`, `aria-*`, `data-*`, …) through `attrs`
@@ -43,20 +58,22 @@ impl VkCalloutVariant {
 ///
 /// # Props
 ///
-/// - `variant: VkCalloutVariant` → `variant`
+/// - `variant: VkCalloutVariant` → `variant` (default `note`) — Research tones are tinted; status tones (neutral, accent, success, muted, danger) sit on the surface with a coloured left rule
 ///
 /// # Attributes (through `attrs`)
 ///
-/// `title`
+/// `title`, `icon`
 ///
 /// # Slots
 ///
 /// - `default` — Main content
+/// - `title` — Rich heading (used when the title attribute is absent)
+/// - `icon` — Custom leading icon (overrides the icon attribute)
 ///
 /// # Markup
 ///
 /// ```html
-/// <vk-callout variant="tip" title="Tip">Use vk-json to inspect API responses.</vk-callout>
+/// <vk-callout variant="accent" icon="map"><b>On roadmap.</b> Accepted and planned. Voting stays open until it ships.</vk-callout>
 /// ```
 #[component]
 pub async fn vk_callout(

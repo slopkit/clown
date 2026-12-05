@@ -834,7 +834,7 @@ export const DOC_CATEGORIES = [
         "id": "markdown",
         "tag": "vk-markdown",
         "title": "Markdown",
-        "description": "Lightweight markdown renderer for research notes.",
+        "description": "Lightweight markdown renderer for research notes. Supports headings, lists, quotes, fenced code, links and images (`![alt](url)`); output is sanitized. Set the `source` property for raw markdown taken as-is (wins over `content` and slotted text).",
         "attributes": [
           {
             "name": "content",
@@ -2007,6 +2007,174 @@ export const DOC_CATEGORIES = [
         ]
       },
       {
+        "id": "vote",
+        "tag": "vk-vote",
+        "title": "Vote",
+        "description": "Upvote for a suggestion: an arrow stacked over the vote count. Four states: not voted, voted (filled, `aria-pressed=\"true\"`), closed (dashed, lock, not pressable) and guest (a link, e.g. to Sign in). Server-rendered first: slot a native `<button name=\"vote\" value=\"up\">` inside your `<form method=\"post\">` (or an `<a href>` for guests) and it posts or navigates with JS off. With JS, clicking fires a cancellable `vk-vote` before the form submits; call `preventDefault()` to stop the post, and the element toggles optimistically (pressed + count) so you can `fetch()` instead. Set `voted` / `count` back if the request fails. The button's accessible name is `label` plus the count (\"Vote for X, 37 votes\").",
+        "attributes": [
+          {
+            "name": "count",
+            "type": "number",
+            "default": "0",
+            "description": "Vote count (falls back to the slotted control's text)"
+          },
+          {
+            "name": "voted",
+            "type": "boolean",
+            "description": "The viewer has voted (filled, aria-pressed=true)"
+          },
+          {
+            "name": "closed",
+            "type": "boolean",
+            "description": "Voting closed: dashed, lock icon, not pressable, count still shown"
+          },
+          {
+            "name": "href",
+            "type": "string",
+            "description": "Guest mode without a slotted control: render a link (e.g. to Sign in) instead of a button"
+          },
+          {
+            "name": "size",
+            "type": "string",
+            "default": "md",
+            "values": [
+              "md",
+              "lg"
+            ],
+            "description": "lg for the Suggestion page; lays out as a row on a phone"
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "default": "Vote",
+            "description": "Accessible name before the count, e.g. \"Vote for Dark theme\""
+          }
+        ],
+        "events": [
+          {
+            "name": "vk-vote",
+            "detail": "{ voted: boolean, count: number } — cancellable, fired before the form submits; preventDefault() keeps the page and toggles optimistically"
+          }
+        ],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Native `<button name=\"vote\" value=\"up\">` (inside a form) or `<a href>` for guests; its text is the no-JS count"
+          }
+        ],
+        "example": "<form method=\"post\" action=\"/suggestions/12/vote\"><vk-vote count=\"37\" label=\"Vote for Dark theme\"><button name=\"vote\" value=\"up\" aria-pressed=\"false\">37</button></vk-vote></form>",
+        "modulePath": "forms/vk-vote.js",
+        "moduleDir": "forms",
+        "demo": "<vk-stack direction=\"row\" gap=\"md\"><vk-vote count=\"26\" label=\"Vote for Dark theme\"><button name=\"vote\" value=\"up\" aria-pressed=\"false\">26</button></vk-vote><vk-vote count=\"27\" voted label=\"Vote for Dark theme\"><button name=\"vote\" value=\"remove\" aria-pressed=\"true\">27</button></vk-vote><vk-vote count=\"33\" closed label=\"Vote for Pull origins\"><button name=\"vote\" value=\"up\" disabled>33</button></vk-vote><vk-vote count=\"26\" label=\"Sign in to vote for Dark theme\"><a href=\"#/forms/vote\">26</a></vk-vote></vk-stack>",
+        "variantDemos": [
+          {
+            "label": "not voted",
+            "html": "<vk-vote count=\"26\" label=\"Vote for Record a provider’s responses\"><button name=\"vote\" value=\"up\" aria-pressed=\"false\">26</button></vk-vote>"
+          },
+          {
+            "label": "voted",
+            "html": "<vk-vote count=\"27\" voted label=\"Vote for Record a provider’s responses\"><button name=\"vote\" value=\"remove\" aria-pressed=\"true\">27</button></vk-vote>"
+          },
+          {
+            "label": "closed",
+            "html": "<vk-vote count=\"33\" closed label=\"Vote for Pull origins\"><button name=\"vote\" value=\"up\" disabled>33</button></vk-vote>"
+          },
+          {
+            "label": "guest (link to Sign in)",
+            "html": "<vk-vote count=\"26\" label=\"Sign in to vote for Record a provider’s responses\"><a href=\"#/forms/vote\">26</a></vk-vote>"
+          },
+          {
+            "label": "size lg (row on a phone)",
+            "html": "<vk-vote size=\"lg\" count=\"37\" voted label=\"Vote for Pin a Roast comment\"><button name=\"vote\" value=\"remove\" aria-pressed=\"true\">37</button></vk-vote>"
+          },
+          {
+            "label": "JS only (no slotted control)",
+            "html": "<vk-vote count=\"5\" label=\"Vote for Export a Hunt map\"></vk-vote>"
+          }
+        ]
+      },
+      {
+        "id": "score",
+        "tag": "vk-score",
+        "title": "Score",
+        "description": "Up/down score for a comment: up button, score, down button. At most one is pressed; pressing the pressed one revokes it; the down state uses the danger colour. Server-rendered first: put two native `<button name=\"score\">` in light DOM with `slot=\"up\"` / `slot=\"down\"` inside your `<form method=\"post\">`, so it posts with JS off. Recommended values: render the pressed button with the revoke value (`value=\"none\"`) and the other with its direction (`up` / `down`), and `aria-pressed` on each. With JS, a click fires a cancellable `vk-score` first; `preventDefault()` stops the post and updates the score optimistically so you can `fetch()` instead.",
+        "attributes": [
+          {
+            "name": "score",
+            "type": "number",
+            "default": "0",
+            "description": "Current score (can be negative)"
+          },
+          {
+            "name": "value",
+            "type": "string",
+            "values": [
+              "up",
+              "down"
+            ],
+            "description": "The viewer's vote; absent when none (read from the buttons' aria-pressed if not set)"
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "description": "Accessible name of the group, default \"Comment score\" (the score is appended)"
+          },
+          {
+            "name": "label-up",
+            "type": "string",
+            "description": "Accessible name of the up button (else its aria-label or text, else \"Vote up\")"
+          },
+          {
+            "name": "label-down",
+            "type": "string",
+            "description": "Accessible name of the down button (else its aria-label or text, else \"Vote down\")"
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "description": "Not pressable (e.g. your own comment)"
+          }
+        ],
+        "events": [
+          {
+            "name": "vk-score",
+            "detail": "{ value: \"up\"|\"down\"|null, score: number } — cancellable, fired before the form submits; preventDefault() keeps the page and updates optimistically"
+          }
+        ],
+        "slots": [
+          {
+            "name": "up",
+            "description": "Native `<button name=\"score\" value=\"up|none\" aria-pressed>`"
+          },
+          {
+            "name": "down",
+            "description": "Native `<button name=\"score\" value=\"down|none\" aria-pressed>`"
+          }
+        ],
+        "example": "<form method=\"post\" action=\"/comments/5/score\"><vk-score score=\"14\" value=\"up\"><button slot=\"up\" name=\"score\" value=\"none\" aria-pressed=\"true\">Vote up</button><button slot=\"down\" name=\"score\" value=\"down\" aria-pressed=\"false\">Vote down</button></vk-score></form>",
+        "modulePath": "forms/vk-score.js",
+        "moduleDir": "forms",
+        "demo": "<vk-score score=\"14\" value=\"up\"><button slot=\"up\" name=\"score\" value=\"none\" aria-pressed=\"true\">Vote up</button><button slot=\"down\" name=\"score\" value=\"down\" aria-pressed=\"false\">Vote down</button></vk-score>",
+        "variantDemos": [
+          {
+            "label": "no vote",
+            "html": "<vk-score score=\"9\"><button slot=\"up\" name=\"score\" value=\"up\" aria-pressed=\"false\">Vote up</button><button slot=\"down\" name=\"score\" value=\"down\" aria-pressed=\"false\">Vote down</button></vk-score>"
+          },
+          {
+            "label": "voted up",
+            "html": "<vk-score score=\"14\" value=\"up\"><button slot=\"up\" name=\"score\" value=\"none\" aria-pressed=\"true\">Vote up</button><button slot=\"down\" name=\"score\" value=\"down\" aria-pressed=\"false\">Vote down</button></vk-score>"
+          },
+          {
+            "label": "voted down",
+            "html": "<vk-score score=\"-2\" value=\"down\"><button slot=\"up\" name=\"score\" value=\"up\" aria-pressed=\"false\">Vote up</button><button slot=\"down\" name=\"score\" value=\"none\" aria-pressed=\"true\">Vote down</button></vk-score>"
+          },
+          {
+            "label": "disabled",
+            "html": "<vk-score score=\"5\" disabled></vk-score>"
+          }
+        ]
+      },
+      {
         "id": "search",
         "tag": "vk-search",
         "title": "Search",
@@ -2055,11 +2223,16 @@ export const DOC_CATEGORIES = [
         "id": "combobox",
         "tag": "vk-combobox",
         "title": "Combobox",
-        "description": "Searchable combobox with local or remote filtering and keyboard navigation.",
+        "description": "Searchable combobox with local or remote filtering and keyboard navigation (arrow keys, Enter, Escape; `aria-activedescendant` on a listbox). `inline` keeps the list always shown under the search field instead of a popup. Options may be two-part: a short mono `meta` key (e.g. `#4`) before the title. Form-associated: set `name` and the chosen value posts with the form. Server-rendered forms: slot a native `<select>` or radio `<label>`s as the no-JS fallback; once defined they become the options and are disabled so only the combobox posts.",
         "attributes": [
           {
             "name": "label",
             "type": "string"
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "description": "Form field name (defaults to the slotted fallback's name)"
           },
           {
             "name": "value",
@@ -2072,7 +2245,16 @@ export const DOC_CATEGORIES = [
           {
             "name": "options",
             "type": "string",
-            "description": "JSON [{ value, label, hint?, initials? }]"
+            "description": "JSON [{ value, label, meta?, hint?, initials? }]; when absent, read from a slotted `<select>` or radio labels"
+          },
+          {
+            "name": "inline",
+            "type": "boolean",
+            "description": "Always open: the option list is rendered under the search field, not in a popup"
+          },
+          {
+            "name": "required",
+            "type": "boolean"
           },
           {
             "name": "disabled",
@@ -2094,12 +2276,14 @@ export const DOC_CATEGORIES = [
             "values": [
               "local",
               "remote"
-            ]
+            ],
+            "description": "`remote`: no local filtering; listen to `vk-search` and set `options`"
           },
           {
             "name": "debounce",
             "type": "number",
-            "default": "200"
+            "default": "200",
+            "description": "Milliseconds before `vk-search` fires"
           }
         ],
         "events": [
@@ -2109,7 +2293,7 @@ export const DOC_CATEGORIES = [
           },
           {
             "name": "vk-search",
-            "detail": "{ value: string }"
+            "detail": "{ value: string } — the query changed (debounced); fetch and set `options` in remote mode"
           },
           {
             "name": "vk-open",
@@ -2120,8 +2304,13 @@ export const DOC_CATEGORIES = [
             "detail": "{}"
           }
         ],
-        "slots": [],
-        "example": "<vk-combobox label=\"Assignee\" options='[{\"value\":\"a\",\"label\":\"Alex\",\"initials\":\"AL\"}]'></vk-combobox>",
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "No-JS fallback: a native `<select name>` (`<option data-meta=\"#4\">`) or `<label><input type=\"radio\" name value data-meta=\"#4\"> Title</label>` per option"
+          }
+        ],
+        "example": "<vk-combobox label=\"Assignee\" options='[{\"value\":\"a\",\"label\":\"Alex\",\"initials\":\"AL\"}]'></vk-combobox> <vk-combobox inline filter=\"remote\" name=\"duplicate_of\" label=\"Original suggestion\" options='[{\"value\":\"4\",\"meta\":\"#4\",\"label\":\"Attach a Roast review to a line\"}]'></vk-combobox>",
         "modulePath": "forms/vk-combobox.js",
         "moduleDir": "forms",
         "demo": "<vk-combobox label=\"Assignee\" placeholder=\"Search people…\" clearable style=\"max-width:340px\" options='[{\"value\":\"alex\",\"label\":\"Alex Morgan\",\"hint\":\"Engineering\",\"initials\":\"AM\"},{\"value\":\"jordan\",\"label\":\"Jordan Lee\",\"hint\":\"Design\",\"initials\":\"JL\"},{\"value\":\"sam\",\"label\":\"Sam Rivera\",\"hint\":\"Product\",\"initials\":\"SR\"},{\"value\":\"taylor\",\"label\":\"Taylor Kim\",\"hint\":\"Marketing\",\"initials\":\"TK\"}]'></vk-combobox>",
@@ -2152,8 +2341,106 @@ export const DOC_CATEGORIES = [
             "html": "<vk-combobox id=\"docsComboboxRemote\" filter=\"remote\" label=\"Search users\" placeholder=\"Type to search…\" style=\"max-width:340px\" options='[]'></vk-combobox><p id=\"docsComboboxRemoteStatus\" style=\"margin-top:0.75rem;font-size:var(--vk-font-size-sm);color:var(--vk-color-text-muted)\">Type at least 2 characters to search remotely.</p>"
           },
           {
+            "label": "inline, two-part options",
+            "html": "<vk-combobox inline label=\"Original suggestion\" placeholder=\"Search suggestions…\" style=\"max-width:340px\"><label><input type=\"radio\" name=\"duplicate_of\" value=\"4\" checked> <span data-meta>#4</span> Attach a Roast review to a line in the merge request</label><label><input type=\"radio\" name=\"duplicate_of\" value=\"16\"> <span data-meta>#16</span> Show Roast review comments in the GitLab sidebar</label><label><input type=\"radio\" name=\"duplicate_of\" value=\"20\"> <span data-meta>#20</span> Resolve a Roast pin from the review page</label></vk-combobox>"
+          },
+          {
+            "label": "inline, remote search",
+            "html": "<vk-combobox id=\"docsComboboxInlineRemote\" inline filter=\"remote\" name=\"duplicate_of\" label=\"Original suggestion\" placeholder=\"Search suggestions…\" style=\"max-width:340px\" options='[{\"value\": \"4\", \"meta\": \"#4\", \"label\": \"Attach a Roast review to a line in the merge request\"}, {\"value\": \"16\", \"meta\": \"#16\", \"label\": \"Show Roast review comments in the GitLab sidebar\"}, {\"value\": \"20\", \"meta\": \"#20\", \"label\": \"Resolve a Roast pin from the review page\"}]'></vk-combobox>"
+          },
+          {
+            "label": "select fallback",
+            "html": "<vk-combobox label=\"Issue\" style=\"max-width:340px\"><select name=\"issue\"><option value=\"\">Pick one</option><option value=\"7\" data-meta=\"#7\">Login fails on Safari</option><option value=\"9\" data-meta=\"#9\" selected>Slow table render</option></select></vk-combobox>"
+          },
+          {
             "label": "in item group",
             "html": "<vk-item-group direction=\"horizontal\" style=\"max-width:420px\"><vk-combobox label=\"Assignee\" placeholder=\"Anyone…\" style=\"flex:1;min-width:12rem\" options='[{\"value\":\"alex\",\"label\":\"Alex Morgan\",\"initials\":\"AM\"},{\"value\":\"jordan\",\"label\":\"Jordan Lee\",\"initials\":\"JL\"},{\"value\":\"sam\",\"label\":\"Sam Rivera\",\"initials\":\"SR\"}]'></vk-combobox><vk-button size=\"sm\" variant=\"secondary\">Invite</vk-button></vk-item-group>"
+          }
+        ]
+      },
+      {
+        "id": "chip-select",
+        "tag": "vk-chip-select",
+        "title": "Chip Select",
+        "description": "Multi-select drawn as toggle chips. Each chip is a native checkbox inside a `<label>` in light DOM, so a server-rendered `<form>` posts every chosen value under the same name (`project=pot&project=rig`) with JS on or off, and keyboard focus and Space toggling stay native. `slopkit-ui.css` styles the chips before the element is defined. Without slotted labels, `name` + `options` generate them.",
+        "attributes": [
+          {
+            "name": "label",
+            "type": "string",
+            "description": "Group label"
+          },
+          {
+            "name": "hint",
+            "type": "string",
+            "description": "Help text under the chips"
+          },
+          {
+            "name": "error",
+            "type": "string",
+            "description": "Error message (sets invalid state)"
+          },
+          {
+            "name": "max",
+            "type": "number",
+            "description": "Most chips that can be on at once (others are blocked and announced)"
+          },
+          {
+            "name": "required",
+            "type": "boolean",
+            "description": "At least one chip must be on (validated on the first checkbox)"
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "description": "Disables every checkbox"
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "description": "Field name for generated chips (options mode)"
+          },
+          {
+            "name": "options",
+            "type": "string",
+            "description": "JSON [{ value, label?, checked? }] — generates the chips when no `<label>` is slotted"
+          }
+        ],
+        "events": [
+          {
+            "name": "vk-change",
+            "detail": "{ values: string[], value: string, checked: boolean } — a chip was toggled"
+          }
+        ],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "`<label><input type=\"checkbox\" name=\"…\" value=\"…\"> Text</label>` per chip (primary path for server-rendered forms)"
+          }
+        ],
+        "example": "<vk-chip-select label=\"Projects\" hint=\"Pick every Project it changes.\" max=\"3\"><label><input type=\"checkbox\" name=\"project\" value=\"clown\"> Clown</label><label><input type=\"checkbox\" name=\"project\" value=\"pot\" checked> Pot</label><label><input type=\"checkbox\" name=\"project\" value=\"rig\"> Rig</label></vk-chip-select>",
+        "modulePath": "forms/vk-chip-select.js",
+        "moduleDir": "forms",
+        "demo": "<vk-chip-select label=\"Projects\" hint=\"Pick every Project it changes. Other is for anything outside them.\" style=\"max-width:560px\"><label><input type=\"checkbox\" name=\"project\" value=\"clown\"> Clown</label><label><input type=\"checkbox\" name=\"project\" value=\"roast\"> Roast</label><label><input type=\"checkbox\" name=\"project\" value=\"hurl\"> Hurl</label><label><input type=\"checkbox\" name=\"project\" value=\"pot\"> Pot</label><label><input type=\"checkbox\" name=\"project\" value=\"agency\"> Agency</label><label><input type=\"checkbox\" name=\"project\" value=\"rig\"> Rig</label><label><input type=\"checkbox\" name=\"project\" value=\"analytics\" checked> Analytics</label><label><input type=\"checkbox\" name=\"project\" value=\"stalker\" checked> Stalker</label><label><input type=\"checkbox\" name=\"project\" value=\"other\"> Other</label></vk-chip-select>",
+        "variantDemos": [
+          {
+            "label": "slotted checkboxes",
+            "html": "<vk-chip-select label=\"Projects\" style=\"max-width:560px\"><label><input type=\"checkbox\" name=\"project\" value=\"clown\"> Clown</label><label><input type=\"checkbox\" name=\"project\" value=\"roast\"> Roast</label><label><input type=\"checkbox\" name=\"project\" value=\"hurl\"> Hurl</label><label><input type=\"checkbox\" name=\"project\" value=\"pot\" checked> Pot</label><label><input type=\"checkbox\" name=\"project\" value=\"agency\"> Agency</label><label><input type=\"checkbox\" name=\"project\" value=\"rig\"> Rig</label><label><input type=\"checkbox\" name=\"project\" value=\"analytics\"> Analytics</label><label><input type=\"checkbox\" name=\"project\" value=\"stalker\"> Stalker</label><label><input type=\"checkbox\" name=\"project\" value=\"other\"> Other</label></vk-chip-select>"
+          },
+          {
+            "label": "max",
+            "html": "<vk-chip-select label=\"Projects\" hint=\"Up to 2\" max=\"2\" style=\"max-width:560px\"><label><input type=\"checkbox\" name=\"project\" value=\"clown\"> Clown</label><label><input type=\"checkbox\" name=\"project\" value=\"roast\"> Roast</label><label><input type=\"checkbox\" name=\"project\" value=\"hurl\"> Hurl</label><label><input type=\"checkbox\" name=\"project\" value=\"pot\" checked> Pot</label><label><input type=\"checkbox\" name=\"project\" value=\"agency\"> Agency</label><label><input type=\"checkbox\" name=\"project\" value=\"rig\" checked> Rig</label><label><input type=\"checkbox\" name=\"project\" value=\"analytics\"> Analytics</label><label><input type=\"checkbox\" name=\"project\" value=\"stalker\"> Stalker</label><label><input type=\"checkbox\" name=\"project\" value=\"other\"> Other</label></vk-chip-select>"
+          },
+          {
+            "label": "options mode",
+            "html": "<vk-chip-select label=\"Tags\" name=\"tag\" options='[{\"value\":\"bug\",\"label\":\"Bug\"},{\"value\":\"idea\",\"label\":\"Idea\",\"checked\":true},{\"value\":\"docs\",\"label\":\"Docs\"}]'></vk-chip-select>"
+          },
+          {
+            "label": "required + error",
+            "html": "<vk-chip-select label=\"Projects\" required error=\"Pick at least one Project\" style=\"max-width:560px\"><label><input type=\"checkbox\" name=\"project\" value=\"clown\"> Clown</label><label><input type=\"checkbox\" name=\"project\" value=\"roast\"> Roast</label><label><input type=\"checkbox\" name=\"project\" value=\"hurl\"> Hurl</label><label><input type=\"checkbox\" name=\"project\" value=\"pot\"> Pot</label><label><input type=\"checkbox\" name=\"project\" value=\"agency\"> Agency</label><label><input type=\"checkbox\" name=\"project\" value=\"rig\"> Rig</label><label><input type=\"checkbox\" name=\"project\" value=\"analytics\"> Analytics</label><label><input type=\"checkbox\" name=\"project\" value=\"stalker\"> Stalker</label><label><input type=\"checkbox\" name=\"project\" value=\"other\"> Other</label></vk-chip-select>"
+          },
+          {
+            "label": "disabled",
+            "html": "<vk-chip-select label=\"Projects\" disabled style=\"max-width:560px\"><label><input type=\"checkbox\" name=\"project\" value=\"clown\"> Clown</label><label><input type=\"checkbox\" name=\"project\" value=\"roast\"> Roast</label><label><input type=\"checkbox\" name=\"project\" value=\"hurl\" checked> Hurl</label><label><input type=\"checkbox\" name=\"project\" value=\"pot\"> Pot</label><label><input type=\"checkbox\" name=\"project\" value=\"agency\"> Agency</label><label><input type=\"checkbox\" name=\"project\" value=\"rig\"> Rig</label><label><input type=\"checkbox\" name=\"project\" value=\"analytics\"> Analytics</label><label><input type=\"checkbox\" name=\"project\" value=\"stalker\"> Stalker</label><label><input type=\"checkbox\" name=\"project\" value=\"other\"> Other</label></vk-chip-select>"
           }
         ]
       },
@@ -2209,8 +2496,18 @@ export const DOC_CATEGORIES = [
         "id": "file-input",
         "tag": "vk-file-input",
         "title": "File Input",
-        "description": "Drag-and-drop file upload zone.",
+        "description": "File picker over a real `<input type=\"file\">`: a drag-and-drop zone, or a one-line `inline` strip. Selected files are listed as rows (name, size, progress, done or error, remove). Server-rendered forms: slot a native `<input type=\"file\" name>` and it posts without JS. With `upload-url` it uploads each file itself (XHR, per-file progress; fires cancelable `vk-upload` first, see vk-markdown-editor). Otherwise drive the rows from JS: `addFile(file, {state, progress})` returns an id; `setProgress(id, percent)`, `setFileState(id, state, message)`, `removeFile(id)`, `clear()`, `browse()`; `files` and `entries` read the list. Cancel `vk-change` to take over listing yourself.",
         "attributes": [
+          {
+            "name": "variant",
+            "type": "string",
+            "default": "zone",
+            "values": [
+              "zone",
+              "inline"
+            ],
+            "description": "`inline`: a one-line strip with the rows beside it"
+          },
           {
             "name": "accept",
             "type": "string"
@@ -2221,26 +2518,50 @@ export const DOC_CATEGORIES = [
           },
           {
             "name": "label",
-            "type": "string"
+            "type": "string",
+            "description": "Prompt text in the zone"
           },
           {
             "name": "disabled",
             "type": "boolean"
+          },
+          {
+            "name": "upload-url",
+            "type": "string",
+            "description": "Upload each picked file here (multipart POST, expects JSON `{url}`)"
+          },
+          {
+            "name": "upload-field",
+            "type": "string",
+            "default": "file",
+            "description": "Multipart field name for `upload-url`"
           }
         ],
         "events": [
           {
             "name": "vk-change",
-            "detail": "{ files: File[], file: File }"
+            "detail": "{ files: File[], file: File } — cancelable: preventDefault() and the component neither lists nor uploads them"
+          },
+          {
+            "name": "vk-upload",
+            "detail": "Cancelable, before each `upload-url` upload: { file, reject(message), respondWith(promise), progress(percent), signal }"
+          },
+          {
+            "name": "vk-uploaded",
+            "detail": "{ id: string, file: File, url: string, response: object }"
+          },
+          {
+            "name": "vk-file-remove",
+            "detail": "{ id: string, file: File, state: string } — the user removed a row (an in-flight upload is aborted)"
           }
         ],
         "slots": [
           {
             "name": "(default)",
-            "description": "Main content"
+            "description": "Optional native `<input type=\"file\" name>` (posts with the form; primary path for server-rendered forms)"
           }
         ],
-        "example": "<vk-file-input accept=\".json,.csv\" label=\"Drop JSON or CSV\"></vk-file-input>",
+        "example": "<vk-file-input accept=\".json,.csv\" label=\"Drop JSON or CSV\"><input type=\"file\" name=\"data\" accept=\".json,.csv\"></vk-file-input>\n<vk-file-input variant=\"inline\" accept=\"image/*\" multiple upload-url=\"/uploads\" label=\"Drop images here or browse\"></vk-file-input>",
         "modulePath": "forms/vk-file-input.js",
         "moduleDir": "forms",
         "demo": "<vk-file-input accept=\".json\" label=\"Drop a JSON file\" style=\"max-width:360px\"></vk-file-input>",
@@ -2256,6 +2577,18 @@ export const DOC_CATEGORIES = [
           {
             "label": "CSV / spreadsheet",
             "html": "<vk-file-input accept=\".csv\" label=\"Drop a CSV file\" style=\"max-width:360px\"></vk-file-input>"
+          },
+          {
+            "label": "slotted native input (posts without JS)",
+            "html": "<form><vk-file-input accept=\"image/*\" multiple label=\"Drop screenshots or click to browse\" style=\"max-width:360px\"><input type=\"file\" name=\"screenshots\" accept=\"image/*\" multiple></vk-file-input></form>"
+          },
+          {
+            "label": "inline",
+            "html": "<vk-file-input variant=\"inline\" accept=\"image/*\" multiple label=\"Drop images here or\" style=\"max-width:520px\"><input type=\"file\" name=\"images\" accept=\"image/*\" multiple></vk-file-input>"
+          },
+          {
+            "label": "inline, upload-url (no endpoint here: rows show the error state)",
+            "html": "<vk-file-input variant=\"inline\" multiple upload-url=\"/uploads\" label=\"Drop files here or\" style=\"max-width:520px\"></vk-file-input>"
           }
         ]
       },
@@ -2315,33 +2648,68 @@ export const DOC_CATEGORIES = [
         "id": "segmented",
         "tag": "vk-segmented",
         "title": "Segmented",
-        "description": "Single-select segmented control.",
+        "description": "Single-select segmented control. With <a href> children it is a link switcher (sort order, admin section) that works without JS.",
         "attributes": [
           {
             "name": "options",
-            "type": "string"
+            "type": "string",
+            "description": "Button mode: comma list or JSON [{label,value}]"
           },
           {
             "name": "value",
-            "type": "string"
+            "type": "string",
+            "description": "Button mode: selected value"
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "description": "Accessible name (link mode: the <nav>; button mode: the group)"
+          },
+          {
+            "name": "wrap",
+            "type": "boolean",
+            "description": "Separate chips that wrap onto new lines, for many items"
+          },
+          {
+            "name": "full",
+            "type": "boolean",
+            "description": "Fill the available width; items share it"
           }
         ],
         "events": [
           {
             "name": "vk-change",
-            "detail": "{ value: string }"
+            "detail": "{ value: string } (button mode)"
           }
         ],
         "slots": [
           {
             "name": "(default)",
-            "description": "Main content"
+            "description": "Link mode: <a href> items, the current one with aria-current=\"page\""
           }
         ],
-        "example": "<vk-segmented options=\"Day,Week,Month\" value=\"Week\"></vk-segmented>",
+        "example": "<vk-segmented label=\"Sort\"><a href=\"?sort=top\" aria-current=\"page\">Top</a><a href=\"?sort=new\">New</a></vk-segmented>",
         "modulePath": "forms/vk-segmented.js",
         "moduleDir": "forms",
-        "demo": "<vk-segmented options='[{\"label\":\"List\",\"value\":\"list\"},{\"label\":\"Grid\",\"value\":\"grid\"}]' value=\"list\"></vk-segmented>"
+        "demo": "<vk-segmented options='[{\"label\":\"List\",\"value\":\"list\"},{\"label\":\"Grid\",\"value\":\"grid\"}]' value=\"list\"></vk-segmented>",
+        "variantDemos": [
+          {
+            "label": "buttons",
+            "html": "<vk-segmented options=\"Day,Week,Month\" value=\"Week\"></vk-segmented>"
+          },
+          {
+            "label": "links",
+            "html": "<vk-segmented label=\"Sort\"><a href=\"#top\" aria-current=\"page\">Top</a><a href=\"#new\">New</a></vk-segmented>"
+          },
+          {
+            "label": "links · full",
+            "html": "<vk-segmented label=\"Admin\" full><a href=\"#roles\" aria-current=\"page\">Roles</a><a href=\"#projects\">Projects</a></vk-segmented>"
+          },
+          {
+            "label": "links · wrap",
+            "html": "<vk-segmented label=\"Project\" wrap><a href=\"#a\">Clown</a><a href=\"#b\">Roast</a><a href=\"#c\">Hurl</a><a href=\"#d\" aria-current=\"page\">Pot</a><a href=\"#e\">Agency</a><a href=\"#f\">Rig</a><a href=\"#g\">Skills</a><a href=\"#h\">Analytics</a><a href=\"#i\">Hunt</a><a href=\"#j\">Jetlag</a></vk-segmented>"
+          }
+        ]
       },
       {
         "id": "color-picker",
@@ -2530,21 +2898,22 @@ export const DOC_CATEGORIES = [
         "id": "table",
         "tag": "vk-table",
         "title": "Table",
-        "description": "Data table from JSON columns and rows.",
+        "description": "Data table from JSON `columns`/`rows`, or a server-rendered light-DOM `<table>` (direct child) whose cells hold any markup; the slotted table is styled by `slopkit-ui.css` so it also reads right before upgrade and with JS off (it scrolls sideways instead of stacking). `striped`, `striped-cols`, `hover` and `stack-sm` apply to both modes; with `stack-sm`, slotted cells get `data-label` from the `<thead>` text unless set (an empty header gives an unlabeled full-width cell). Rows with `aria-selected=\"true\"` or `aria-current` are highlighted. `sortable`/`vk-sort` are JSON-mode only; the author's rows are never moved, cloned or re-rendered.",
         "attributes": [
           {
             "name": "columns",
             "type": "string",
-            "description": "Comma-separated column names"
+            "description": "Comma-separated column names (JSON mode)"
           },
           {
             "name": "rows",
             "type": "string",
-            "description": "JSON array of row objects"
+            "description": "JSON array of row objects (JSON mode)"
           },
           {
             "name": "caption",
-            "type": "string"
+            "type": "string",
+            "description": "Caption text (JSON mode; slotted tables use their own `<caption>`)"
           },
           {
             "name": "striped",
@@ -2558,12 +2927,13 @@ export const DOC_CATEGORIES = [
           },
           {
             "name": "hover",
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Highlight the row under the pointer"
           },
           {
             "name": "sortable",
             "type": "boolean",
-            "description": "Clickable column headers with sort affordance"
+            "description": "Clickable column headers with sort affordance (JSON mode only)"
           },
           {
             "name": "stack-sm",
@@ -2574,16 +2944,16 @@ export const DOC_CATEGORIES = [
         "events": [
           {
             "name": "vk-sort",
-            "detail": "{ key: string, dir: \"asc\"|\"desc\" }"
+            "detail": "{ key: string, dir: \"asc\"|\"desc\" } (JSON mode)"
           }
         ],
         "slots": [
           {
             "name": "(default)",
-            "description": "Main content"
+            "description": "A `<table>` with `<thead>`/`<tbody>` (slotted mode); otherwise fallback content shown when `rows` is empty"
           }
         ],
-        "example": "<vk-table striped striped-cols hover stack-sm columns=\"Name,Role\" rows='[{\"Name\":\"Ada\",\"Role\":\"Engineer\"}]'> </vk-table>",
+        "example": "<vk-table hover stack-sm><table><thead><tr><th>Member</th><th>Roles</th><th></th></tr></thead><tbody><tr><td>ada</td><td><vk-tag>Admin</vk-tag></td><td><vk-button size=\"sm\" variant=\"ghost\">Edit</vk-button></td></tr></tbody></table></vk-table>",
         "modulePath": "data-display/vk-table.js",
         "moduleDir": "data-display",
         "demo": "<vk-table sortable striped striped-cols columns=\"Name,Status\" rows='[{\"Name\":\"Alice\",\"Status\":\"Active\"},{\"Name\":\"Bob\",\"Status\":\"Away\"}]'></vk-table>",
@@ -2603,6 +2973,14 @@ export const DOC_CATEGORIES = [
           {
             "label": "cols only",
             "html": "<vk-table striped-cols columns=\"Name,Type,Default\" rows='[{\"Name\":\"variant\",\"Type\":\"string\",\"Default\":\"primary\"},{\"Name\":\"size\",\"Type\":\"string\",\"Default\":\"md\"}]'></vk-table>"
+          },
+          {
+            "label": "slotted table",
+            "html": "<vk-table hover stack-sm><table><thead><tr><th>Member</th><th>Roles</th><th></th></tr></thead><tbody><tr><td><vk-stack direction=\"row\" gap=\"sm\" align=\"center\"><vk-avatar initials=\"AL\" size=\"sm\"></vk-avatar><b>ada</b></vk-stack></td><td><vk-tag>Member</vk-tag> <vk-tag removable value=\"admin\">Admin</vk-tag></td><td style=\"text-align:right\"><vk-button variant=\"secondary\" size=\"sm\"><button type=\"button\">Add role</button></vk-button></td></tr><tr aria-selected=\"true\"><td><vk-stack direction=\"row\" gap=\"sm\" align=\"center\"><vk-avatar initials=\"GH\" size=\"sm\"></vk-avatar><b>grace</b></vk-stack></td><td><vk-tag>Member</vk-tag></td><td style=\"text-align:right\"><vk-button variant=\"secondary\" size=\"sm\"><button type=\"button\">Add role</button></vk-button></td></tr></tbody></table></vk-table>"
+          },
+          {
+            "label": "slotted stack-sm",
+            "html": "<vk-table striped stack-sm style=\"max-width:360px\"><table><thead><tr><th>Permission</th><th>Rules</th><th></th></tr></thead><tbody><tr><td><code>vote.create</code></td><td><vk-tag>voting is open</vk-tag></td><td><vk-button variant=\"ghost\" size=\"sm\"><button type=\"submit\" name=\"remove\" value=\"vote.create\">Remove</button></vk-button></td></tr><tr><td><code>comment.read</code></td><td>none</td><td>from Guest</td></tr></tbody></table></vk-table>"
           }
         ]
       },
@@ -2866,6 +3244,139 @@ export const DOC_CATEGORIES = [
         "example": "<vk-kanban columns=\"Todo,Doing,Done\"></vk-kanban>",
         "modulePath": "data-display/vk-kanban.js",
         "moduleDir": "data-display"
+      },
+      {
+        "id": "sortable",
+        "tag": "vk-sortable",
+        "title": "Sortable",
+        "description": "Reorder rows by dragging a grip (mouse, pen or touch) or from the keyboard, and post the new order. Wraps light-DOM markup it does not move into Shadow DOM: a `<table>` (its `<tbody>` rows), a `<ul>`/`<ol>` (its items), or direct children. Put a hidden `<input name=\"order\" value=\"id\">` in each row and the order posts in DOM order with the enclosing form. Without JS, author-provided `<button name=\"move\" value=\"id:up\">` fallbacks marked `data-sort-fallback` let the server reorder; once defined they are hidden. Keyboard on a grip: Space/Enter picks up, ArrowUp/ArrowDown (Home/End) move, Space/Enter drops, Escape cancels; Alt+ArrowUp/ArrowDown moves directly. Moves are announced.",
+        "attributes": [
+          {
+            "name": "items",
+            "type": "string",
+            "description": "CSS selector for the rows (default: the first table's `tbody > tr`, else the first list's `li`, else direct children)"
+          },
+          {
+            "name": "auto-submit",
+            "type": "boolean",
+            "description": "Submit the enclosing form after each completed move"
+          },
+          {
+            "name": "disabled",
+            "type": "boolean",
+            "description": "Grips stop working"
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "description": "Word for one row in grip labels, e.g. \"project\" (default \"row\")"
+          }
+        ],
+        "events": [
+          {
+            "name": "vk-reorder",
+            "detail": "{ order: string[], id: string, from: number, to: number } — a move was completed (0-based indexes)"
+          }
+        ],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "The sortable markup. Per row: optional `[data-sort-handle]` (else a grip button is added to the `[data-sort-grip]` cell, or the first cell), `data-id` or a hidden input for the id, `data-label` for announcements, `data-sort-locked` to pin the row"
+          }
+        ],
+        "example": "<form method=\"post\" action=\"/admin/projects/order\"><vk-sortable label=\"project\"><table><thead><tr><th></th><th>Project</th><th data-sort-fallback>Move</th></tr></thead><tbody><tr data-label=\"Clown\"><td data-sort-grip><input type=\"hidden\" name=\"order\" value=\"clown\"></td><td>Clown</td><td data-sort-fallback><button name=\"move\" value=\"clown:down\">Down</button></td></tr><tr data-label=\"Pot\"><td data-sort-grip><input type=\"hidden\" name=\"order\" value=\"pot\"></td><td>Pot</td><td data-sort-fallback><button name=\"move\" value=\"pot:up\">Up</button></td></tr></tbody></table></vk-sortable><button>Save order</button></form>",
+        "modulePath": "data-display/vk-sortable.js",
+        "moduleDir": "data-display",
+        "demo": "<vk-sortable label=\"project\"><vk-table hover stack-sm><table><thead><tr><th></th><th>Project</th><th>Repository</th><th data-sort-fallback>Move</th></tr></thead><tbody><tr data-label=\"Clown\"><td data-sort-grip><input type=\"hidden\" name=\"order\" value=\"clown\"></td><td><b>Clown</b></td><td><code>slopkit/ui</code></td><td data-sort-fallback><button name=\"move\" value=\"clown:down\">Down</button></td></tr><tr data-label=\"Roast\"><td data-sort-grip><input type=\"hidden\" name=\"order\" value=\"roast\"></td><td><b>Roast</b></td><td><code>slopkit/roast</code></td><td data-sort-fallback><button name=\"move\" value=\"roast:up\">Up</button><button name=\"move\" value=\"roast:down\">Down</button></td></tr><tr data-label=\"Hurl\"><td data-sort-grip><input type=\"hidden\" name=\"order\" value=\"hurl\"></td><td><b>Hurl</b></td><td><code>slopkit/hurl</code></td><td data-sort-fallback><button name=\"move\" value=\"hurl:up\">Up</button><button name=\"move\" value=\"hurl:down\">Down</button></td></tr><tr data-label=\"Pot\"><td data-sort-grip><input type=\"hidden\" name=\"order\" value=\"pot\"></td><td><b>Pot</b></td><td><code>slopkit/pot</code></td><td data-sort-fallback><button name=\"move\" value=\"pot:up\">Up</button></td></tr><tr data-sort-locked><td></td><td><b>Other</b></td><td></td><td data-sort-fallback></td></tr></tbody></table></vk-table></vk-sortable>",
+        "variantDemos": [
+          {
+            "label": "vk-table rows, locked last row",
+            "html": "<vk-sortable label=\"project\"><vk-table hover stack-sm><table><thead><tr><th></th><th>Project</th><th>Repository</th><th data-sort-fallback>Move</th></tr></thead><tbody><tr data-label=\"Clown\"><td data-sort-grip><input type=\"hidden\" name=\"order\" value=\"clown\"></td><td><b>Clown</b></td><td><code>slopkit/ui</code></td><td data-sort-fallback><button name=\"move\" value=\"clown:down\">Down</button></td></tr><tr data-label=\"Roast\"><td data-sort-grip><input type=\"hidden\" name=\"order\" value=\"roast\"></td><td><b>Roast</b></td><td><code>slopkit/roast</code></td><td data-sort-fallback><button name=\"move\" value=\"roast:up\">Up</button><button name=\"move\" value=\"roast:down\">Down</button></td></tr><tr data-label=\"Hurl\"><td data-sort-grip><input type=\"hidden\" name=\"order\" value=\"hurl\"></td><td><b>Hurl</b></td><td><code>slopkit/hurl</code></td><td data-sort-fallback><button name=\"move\" value=\"hurl:up\">Up</button><button name=\"move\" value=\"hurl:down\">Down</button></td></tr><tr data-label=\"Pot\"><td data-sort-grip><input type=\"hidden\" name=\"order\" value=\"pot\"></td><td><b>Pot</b></td><td><code>slopkit/pot</code></td><td data-sort-fallback><button name=\"move\" value=\"pot:up\">Up</button></td></tr><tr data-sort-locked><td></td><td><b>Other</b></td><td></td><td data-sort-fallback></td></tr></tbody></table></vk-table></vk-sortable>"
+          },
+          {
+            "label": "plain table",
+            "html": "<vk-sortable label=\"project\"><table style=\"width:100%;border-collapse:collapse\"><tbody><tr data-label=\"Clown\"><td data-sort-grip><input type=\"hidden\" name=\"order\" value=\"clown\"></td><td><b>Clown</b></td><td><code>slopkit/ui</code></td></tr><tr data-label=\"Roast\"><td data-sort-grip><input type=\"hidden\" name=\"order\" value=\"roast\"></td><td><b>Roast</b></td><td><code>slopkit/roast</code></td></tr><tr data-label=\"Hurl\"><td data-sort-grip><input type=\"hidden\" name=\"order\" value=\"hurl\"></td><td><b>Hurl</b></td><td><code>slopkit/hurl</code></td></tr><tr data-label=\"Pot\"><td data-sort-grip><input type=\"hidden\" name=\"order\" value=\"pot\"></td><td><b>Pot</b></td><td><code>slopkit/pot</code></td></tr></tbody></table></vk-sortable>"
+          },
+          {
+            "label": "list",
+            "html": "<vk-sortable label=\"step\"><ol style=\"padding-left:1.25rem\"><li data-id=\"draft\">Draft</li><li data-id=\"review\">Review</li><li data-id=\"ship\">Ship</li></ol></vk-sortable>"
+          },
+          {
+            "label": "disabled",
+            "html": "<vk-sortable label=\"step\" disabled><ul style=\"list-style:none;padding:0\"><li data-id=\"a\">First</li><li data-id=\"b\">Second</li></ul></vk-sortable>"
+          }
+        ]
+      },
+      {
+        "id": "board",
+        "tag": "vk-board",
+        "title": "Board",
+        "description": "Read-only board of server-rendered `vk-board-column`s (heading, count, card links); nothing drags (use `vk-kanban` for that). Columns sit side by side and scroll sideways when they don't fit; below --vk-breakpoint-sm they stack, or keep scrolling with `layout=\"scroll\"`. Without JS, `slopkit-ui.css` lays the columns out in a wrapping row.",
+        "attributes": [
+          {
+            "name": "layout",
+            "type": "string",
+            "default": "stack",
+            "values": [
+              "stack",
+              "scroll"
+            ],
+            "description": "Narrow-width behavior: stack columns, or keep them in a sideways-scrolling row"
+          }
+        ],
+        "events": [],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "`vk-board-column` elements (give the board an `aria-label` to make it a named region)"
+          }
+        ],
+        "example": "<vk-board aria-label=\"Roadmap\"><vk-board-column><h2 slot=\"heading\"><vk-badge variant=\"primary\"><vk-icon name=\"map\" size=\"13\"></vk-icon>On roadmap</vk-badge></h2><span slot=\"count\">1</span><a href=\"#s1\"><h3>Pin a comment to a line of the diff</h3></a></vk-board-column><vk-board-column><h2 slot=\"heading\"><vk-badge variant=\"success\"><vk-icon name=\"rocket\" size=\"13\"></vk-icon>Shipped</vk-badge></h2><span slot=\"count\">1</span><a href=\"#s2\"><h3>Manage worktrees with plain git</h3></a></vk-board-column></vk-board>",
+        "modulePath": "data-display/vk-board.js",
+        "moduleDir": "data-display",
+        "demo": "<vk-board aria-label=\"Roadmap\"><vk-board-column><h2 slot=\"heading\"><vk-badge variant=\"neutral\" icon=\"lightbulb\">Open</vk-badge></h2><span slot=\"count\">2</span><a href=\"#s1\"><h3>Run stacks on macOS, tested in CI</h3></a><a href=\"#s2\"><h3>Show a CPU profile next to its trace</h3></a></vk-board-column><vk-board-column><h2 slot=\"heading\"><vk-badge variant=\"primary\" icon=\"map\">On roadmap</vk-badge></h2><span slot=\"count\">1</span><a href=\"#s3\"><h3>Pin a comment to a line of the diff</h3></a></vk-board-column><vk-board-column><h2 slot=\"heading\"><vk-badge variant=\"success\" icon=\"rocket\">Shipped</vk-badge></h2><span slot=\"count\">1</span><a href=\"#s4\"><h3>Manage worktrees with plain git</h3></a></vk-board-column></vk-board>",
+        "variantDemos": [
+          {
+            "label": "stack (default)",
+            "html": "<vk-board aria-label=\"Roadmap\"><vk-board-column><h2 slot=\"heading\"><vk-badge variant=\"neutral\" icon=\"lightbulb\">Open</vk-badge></h2><span slot=\"count\">2</span><a href=\"#s1\"><h3>Run stacks on macOS, tested in CI</h3></a><a href=\"#s2\"><h3>Show a CPU profile next to its trace</h3></a></vk-board-column><vk-board-column><h2 slot=\"heading\"><vk-badge variant=\"primary\" icon=\"map\">On roadmap</vk-badge></h2><span slot=\"count\">1</span><a href=\"#s3\"><h3>Pin a comment to a line of the diff</h3></a></vk-board-column><vk-board-column><h2 slot=\"heading\"><vk-badge variant=\"success\" icon=\"rocket\">Shipped</vk-badge></h2><span slot=\"count\">1</span><a href=\"#s4\"><h3>Manage worktrees with plain git</h3></a></vk-board-column></vk-board>"
+          },
+          {
+            "label": "layout=scroll",
+            "html": "<vk-board layout=\"scroll\" aria-label=\"All statuses\"><vk-board-column><h2 slot=\"heading\"><vk-badge variant=\"neutral\" icon=\"lightbulb\">Open</vk-badge></h2><span slot=\"count\">1</span><a href=\"#a\"><h3>Card A</h3></a></vk-board-column><vk-board-column><h2 slot=\"heading\"><vk-badge variant=\"primary\" icon=\"map\">On roadmap</vk-badge></h2><span slot=\"count\">1</span><a href=\"#b\"><h3>Card B</h3></a></vk-board-column><vk-board-column><h2 slot=\"heading\"><vk-badge variant=\"success\" icon=\"rocket\">Shipped</vk-badge></h2><span slot=\"count\">1</span><a href=\"#c\"><h3>Card C</h3></a></vk-board-column><vk-board-column><h2 slot=\"heading\"><vk-badge variant=\"muted\" icon=\"copy\">Duplicate</vk-badge></h2><span slot=\"count\">1</span><a href=\"#d\"><h3>Card D</h3></a></vk-board-column><vk-board-column><h2 slot=\"heading\"><vk-badge variant=\"danger\" icon=\"ban\">Rejected</vk-badge></h2><span slot=\"count\">1</span><a href=\"#e\"><h3>Card E</h3></a></vk-board-column></vk-board>"
+          }
+        ]
+      },
+      {
+        "id": "board-column",
+        "tag": "vk-board-column",
+        "title": "Board Column",
+        "description": "One `vk-board` column: a heading (e.g. a status badge with its icon), an optional count, then cards, which are light-DOM `<a href>` links styled as quiet tiles by `slopkit-ui.css` (also without JS) or any element such as `vk-card`.",
+        "attributes": [],
+        "events": [],
+        "slots": [
+          {
+            "name": "heading",
+            "description": "Column heading element, e.g. `<h2 slot=\"heading\">`"
+          },
+          {
+            "name": "count",
+            "description": "Number shown at the end of the heading row"
+          },
+          {
+            "name": "(default)",
+            "description": "Cards: `<a href>` tiles (an inner `<h3>` is the title) or `vk-card`s"
+          }
+        ],
+        "example": "<vk-board-column><h2 slot=\"heading\"><vk-badge variant=\"neutral\"><vk-icon name=\"lightbulb\" size=\"13\"></vk-icon>Open</vk-badge> Most voted</h2><span slot=\"count\">2</span><a href=\"#a\"><h3>Run stacks on macOS</h3></a><a href=\"#b\"><h3>Show CPU profiles</h3></a></vk-board-column>",
+        "modulePath": "data-display/vk-board-column.js",
+        "moduleDir": "data-display",
+        "demo": "<vk-board-column style=\"max-width:320px\"><h2 slot=\"heading\"><vk-badge variant=\"neutral\" icon=\"lightbulb\">Open</vk-badge> Most voted</h2><span slot=\"count\">2</span><a href=\"#x\"><h3>Record real responses and replay them</h3><p>Decoy</p></a><a href=\"#y\"><h3>Export a map as one HTML file</h3><p>Hunt</p></a></vk-board-column>",
+        "variantDemos": [
+          {
+            "label": "link cards",
+            "html": "<vk-board-column style=\"max-width:320px\"><h2 slot=\"heading\"><vk-badge variant=\"neutral\" icon=\"lightbulb\">Open</vk-badge> Most voted</h2><span slot=\"count\">2</span><a href=\"#x\"><h3>Record real responses and replay them</h3><p>Decoy</p></a><a href=\"#y\"><h3>Export a map as one HTML file</h3><p>Hunt</p></a></vk-board-column>"
+          }
+        ]
       },
       {
         "id": "empty",
@@ -3351,23 +3862,27 @@ export const DOC_CATEGORIES = [
         "id": "badge",
         "tag": "vk-badge",
         "title": "Badge",
-        "description": "Small status label or count.",
+        "description": "Small status label or count, optionally led by an icon.",
         "attributes": [
           {
             "name": "variant",
             "type": "string",
+            "default": "primary",
             "values": [
               "primary",
               "success",
               "warning",
               "danger",
               "info",
-              "neutral"
-            ]
+              "neutral",
+              "muted"
+            ],
+            "description": "Tone; muted is quiet and dashed (e.g. a Duplicate)"
           },
           {
             "name": "size",
             "type": "string",
+            "default": "md",
             "values": [
               "sm",
               "md",
@@ -3380,23 +3895,40 @@ export const DOC_CATEGORIES = [
             "description": "Solid background"
           },
           {
+            "name": "icon",
+            "type": "string",
+            "description": "vk-icon name shown before the label (e.g. lightbulb, map, rocket, copy, ban)"
+          },
+          {
             "name": "dot",
             "type": "boolean",
-            "description": "Show status dot"
+            "description": "Legacy status dot; prefer icon"
           }
         ],
         "events": [],
         "slots": [
           {
             "name": "(default)",
-            "description": "Main content"
+            "description": "Label"
+          },
+          {
+            "name": "icon",
+            "description": "Custom leading icon (overrides the icon attribute)"
           }
         ],
-        "example": "<vk-badge variant=\"success\" dot>Online</vk-badge>",
+        "example": "<vk-badge variant=\"primary\" icon=\"map\">On roadmap</vk-badge>",
         "modulePath": "feedback/vk-badge.js",
         "moduleDir": "feedback",
         "demo": "<div style=\"display:flex;gap:0.5rem;flex-wrap:wrap\"><vk-badge variant=\"primary\">New</vk-badge><vk-badge variant=\"danger\" solid>3</vk-badge></div>",
         "variantDemos": [
+          {
+            "label": "statuses (icon)",
+            "html": "<div style=\"display:flex;gap:0.5rem;flex-wrap:wrap\"><vk-badge variant=\"neutral\" icon=\"lightbulb\">Open</vk-badge><vk-badge variant=\"primary\" icon=\"map\">On roadmap</vk-badge><vk-badge variant=\"success\" icon=\"rocket\">Shipped</vk-badge><vk-badge variant=\"muted\" icon=\"copy\">Duplicate</vk-badge><vk-badge variant=\"danger\" icon=\"ban\">Rejected</vk-badge></div>"
+          },
+          {
+            "label": "icon slot",
+            "html": "<div style=\"display:flex;gap:0.5rem;flex-wrap:wrap\"><vk-badge variant=\"success\"><vk-icon slot=\"icon\" name=\"rocket\"></vk-icon>Shipped <code>0.4.0</code></vk-badge><vk-badge variant=\"muted\">Superseded</vk-badge></div>"
+          },
           {
             "label": "soft tints",
             "html": "<div style=\"display:flex;gap:0.5rem;flex-wrap:wrap\"><vk-badge variant=\"primary\">primary</vk-badge><vk-badge variant=\"success\">success</vk-badge><vk-badge variant=\"warning\">warning</vk-badge><vk-badge variant=\"danger\">danger</vk-badge><vk-badge variant=\"info\">info</vk-badge><vk-badge variant=\"neutral\">neutral</vk-badge></div>"
@@ -3728,20 +4260,33 @@ export const DOC_CATEGORIES = [
         "id": "callout",
         "tag": "vk-callout",
         "title": "Callout",
-        "description": "Neutral aside box for tips and research notes.",
+        "description": "Aside box for research notes and status notes, with an optional leading icon.",
         "attributes": [
           {
             "name": "variant",
             "type": "string",
+            "default": "note",
             "values": [
               "note",
               "tip",
-              "important"
-            ]
+              "important",
+              "neutral",
+              "accent",
+              "success",
+              "muted",
+              "danger"
+            ],
+            "description": "Research tones are tinted; status tones (neutral, accent, success, muted, danger) sit on the surface with a coloured left rule"
           },
           {
             "name": "title",
-            "type": "string"
+            "type": "string",
+            "description": "Bold heading line"
+          },
+          {
+            "name": "icon",
+            "type": "string",
+            "description": "vk-icon name shown at the start (e.g. map, rocket, copy, ban)"
           }
         ],
         "events": [],
@@ -3749,9 +4294,17 @@ export const DOC_CATEGORIES = [
           {
             "name": "(default)",
             "description": "Main content"
+          },
+          {
+            "name": "title",
+            "description": "Rich heading (used when the title attribute is absent)"
+          },
+          {
+            "name": "icon",
+            "description": "Custom leading icon (overrides the icon attribute)"
           }
         ],
-        "example": "<vk-callout variant=\"tip\" title=\"Tip\">Use vk-json to inspect API responses.</vk-callout>",
+        "example": "<vk-callout variant=\"accent\" icon=\"map\"><b>On roadmap.</b> Accepted and planned. Voting stays open until it ships.</vk-callout>",
         "modulePath": "feedback/vk-callout.js",
         "moduleDir": "feedback",
         "demo": "<vk-callout variant=\"note\" title=\"Research note\">Summarize findings here — lighter than vk-alert.</vk-callout>",
@@ -3767,6 +4320,10 @@ export const DOC_CATEGORIES = [
           {
             "label": "important",
             "html": "<vk-callout variant=\"important\" title=\"Important\">Critical finding.</vk-callout>"
+          },
+          {
+            "label": "status tones (icon)",
+            "html": "<div style=\"display:grid;gap:0.75rem\"><vk-callout variant=\"neutral\" icon=\"lightbulb\"><b>Open.</b> Proposed, not yet decided.</vk-callout><vk-callout variant=\"accent\" icon=\"map\"><b>On roadmap.</b> Accepted and planned. Voting stays open until it ships.</vk-callout><vk-callout variant=\"success\" icon=\"rocket\"><b>Shipped in 0.4.0.</b> Voting is closed.</vk-callout><vk-callout variant=\"muted\" icon=\"copy\"><b>Duplicate of <a href=\"#x\">#12</a>.</b> Its votes count there.</vk-callout><vk-callout variant=\"danger\" icon=\"ban\"><b>Rejected.</b> Outside what the project is for.</vk-callout></div>"
           }
         ]
       },
@@ -4517,21 +5074,23 @@ export const DOC_CATEGORIES = [
         "id": "tabs",
         "tag": "vk-tabs",
         "title": "Tabs",
-        "description": "Tabbed panels with underline or pill variant.",
+        "description": "Tabbed panels with underline or pill variant. With only <a href> children it is link navigation instead (no panels): each tab is a page, the current one has aria-current=\"page\", and a data-count attribute shows a count after the label.",
         "attributes": [
           {
             "name": "labels",
             "type": "string",
-            "description": "Comma-separated tab labels"
+            "description": "Comma-separated tab labels (panel mode)"
           },
           {
             "name": "active",
             "type": "number",
-            "default": "0"
+            "default": "0",
+            "description": "Selected tab (panel mode)"
           },
           {
             "name": "variant",
             "type": "string",
+            "default": "underline",
             "values": [
               "underline",
               "pills"
@@ -4541,21 +5100,26 @@ export const DOC_CATEGORIES = [
             "name": "embedded",
             "type": "boolean",
             "description": "Panel-style chrome when nested in vk-panel"
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "description": "Accessible name of the <nav> (link mode) or tablist"
           }
         ],
         "events": [
           {
             "name": "vk-change",
-            "detail": "{ index: number }"
+            "detail": "{ index: number } (panel mode)"
           }
         ],
         "slots": [
           {
             "name": "(default)",
-            "description": "Main content"
+            "description": "Panel mode: one element per panel. Link mode: <a href> tabs, the current one with aria-current=\"page\", optional data-count=\"7\""
           }
         ],
-        "example": "<vk-panel fill=\"sunken\" padding=\"none\"><vk-tabs embedded labels=\"Primary,Secondary\"><div>...</div><div>...</div></vk-tabs></vk-panel>",
+        "example": "<vk-tabs label=\"My suggestions\"><a href=\"?tab=written\" data-count=\"2\">Written</a><a href=\"?tab=voted\" aria-current=\"page\" data-count=\"7\">Voted</a></vk-tabs>\n<vk-panel fill=\"sunken\" padding=\"none\"><vk-tabs embedded labels=\"Primary,Secondary\"><div>...</div><div>...</div></vk-tabs></vk-panel>",
         "modulePath": "navigation/vk-tabs.js",
         "moduleDir": "navigation",
         "demo": "<vk-tabs labels=\"Preview,Code\" variant=\"pills\"><div>Preview panel</div><div><vk-code>npm i</vk-code></div></vk-tabs>",
@@ -4571,6 +5135,14 @@ export const DOC_CATEGORIES = [
           {
             "label": "scrollable",
             "html": "<vk-tabs labels=\"Overview,Analytics,Reports,Settings,Integrations,Billing,Team,Audit\" variant=\"underline\" style=\"max-width:280px\"><div>Overview</div><div>Analytics</div><div>Reports</div><div>Settings</div><div>Integrations</div><div>Billing</div><div>Team</div><div>Audit</div></vk-tabs>"
+          },
+          {
+            "label": "links · counts",
+            "html": "<vk-tabs label=\"My suggestions\"><a href=\"#written\" data-count=\"2\">Written</a><a href=\"#voted\" aria-current=\"page\" data-count=\"7\">Voted</a></vk-tabs>"
+          },
+          {
+            "label": "links · pills",
+            "html": "<vk-tabs label=\"Sections\" variant=\"pills\"><a href=\"#o\">Overview</a><a href=\"#a\" aria-current=\"page\" data-count=\"12\">Analytics</a><a href=\"#r\">Reports</a></vk-tabs>"
           }
         ]
       },
@@ -4717,11 +5289,41 @@ export const DOC_CATEGORIES = [
         "id": "sidebar",
         "tag": "vk-sidebar",
         "title": "Sidebar",
-        "description": "Collapsible sidebar navigation shell.",
+        "description": "Side navigation: a list of links with the current one marked, collapsible to a rail, and a horizontal scrolling strip on a phone.",
         "attributes": [
           {
+            "name": "heading",
+            "type": "string",
+            "description": "Small heading above the links (hidden in the phone strip); also names the nav"
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "description": "Accessible name of the nav when there is no heading (default \"Sidebar\")"
+          },
+          {
+            "name": "collapsible",
+            "type": "boolean",
+            "description": "Show the collapse button in the header"
+          },
+          {
             "name": "collapsed",
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Narrow icon rail"
+          },
+          {
+            "name": "strip",
+            "type": "string",
+            "default": "sidebar",
+            "values": [
+              "sidebar",
+              "lg",
+              "md",
+              "sm",
+              "xs",
+              "none"
+            ],
+            "description": "Below this --vk-breakpoint-* the list becomes a horizontal scrolling strip; none keeps it vertical"
           }
         ],
         "events": [
@@ -4733,38 +5335,91 @@ export const DOC_CATEGORIES = [
         "slots": [
           {
             "name": "(default)",
-            "description": "Navigation links"
+            "description": "Links: <a href>, mark the current one with aria-current=\"page\"; <h3> and <hr> group them. For the collapsed rail, lead each link with a vk-icon and wrap its text in a <span> (hidden in the rail)"
+          },
+          {
+            "name": "brand",
+            "description": "Logo / title in the header"
           }
         ],
-        "example": "<vk-sidebar> <a href=\"#\">Dashboard</a> </vk-sidebar>",
+        "example": "<vk-sidebar heading=\"Rooms\"> <a href=\"?room=community\">#community</a> <a href=\"?room=pot\" aria-current=\"page\">#pot</a> <a href=\"?room=rig\">#rig</a> </vk-sidebar>",
         "modulePath": "navigation/vk-sidebar.js",
-        "moduleDir": "navigation"
+        "moduleDir": "navigation",
+        "demo": "<div style=\"display:flex;height:220px;border:1px solid var(--vk-color-border)\"><vk-sidebar heading=\"Rooms\" strip=\"none\"><a href=\"#a\">#community</a><a href=\"#b\" aria-current=\"page\">#pot</a><a href=\"#c\">#rig</a><a href=\"#d\">#roast</a></vk-sidebar><div style=\"flex:1;padding:1rem\">Room</div></div>",
+        "variantDemos": [
+          {
+            "label": "current item",
+            "html": "<div style=\"display:flex;height:220px;border:1px solid var(--vk-color-border)\"><vk-sidebar heading=\"Rooms\" strip=\"none\"><a href=\"#a\">#community</a><a href=\"#b\" aria-current=\"page\">#pot</a><a href=\"#c\">#rig</a><a href=\"#d\">#roast</a></vk-sidebar><div style=\"flex:1;padding:1rem\">Room</div></div>"
+          },
+          {
+            "label": "collapsible",
+            "html": "<div style=\"display:flex;height:220px;border:1px solid var(--vk-color-border)\"><vk-sidebar collapsible strip=\"none\"><span slot=\"brand\">Admin</span><h3>Roles</h3><a href=\"#g\"><vk-icon name=\"shield\"></vk-icon><span>Guest</span></a><a href=\"#m\" aria-current=\"page\"><vk-icon name=\"shield\"></vk-icon><span>Member</span></a><a href=\"#c\"><vk-icon name=\"shield\"></vk-icon><span>Contributor</span></a></vk-sidebar><div style=\"flex:1;padding:1rem\">Role</div></div>"
+          }
+        ]
       },
       {
         "id": "navbar",
         "tag": "vk-navbar",
         "title": "Navbar",
-        "description": "Top navigation bar with mobile menu.",
+        "description": "Top navigation bar: brand, page links with the current one underlined, an actions area, and a menu button on narrow widths.",
         "attributes": [
           {
+            "name": "brand-href",
+            "type": "string",
+            "default": "/",
+            "description": "Link wrapped around the brand slot (skipped when the brand is itself an <a>)"
+          },
+          {
+            "name": "sticky",
+            "type": "boolean",
+            "description": "Stick to the top of the viewport while scrolling"
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "default": "Main",
+            "description": "Accessible name of the link list (<nav aria-label>)"
+          },
+          {
             "name": "mobile-open",
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Narrow widths: show the link list as a panel under the bar (set by the menu button)"
           }
         ],
-        "events": [],
+        "events": [
+          {
+            "name": "vk-toggle",
+            "detail": "{ open: boolean } when the menu button opens or closes the panel"
+          }
+        ],
         "slots": [
           {
             "name": "brand",
-            "description": "Logo / brand"
+            "description": "Logo / brand (an <a href> here is used as the brand link)"
           },
           {
             "name": "(default)",
-            "description": "Nav links"
+            "description": "Page links: <a href>, mark the current page with aria-current=\"page\""
+          },
+          {
+            "name": "actions",
+            "description": "End of the bar, always visible: sign-in button, account avatar"
           }
         ],
-        "example": "<vk-navbar brand-href=\"/\"> <span slot=\"brand\">App</span> <a href=\"#\">Home</a> </vk-navbar>",
+        "example": "<vk-navbar sticky> <a slot=\"brand\" href=\"/\">App</a> <a href=\"/\" aria-current=\"page\">Home</a> <a href=\"/docs\">Docs</a> <vk-button slot=\"actions\" size=\"sm\"><a href=\"/sign-in\">Sign in</a></vk-button> </vk-navbar>",
         "modulePath": "navigation/vk-navbar.js",
-        "moduleDir": "navigation"
+        "moduleDir": "navigation",
+        "demo": "<vk-navbar><a slot=\"brand\" href=\"#home\">Community</a><a href=\"#s\">Suggestions</a><a href=\"#r\" aria-current=\"page\">Roadmap</a><a href=\"#c\">Changelog</a><vk-button slot=\"actions\" size=\"sm\" variant=\"secondary\"><a href=\"#signin\">Sign in</a></vk-button></vk-navbar>",
+        "variantDemos": [
+          {
+            "label": "links + actions",
+            "html": "<vk-navbar><a slot=\"brand\" href=\"#home\">Community</a><a href=\"#s\">Suggestions</a><a href=\"#r\" aria-current=\"page\">Roadmap</a><a href=\"#c\">Changelog</a><vk-button slot=\"actions\" size=\"sm\" variant=\"secondary\"><a href=\"#signin\">Sign in</a></vk-button></vk-navbar>"
+          },
+          {
+            "label": "narrow (menu button)",
+            "html": "<div style=\"max-width:380px\"><vk-navbar><a slot=\"brand\" href=\"#home\">Community</a><a href=\"#s\">Suggestions</a><a href=\"#r\" aria-current=\"page\">Roadmap</a><a href=\"#c\">Changelog</a><vk-button slot=\"actions\" size=\"sm\" variant=\"secondary\"><a href=\"#signin\">Sign in</a></vk-button></vk-navbar></div>"
+          }
+        ]
       },
       {
         "id": "command-palette",
@@ -5858,6 +6513,323 @@ export const DOC_CATEGORIES = [
             "html": "<vk-agent-chat disabled style=\"height:240px;max-width:420px\"></vk-agent-chat>"
           }
         ]
+      },
+      {
+        "id": "room-message",
+        "tag": "vk-room-message",
+        "title": "Room Message",
+        "description": "Flat, read-only Matrix room message (avatar, name, time, formatted body, reply quote, thread link, reactions, edited, day separator); the body is the server's ALREADY-SANITISED formatted_body HTML in light DOM and is never sanitised again.",
+        "attributes": [
+          {
+            "name": "author",
+            "type": "string",
+            "description": "Sender display name (or use the author slot)"
+          },
+          {
+            "name": "avatar",
+            "type": "string",
+            "description": "Avatar image URL; falls back to initials from author"
+          },
+          {
+            "name": "time",
+            "type": "string",
+            "description": "Display time, e.g. 16:20"
+          },
+          {
+            "name": "datetime",
+            "type": "string",
+            "description": "Machine-readable timestamp for the time element (ISO 8601)"
+          },
+          {
+            "name": "href",
+            "type": "string",
+            "description": "Permalink to the event; wraps the time"
+          },
+          {
+            "name": "day",
+            "type": "string",
+            "description": "Day separator label rendered above this message, e.g. Today"
+          },
+          {
+            "name": "edited",
+            "type": "boolean",
+            "default": "false",
+            "description": "Shows \"(edited)\" after the body"
+          },
+          {
+            "name": "continuation",
+            "type": "boolean",
+            "default": "false",
+            "description": "Same sender as the previous message: hides avatar and name (still announced to screen readers); time shows in the gutter on hover"
+          }
+        ],
+        "events": [],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Message body: pre-sanitised Matrix formatted_body HTML (p, a, code, pre, blockquote, ul/ol, img, del, strong/em, h1-h6); mx-reply is hidden"
+          },
+          {
+            "name": "avatar",
+            "description": "Custom avatar element"
+          },
+          {
+            "name": "author",
+            "description": "Custom author markup, e.g. a profile link"
+          },
+          {
+            "name": "reply",
+            "description": "Reply quote, e.g. `<span slot=\"reply\">Reply to <b>devlin</b>: Upgraded to 0.5.0…</span>`"
+          },
+          {
+            "name": "thread",
+            "description": "Thread link, e.g. `<a slot=\"thread\" href=\"…\">3 replies in thread</a>`"
+          },
+          {
+            "name": "reactions",
+            "description": "A vk-reactions element"
+          }
+        ],
+        "example": "<vk-room-message author=\"kuba\" time=\"14:52\" datetime=\"2026-12-05T14:52:00Z\" day=\"Today\"><span slot=\"reply\">Reply to <b>devlin</b>: Upgraded to 0.5.0…</span><p>Does <code>pot clean</code> still need <code>--force</code>?</p><vk-reactions slot=\"reactions\"><span data-count=\"2\">👀</span></vk-reactions></vk-room-message>",
+        "modulePath": "communication/vk-room-message.js",
+        "moduleDir": "communication",
+        "demo": "<div style=\"max-width:640px\"><vk-room-message author=\"devlin\" time=\"16:20\" datetime=\"2026-12-04T16:20:00Z\" day=\"Thursday 4 December\"><p>Upgraded to 0.5.0. <code>pot doctor</code> warned about a leftover <code>.pot/worktrunk.toml</code>, deleted it and it is clean now.</p></vk-room-message><vk-room-message author=\"tamsin\" time=\"16:34\" datetime=\"2026-12-04T16:34:00Z\"><p>Is <code>copy_exclude</code> per profile only, or can it go in <code>[stack]</code> too?</p><a slot=\"thread\" href=\"#/communication/room-message\">3 replies in thread</a></vk-room-message><vk-room-message author=\"kuba\" time=\"14:52\" datetime=\"2026-12-05T14:52:00Z\" day=\"Today\"><span slot=\"reply\">Reply to <b>devlin</b>: Upgraded to 0.5.0…</span><p>Does <code>pot clean</code> still need <code>--force</code> for a squash-merged thread branch on 0.5.0?</p><vk-reactions slot=\"reactions\"><span data-count=\"2\" title=\"devlin, tamsin\">👀</span></vk-reactions></vk-room-message><vk-room-message author=\"devlin\" time=\"15:03\" datetime=\"2026-12-05T15:03:00Z\" edited><p>Not for me: the release notes say a branch whose work is already on the ref counts as merged, squash included.</p></vk-room-message></div>",
+        "variantDemos": [
+          {
+            "label": "basic",
+            "html": "<div style=\"max-width:640px\"><vk-room-message author=\"devlin\" time=\"16:20\" datetime=\"2026-12-04T16:20:00Z\" href=\"#ev-1\"><p>Upgraded to 0.5.0. <code>pot doctor</code> is clean now.</p></vk-room-message></div>"
+          },
+          {
+            "label": "continuation",
+            "html": "<div style=\"max-width:640px\"><vk-room-message author=\"devlin\" time=\"16:20\" datetime=\"2026-12-04T16:20:00Z\"><p>First message.</p></vk-room-message><vk-room-message author=\"devlin\" time=\"16:21\" datetime=\"2026-12-04T16:21:00Z\" continuation><p>Same sender a minute later: no avatar or name, hover shows the time.</p></vk-room-message></div>"
+          },
+          {
+            "label": "day separator",
+            "html": "<div style=\"max-width:640px\"><vk-room-message author=\"kuba\" time=\"09:02\" datetime=\"2026-12-05T09:02:00Z\" day=\"Today\"><p>Morning.</p></vk-room-message></div>"
+          },
+          {
+            "label": "reply quote + reactions",
+            "html": "<div style=\"max-width:640px\"><vk-room-message author=\"kuba\" time=\"14:52\" datetime=\"2026-12-05T14:52:00Z\" day=\"Today\"><span slot=\"reply\">Reply to <b>devlin</b>: Upgraded to 0.5.0…</span><p>Does <code>pot clean</code> still need <code>--force</code> for a squash-merged thread branch on 0.5.0?</p><vk-reactions slot=\"reactions\"><span data-count=\"2\" title=\"devlin, tamsin\">👀</span></vk-reactions></vk-room-message></div>"
+          },
+          {
+            "label": "thread link",
+            "html": "<div style=\"max-width:640px\"><vk-room-message author=\"tamsin\" time=\"16:34\" datetime=\"2026-12-04T16:34:00Z\"><p>Is <code>copy_exclude</code> per profile only, or can it go in <code>[stack]</code> too?</p><a slot=\"thread\" href=\"#/communication/room-message\">3 replies in thread</a></vk-room-message></div>"
+          },
+          {
+            "label": "edited",
+            "html": "<div style=\"max-width:640px\"><vk-room-message author=\"devlin\" time=\"15:03\" datetime=\"2026-12-05T15:03:00Z\" edited><p>Not for me: the release notes say a branch whose work is already on the ref counts as merged, squash included.</p></vk-room-message></div>"
+          },
+          {
+            "label": "formatted body",
+            "html": "<div style=\"max-width:640px\"><vk-room-message author=\"tamsin\" time=\"17:10\" datetime=\"2026-12-05T17:10:00Z\"><h3>Release notes</h3><p><strong>New:</strong> <em>squash</em> detection, <del>manual cleanup</del>. See <a href=\"#/communication/room-message\">the docs</a>.</p><ul><li><code>pot clean</code> handles squash merges</li><li><code>pot doctor</code> flags leftovers</li></ul><blockquote>Quoted from the changelog.</blockquote><pre><code>pot clean\npot doctor</code></pre></vk-room-message></div>"
+          }
+        ]
+      },
+      {
+        "id": "reactions",
+        "tag": "vk-reactions",
+        "title": "Reactions",
+        "description": "Read-only reaction chips (emoji + count) under a chat message or post; each child element is one reaction: its text (or a custom-emoji img alt) is the key, data-count the count, data-mine marks that the viewer reacted, title lists who.",
+        "attributes": [
+          {
+            "name": "label",
+            "type": "string",
+            "default": "Reactions",
+            "description": "Accessible name of the reaction list"
+          }
+        ],
+        "events": [],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "One element per reaction, e.g. `<span data-count=\"3\" data-mine title=\"kuba, devlin and you\">👍</span>`; custom emoji as `<span data-count=\"1\"><img src=\"…\" alt=\":blobcat:\"></span>`"
+          }
+        ],
+        "example": "<vk-reactions><span data-count=\"3\" data-mine>👍</span><span data-count=\"2\">👀</span><span data-count=\"1\">🎉</span></vk-reactions>",
+        "modulePath": "communication/vk-reactions.js",
+        "moduleDir": "communication",
+        "demo": "<vk-reactions><span data-count=\"3\" data-mine title=\"kuba, devlin and you\">👍</span><span data-count=\"2\" title=\"devlin, tamsin\">👀</span><span data-count=\"1\" title=\"ostap\">🎉</span></vk-reactions>",
+        "variantDemos": [
+          {
+            "label": "counts",
+            "html": "<vk-reactions><span data-count=\"2\">👀</span><span data-count=\"1\">🎉</span></vk-reactions>"
+          },
+          {
+            "label": "you reacted",
+            "html": "<vk-reactions><span data-count=\"3\" data-mine title=\"kuba, devlin and you\">👍</span><span data-count=\"1\">🚀</span></vk-reactions>"
+          }
+        ]
+      },
+      {
+        "id": "comment-thread",
+        "tag": "vk-comment-thread",
+        "title": "Comment Thread",
+        "description": "Nested comment thread: a list of vk-comment elements whose replies nest as child vk-comment elements, with guide lines, capped indent depth and optional collapsible reply subtrees.",
+        "attributes": [
+          {
+            "name": "max-indent",
+            "type": "number",
+            "default": "3",
+            "description": "Deepest level that still indents; deeper replies stay at that level and show which comment they answer"
+          },
+          {
+            "name": "collapsible",
+            "type": "boolean",
+            "default": "false",
+            "description": "Comments with replies get a Hide/Show replies toggle"
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "default": "Comments",
+            "description": "Accessible name of the list"
+          }
+        ],
+        "events": [],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "vk-comment elements (top-level comments)"
+          }
+        ],
+        "example": "<vk-comment-thread collapsible><vk-comment author=\"jules_r\" time=\"2 weeks ago\"><p>Top-level comment.</p><vk-comment author=\"slopkit\" role-tag=\"Admin\" time=\"12 days ago\" edited><p>A reply.</p></vk-comment></vk-comment></vk-comment-thread>",
+        "modulePath": "communication/vk-comment-thread.js",
+        "moduleDir": "communication",
+        "demo": "<vk-comment-thread collapsible style=\"max-width:640px\"><vk-comment author=\"jules_r\" time=\"2 weeks ago\" datetime=\"2026-11-21\"><p>Most of my Roast comments are about code, not pixels. Today I copy the file path and line into the comment by hand.</p><div slot=\"actions\"><vk-score score=\"14\"><button slot=\"up\" name=\"score\" value=\"up\" aria-pressed=\"false\">Vote up</button><button slot=\"down\" name=\"score\" value=\"down\" aria-pressed=\"false\">Vote down</button></vk-score><a href=\"#reply-1\"><vk-icon name=\"reply\" aria-hidden=\"true\"></vk-icon>Reply</a></div><vk-comment author=\"slopkit\" role-tag=\"Admin\" time=\"12 days ago\" edited><p>Planned. The pin would carry the file, the line and the commit it was made on.</p><div slot=\"actions\"><vk-score score=\"9\"><button slot=\"up\" name=\"score\" value=\"up\" aria-pressed=\"false\">Vote up</button><button slot=\"down\" name=\"score\" value=\"down\" aria-pressed=\"false\">Vote down</button></vk-score><a href=\"#reply-2\"><vk-icon name=\"reply\" aria-hidden=\"true\"></vk-icon>Reply</a></div><vk-comment author=\"devlin\" time=\"11 days ago\"><p>What happens when the line is not in the merge request’s diff?</p><div slot=\"actions\"><vk-score score=\"3\"><button slot=\"up\" name=\"score\" value=\"up\" aria-pressed=\"false\">Vote up</button><button slot=\"down\" name=\"score\" value=\"down\" aria-pressed=\"false\">Vote down</button></vk-score><a href=\"#reply-3\"><vk-icon name=\"reply\" aria-hidden=\"true\"></vk-icon>Reply</a></div><vk-comment author=\"slopkit\" role-tag=\"Admin\" time=\"11 days ago\"><p>Then it posts as a normal comment with a link to the file at that commit.</p><div slot=\"actions\"><vk-score score=\"5\"><button slot=\"up\" name=\"score\" value=\"up\" aria-pressed=\"false\">Vote up</button><button slot=\"down\" name=\"score\" value=\"down\" aria-pressed=\"false\">Vote down</button></vk-score><a href=\"#reply-4\"><vk-icon name=\"reply\" aria-hidden=\"true\"></vk-icon>Reply</a></div><vk-comment author=\"devlin\" time=\"10 days ago\"><p>Past max-indent: no further indent, shows who it answers.</p></vk-comment></vk-comment></vk-comment></vk-comment></vk-comment><vk-comment author=\"ostap\" time=\"9 days ago\"><p>Could it work the other way too?</p><div slot=\"actions\"><vk-score score=\"6\"><button slot=\"up\" name=\"score\" value=\"up\" aria-pressed=\"false\">Vote up</button><button slot=\"down\" name=\"score\" value=\"down\" aria-pressed=\"false\">Vote down</button></vk-score><a href=\"#reply-5\"><vk-icon name=\"reply\" aria-hidden=\"true\"></vk-icon>Reply</a></div></vk-comment></vk-comment-thread>",
+        "variantDemos": [
+          {
+            "label": "nested, collapsible",
+            "html": "<vk-comment-thread collapsible style=\"max-width:640px\"><vk-comment author=\"jules_r\" time=\"2 weeks ago\" datetime=\"2026-11-21\"><p>Most of my Roast comments are about code, not pixels. Today I copy the file path and line into the comment by hand.</p><div slot=\"actions\"><vk-score score=\"14\"><button slot=\"up\" name=\"score\" value=\"up\" aria-pressed=\"false\">Vote up</button><button slot=\"down\" name=\"score\" value=\"down\" aria-pressed=\"false\">Vote down</button></vk-score><a href=\"#reply-1\"><vk-icon name=\"reply\" aria-hidden=\"true\"></vk-icon>Reply</a></div><vk-comment author=\"slopkit\" role-tag=\"Admin\" time=\"12 days ago\" edited><p>Planned. The pin would carry the file, the line and the commit it was made on.</p><div slot=\"actions\"><vk-score score=\"9\"><button slot=\"up\" name=\"score\" value=\"up\" aria-pressed=\"false\">Vote up</button><button slot=\"down\" name=\"score\" value=\"down\" aria-pressed=\"false\">Vote down</button></vk-score><a href=\"#reply-2\"><vk-icon name=\"reply\" aria-hidden=\"true\"></vk-icon>Reply</a></div><vk-comment author=\"devlin\" time=\"11 days ago\"><p>What happens when the line is not in the merge request’s diff?</p><div slot=\"actions\"><vk-score score=\"3\"><button slot=\"up\" name=\"score\" value=\"up\" aria-pressed=\"false\">Vote up</button><button slot=\"down\" name=\"score\" value=\"down\" aria-pressed=\"false\">Vote down</button></vk-score><a href=\"#reply-3\"><vk-icon name=\"reply\" aria-hidden=\"true\"></vk-icon>Reply</a></div><vk-comment author=\"slopkit\" role-tag=\"Admin\" time=\"11 days ago\"><p>Then it posts as a normal comment with a link to the file at that commit.</p><div slot=\"actions\"><vk-score score=\"5\"><button slot=\"up\" name=\"score\" value=\"up\" aria-pressed=\"false\">Vote up</button><button slot=\"down\" name=\"score\" value=\"down\" aria-pressed=\"false\">Vote down</button></vk-score><a href=\"#reply-4\"><vk-icon name=\"reply\" aria-hidden=\"true\"></vk-icon>Reply</a></div><vk-comment author=\"devlin\" time=\"10 days ago\"><p>Past max-indent: no further indent, shows who it answers.</p></vk-comment></vk-comment></vk-comment></vk-comment></vk-comment><vk-comment author=\"ostap\" time=\"9 days ago\"><p>Could it work the other way too?</p><div slot=\"actions\"><vk-score score=\"6\"><button slot=\"up\" name=\"score\" value=\"up\" aria-pressed=\"false\">Vote up</button><button slot=\"down\" name=\"score\" value=\"down\" aria-pressed=\"false\">Vote down</button></vk-score><a href=\"#reply-5\"><vk-icon name=\"reply\" aria-hidden=\"true\"></vk-icon>Reply</a></div></vk-comment></vk-comment-thread>"
+          },
+          {
+            "label": "max-indent=1",
+            "html": "<vk-comment-thread max-indent=\"1\" style=\"max-width:640px\"><vk-comment author=\"jules_r\" time=\"2 weeks ago\"><p>Top level.</p><vk-comment author=\"slopkit\" role-tag=\"Admin\" time=\"12 days ago\"><p>Indented once.</p><vk-comment author=\"devlin\" time=\"11 days ago\"><p>Stays at the same level and names the comment it answers.</p></vk-comment></vk-comment></vk-comment></vk-comment-thread>"
+          }
+        ]
+      },
+      {
+        "id": "comment",
+        "tag": "vk-comment",
+        "title": "Comment",
+        "description": "One comment in a vk-comment-thread: avatar, author, role tag, time, edited, deleted-member and removed states, an actions row (score, Reply link) and nested replies as child vk-comment elements.",
+        "attributes": [
+          {
+            "name": "author",
+            "type": "string",
+            "description": "Author display name (or use the author slot)"
+          },
+          {
+            "name": "avatar",
+            "type": "string",
+            "description": "Avatar image URL; falls back to initials from author"
+          },
+          {
+            "name": "role-tag",
+            "type": "string",
+            "description": "Role label next to the name, e.g. Admin (not `role`, which is ARIA)"
+          },
+          {
+            "name": "time",
+            "type": "string",
+            "description": "Display time, e.g. 2 weeks ago"
+          },
+          {
+            "name": "datetime",
+            "type": "string",
+            "description": "Machine-readable timestamp for the time element (ISO 8601)"
+          },
+          {
+            "name": "href",
+            "type": "string",
+            "description": "Permalink to the comment; wraps the time"
+          },
+          {
+            "name": "edited",
+            "type": "boolean",
+            "default": "false",
+            "description": "Shows \"edited\" after the time"
+          },
+          {
+            "name": "deleted",
+            "type": "boolean",
+            "default": "false",
+            "description": "The author's account was deleted: shows a muted \"Deleted member\" (deleted-label) and a placeholder avatar; the body stays"
+          },
+          {
+            "name": "deleted-label",
+            "type": "string",
+            "default": "Deleted",
+            "description": "member - Author text for deleted members"
+          },
+          {
+            "name": "removed",
+            "type": "boolean",
+            "default": "false",
+            "description": "The comment itself was removed: replaces the body with removed-label"
+          },
+          {
+            "name": "removed-label",
+            "type": "string",
+            "default": "This",
+            "description": "comment was removed - Text shown instead of a removed body"
+          },
+          {
+            "name": "collapsed",
+            "type": "boolean",
+            "default": "false",
+            "description": "Hides the replies (when the thread is collapsible)"
+          }
+        ],
+        "events": [
+          {
+            "name": "vk-toggle",
+            "detail": "{ collapsed: boolean } when the replies toggle is used"
+          }
+        ],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Comment body: pre-sanitised HTML (p, a, code, pre, blockquote, lists, img)"
+          },
+          {
+            "name": "avatar",
+            "description": "Custom avatar element"
+          },
+          {
+            "name": "author",
+            "description": "Custom author markup, e.g. a profile link"
+          },
+          {
+            "name": "actions",
+            "description": "Actions row, e.g. `<div slot=\"actions\"><vk-score …></vk-score><a href=\"?reply=12\">Reply</a></div>`"
+          },
+          {
+            "name": "replies",
+            "description": "Nested vk-comment elements (assigned automatically to child vk-comment elements)"
+          }
+        ],
+        "example": "<vk-comment author=\"slopkit\" role-tag=\"Admin\" time=\"12 days ago\" datetime=\"2026-11-23\" edited><p>Planned.</p><div slot=\"actions\"><vk-button variant=\"ghost\" size=\"sm\" href=\"?reply=2\">Reply</vk-button></div></vk-comment>",
+        "modulePath": "communication/vk-comment.js",
+        "moduleDir": "communication",
+        "demo": "<vk-comment-thread style=\"max-width:640px\"><vk-comment author=\"slopkit\" role-tag=\"Admin\" time=\"12 days ago\" datetime=\"2026-11-23\" edited><p>Planned. Moved to On roadmap.</p><div slot=\"actions\"><vk-score score=\"9\"><button slot=\"up\" name=\"score\" value=\"up\" aria-pressed=\"false\">Vote up</button><button slot=\"down\" name=\"score\" value=\"down\" aria-pressed=\"false\">Vote down</button></vk-score><a href=\"#reply-2\"><vk-icon name=\"reply\" aria-hidden=\"true\"></vk-icon>Reply</a></div></vk-comment></vk-comment-thread>",
+        "variantDemos": [
+          {
+            "label": "role tag + edited",
+            "html": "<vk-comment-thread style=\"max-width:640px\"><vk-comment author=\"slopkit\" role-tag=\"Admin\" time=\"12 days ago\" edited><p>Planned.</p><div slot=\"actions\"><a href=\"#reply-2\"><vk-icon name=\"reply\" aria-hidden=\"true\"></vk-icon>Reply</a></div></vk-comment></vk-comment-thread>"
+          },
+          {
+            "label": "deleted member",
+            "html": "<vk-comment-thread style=\"max-width:640px\"><vk-comment deleted time=\"10 days ago\"><p>+1</p><div slot=\"actions\"><vk-score score=\"-2\"><button slot=\"up\" name=\"score\" value=\"up\" aria-pressed=\"false\">Vote up</button><button slot=\"down\" name=\"score\" value=\"down\" aria-pressed=\"false\">Vote down</button></vk-score><a href=\"#reply-6\"><vk-icon name=\"reply\" aria-hidden=\"true\"></vk-icon>Reply</a></div></vk-comment></vk-comment-thread>"
+          },
+          {
+            "label": "removed",
+            "html": "<vk-comment-thread style=\"max-width:640px\"><vk-comment author=\"spammer\" removed time=\"8 days ago\"></vk-comment></vk-comment-thread>"
+          },
+          {
+            "label": "permalink time",
+            "html": "<vk-comment-thread style=\"max-width:640px\"><vk-comment author=\"ostap\" time=\"9 days ago\" datetime=\"2026-11-26\" href=\"#comment-5\"><p>The time links to this comment.</p></vk-comment></vk-comment-thread>"
+          }
+        ]
       }
     ]
   },
@@ -6005,7 +6977,7 @@ export const DOC_CATEGORIES = [
   {
     "id": "editor",
     "label": "Editor",
-    "description": "Inline editing.",
+    "description": "Inline editing and Markdown authoring.",
     "components": [
       {
         "id": "editable",
@@ -6046,6 +7018,152 @@ export const DOC_CATEGORIES = [
         "modulePath": "editor/vk-editable.js",
         "moduleDir": "editor",
         "demo": "<vk-editable value=\"Click to edit this text\"></vk-editable>"
+      },
+      {
+        "id": "markdown-editor",
+        "tag": "vk-markdown-editor",
+        "title": "Markdown Editor",
+        "description": "Markdown field with Write/Preview tabs, a formatting toolbar and image uploads. Slot a native `<textarea name>`: it posts with the form, and without JS it is a plain textarea. Preview renders through `vk-markdown`. Drop, paste or pick images: each fires a cancelable `vk-upload` ({ file, reject(message), respondWith(promise of {url} or url), progress(percent), signal }); unhandled, it POSTs multipart to `upload-url` (field `upload-field`) and expects JSON `{\"url\": \"…\"}`. A placeholder `![Uploading name…]()` holds the spot and becomes `![name](url)`; progress and errors show per file. Shortcuts: Ctrl/Cmd+B bold, +I italic, +K link, +E code.",
+        "attributes": [
+          {
+            "name": "label",
+            "type": "string"
+          },
+          {
+            "name": "hint",
+            "type": "string",
+            "description": "Help line under the field"
+          },
+          {
+            "name": "error",
+            "type": "string",
+            "description": "Error message (sets invalid state)"
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "description": "Field name when no textarea is slotted (one is generated)"
+          },
+          {
+            "name": "value",
+            "type": "string",
+            "description": "Initial text when no textarea is slotted"
+          },
+          {
+            "name": "placeholder",
+            "type": "string",
+            "description": "Placeholder when no textarea is slotted"
+          },
+          {
+            "name": "rows",
+            "type": "number",
+            "default": "8",
+            "description": "Rows when no textarea is slotted"
+          },
+          {
+            "name": "upload-url",
+            "type": "string",
+            "description": "POST images here (multipart); enables uploads"
+          },
+          {
+            "name": "upload-field",
+            "type": "string",
+            "default": "file",
+            "description": "Multipart field name for the file"
+          },
+          {
+            "name": "uploads",
+            "type": "boolean",
+            "description": "Enable uploads without `upload-url` (handle `vk-upload` with respondWith)"
+          },
+          {
+            "name": "accept",
+            "type": "string",
+            "default": "image/png,image/jpeg,image/gif,image/webp",
+            "description": "Files that may be uploaded"
+          },
+          {
+            "name": "upload-hint",
+            "type": "string",
+            "description": "Text in the upload strip (default \"Drop or paste images, or browse\")"
+          },
+          {
+            "name": "mode",
+            "type": "string",
+            "default": "write",
+            "values": [
+              "write",
+              "preview"
+            ],
+            "description": "Active tab"
+          },
+          {
+            "name": "disabled",
+            "type": "boolean"
+          }
+        ],
+        "events": [
+          {
+            "name": "vk-upload",
+            "detail": "Cancelable, before each upload: { file, reject(message), respondWith(promise), progress(percent), signal }"
+          },
+          {
+            "name": "vk-uploaded",
+            "detail": "{ file: File, url: string, response: object }"
+          },
+          {
+            "name": "vk-mode",
+            "detail": "{ mode: 'write' | 'preview' }"
+          }
+        ],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Native `<textarea name>` (posts with the form)"
+          },
+          {
+            "name": "label",
+            "description": "Optional `<label>` (otherwise generated from `label`)"
+          },
+          {
+            "name": "actions",
+            "description": "Buttons at the end of the bottom strip (e.g. a submit button for a comment composer)"
+          },
+          {
+            "name": "hint",
+            "description": "Optional hint element (otherwise generated from `hint`)"
+          }
+        ],
+        "example": "<vk-markdown-editor label=\"Description\" hint=\"Markdown. Images are uploaded to the hub.\" upload-url=\"/uploads\" upload-hint=\"Drop images here or paste them. PNG, JPEG or WebP, up to 5 MB. Or\">\n<textarea name=\"body\" rows=\"10\" required></textarea>\n</vk-markdown-editor>",
+        "modulePath": "editor/vk-markdown-editor.js",
+        "moduleDir": "editor",
+        "demo": "<vk-markdown-editor label=\"Description\" hint=\"Markdown. Images are uploaded to the hub.\" style=\"max-width:640px\"><textarea name=\"body\" rows=\"6\">When I open a slow request's **trace** I would like its CPU profile under it.\n\n- cut to the request's time window\n- linked from the trace header</textarea></vk-markdown-editor>",
+        "variantDemos": [
+          {
+            "label": "write / preview",
+            "html": "<vk-markdown-editor label=\"Description\" hint=\"Switch to Preview to see it rendered by vk-markdown.\" style=\"max-width:640px\"><textarea name=\"body\" rows=\"6\">### Why\n\nI match **timestamps** by hand today. See `trace_id`.\n\n> Planned for the next release.</textarea></vk-markdown-editor>"
+          },
+          {
+            "label": "preview tab active",
+            "html": "<vk-markdown-editor label=\"Description\" mode=\"preview\" style=\"max-width:640px\"><textarea name=\"body\" rows=\"4\">## Rendered\n\n- **bold**, *italic*, `code`\n- [a link](https://ui.slopkit.dev)</textarea></vk-markdown-editor>"
+          },
+          {
+            "label": "uploads (no endpoint here: dropped images show the error state)",
+            "html": "<vk-markdown-editor label=\"Description\" upload-url=\"/uploads\" upload-hint=\"Drop images here or paste them. PNG, JPEG or WebP, up to 5 MB. Or\" hint=\"Images are uploaded to the hub; links to images elsewhere are not shown.\" style=\"max-width:640px\"><textarea name=\"body\" rows=\"5\"></textarea></vk-markdown-editor>"
+          },
+          {
+            "label": "comment composer (actions slot)",
+            "html": "<form><vk-markdown-editor label=\"Write a comment\"><textarea name=\"comment\" rows=\"3\" placeholder=\"Write a comment in Markdown\"></textarea><vk-button slot=\"actions\" size=\"sm\" variant=\"primary\"><button type=\"submit\">Post comment</button></vk-button></vk-markdown-editor></form>"
+          },
+          {
+            "label": "error",
+            "html": "<vk-markdown-editor label=\"Description\" error=\"Write at least a sentence.\" style=\"max-width:640px\"><textarea name=\"body\" rows=\"3\"></textarea></vk-markdown-editor>"
+          },
+          {
+            "label": "disabled",
+            "html": "<vk-markdown-editor label=\"Description\" disabled style=\"max-width:640px\"><textarea name=\"body\" rows=\"3\">Locked while the suggestion is under review.</textarea></vk-markdown-editor>"
+          }
+        ]
       }
     ]
   }
@@ -6068,5 +7186,5 @@ export function getAllComponents() {
 }
 
 export function getComponentCount() {
-  return 111;
+  return 122;
 }

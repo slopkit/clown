@@ -366,6 +366,81 @@ export const DOC_DEMOS = {
       }
     ]
   },
+  "vote": {
+    "demo": "<vk-stack direction=\"row\" gap=\"md\"><vk-vote count=\"26\" label=\"Vote for Dark theme\"><button name=\"vote\" value=\"up\" aria-pressed=\"false\">26</button></vk-vote><vk-vote count=\"27\" voted label=\"Vote for Dark theme\"><button name=\"vote\" value=\"remove\" aria-pressed=\"true\">27</button></vk-vote><vk-vote count=\"33\" closed label=\"Vote for Pull origins\"><button name=\"vote\" value=\"up\" disabled>33</button></vk-vote><vk-vote count=\"26\" label=\"Sign in to vote for Dark theme\"><a href=\"#/forms/vote\">26</a></vk-vote></vk-stack>",
+    "variantDemos": [
+      {
+        "label": "not voted",
+        "html": "<vk-vote count=\"26\" label=\"Vote for Record a provider’s responses\"><button name=\"vote\" value=\"up\" aria-pressed=\"false\">26</button></vk-vote>"
+      },
+      {
+        "label": "voted",
+        "html": "<vk-vote count=\"27\" voted label=\"Vote for Record a provider’s responses\"><button name=\"vote\" value=\"remove\" aria-pressed=\"true\">27</button></vk-vote>"
+      },
+      {
+        "label": "closed",
+        "html": "<vk-vote count=\"33\" closed label=\"Vote for Pull origins\"><button name=\"vote\" value=\"up\" disabled>33</button></vk-vote>"
+      },
+      {
+        "label": "guest (link to Sign in)",
+        "html": "<vk-vote count=\"26\" label=\"Sign in to vote for Record a provider’s responses\"><a href=\"#/forms/vote\">26</a></vk-vote>"
+      },
+      {
+        "label": "size lg (row on a phone)",
+        "html": "<vk-vote size=\"lg\" count=\"37\" voted label=\"Vote for Pin a Roast comment\"><button name=\"vote\" value=\"remove\" aria-pressed=\"true\">37</button></vk-vote>"
+      },
+      {
+        "label": "JS only (no slotted control)",
+        "html": "<vk-vote count=\"5\" label=\"Vote for Export a Hunt map\"></vk-vote>"
+      }
+    ]
+  },
+  "score": {
+    "demo": "<vk-score score=\"14\" value=\"up\"><button slot=\"up\" name=\"score\" value=\"none\" aria-pressed=\"true\">Vote up</button><button slot=\"down\" name=\"score\" value=\"down\" aria-pressed=\"false\">Vote down</button></vk-score>",
+    "variantDemos": [
+      {
+        "label": "no vote",
+        "html": "<vk-score score=\"9\"><button slot=\"up\" name=\"score\" value=\"up\" aria-pressed=\"false\">Vote up</button><button slot=\"down\" name=\"score\" value=\"down\" aria-pressed=\"false\">Vote down</button></vk-score>"
+      },
+      {
+        "label": "voted up",
+        "html": "<vk-score score=\"14\" value=\"up\"><button slot=\"up\" name=\"score\" value=\"none\" aria-pressed=\"true\">Vote up</button><button slot=\"down\" name=\"score\" value=\"down\" aria-pressed=\"false\">Vote down</button></vk-score>"
+      },
+      {
+        "label": "voted down",
+        "html": "<vk-score score=\"-2\" value=\"down\"><button slot=\"up\" name=\"score\" value=\"up\" aria-pressed=\"false\">Vote up</button><button slot=\"down\" name=\"score\" value=\"none\" aria-pressed=\"true\">Vote down</button></vk-score>"
+      },
+      {
+        "label": "disabled",
+        "html": "<vk-score score=\"5\" disabled></vk-score>"
+      }
+    ]
+  },
+  "chip-select": {
+    "demo": "<vk-chip-select label=\"Projects\" hint=\"Pick every Project it changes. Other is for anything outside them.\" style=\"max-width:560px\"><label><input type=\"checkbox\" name=\"project\" value=\"clown\"> Clown</label><label><input type=\"checkbox\" name=\"project\" value=\"roast\"> Roast</label><label><input type=\"checkbox\" name=\"project\" value=\"hurl\"> Hurl</label><label><input type=\"checkbox\" name=\"project\" value=\"pot\"> Pot</label><label><input type=\"checkbox\" name=\"project\" value=\"agency\"> Agency</label><label><input type=\"checkbox\" name=\"project\" value=\"rig\"> Rig</label><label><input type=\"checkbox\" name=\"project\" value=\"analytics\" checked> Analytics</label><label><input type=\"checkbox\" name=\"project\" value=\"stalker\" checked> Stalker</label><label><input type=\"checkbox\" name=\"project\" value=\"other\"> Other</label></vk-chip-select>",
+    "variantDemos": [
+      {
+        "label": "slotted checkboxes",
+        "html": "<vk-chip-select label=\"Projects\" style=\"max-width:560px\"><label><input type=\"checkbox\" name=\"project\" value=\"clown\"> Clown</label><label><input type=\"checkbox\" name=\"project\" value=\"roast\"> Roast</label><label><input type=\"checkbox\" name=\"project\" value=\"hurl\"> Hurl</label><label><input type=\"checkbox\" name=\"project\" value=\"pot\" checked> Pot</label><label><input type=\"checkbox\" name=\"project\" value=\"agency\"> Agency</label><label><input type=\"checkbox\" name=\"project\" value=\"rig\"> Rig</label><label><input type=\"checkbox\" name=\"project\" value=\"analytics\"> Analytics</label><label><input type=\"checkbox\" name=\"project\" value=\"stalker\"> Stalker</label><label><input type=\"checkbox\" name=\"project\" value=\"other\"> Other</label></vk-chip-select>"
+      },
+      {
+        "label": "max",
+        "html": "<vk-chip-select label=\"Projects\" hint=\"Up to 2\" max=\"2\" style=\"max-width:560px\"><label><input type=\"checkbox\" name=\"project\" value=\"clown\"> Clown</label><label><input type=\"checkbox\" name=\"project\" value=\"roast\"> Roast</label><label><input type=\"checkbox\" name=\"project\" value=\"hurl\"> Hurl</label><label><input type=\"checkbox\" name=\"project\" value=\"pot\" checked> Pot</label><label><input type=\"checkbox\" name=\"project\" value=\"agency\"> Agency</label><label><input type=\"checkbox\" name=\"project\" value=\"rig\" checked> Rig</label><label><input type=\"checkbox\" name=\"project\" value=\"analytics\"> Analytics</label><label><input type=\"checkbox\" name=\"project\" value=\"stalker\"> Stalker</label><label><input type=\"checkbox\" name=\"project\" value=\"other\"> Other</label></vk-chip-select>"
+      },
+      {
+        "label": "options mode",
+        "html": "<vk-chip-select label=\"Tags\" name=\"tag\" options='[{\"value\":\"bug\",\"label\":\"Bug\"},{\"value\":\"idea\",\"label\":\"Idea\",\"checked\":true},{\"value\":\"docs\",\"label\":\"Docs\"}]'></vk-chip-select>"
+      },
+      {
+        "label": "required + error",
+        "html": "<vk-chip-select label=\"Projects\" required error=\"Pick at least one Project\" style=\"max-width:560px\"><label><input type=\"checkbox\" name=\"project\" value=\"clown\"> Clown</label><label><input type=\"checkbox\" name=\"project\" value=\"roast\"> Roast</label><label><input type=\"checkbox\" name=\"project\" value=\"hurl\"> Hurl</label><label><input type=\"checkbox\" name=\"project\" value=\"pot\"> Pot</label><label><input type=\"checkbox\" name=\"project\" value=\"agency\"> Agency</label><label><input type=\"checkbox\" name=\"project\" value=\"rig\"> Rig</label><label><input type=\"checkbox\" name=\"project\" value=\"analytics\"> Analytics</label><label><input type=\"checkbox\" name=\"project\" value=\"stalker\"> Stalker</label><label><input type=\"checkbox\" name=\"project\" value=\"other\"> Other</label></vk-chip-select>"
+      },
+      {
+        "label": "disabled",
+        "html": "<vk-chip-select label=\"Projects\" disabled style=\"max-width:560px\"><label><input type=\"checkbox\" name=\"project\" value=\"clown\"> Clown</label><label><input type=\"checkbox\" name=\"project\" value=\"roast\"> Roast</label><label><input type=\"checkbox\" name=\"project\" value=\"hurl\" checked> Hurl</label><label><input type=\"checkbox\" name=\"project\" value=\"pot\"> Pot</label><label><input type=\"checkbox\" name=\"project\" value=\"agency\"> Agency</label><label><input type=\"checkbox\" name=\"project\" value=\"rig\"> Rig</label><label><input type=\"checkbox\" name=\"project\" value=\"analytics\"> Analytics</label><label><input type=\"checkbox\" name=\"project\" value=\"stalker\"> Stalker</label><label><input type=\"checkbox\" name=\"project\" value=\"other\"> Other</label></vk-chip-select>"
+      }
+    ]
+  },
   "search": {
     "demo": "<vk-search placeholder=\"Search components…\" style=\"max-width:320px\"></vk-search>"
   },
@@ -398,6 +473,18 @@ export const DOC_DEMOS = {
         "html": "<vk-combobox id=\"docsComboboxRemote\" filter=\"remote\" label=\"Search users\" placeholder=\"Type to search…\" style=\"max-width:340px\" options='[]'></vk-combobox><p id=\"docsComboboxRemoteStatus\" style=\"margin-top:0.75rem;font-size:var(--vk-font-size-sm);color:var(--vk-color-text-muted)\">Type at least 2 characters to search remotely.</p>"
       },
       {
+        "label": "inline, two-part options",
+        "html": "<vk-combobox inline label=\"Original suggestion\" placeholder=\"Search suggestions…\" style=\"max-width:340px\"><label><input type=\"radio\" name=\"duplicate_of\" value=\"4\" checked> <span data-meta>#4</span> Attach a Roast review to a line in the merge request</label><label><input type=\"radio\" name=\"duplicate_of\" value=\"16\"> <span data-meta>#16</span> Show Roast review comments in the GitLab sidebar</label><label><input type=\"radio\" name=\"duplicate_of\" value=\"20\"> <span data-meta>#20</span> Resolve a Roast pin from the review page</label></vk-combobox>"
+      },
+      {
+        "label": "inline, remote search",
+        "html": "<vk-combobox id=\"docsComboboxInlineRemote\" inline filter=\"remote\" name=\"duplicate_of\" label=\"Original suggestion\" placeholder=\"Search suggestions…\" style=\"max-width:340px\" options='[{\"value\": \"4\", \"meta\": \"#4\", \"label\": \"Attach a Roast review to a line in the merge request\"}, {\"value\": \"16\", \"meta\": \"#16\", \"label\": \"Show Roast review comments in the GitLab sidebar\"}, {\"value\": \"20\", \"meta\": \"#20\", \"label\": \"Resolve a Roast pin from the review page\"}]'></vk-combobox>"
+      },
+      {
+        "label": "select fallback",
+        "html": "<vk-combobox label=\"Issue\" style=\"max-width:340px\"><select name=\"issue\"><option value=\"\">Pick one</option><option value=\"7\" data-meta=\"#7\">Login fails on Safari</option><option value=\"9\" data-meta=\"#9\" selected>Slow table render</option></select></vk-combobox>"
+      },
+      {
         "label": "in item group",
         "html": "<vk-item-group direction=\"horizontal\" style=\"max-width:420px\"><vk-combobox label=\"Assignee\" placeholder=\"Anyone…\" style=\"flex:1;min-width:12rem\" options='[{\"value\":\"alex\",\"label\":\"Alex Morgan\",\"initials\":\"AM\"},{\"value\":\"jordan\",\"label\":\"Jordan Lee\",\"initials\":\"JL\"},{\"value\":\"sam\",\"label\":\"Sam Rivera\",\"initials\":\"SR\"}]'></vk-combobox><vk-button size=\"sm\" variant=\"secondary\">Invite</vk-button></vk-item-group>"
       }
@@ -420,6 +507,18 @@ export const DOC_DEMOS = {
       {
         "label": "CSV / spreadsheet",
         "html": "<vk-file-input accept=\".csv\" label=\"Drop a CSV file\" style=\"max-width:360px\"></vk-file-input>"
+      },
+      {
+        "label": "slotted native input (posts without JS)",
+        "html": "<form><vk-file-input accept=\"image/*\" multiple label=\"Drop screenshots or click to browse\" style=\"max-width:360px\"><input type=\"file\" name=\"screenshots\" accept=\"image/*\" multiple></vk-file-input></form>"
+      },
+      {
+        "label": "inline",
+        "html": "<vk-file-input variant=\"inline\" accept=\"image/*\" multiple label=\"Drop images here or\" style=\"max-width:520px\"><input type=\"file\" name=\"images\" accept=\"image/*\" multiple></vk-file-input>"
+      },
+      {
+        "label": "inline, upload-url (no endpoint here: rows show the error state)",
+        "html": "<vk-file-input variant=\"inline\" multiple upload-url=\"/uploads\" label=\"Drop files here or\" style=\"max-width:520px\"></vk-file-input>"
       }
     ]
   },
@@ -438,6 +537,25 @@ export const DOC_DEMOS = {
   },
   "segmented": {
     "demo": "<vk-segmented options='[{\"label\":\"List\",\"value\":\"list\"},{\"label\":\"Grid\",\"value\":\"grid\"}]' value=\"list\"></vk-segmented>"
+ ,
+    "variantDemos": [
+      {
+        "label": "buttons",
+        "html": "<vk-segmented options=\"Day,Week,Month\" value=\"Week\"></vk-segmented>"
+      },
+      {
+        "label": "links",
+        "html": "<vk-segmented label=\"Sort\"><a href=\"#top\" aria-current=\"page\">Top</a><a href=\"#new\">New</a></vk-segmented>"
+      },
+      {
+        "label": "links \u00b7 full",
+        "html": "<vk-segmented label=\"Admin\" full><a href=\"#roles\" aria-current=\"page\">Roles</a><a href=\"#projects\">Projects</a></vk-segmented>"
+      },
+      {
+        "label": "links \u00b7 wrap",
+        "html": "<vk-segmented label=\"Project\" wrap><a href=\"#a\">Clown</a><a href=\"#b\">Roast</a><a href=\"#c\">Hurl</a><a href=\"#d\" aria-current=\"page\">Pot</a><a href=\"#e\">Agency</a><a href=\"#f\">Rig</a><a href=\"#g\">Skills</a><a href=\"#h\">Analytics</a><a href=\"#i\">Hunt</a><a href=\"#j\">Jetlag</a></vk-segmented>"
+      }
+    ]
   },
   "color-picker": {
     "demo": "<vk-color-picker value=\"#6d28d9\" show-value swatches=\"#6d28d9,#2563eb,#059669,#d97706,#dc2626,#0f172a\"></vk-color-picker>"
@@ -486,6 +604,57 @@ export const DOC_DEMOS = {
       {
         "label": "cols only",
         "html": "<vk-table striped-cols columns=\"Name,Type,Default\" rows='[{\"Name\":\"variant\",\"Type\":\"string\",\"Default\":\"primary\"},{\"Name\":\"size\",\"Type\":\"string\",\"Default\":\"md\"}]'></vk-table>"
+      },
+      {
+        "label": "slotted table",
+        "html": "<vk-table hover stack-sm><table><thead><tr><th>Member</th><th>Roles</th><th></th></tr></thead><tbody><tr><td><vk-stack direction=\"row\" gap=\"sm\" align=\"center\"><vk-avatar initials=\"AL\" size=\"sm\"></vk-avatar><b>ada</b></vk-stack></td><td><vk-tag>Member</vk-tag> <vk-tag removable value=\"admin\">Admin</vk-tag></td><td style=\"text-align:right\"><vk-button variant=\"secondary\" size=\"sm\"><button type=\"button\">Add role</button></vk-button></td></tr><tr aria-selected=\"true\"><td><vk-stack direction=\"row\" gap=\"sm\" align=\"center\"><vk-avatar initials=\"GH\" size=\"sm\"></vk-avatar><b>grace</b></vk-stack></td><td><vk-tag>Member</vk-tag></td><td style=\"text-align:right\"><vk-button variant=\"secondary\" size=\"sm\"><button type=\"button\">Add role</button></vk-button></td></tr></tbody></table></vk-table>"
+      },
+      {
+        "label": "slotted stack-sm",
+        "html": "<vk-table striped stack-sm style=\"max-width:360px\"><table><thead><tr><th>Permission</th><th>Rules</th><th></th></tr></thead><tbody><tr><td><code>vote.create</code></td><td><vk-tag>voting is open</vk-tag></td><td><vk-button variant=\"ghost\" size=\"sm\"><button type=\"submit\" name=\"remove\" value=\"vote.create\">Remove</button></vk-button></td></tr><tr><td><code>comment.read</code></td><td>none</td><td>from Guest</td></tr></tbody></table></vk-table>"
+      }
+    ]
+  },
+  "sortable": {
+    "demo": "<vk-sortable label=\"project\"><vk-table hover stack-sm><table><thead><tr><th></th><th>Project</th><th>Repository</th><th data-sort-fallback>Move</th></tr></thead><tbody><tr data-label=\"Clown\"><td data-sort-grip><input type=\"hidden\" name=\"order\" value=\"clown\"></td><td><b>Clown</b></td><td><code>slopkit/ui</code></td><td data-sort-fallback><button name=\"move\" value=\"clown:down\">Down</button></td></tr><tr data-label=\"Roast\"><td data-sort-grip><input type=\"hidden\" name=\"order\" value=\"roast\"></td><td><b>Roast</b></td><td><code>slopkit/roast</code></td><td data-sort-fallback><button name=\"move\" value=\"roast:up\">Up</button><button name=\"move\" value=\"roast:down\">Down</button></td></tr><tr data-label=\"Hurl\"><td data-sort-grip><input type=\"hidden\" name=\"order\" value=\"hurl\"></td><td><b>Hurl</b></td><td><code>slopkit/hurl</code></td><td data-sort-fallback><button name=\"move\" value=\"hurl:up\">Up</button><button name=\"move\" value=\"hurl:down\">Down</button></td></tr><tr data-label=\"Pot\"><td data-sort-grip><input type=\"hidden\" name=\"order\" value=\"pot\"></td><td><b>Pot</b></td><td><code>slopkit/pot</code></td><td data-sort-fallback><button name=\"move\" value=\"pot:up\">Up</button></td></tr><tr data-sort-locked><td></td><td><b>Other</b></td><td></td><td data-sort-fallback></td></tr></tbody></table></vk-table></vk-sortable>",
+    "variantDemos": [
+      {
+        "label": "vk-table rows, locked last row",
+        "html": "<vk-sortable label=\"project\"><vk-table hover stack-sm><table><thead><tr><th></th><th>Project</th><th>Repository</th><th data-sort-fallback>Move</th></tr></thead><tbody><tr data-label=\"Clown\"><td data-sort-grip><input type=\"hidden\" name=\"order\" value=\"clown\"></td><td><b>Clown</b></td><td><code>slopkit/ui</code></td><td data-sort-fallback><button name=\"move\" value=\"clown:down\">Down</button></td></tr><tr data-label=\"Roast\"><td data-sort-grip><input type=\"hidden\" name=\"order\" value=\"roast\"></td><td><b>Roast</b></td><td><code>slopkit/roast</code></td><td data-sort-fallback><button name=\"move\" value=\"roast:up\">Up</button><button name=\"move\" value=\"roast:down\">Down</button></td></tr><tr data-label=\"Hurl\"><td data-sort-grip><input type=\"hidden\" name=\"order\" value=\"hurl\"></td><td><b>Hurl</b></td><td><code>slopkit/hurl</code></td><td data-sort-fallback><button name=\"move\" value=\"hurl:up\">Up</button><button name=\"move\" value=\"hurl:down\">Down</button></td></tr><tr data-label=\"Pot\"><td data-sort-grip><input type=\"hidden\" name=\"order\" value=\"pot\"></td><td><b>Pot</b></td><td><code>slopkit/pot</code></td><td data-sort-fallback><button name=\"move\" value=\"pot:up\">Up</button></td></tr><tr data-sort-locked><td></td><td><b>Other</b></td><td></td><td data-sort-fallback></td></tr></tbody></table></vk-table></vk-sortable>"
+      },
+      {
+        "label": "plain table",
+        "html": "<vk-sortable label=\"project\"><table style=\"width:100%;border-collapse:collapse\"><tbody><tr data-label=\"Clown\"><td data-sort-grip><input type=\"hidden\" name=\"order\" value=\"clown\"></td><td><b>Clown</b></td><td><code>slopkit/ui</code></td></tr><tr data-label=\"Roast\"><td data-sort-grip><input type=\"hidden\" name=\"order\" value=\"roast\"></td><td><b>Roast</b></td><td><code>slopkit/roast</code></td></tr><tr data-label=\"Hurl\"><td data-sort-grip><input type=\"hidden\" name=\"order\" value=\"hurl\"></td><td><b>Hurl</b></td><td><code>slopkit/hurl</code></td></tr><tr data-label=\"Pot\"><td data-sort-grip><input type=\"hidden\" name=\"order\" value=\"pot\"></td><td><b>Pot</b></td><td><code>slopkit/pot</code></td></tr></tbody></table></vk-sortable>"
+      },
+      {
+        "label": "list",
+        "html": "<vk-sortable label=\"step\"><ol style=\"padding-left:1.25rem\"><li data-id=\"draft\">Draft</li><li data-id=\"review\">Review</li><li data-id=\"ship\">Ship</li></ol></vk-sortable>"
+      },
+      {
+        "label": "disabled",
+        "html": "<vk-sortable label=\"step\" disabled><ul style=\"list-style:none;padding:0\"><li data-id=\"a\">First</li><li data-id=\"b\">Second</li></ul></vk-sortable>"
+      }
+    ]
+  },
+  "board": {
+    "demo": "<vk-board aria-label=\"Roadmap\"><vk-board-column><h2 slot=\"heading\"><vk-badge variant=\"neutral\" icon=\"lightbulb\">Open</vk-badge></h2><span slot=\"count\">2</span><a href=\"#s1\"><h3>Run stacks on macOS, tested in CI</h3></a><a href=\"#s2\"><h3>Show a CPU profile next to its trace</h3></a></vk-board-column><vk-board-column><h2 slot=\"heading\"><vk-badge variant=\"primary\" icon=\"map\">On roadmap</vk-badge></h2><span slot=\"count\">1</span><a href=\"#s3\"><h3>Pin a comment to a line of the diff</h3></a></vk-board-column><vk-board-column><h2 slot=\"heading\"><vk-badge variant=\"success\" icon=\"rocket\">Shipped</vk-badge></h2><span slot=\"count\">1</span><a href=\"#s4\"><h3>Manage worktrees with plain git</h3></a></vk-board-column></vk-board>",
+    "variantDemos": [
+      {
+        "label": "stack (default)",
+        "html": "<vk-board aria-label=\"Roadmap\"><vk-board-column><h2 slot=\"heading\"><vk-badge variant=\"neutral\" icon=\"lightbulb\">Open</vk-badge></h2><span slot=\"count\">2</span><a href=\"#s1\"><h3>Run stacks on macOS, tested in CI</h3></a><a href=\"#s2\"><h3>Show a CPU profile next to its trace</h3></a></vk-board-column><vk-board-column><h2 slot=\"heading\"><vk-badge variant=\"primary\" icon=\"map\">On roadmap</vk-badge></h2><span slot=\"count\">1</span><a href=\"#s3\"><h3>Pin a comment to a line of the diff</h3></a></vk-board-column><vk-board-column><h2 slot=\"heading\"><vk-badge variant=\"success\" icon=\"rocket\">Shipped</vk-badge></h2><span slot=\"count\">1</span><a href=\"#s4\"><h3>Manage worktrees with plain git</h3></a></vk-board-column></vk-board>"
+      },
+      {
+        "label": "layout=scroll",
+        "html": "<vk-board layout=\"scroll\" aria-label=\"All statuses\"><vk-board-column><h2 slot=\"heading\"><vk-badge variant=\"neutral\" icon=\"lightbulb\">Open</vk-badge></h2><span slot=\"count\">1</span><a href=\"#a\"><h3>Card A</h3></a></vk-board-column><vk-board-column><h2 slot=\"heading\"><vk-badge variant=\"primary\" icon=\"map\">On roadmap</vk-badge></h2><span slot=\"count\">1</span><a href=\"#b\"><h3>Card B</h3></a></vk-board-column><vk-board-column><h2 slot=\"heading\"><vk-badge variant=\"success\" icon=\"rocket\">Shipped</vk-badge></h2><span slot=\"count\">1</span><a href=\"#c\"><h3>Card C</h3></a></vk-board-column><vk-board-column><h2 slot=\"heading\"><vk-badge variant=\"muted\" icon=\"copy\">Duplicate</vk-badge></h2><span slot=\"count\">1</span><a href=\"#d\"><h3>Card D</h3></a></vk-board-column><vk-board-column><h2 slot=\"heading\"><vk-badge variant=\"danger\" icon=\"ban\">Rejected</vk-badge></h2><span slot=\"count\">1</span><a href=\"#e\"><h3>Card E</h3></a></vk-board-column></vk-board>"
+      }
+    ]
+  },
+  "board-column": {
+    "demo": "<vk-board-column style=\"max-width:320px\"><h2 slot=\"heading\"><vk-badge variant=\"neutral\" icon=\"lightbulb\">Open</vk-badge> Most voted</h2><span slot=\"count\">2</span><a href=\"#x\"><h3>Record real responses and replay them</h3><p>Decoy</p></a><a href=\"#y\"><h3>Export a map as one HTML file</h3><p>Hunt</p></a></vk-board-column>",
+    "variantDemos": [
+      {
+        "label": "link cards",
+        "html": "<vk-board-column style=\"max-width:320px\"><h2 slot=\"heading\"><vk-badge variant=\"neutral\" icon=\"lightbulb\">Open</vk-badge> Most voted</h2><span slot=\"count\">2</span><a href=\"#x\"><h3>Record real responses and replay them</h3><p>Decoy</p></a><a href=\"#y\"><h3>Export a map as one HTML file</h3><p>Hunt</p></a></vk-board-column>"
       }
     ]
   },
@@ -675,6 +844,14 @@ export const DOC_DEMOS = {
     "demo": "<div style=\"display:flex;gap:0.5rem;flex-wrap:wrap\"><vk-badge variant=\"primary\">New</vk-badge><vk-badge variant=\"danger\" solid>3</vk-badge></div>",
     "variantDemos": [
       {
+        "label": "statuses (icon)",
+        "html": "<div style=\"display:flex;gap:0.5rem;flex-wrap:wrap\"><vk-badge variant=\"neutral\" icon=\"lightbulb\">Open</vk-badge><vk-badge variant=\"primary\" icon=\"map\">On roadmap</vk-badge><vk-badge variant=\"success\" icon=\"rocket\">Shipped</vk-badge><vk-badge variant=\"muted\" icon=\"copy\">Duplicate</vk-badge><vk-badge variant=\"danger\" icon=\"ban\">Rejected</vk-badge></div>"
+      },
+      {
+        "label": "icon slot",
+        "html": "<div style=\"display:flex;gap:0.5rem;flex-wrap:wrap\"><vk-badge variant=\"success\"><vk-icon slot=\"icon\" name=\"rocket\"></vk-icon>Shipped <code>0.4.0</code></vk-badge><vk-badge variant=\"muted\">Superseded</vk-badge></div>"
+      },
+      {
         "label": "soft tints",
         "html": "<div style=\"display:flex;gap:0.5rem;flex-wrap:wrap\"><vk-badge variant=\"primary\">primary</vk-badge><vk-badge variant=\"success\">success</vk-badge><vk-badge variant=\"warning\">warning</vk-badge><vk-badge variant=\"danger\">danger</vk-badge><vk-badge variant=\"info\">info</vk-badge><vk-badge variant=\"neutral\">neutral</vk-badge></div>"
       },
@@ -779,6 +956,10 @@ export const DOC_DEMOS = {
       {
         "label": "important",
         "html": "<vk-callout variant=\"important\" title=\"Important\">Critical finding.</vk-callout>"
+      },
+      {
+        "label": "status tones (icon)",
+        "html": "<div style=\"display:grid;gap:0.75rem\"><vk-callout variant=\"neutral\" icon=\"lightbulb\"><b>Open.</b> Proposed, not yet decided.</vk-callout><vk-callout variant=\"accent\" icon=\"map\"><b>On roadmap.</b> Accepted and planned. Voting stays open until it ships.</vk-callout><vk-callout variant=\"success\" icon=\"rocket\"><b>Shipped in 0.4.0.</b> Voting is closed.</vk-callout><vk-callout variant=\"muted\" icon=\"copy\"><b>Duplicate of <a href=\"#x\">#12</a>.</b> Its votes count there.</vk-callout><vk-callout variant=\"danger\" icon=\"ban\"><b>Rejected.</b> Outside what the project is for.</vk-callout></div>"
       }
     ]
   },
@@ -895,6 +1076,40 @@ export const DOC_DEMOS = {
       {
         "label": "scrollable",
         "html": "<vk-tabs labels=\"Overview,Analytics,Reports,Settings,Integrations,Billing,Team,Audit\" variant=\"underline\" style=\"max-width:280px\"><div>Overview</div><div>Analytics</div><div>Reports</div><div>Settings</div><div>Integrations</div><div>Billing</div><div>Team</div><div>Audit</div></vk-tabs>"
+      },
+      {
+        "label": "links \u00b7 counts",
+        "html": "<vk-tabs label=\"My suggestions\"><a href=\"#written\" data-count=\"2\">Written</a><a href=\"#voted\" aria-current=\"page\" data-count=\"7\">Voted</a></vk-tabs>"
+      },
+      {
+        "label": "links \u00b7 pills",
+        "html": "<vk-tabs label=\"Sections\" variant=\"pills\"><a href=\"#o\">Overview</a><a href=\"#a\" aria-current=\"page\" data-count=\"12\">Analytics</a><a href=\"#r\">Reports</a></vk-tabs>"
+      }
+    ]
+  },
+  "navbar": {
+    "demo": "<vk-navbar><a slot=\"brand\" href=\"#home\">Community</a><a href=\"#s\">Suggestions</a><a href=\"#r\" aria-current=\"page\">Roadmap</a><a href=\"#c\">Changelog</a><vk-button slot=\"actions\" size=\"sm\" variant=\"secondary\"><a href=\"#signin\">Sign in</a></vk-button></vk-navbar>",
+    "variantDemos": [
+      {
+        "label": "links + actions",
+        "html": "<vk-navbar><a slot=\"brand\" href=\"#home\">Community</a><a href=\"#s\">Suggestions</a><a href=\"#r\" aria-current=\"page\">Roadmap</a><a href=\"#c\">Changelog</a><vk-button slot=\"actions\" size=\"sm\" variant=\"secondary\"><a href=\"#signin\">Sign in</a></vk-button></vk-navbar>"
+      },
+      {
+        "label": "narrow (menu button)",
+        "html": "<div style=\"max-width:380px\"><vk-navbar><a slot=\"brand\" href=\"#home\">Community</a><a href=\"#s\">Suggestions</a><a href=\"#r\" aria-current=\"page\">Roadmap</a><a href=\"#c\">Changelog</a><vk-button slot=\"actions\" size=\"sm\" variant=\"secondary\"><a href=\"#signin\">Sign in</a></vk-button></vk-navbar></div>"
+      }
+    ]
+  },
+  "sidebar": {
+    "demo": "<div style=\"display:flex;height:220px;border:1px solid var(--vk-color-border)\"><vk-sidebar heading=\"Rooms\" strip=\"none\"><a href=\"#a\">#community</a><a href=\"#b\" aria-current=\"page\">#pot</a><a href=\"#c\">#rig</a><a href=\"#d\">#roast</a></vk-sidebar><div style=\"flex:1;padding:1rem\">Room</div></div>",
+    "variantDemos": [
+      {
+        "label": "current item",
+        "html": "<div style=\"display:flex;height:220px;border:1px solid var(--vk-color-border)\"><vk-sidebar heading=\"Rooms\" strip=\"none\"><a href=\"#a\">#community</a><a href=\"#b\" aria-current=\"page\">#pot</a><a href=\"#c\">#rig</a><a href=\"#d\">#roast</a></vk-sidebar><div style=\"flex:1;padding:1rem\">Room</div></div>"
+      },
+      {
+        "label": "collapsible",
+        "html": "<div style=\"display:flex;height:220px;border:1px solid var(--vk-color-border)\"><vk-sidebar collapsible strip=\"none\"><span slot=\"brand\">Admin</span><h3>Roles</h3><a href=\"#g\"><vk-icon name=\"shield\"></vk-icon><span>Guest</span></a><a href=\"#m\" aria-current=\"page\"><vk-icon name=\"shield\"></vk-icon><span>Member</span></a><a href=\"#c\"><vk-icon name=\"shield\"></vk-icon><span>Contributor</span></a></vk-sidebar><div style=\"flex:1;padding:1rem\">Role</div></div>"
       }
     ]
   },
@@ -1115,6 +1330,86 @@ export const DOC_DEMOS = {
       }
     ]
   },
+  "room-message": {
+    "demo": "<div style=\"max-width:640px\"><vk-room-message author=\"devlin\" time=\"16:20\" datetime=\"2026-12-04T16:20:00Z\" day=\"Thursday 4 December\"><p>Upgraded to 0.5.0. <code>pot doctor</code> warned about a leftover <code>.pot/worktrunk.toml</code>, deleted it and it is clean now.</p></vk-room-message><vk-room-message author=\"tamsin\" time=\"16:34\" datetime=\"2026-12-04T16:34:00Z\"><p>Is <code>copy_exclude</code> per profile only, or can it go in <code>[stack]</code> too?</p><a slot=\"thread\" href=\"#/communication/room-message\">3 replies in thread</a></vk-room-message><vk-room-message author=\"kuba\" time=\"14:52\" datetime=\"2026-12-05T14:52:00Z\" day=\"Today\"><span slot=\"reply\">Reply to <b>devlin</b>: Upgraded to 0.5.0…</span><p>Does <code>pot clean</code> still need <code>--force</code> for a squash-merged thread branch on 0.5.0?</p><vk-reactions slot=\"reactions\"><span data-count=\"2\" title=\"devlin, tamsin\">👀</span></vk-reactions></vk-room-message><vk-room-message author=\"devlin\" time=\"15:03\" datetime=\"2026-12-05T15:03:00Z\" edited><p>Not for me: the release notes say a branch whose work is already on the ref counts as merged, squash included.</p></vk-room-message></div>",
+    "variantDemos": [
+      {
+        "label": "basic",
+        "html": "<div style=\"max-width:640px\"><vk-room-message author=\"devlin\" time=\"16:20\" datetime=\"2026-12-04T16:20:00Z\" href=\"#ev-1\"><p>Upgraded to 0.5.0. <code>pot doctor</code> is clean now.</p></vk-room-message></div>"
+      },
+      {
+        "label": "continuation",
+        "html": "<div style=\"max-width:640px\"><vk-room-message author=\"devlin\" time=\"16:20\" datetime=\"2026-12-04T16:20:00Z\"><p>First message.</p></vk-room-message><vk-room-message author=\"devlin\" time=\"16:21\" datetime=\"2026-12-04T16:21:00Z\" continuation><p>Same sender a minute later: no avatar or name, hover shows the time.</p></vk-room-message></div>"
+      },
+      {
+        "label": "day separator",
+        "html": "<div style=\"max-width:640px\"><vk-room-message author=\"kuba\" time=\"09:02\" datetime=\"2026-12-05T09:02:00Z\" day=\"Today\"><p>Morning.</p></vk-room-message></div>"
+      },
+      {
+        "label": "reply quote + reactions",
+        "html": "<div style=\"max-width:640px\"><vk-room-message author=\"kuba\" time=\"14:52\" datetime=\"2026-12-05T14:52:00Z\" day=\"Today\"><span slot=\"reply\">Reply to <b>devlin</b>: Upgraded to 0.5.0…</span><p>Does <code>pot clean</code> still need <code>--force</code> for a squash-merged thread branch on 0.5.0?</p><vk-reactions slot=\"reactions\"><span data-count=\"2\" title=\"devlin, tamsin\">👀</span></vk-reactions></vk-room-message></div>"
+      },
+      {
+        "label": "thread link",
+        "html": "<div style=\"max-width:640px\"><vk-room-message author=\"tamsin\" time=\"16:34\" datetime=\"2026-12-04T16:34:00Z\"><p>Is <code>copy_exclude</code> per profile only, or can it go in <code>[stack]</code> too?</p><a slot=\"thread\" href=\"#/communication/room-message\">3 replies in thread</a></vk-room-message></div>"
+      },
+      {
+        "label": "edited",
+        "html": "<div style=\"max-width:640px\"><vk-room-message author=\"devlin\" time=\"15:03\" datetime=\"2026-12-05T15:03:00Z\" edited><p>Not for me: the release notes say a branch whose work is already on the ref counts as merged, squash included.</p></vk-room-message></div>"
+      },
+      {
+        "label": "formatted body",
+        "html": "<div style=\"max-width:640px\"><vk-room-message author=\"tamsin\" time=\"17:10\" datetime=\"2026-12-05T17:10:00Z\"><h3>Release notes</h3><p><strong>New:</strong> <em>squash</em> detection, <del>manual cleanup</del>. See <a href=\"#/communication/room-message\">the docs</a>.</p><ul><li><code>pot clean</code> handles squash merges</li><li><code>pot doctor</code> flags leftovers</li></ul><blockquote>Quoted from the changelog.</blockquote><pre><code>pot clean\npot doctor</code></pre></vk-room-message></div>"
+      }
+    ]
+  },
+  "reactions": {
+    "demo": "<vk-reactions><span data-count=\"3\" data-mine title=\"kuba, devlin and you\">👍</span><span data-count=\"2\" title=\"devlin, tamsin\">👀</span><span data-count=\"1\" title=\"ostap\">🎉</span></vk-reactions>",
+    "variantDemos": [
+      {
+        "label": "counts",
+        "html": "<vk-reactions><span data-count=\"2\">👀</span><span data-count=\"1\">🎉</span></vk-reactions>"
+      },
+      {
+        "label": "you reacted",
+        "html": "<vk-reactions><span data-count=\"3\" data-mine title=\"kuba, devlin and you\">👍</span><span data-count=\"1\">🚀</span></vk-reactions>"
+      }
+    ]
+  },
+  "comment-thread": {
+    "demo": "<vk-comment-thread collapsible style=\"max-width:640px\"><vk-comment author=\"jules_r\" time=\"2 weeks ago\" datetime=\"2026-11-21\"><p>Most of my Roast comments are about code, not pixels. Today I copy the file path and line into the comment by hand.</p><div slot=\"actions\"><vk-score score=\"14\"><button slot=\"up\" name=\"score\" value=\"up\" aria-pressed=\"false\">Vote up</button><button slot=\"down\" name=\"score\" value=\"down\" aria-pressed=\"false\">Vote down</button></vk-score><a href=\"#reply-1\"><vk-icon name=\"reply\" aria-hidden=\"true\"></vk-icon>Reply</a></div><vk-comment author=\"slopkit\" role-tag=\"Admin\" time=\"12 days ago\" edited><p>Planned. The pin would carry the file, the line and the commit it was made on.</p><div slot=\"actions\"><vk-score score=\"9\"><button slot=\"up\" name=\"score\" value=\"up\" aria-pressed=\"false\">Vote up</button><button slot=\"down\" name=\"score\" value=\"down\" aria-pressed=\"false\">Vote down</button></vk-score><a href=\"#reply-2\"><vk-icon name=\"reply\" aria-hidden=\"true\"></vk-icon>Reply</a></div><vk-comment author=\"devlin\" time=\"11 days ago\"><p>What happens when the line is not in the merge request’s diff?</p><div slot=\"actions\"><vk-score score=\"3\"><button slot=\"up\" name=\"score\" value=\"up\" aria-pressed=\"false\">Vote up</button><button slot=\"down\" name=\"score\" value=\"down\" aria-pressed=\"false\">Vote down</button></vk-score><a href=\"#reply-3\"><vk-icon name=\"reply\" aria-hidden=\"true\"></vk-icon>Reply</a></div><vk-comment author=\"slopkit\" role-tag=\"Admin\" time=\"11 days ago\"><p>Then it posts as a normal comment with a link to the file at that commit.</p><div slot=\"actions\"><vk-score score=\"5\"><button slot=\"up\" name=\"score\" value=\"up\" aria-pressed=\"false\">Vote up</button><button slot=\"down\" name=\"score\" value=\"down\" aria-pressed=\"false\">Vote down</button></vk-score><a href=\"#reply-4\"><vk-icon name=\"reply\" aria-hidden=\"true\"></vk-icon>Reply</a></div><vk-comment author=\"devlin\" time=\"10 days ago\"><p>Past max-indent: no further indent, shows who it answers.</p></vk-comment></vk-comment></vk-comment></vk-comment></vk-comment><vk-comment author=\"ostap\" time=\"9 days ago\"><p>Could it work the other way too?</p><div slot=\"actions\"><vk-score score=\"6\"><button slot=\"up\" name=\"score\" value=\"up\" aria-pressed=\"false\">Vote up</button><button slot=\"down\" name=\"score\" value=\"down\" aria-pressed=\"false\">Vote down</button></vk-score><a href=\"#reply-5\"><vk-icon name=\"reply\" aria-hidden=\"true\"></vk-icon>Reply</a></div></vk-comment></vk-comment-thread>",
+    "variantDemos": [
+      {
+        "label": "nested, collapsible",
+        "html": "<vk-comment-thread collapsible style=\"max-width:640px\"><vk-comment author=\"jules_r\" time=\"2 weeks ago\" datetime=\"2026-11-21\"><p>Most of my Roast comments are about code, not pixels. Today I copy the file path and line into the comment by hand.</p><div slot=\"actions\"><vk-score score=\"14\"><button slot=\"up\" name=\"score\" value=\"up\" aria-pressed=\"false\">Vote up</button><button slot=\"down\" name=\"score\" value=\"down\" aria-pressed=\"false\">Vote down</button></vk-score><a href=\"#reply-1\"><vk-icon name=\"reply\" aria-hidden=\"true\"></vk-icon>Reply</a></div><vk-comment author=\"slopkit\" role-tag=\"Admin\" time=\"12 days ago\" edited><p>Planned. The pin would carry the file, the line and the commit it was made on.</p><div slot=\"actions\"><vk-score score=\"9\"><button slot=\"up\" name=\"score\" value=\"up\" aria-pressed=\"false\">Vote up</button><button slot=\"down\" name=\"score\" value=\"down\" aria-pressed=\"false\">Vote down</button></vk-score><a href=\"#reply-2\"><vk-icon name=\"reply\" aria-hidden=\"true\"></vk-icon>Reply</a></div><vk-comment author=\"devlin\" time=\"11 days ago\"><p>What happens when the line is not in the merge request’s diff?</p><div slot=\"actions\"><vk-score score=\"3\"><button slot=\"up\" name=\"score\" value=\"up\" aria-pressed=\"false\">Vote up</button><button slot=\"down\" name=\"score\" value=\"down\" aria-pressed=\"false\">Vote down</button></vk-score><a href=\"#reply-3\"><vk-icon name=\"reply\" aria-hidden=\"true\"></vk-icon>Reply</a></div><vk-comment author=\"slopkit\" role-tag=\"Admin\" time=\"11 days ago\"><p>Then it posts as a normal comment with a link to the file at that commit.</p><div slot=\"actions\"><vk-score score=\"5\"><button slot=\"up\" name=\"score\" value=\"up\" aria-pressed=\"false\">Vote up</button><button slot=\"down\" name=\"score\" value=\"down\" aria-pressed=\"false\">Vote down</button></vk-score><a href=\"#reply-4\"><vk-icon name=\"reply\" aria-hidden=\"true\"></vk-icon>Reply</a></div><vk-comment author=\"devlin\" time=\"10 days ago\"><p>Past max-indent: no further indent, shows who it answers.</p></vk-comment></vk-comment></vk-comment></vk-comment></vk-comment><vk-comment author=\"ostap\" time=\"9 days ago\"><p>Could it work the other way too?</p><div slot=\"actions\"><vk-score score=\"6\"><button slot=\"up\" name=\"score\" value=\"up\" aria-pressed=\"false\">Vote up</button><button slot=\"down\" name=\"score\" value=\"down\" aria-pressed=\"false\">Vote down</button></vk-score><a href=\"#reply-5\"><vk-icon name=\"reply\" aria-hidden=\"true\"></vk-icon>Reply</a></div></vk-comment></vk-comment-thread>"
+      },
+      {
+        "label": "max-indent=1",
+        "html": "<vk-comment-thread max-indent=\"1\" style=\"max-width:640px\"><vk-comment author=\"jules_r\" time=\"2 weeks ago\"><p>Top level.</p><vk-comment author=\"slopkit\" role-tag=\"Admin\" time=\"12 days ago\"><p>Indented once.</p><vk-comment author=\"devlin\" time=\"11 days ago\"><p>Stays at the same level and names the comment it answers.</p></vk-comment></vk-comment></vk-comment></vk-comment-thread>"
+      }
+    ]
+  },
+  "comment": {
+    "demo": "<vk-comment-thread style=\"max-width:640px\"><vk-comment author=\"slopkit\" role-tag=\"Admin\" time=\"12 days ago\" datetime=\"2026-11-23\" edited><p>Planned. Moved to On roadmap.</p><div slot=\"actions\"><vk-score score=\"9\"><button slot=\"up\" name=\"score\" value=\"up\" aria-pressed=\"false\">Vote up</button><button slot=\"down\" name=\"score\" value=\"down\" aria-pressed=\"false\">Vote down</button></vk-score><a href=\"#reply-2\"><vk-icon name=\"reply\" aria-hidden=\"true\"></vk-icon>Reply</a></div></vk-comment></vk-comment-thread>",
+    "variantDemos": [
+      {
+        "label": "role tag + edited",
+        "html": "<vk-comment-thread style=\"max-width:640px\"><vk-comment author=\"slopkit\" role-tag=\"Admin\" time=\"12 days ago\" edited><p>Planned.</p><div slot=\"actions\"><a href=\"#reply-2\"><vk-icon name=\"reply\" aria-hidden=\"true\"></vk-icon>Reply</a></div></vk-comment></vk-comment-thread>"
+      },
+      {
+        "label": "deleted member",
+        "html": "<vk-comment-thread style=\"max-width:640px\"><vk-comment deleted time=\"10 days ago\"><p>+1</p><div slot=\"actions\"><vk-score score=\"-2\"><button slot=\"up\" name=\"score\" value=\"up\" aria-pressed=\"false\">Vote up</button><button slot=\"down\" name=\"score\" value=\"down\" aria-pressed=\"false\">Vote down</button></vk-score><a href=\"#reply-6\"><vk-icon name=\"reply\" aria-hidden=\"true\"></vk-icon>Reply</a></div></vk-comment></vk-comment-thread>"
+      },
+      {
+        "label": "removed",
+        "html": "<vk-comment-thread style=\"max-width:640px\"><vk-comment author=\"spammer\" removed time=\"8 days ago\"></vk-comment></vk-comment-thread>"
+      },
+      {
+        "label": "permalink time",
+        "html": "<vk-comment-thread style=\"max-width:640px\"><vk-comment author=\"ostap\" time=\"9 days ago\" datetime=\"2026-11-26\" href=\"#comment-5\"><p>The time links to this comment.</p></vk-comment></vk-comment-thread>"
+      }
+    ]
+  },
   "calendar": {
     "demo": "<vk-calendar style=\"max-width:320px\"></vk-calendar>"
   },
@@ -1129,5 +1424,34 @@ export const DOC_DEMOS = {
   },
   "editable": {
     "demo": "<vk-editable value=\"Click to edit this text\"></vk-editable>"
+  },
+  "markdown-editor": {
+    "demo": "<vk-markdown-editor label=\"Description\" hint=\"Markdown. Images are uploaded to the hub.\" style=\"max-width:640px\"><textarea name=\"body\" rows=\"6\">When I open a slow request's **trace** I would like its CPU profile under it.\n\n- cut to the request's time window\n- linked from the trace header</textarea></vk-markdown-editor>",
+    "variantDemos": [
+      {
+        "label": "write / preview",
+        "html": "<vk-markdown-editor label=\"Description\" hint=\"Switch to Preview to see it rendered by vk-markdown.\" style=\"max-width:640px\"><textarea name=\"body\" rows=\"6\">### Why\n\nI match **timestamps** by hand today. See `trace_id`.\n\n> Planned for the next release.</textarea></vk-markdown-editor>"
+      },
+      {
+        "label": "preview tab active",
+        "html": "<vk-markdown-editor label=\"Description\" mode=\"preview\" style=\"max-width:640px\"><textarea name=\"body\" rows=\"4\">## Rendered\n\n- **bold**, *italic*, `code`\n- [a link](https://ui.slopkit.dev)</textarea></vk-markdown-editor>"
+      },
+      {
+        "label": "uploads (no endpoint here: dropped images show the error state)",
+        "html": "<vk-markdown-editor label=\"Description\" upload-url=\"/uploads\" upload-hint=\"Drop images here or paste them. PNG, JPEG or WebP, up to 5 MB. Or\" hint=\"Images are uploaded to the hub; links to images elsewhere are not shown.\" style=\"max-width:640px\"><textarea name=\"body\" rows=\"5\"></textarea></vk-markdown-editor>"
+      },
+      {
+        "label": "comment composer (actions slot)",
+        "html": "<form><vk-markdown-editor label=\"Write a comment\"><textarea name=\"comment\" rows=\"3\" placeholder=\"Write a comment in Markdown\"></textarea><vk-button slot=\"actions\" size=\"sm\" variant=\"primary\"><button type=\"submit\">Post comment</button></vk-button></vk-markdown-editor></form>"
+      },
+      {
+        "label": "error",
+        "html": "<vk-markdown-editor label=\"Description\" error=\"Write at least a sentence.\" style=\"max-width:640px\"><textarea name=\"body\" rows=\"3\"></textarea></vk-markdown-editor>"
+      },
+      {
+        "label": "disabled",
+        "html": "<vk-markdown-editor label=\"Description\" disabled style=\"max-width:640px\"><textarea name=\"body\" rows=\"3\">Locked while the suggestion is under review.</textarea></vk-markdown-editor>"
+      }
+    ]
   }
 };

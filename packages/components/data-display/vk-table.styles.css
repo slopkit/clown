@@ -175,3 +175,6 @@ tbody tr:last-child td { border-bottom: none; }
 :host([stack-sm][data-stacked][hover]) tbody tr:hover td {
   background: var(--vk-color-surface-hover);
 }
+
+/* The stacked `tr { display: block }` must not reveal the hidden fallback row. */
+[hidden] { display: none !important; }

@@ -12,7 +12,7 @@ use topcoat::{
     view::{Attributes, Child, View, component, view},
 };
 
-/// Top navigation bar with mobile menu.
+/// Top navigation bar: brand, page links with the current one underlined, an actions area, and a menu button on narrow widths.
 ///
 /// Renders `<vk-navbar>`. Typed props cover enum and boolean attributes; pass every
 /// other attribute (`name`, `value`, `href`, `aria-*`, `data-*`, …) through `attrs`
@@ -20,26 +20,37 @@ use topcoat::{
 ///
 /// # Props
 ///
-/// - `mobile_open: bool` → `mobile-open`
+/// - `sticky: bool` → `sticky` — Stick to the top of the viewport while scrolling
+/// - `mobile_open: bool` → `mobile-open` — Narrow widths: show the link list as a panel under the bar (set by the menu button)
+///
+/// # Attributes (through `attrs`)
+///
+/// `brand-href`, `label`
 ///
 /// # Slots
 ///
-/// - `brand` — Logo / brand
-/// - `default` — Nav links
+/// - `brand` — Logo / brand (an &lt;a href&gt; here is used as the brand link)
+/// - `default` — Page links: &lt;a href&gt;, mark the current page with aria-current="page"
+/// - `actions` — End of the bar, always visible: sign-in button, account avatar
+///
+/// # Events
+///
+/// - `vk-toggle` — { open: boolean } when the menu button opens or closes the panel
 ///
 /// # Markup
 ///
 /// ```html
-/// <vk-navbar brand-href="/"> <span slot="brand">App</span> <a href="#">Home</a> </vk-navbar>
+/// <vk-navbar sticky> <a slot="brand" href="/">App</a> <a href="/" aria-current="page">Home</a> <a href="/docs">Docs</a> <vk-button slot="actions" size="sm"><a href="/sign-in">Sign in</a></vk-button> </vk-navbar>
 /// ```
 #[component]
 pub async fn vk_navbar(
     cx: &Cx,
+    #[default] sticky: bool,
     #[default] mobile_open: bool,
     #[default] attrs: Attributes,
     #[default] child: Child<'_>,
 ) -> Result<impl View> {
     Ok(view! {
-        <vk-navbar mobile-open=(mobile_open) (attrs)>(child)</vk-navbar>
+        <vk-navbar sticky=(sticky) mobile-open=(mobile_open) (attrs)>(child)</vk-navbar>
     })
 }

@@ -31,6 +31,8 @@ const styles = `
     border-left: 3px solid var(--vk-color-primary); color: var(--vk-color-text-secondary);
   }
   hr { border: none; border-top: 1px solid var(--vk-color-border); margin: 1.5em 0; }
+  img { max-width: 100%; height: auto; vertical-align: middle; border-radius: var(--vk-radius-sm); }
+  .content > :last-child { margin-bottom: 0; }
 `;
 
 function normalizeMarkdownSrc(src) {
@@ -45,10 +47,11 @@ function inlineMd(text) {
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
     .replace(/\*(.+?)\*/g, '<em>$1</em>')
     .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, '<img src="$2" alt="$1" loading="lazy">')
     .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
 }
 
-function parseMarkdown(src) {
+export function parseMarkdown(src) {
   const lines = src.replace(/\r\n/g, '\n').split('\n');
   const out = [];
   let i = 0;
@@ -108,8 +111,16 @@ function parseMarkdown(src) {
 }
 
 /**
+ * Markdown source → sanitized HTML. The single renderer behind `vk-markdown`
+ * (and `vk-markdown-editor`'s preview, which renders through a `vk-markdown`).
+ */
+export function renderMarkdown(src) {
+  return src ? sanitizeHtml(parseMarkdown(String(src))) : '';
+}
+
+/**
  * @vk-component
- * Lightweight markdown renderer for research notes.
+ * Lightweight markdown renderer for research notes. Supports headings, lists, quotes, fenced code, links and images (`![alt](url)`); output is sanitized. Set the `source` property for raw markdown taken as-is (wins over `content` and slotted text).
  * @category typography
  * @attr content string
  * @attr prose boolean
@@ -120,11 +131,24 @@ export class VkMarkdown extends VkBase {
   static tag = 'vk-markdown';
   static observedAttributes = ['content', 'prose'];
 
+  /** @type {string|null} */
+  _source = null;
+
+  get source() { return this._source ?? ''; }
+  set source(v) {
+    this._source = v == null ? null : String(v);
+    if (this.isConnected) this.render();
+  }
+
   render() {
-    const slotText = this.textContent.trim();
-    const raw = this.getAttribute('content') ?? slotText;
-    const src = raw ? normalizeMarkdownSrc(raw) : '';
-    const html = src ? sanitizeHtml(parseMarkdown(src)) : '<slot></slot>';
+    let src;
+    if (this._source != null) {
+      src = this._source;
+    } else {
+      const raw = this.getAttribute('content') ?? this.textContent.trim();
+      src = raw ? normalizeMarkdownSrc(raw) : '';
+    }
+    const html = src ? renderMarkdown(src) : (this._source != null ? '' : '<slot></slot>');
     this._shadow.innerHTML = `
       <style>${styles}</style>
       <div class="content" part="content">${html}</div>

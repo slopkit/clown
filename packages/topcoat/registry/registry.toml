@@ -52,6 +52,12 @@ source = "components/vk_badge.rs"
 [components.vk_blockquote]
 source = "components/vk_blockquote.rs"
 
+[components.vk_board]
+source = "components/vk_board.rs"
+
+[components.vk_board_column]
+source = "components/vk_board_column.rs"
+
 [components.vk_breadcrumb]
 source = "components/vk_breadcrumb.rs"
 
@@ -85,6 +91,9 @@ source = "components/vk_chat_history.rs"
 [components.vk_checkbox]
 source = "components/vk_checkbox.rs"
 
+[components.vk_chip_select]
+source = "components/vk_chip_select.rs"
+
 [components.vk_citation]
 source = "components/vk_citation.rs"
 
@@ -105,6 +114,12 @@ source = "components/vk_combobox.rs"
 
 [components.vk_command_palette]
 source = "components/vk_command_palette.rs"
+
+[components.vk_comment]
+source = "components/vk_comment.rs"
+
+[components.vk_comment_thread]
+source = "components/vk_comment_thread.rs"
 
 [components.vk_comparison]
 source = "components/vk_comparison.rs"
@@ -223,6 +238,9 @@ source = "components/vk_map.rs"
 [components.vk_markdown]
 source = "components/vk_markdown.rs"
 
+[components.vk_markdown_editor]
+source = "components/vk_markdown_editor.rs"
+
 [components.vk_menu]
 source = "components/vk_menu.rs"
 
@@ -277,11 +295,20 @@ source = "components/vk_radio.rs"
 [components.vk_rating]
 source = "components/vk_rating.rs"
 
+[components.vk_reactions]
+source = "components/vk_reactions.rs"
+
 [components.vk_resize_handle]
 source = "components/vk_resize_handle.rs"
 
+[components.vk_room_message]
+source = "components/vk_room_message.rs"
+
 [components.vk_row]
 source = "components/vk_row.rs"
+
+[components.vk_score]
+source = "components/vk_score.rs"
 
 [components.vk_scroll_strip]
 source = "components/vk_scroll_strip.rs"
@@ -303,6 +330,9 @@ source = "components/vk_skeleton.rs"
 
 [components.vk_slider]
 source = "components/vk_slider.rs"
+
+[components.vk_sortable]
+source = "components/vk_sortable.rs"
 
 [components.vk_source_code]
 source = "components/vk_source_code.rs"
@@ -363,3 +393,6 @@ source = "components/vk_tooltip.rs"
 
 [components.vk_tree]
 source = "components/vk_tree.rs"
+
+[components.vk_vote]
+source = "components/vk_vote.rs"
