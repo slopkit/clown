@@ -1013,7 +1013,7 @@ export const DOC_CATEGORIES = [
         "id": "button",
         "tag": "vk-button",
         "title": "Button",
-        "description": "Primary action button with variants and sizes.",
+        "description": "Primary action button with variants and sizes. `href` renders a link; `type=\"submit\"` submits the enclosing form with `name`/`value` as the submitter. Server-rendered forms that must work without JS: slot a native `<button>` or `<a>`.",
         "attributes": [
           {
             "name": "variant",
@@ -1048,6 +1048,53 @@ export const DOC_CATEGORIES = [
             ]
           },
           {
+            "name": "href",
+            "type": "string",
+            "description": "Render as a link with button styling"
+          },
+          {
+            "name": "target",
+            "type": "string",
+            "description": "Link target (with href)"
+          },
+          {
+            "name": "rel",
+            "type": "string",
+            "description": "Link rel (with href)"
+          },
+          {
+            "name": "download",
+            "type": "string",
+            "description": "Link download (with href)"
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "description": "Submitter name sent with the form (type=submit)"
+          },
+          {
+            "name": "value",
+            "type": "string",
+            "description": "Submitter value sent with the form (type=submit)"
+          },
+          {
+            "name": "form",
+            "type": "string",
+            "description": "Id of the form to submit when not nested in it"
+          },
+          {
+            "name": "formaction",
+            "type": "string"
+          },
+          {
+            "name": "formmethod",
+            "type": "string"
+          },
+          {
+            "name": "formnovalidate",
+            "type": "boolean"
+          },
+          {
             "name": "disabled",
             "type": "boolean"
           },
@@ -1070,14 +1117,26 @@ export const DOC_CATEGORIES = [
         "slots": [
           {
             "name": "(default)",
-            "description": "Main content"
+            "description": "Label content, or a native `<button>` / `<a>` (no-JS path)"
           }
         ],
-        "example": "<vk-button variant=\"primary\">Save</vk-button> <vk-button variant=\"danger\" size=\"sm\">Delete</vk-button>",
+        "example": "<vk-button variant=\"primary\">Save</vk-button> <vk-button href=\"/docs\" variant=\"secondary\">Docs</vk-button> <form method=\"post\"><vk-button type=\"submit\" name=\"intent\" value=\"publish\">Publish</vk-button></form> <vk-button variant=\"primary\"><button type=\"submit\" name=\"intent\" value=\"draft\">Save draft</button></vk-button>",
         "modulePath": "forms/vk-button.js",
         "moduleDir": "forms",
         "demo": "<div style=\"display:flex;gap:0.5rem;flex-wrap:wrap\"><vk-button>Primary</vk-button><vk-button variant=\"secondary\">Secondary</vk-button><vk-button variant=\"subtle\">Subtle</vk-button><vk-button loading>Loading</vk-button></div>",
         "variantDemos": [
+          {
+            "label": "link (href)",
+            "html": "<vk-button href=\"#/forms/button\" variant=\"secondary\">Read the docs</vk-button>"
+          },
+          {
+            "label": "submit with name/value",
+            "html": "<form method=\"post\" onsubmit=\"event.preventDefault()\" style=\"display:flex;gap:0.5rem\"><vk-button type=\"submit\" name=\"intent\" value=\"publish\" variant=\"primary\">Publish</vk-button><vk-button type=\"submit\" name=\"intent\" value=\"draft\" variant=\"secondary\">Save draft</vk-button></form>"
+          },
+          {
+            "label": "slotted native button",
+            "html": "<vk-button variant=\"primary\"><button type=\"button\">Works without JS</button></vk-button>"
+          },
           {
             "label": "primary",
             "html": "<vk-button variant=\"primary\">Primary</vk-button>"
@@ -1189,7 +1248,7 @@ export const DOC_CATEGORIES = [
         "id": "input",
         "tag": "vk-input",
         "title": "Input",
-        "description": "Text input with label, hint, and validation.",
+        "description": "Text input with label, hint, and validation. Server-rendered forms: slot a native `<input>` (posts without JS, autofill works); without one the element is form-associated.",
         "attributes": [
           {
             "name": "label",
@@ -1207,6 +1266,36 @@ export const DOC_CATEGORIES = [
           {
             "name": "value",
             "type": "string"
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "description": "Form field name (form-associated mode)"
+          },
+          {
+            "name": "autocomplete",
+            "type": "string",
+            "description": "Forwarded to the inner input (form-associated mode)"
+          },
+          {
+            "name": "minlength",
+            "type": "number"
+          },
+          {
+            "name": "maxlength",
+            "type": "number"
+          },
+          {
+            "name": "pattern",
+            "type": "string"
+          },
+          {
+            "name": "inputmode",
+            "type": "string"
+          },
+          {
+            "name": "autofocus",
+            "type": "boolean"
           },
           {
             "name": "hint",
@@ -1228,7 +1317,12 @@ export const DOC_CATEGORIES = [
           },
           {
             "name": "variant",
-            "type": "boolean"
+            "type": "string",
+            "default": "outlined",
+            "values": [
+              "outlined",
+              "filled"
+            ]
           }
         ],
         "events": [
@@ -1244,23 +1338,58 @@ export const DOC_CATEGORIES = [
         "slots": [
           {
             "name": "(default)",
-            "description": "Main content"
+            "description": "Optional native `<input>` (primary path for server-rendered forms)"
+          },
+          {
+            "name": "label",
+            "description": "Optional `<label>` (otherwise generated from `label`)"
+          },
+          {
+            "name": "prefix",
+            "description": "Content before the input"
+          },
+          {
+            "name": "suffix",
+            "description": "Content after the input"
           }
         ],
-        "example": "<vk-input label=\"Email\" type=\"email\" placeholder=\"you@example.com\" hint=\"We never share your email\"></vk-input>",
+        "example": "<form method=\"post\"> <vk-input label=\"Email\" hint=\"We never share your email\"><input name=\"email\" type=\"email\" autocomplete=\"email\" required></vk-input> </form> <vk-input label=\"Search\" name=\"q\" placeholder=\"Search…\"></vk-input>",
         "modulePath": "forms/vk-input.js",
         "moduleDir": "forms",
-        "demo": "<vk-input label=\"Name\" placeholder=\"Enter your name\" style=\"max-width:320px\"></vk-input>"
+        "demo": "<vk-input label=\"Name\" placeholder=\"Enter your name\" style=\"max-width:320px\"></vk-input>",
+        "variantDemos": [
+          {
+            "label": "slotted native input",
+            "html": "<form method=\"post\" style=\"max-width:320px\"><vk-input label=\"Email\" hint=\"Server-rendered: posts without JS, autofill sees it\"><input name=\"email\" type=\"email\" autocomplete=\"email\" placeholder=\"you@example.com\"></vk-input></form>"
+          },
+          {
+            "label": "form-associated",
+            "html": "<vk-input label=\"Name\" name=\"name\" autocomplete=\"name\" placeholder=\"Enter your name\" style=\"max-width:320px\"></vk-input>"
+          },
+          {
+            "label": "error",
+            "html": "<vk-input label=\"Password\" error=\"At least 8 characters\" style=\"max-width:320px\"><input name=\"password\" type=\"password\" autocomplete=\"new-password\"></vk-input>"
+          },
+          {
+            "label": "prefix",
+            "html": "<vk-input label=\"Website\" style=\"max-width:320px\"><span slot=\"prefix\">https://</span><input name=\"site\" autocomplete=\"url\"></vk-input>"
+          }
+        ]
       },
       {
         "id": "select",
         "tag": "vk-select",
         "title": "Select",
-        "description": "Dropdown select with JSON or CSV options.",
+        "description": "Dropdown select with JSON or CSV options. Server-rendered forms: slot a native `<select>` with `<option>`s; without one the element is form-associated.",
         "attributes": [
           {
             "name": "label",
             "type": "string"
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "description": "Form field name (form-associated mode)"
           },
           {
             "name": "value",
@@ -1272,8 +1401,17 @@ export const DOC_CATEGORIES = [
             "description": "JSON array or comma-separated labels"
           },
           {
-            "name": "error",
+            "name": "autocomplete",
             "type": "string"
+          },
+          {
+            "name": "hint",
+            "type": "string"
+          },
+          {
+            "name": "error",
+            "type": "string",
+            "description": "Error message (sets invalid state)"
           },
           {
             "name": "required",
@@ -1293,19 +1431,33 @@ export const DOC_CATEGORIES = [
         "slots": [
           {
             "name": "(default)",
-            "description": "Main content"
+            "description": "Optional native `<select>` (primary path for server-rendered forms)"
+          },
+          {
+            "name": "label",
+            "description": "Optional `<label>` (otherwise generated from `label`)"
           }
         ],
-        "example": "<vk-select label=\"Role\" options='[{\"label\":\"Engineer\",\"value\":\"eng\"},{\"label\":\"Designer\",\"value\":\"des\"}]'></vk-select>",
+        "example": "<vk-select label=\"Country\"><select name=\"country\" autocomplete=\"country\"><option value=\"pl\">Poland</option><option value=\"de\">Germany</option></select></vk-select> <vk-select label=\"Role\" name=\"role\" options='[{\"label\":\"Engineer\",\"value\":\"eng\"},{\"label\":\"Designer\",\"value\":\"des\"}]'></vk-select>",
         "modulePath": "forms/vk-select.js",
         "moduleDir": "forms",
-        "demo": "<vk-select label=\"Role\" options=\"Engineer,Designer,PM\" style=\"max-width:280px\"></vk-select>"
+        "demo": "<vk-select label=\"Role\" options=\"Engineer,Designer,PM\" style=\"max-width:280px\"></vk-select>",
+        "variantDemos": [
+          {
+            "label": "slotted native select",
+            "html": "<vk-select label=\"Country\" style=\"max-width:280px\"><select name=\"country\" autocomplete=\"country\"><option value=\"pl\">Poland</option><option value=\"de\">Germany</option><option value=\"fr\">France</option></select></vk-select>"
+          },
+          {
+            "label": "options attribute",
+            "html": "<vk-select label=\"Role\" name=\"role\" options=\"Engineer,Designer,PM\" style=\"max-width:280px\"></vk-select>"
+          }
+        ]
       },
       {
         "id": "checkbox",
         "tag": "vk-checkbox",
         "title": "Checkbox",
-        "description": "Toggle checkbox with optional indeterminate state.",
+        "description": "Toggle checkbox with optional indeterminate state. Server-rendered forms: slot a native `<input type=\"checkbox\">` plus its label text; without one the element is form-associated.",
         "attributes": [
           {
             "name": "checked",
@@ -1318,6 +1470,21 @@ export const DOC_CATEGORIES = [
           {
             "name": "disabled",
             "type": "boolean"
+          },
+          {
+            "name": "required",
+            "type": "boolean"
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "description": "Form field name (form-associated mode)"
+          },
+          {
+            "name": "value",
+            "type": "string",
+            "default": "on",
+            "description": "Submitted value when checked (form-associated mode)"
           }
         ],
         "events": [
@@ -1329,13 +1496,17 @@ export const DOC_CATEGORIES = [
         "slots": [
           {
             "name": "(default)",
-            "description": "Label text"
+            "description": "Label text, and optionally a native `<input type=\"checkbox\">` (primary path for server-rendered forms)"
           }
         ],
-        "example": "<vk-checkbox checked>Subscribe to newsletter</vk-checkbox>",
+        "example": "<vk-checkbox><input type=\"checkbox\" name=\"newsletter\" value=\"yes\"> Subscribe to newsletter</vk-checkbox> <vk-checkbox name=\"terms\" required>I accept the terms</vk-checkbox>",
         "modulePath": "forms/vk-checkbox.js",
         "moduleDir": "forms",
         "variantDemos": [
+          {
+            "label": "slotted native checkbox",
+            "html": "<vk-checkbox><input type=\"checkbox\" name=\"newsletter\" value=\"yes\" checked> Subscribe to the newsletter</vk-checkbox>"
+          },
           {
             "label": "vertical",
             "html": "<vk-stack gap=\"sm\" align=\"start\"><vk-checkbox checked>Email notifications</vk-checkbox><vk-checkbox>Push notifications</vk-checkbox><vk-checkbox>SMS alerts</vk-checkbox></vk-stack>"
@@ -1615,11 +1786,16 @@ export const DOC_CATEGORIES = [
         "id": "textarea",
         "tag": "vk-textarea",
         "title": "Textarea",
-        "description": "Multi-line text input for prompts, notes, and JSON paste.",
+        "description": "Multi-line text input for prompts, notes, and JSON paste. Server-rendered forms: slot a native `<textarea>`; without one the element is form-associated.",
         "attributes": [
           {
             "name": "label",
             "type": "string"
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "description": "Form field name (form-associated mode)"
           },
           {
             "name": "rows",
@@ -1627,8 +1803,21 @@ export const DOC_CATEGORIES = [
             "default": "4"
           },
           {
-            "name": "maxlength",
+            "name": "minlength",
             "type": "number"
+          },
+          {
+            "name": "maxlength",
+            "type": "number",
+            "description": "Also shows a character counter"
+          },
+          {
+            "name": "autocomplete",
+            "type": "string"
+          },
+          {
+            "name": "autofocus",
+            "type": "boolean"
           },
           {
             "name": "resize",
@@ -1645,7 +1834,8 @@ export const DOC_CATEGORIES = [
           },
           {
             "name": "error",
-            "type": "boolean"
+            "type": "string",
+            "description": "Error message (sets invalid state)"
           },
           {
             "name": "placeholder",
@@ -1661,10 +1851,14 @@ export const DOC_CATEGORIES = [
           },
           {
             "name": "required",
-            "type": "string"
+            "type": "boolean"
           }
         ],
         "events": [
+          {
+            "name": "vk-input",
+            "detail": "{ value: string }"
+          },
           {
             "name": "vk-change",
             "detail": "{ value: string }"
@@ -1673,13 +1867,132 @@ export const DOC_CATEGORIES = [
         "slots": [
           {
             "name": "(default)",
-            "description": "Main content"
+            "description": "Optional native `<textarea>` (primary path for server-rendered forms)"
+          },
+          {
+            "name": "label",
+            "description": "Optional `<label>` (otherwise generated from `label`)"
           }
         ],
-        "example": "<vk-textarea label=\"Notes\" rows=\"5\" placeholder=\"Enter research notes…\"></vk-textarea>",
+        "example": "<vk-textarea label=\"Notes\" hint=\"Markdown is fine\"><textarea name=\"notes\" rows=\"5\" maxlength=\"500\"></textarea></vk-textarea> <vk-textarea label=\"Prompt\" name=\"prompt\" rows=\"3\" placeholder=\"Describe the change…\"></vk-textarea>",
         "modulePath": "forms/vk-textarea.js",
         "moduleDir": "forms",
-        "demo": "<vk-textarea label=\"Prompt\" rows=\"4\" placeholder=\"Describe your idea…\" style=\"max-width:420px\"></vk-textarea>"
+        "demo": "<vk-textarea label=\"Prompt\" rows=\"4\" placeholder=\"Describe your idea…\" style=\"max-width:420px\"></vk-textarea>",
+        "variantDemos": [
+          {
+            "label": "slotted native textarea",
+            "html": "<vk-textarea label=\"About you\" hint=\"Shown on your profile\" style=\"max-width:420px\"><textarea name=\"bio\" rows=\"3\" maxlength=\"280\"></textarea></vk-textarea>"
+          },
+          {
+            "label": "form-associated",
+            "html": "<vk-textarea label=\"Prompt\" name=\"prompt\" rows=\"3\" maxlength=\"200\" placeholder=\"Describe your idea…\" style=\"max-width:420px\"></vk-textarea>"
+          }
+        ]
+      },
+      {
+        "id": "otp",
+        "tag": "vk-otp",
+        "title": "Otp",
+        "description": "One-time code entry (e.g. a 6-digit email verification code) drawn as cells over a single real input, so autofill (`autocomplete=\"one-time-code\"`) and pasting the whole code work. Server-rendered forms: slot a native `<input>`; without one the element is form-associated.",
+        "attributes": [
+          {
+            "name": "label",
+            "type": "string"
+          },
+          {
+            "name": "length",
+            "type": "number",
+            "default": "6",
+            "description": "Number of characters"
+          },
+          {
+            "name": "mode",
+            "type": "string",
+            "default": "numeric",
+            "values": [
+              "numeric",
+              "alphanumeric"
+            ],
+            "description": "Characters kept on input/paste"
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "description": "Form field name (form-associated mode)"
+          },
+          {
+            "name": "value",
+            "type": "string"
+          },
+          {
+            "name": "hint",
+            "type": "string"
+          },
+          {
+            "name": "error",
+            "type": "string",
+            "description": "Error message (sets invalid state)"
+          },
+          {
+            "name": "required",
+            "type": "boolean"
+          },
+          {
+            "name": "disabled",
+            "type": "boolean"
+          },
+          {
+            "name": "autofocus",
+            "type": "boolean"
+          },
+          {
+            "name": "auto-submit",
+            "type": "boolean",
+            "description": "Submit the enclosing form once the code is complete"
+          }
+        ],
+        "events": [
+          {
+            "name": "vk-input",
+            "detail": "{ value: string }"
+          },
+          {
+            "name": "vk-complete",
+            "detail": "{ value: string } — all cells filled"
+          }
+        ],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Optional native `<input autocomplete=\"one-time-code\" inputmode=\"numeric\">` (primary path for server-rendered forms)"
+          },
+          {
+            "name": "label",
+            "description": "Optional `<label>` (otherwise generated from `label`)"
+          }
+        ],
+        "example": "<vk-otp label=\"Verification code\" hint=\"We sent a 6-digit code to your email\"><input name=\"code\" autocomplete=\"one-time-code\" inputmode=\"numeric\" pattern=\"[0-9]{6}\" maxlength=\"6\" required></vk-otp>",
+        "modulePath": "forms/vk-otp.js",
+        "moduleDir": "forms",
+        "demo": "<vk-otp label=\"Verification code\" hint=\"We emailed you a 6-digit code\"><input name=\"code\" autocomplete=\"one-time-code\" inputmode=\"numeric\" pattern=\"[0-9]{6}\" maxlength=\"6\"></vk-otp>",
+        "variantDemos": [
+          {
+            "label": "slotted native input",
+            "html": "<vk-otp label=\"Verification code\" hint=\"Paste the whole code\"><input name=\"code\" autocomplete=\"one-time-code\" inputmode=\"numeric\" maxlength=\"6\"></vk-otp>"
+          },
+          {
+            "label": "form-associated",
+            "html": "<vk-otp label=\"Code\" name=\"code\" length=\"4\"></vk-otp>"
+          },
+          {
+            "label": "error",
+            "html": "<vk-otp label=\"Verification code\" error=\"That code has expired\" value=\"123456\"></vk-otp>"
+          },
+          {
+            "label": "alphanumeric",
+            "html": "<vk-otp label=\"Backup code\" mode=\"alphanumeric\" length=\"8\"></vk-otp>"
+          }
+        ]
       },
       {
         "id": "search",
@@ -5716,5 +6029,5 @@ export function getAllComponents() {
 }
 
 export function getComponentCount() {
-  return 110;
+  return 111;
 }

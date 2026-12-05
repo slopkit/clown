@@ -44,17 +44,22 @@ function flatTarget(target) {
   `;
 }
 
-export const groupButtonStyles = `
-  ${flatTarget('button')}
+/** Group styles for a button-like target (`button`, `.btn`, …). */
+export function groupButtonStylesFor(target) {
+  return `
+  ${flatTarget(target)}
 
-  :host([data-vk-group-item]) button:active {
+  :host([data-vk-group-item]) ${target}:active {
     transform: none;
   }
 
-  :host([data-vk-group-item][data-vk-group-dir="horizontal"]) button {
+  :host([data-vk-group-item][data-vk-group-dir="horizontal"]) ${target} {
     height: 100%;
   }
 `;
+}
+
+export const groupButtonStyles = groupButtonStylesFor('button');
 
 export const groupFieldStyles = flatTarget('.wrapper');
 
@@ -62,7 +67,9 @@ export const groupFieldStyles = flatTarget('.wrapper');
 export const groupLabeledFieldStyles = `
   :host([data-vk-group-item][data-vk-group-dir="horizontal"]) label,
   :host([data-vk-group-item][data-vk-group-dir="horizontal"]) .hint,
-  :host([data-vk-group-item][data-vk-group-dir="horizontal"]) [part="hint"] {
+  :host([data-vk-group-item][data-vk-group-dir="horizontal"]) [part="hint"],
+  :host([data-vk-group-item][data-vk-group-dir="horizontal"]) ::slotted([slot="label"]),
+  :host([data-vk-group-item][data-vk-group-dir="horizontal"]) ::slotted([slot="hint"]) {
     position: absolute;
     width: 1px;
     height: 1px;

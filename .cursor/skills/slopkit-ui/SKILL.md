@@ -72,5 +72,6 @@ Category lists: `categories/{id}/{id}.md` · Component API: `categories/{id}/vk-
 
 - **Tool page**: `vk-page-header` → `vk-filter-bar` or `vk-toolbar` → `vk-card` / `vk-table` / `vk-json`
 - **Form**: `vk-form` → `vk-fieldset` → `vk-input` / `vk-select` / `vk-textarea`; actions in `vk-button type="submit"`
+- **Server-rendered form** (posts without JS, autofill works — prefer this for real `<form method="post">`): slot the native control in light DOM — `<vk-input label="Email"><input name="email" type="email" autocomplete="email" required></vk-input>`, likewise `<vk-textarea><textarea name>`, `<vk-select><select name>`, `<vk-checkbox><input type="checkbox" name> Label</vk-checkbox>`, `<vk-otp><input name="code" autocomplete="one-time-code" inputmode="numeric"></vk-otp>`, `<vk-button variant="primary"><button type="submit" name value>…</button></vk-button>`. Without a slotted control the `vk-*` element is form-associated via its own `name`. `vk-button href` = link styled as a button.
 - **Dashboard**: `vk-row` + `vk-col` → `vk-metric-row` or `vk-stat`; `vk-chart` below
 - **Research note**: `vk-markdown` or `vk-callout` + `vk-citation` + `vk-json` for raw data

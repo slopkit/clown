@@ -17,4 +17,4 @@ default — Dashboard tiles
 
 ## mentions
 
-src · bundle · docs(api,example) · skill
+src · bundle · docs(api,example) · docs-md · skill

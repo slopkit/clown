@@ -20,4 +20,4 @@ default — Mermaid source when content attribute is omitted
 
 ## mentions
 
-src · bundle · demo · docs(api,example,live,variants) · skill
+src · bundle · docs(api,example,live,variants) · skill

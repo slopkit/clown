@@ -573,15 +573,127 @@ html.no-js vk-text[color="secondary"], html.no-js vk-text[color="muted"] {
 :where(
   vk-table, vk-accordion, vk-collapse, vk-carousel, vk-kanban, vk-skeleton, vk-tree,
   vk-tabs, vk-navbar, vk-breadcrumb, vk-pagination, vk-sidebar, vk-steps, vk-menu,
-  vk-button, vk-toggle-button, vk-input, vk-select, vk-checkbox, vk-radio, vk-switch,
+  vk-toggle-button, vk-radio, vk-switch,
   vk-form, vk-rating, vk-fieldset, vk-item-group,
-  vk-textarea, vk-search, vk-combobox, vk-slider, vk-file-input, vk-copy, vk-segmented,
+  vk-search, vk-combobox, vk-slider, vk-file-input, vk-copy, vk-segmented,
   vk-color-picker,
   vk-icon, vk-image, vk-avatar, vk-system-logo, vk-audio, vk-map, vk-chart, vk-chart-map, vk-mermaid, vk-gauge, vk-sparkline,
   vk-calendar, vk-date-range, vk-heatmap, vk-editable, vk-resize-handle,
   vk-spinner
 ):not(:defined) {
   display: none !important;
+}
+
+/* --- Tier 2b: form controls — hidden until defined, unless they wrap a
+ * native control. `<vk-input><input name="email"></vk-input>` (and the same
+ * for vk-textarea, vk-select, vk-checkbox, vk-otp, and vk-button around a
+ * <button>/<a>) is the server-rendered path: the native element is the
+ * control, so it must stay visible and usable before (or without) JS.
+ * Only `:not(:defined)` here, never `html.no-js`: once defined, the
+ * component's ::slotted() styles take over and page rules would fight them.
+ */
+:where(vk-button, vk-input, vk-select, vk-checkbox, vk-textarea, vk-otp):not(:defined):not(:has(> input, > textarea, > select, > button, > a)) {
+  display: none !important;
+}
+
+:where(vk-input, vk-select, vk-textarea, vk-otp):not(:defined) {
+  display: block;
+  font-family: var(--vk-font-family);
+  font-size: var(--vk-font-size-sm);
+  color: var(--vk-color-text);
+}
+:where(vk-input, vk-select, vk-textarea, vk-otp)[label]:not(:defined):not(:has(> label))::before {
+  content: attr(label);
+}
+:where(vk-input, vk-select, vk-textarea, vk-otp):not(:defined)::before,
+:where(vk-input, vk-select, vk-textarea, vk-otp):not(:defined) > label {
+  display: block;
+  margin-bottom: var(--vk-spacing-xs);
+  font-weight: var(--vk-font-weight-medium);
+}
+:where(vk-input, vk-select, vk-textarea, vk-otp)[hint]:not(:defined)::after {
+  content: attr(hint);
+}
+:where(vk-input, vk-select, vk-textarea, vk-otp)[error]:not([error=""]):not(:defined)::after {
+  content: attr(error);
+  color: var(--vk-color-danger-text);
+}
+:where(vk-input, vk-select, vk-textarea, vk-otp):not(:defined)::after {
+  display: block;
+  margin-top: var(--vk-spacing-xs);
+  font-size: var(--vk-font-size-xs);
+  color: var(--vk-color-text-muted);
+}
+:where(vk-input, vk-select, vk-textarea, vk-otp):not(:defined) > :is(input, select, textarea) {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--vk-color-border-strong);
+  border-radius: var(--vk-radius-md);
+  background: var(--vk-color-surface);
+  color: var(--vk-color-text);
+  font: inherit;
+  font-size: var(--vk-font-size-base);
+}
+:where(vk-input, vk-select, vk-textarea, vk-otp)[error]:not(:defined) > :is(input, select, textarea) {
+  border-color: var(--vk-color-danger);
+}
+:where(vk-otp):not(:defined) > input {
+  width: 12em;
+  max-width: 100%;
+  font-family: var(--vk-font-mono, ui-monospace, monospace);
+  font-size: var(--vk-font-size-xl);
+  letter-spacing: 0.5em;
+}
+:where(vk-checkbox):not(:defined) {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--vk-spacing-sm);
+  font-family: var(--vk-font-family);
+  font-size: var(--vk-font-size-base);
+  color: var(--vk-color-text);
+}
+:where(vk-checkbox):not(:defined) > input {
+  margin: 0;
+  width: 1.15rem;
+  height: 1.15rem;
+  accent-color: var(--vk-color-primary);
+}
+:where(vk-button):not(:defined) {
+  display: inline-flex;
+  vertical-align: middle;
+}
+:where(vk-button):not(:defined) > :is(button, a) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  margin: 0;
+  padding: 0.5rem 0.95rem;
+  border: 1px solid var(--vk-color-border-strong);
+  border-radius: var(--vk-radius-md);
+  font-family: var(--vk-font-family);
+  font-size: var(--vk-font-size-sm);
+  font-weight: var(--vk-font-weight-medium);
+  line-height: 1.4;
+  text-decoration: none;
+  cursor: pointer;
+  background: var(--vk-color-surface);
+  color: var(--vk-color-text);
+}
+:where(vk-button[variant="primary"]):not(:defined) > :is(button, a) {
+  background: var(--vk-color-primary);
+  color: var(--vk-color-on-primary);
+}
+:where(vk-button[variant="danger"]):not(:defined) > :is(button, a) {
+  background: var(--vk-color-danger);
+  border-color: transparent;
+  color: #fff;
+}
+:where(vk-button[variant="ghost"], vk-button[variant="subtle"]):not(:defined) > :is(button, a) {
+  background: transparent;
+  border-color: transparent;
 }
 
 /* --- Tier 3: overlays — no space, never reveal slotted content -------- */

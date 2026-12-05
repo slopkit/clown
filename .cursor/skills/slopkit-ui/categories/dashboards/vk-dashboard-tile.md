@@ -16,4 +16,4 @@ default — Tile content (typically vk-card)
 
 ## mentions
 
-src · bundle · docs(api,example) · skill
+src · bundle · docs(api,example) · docs-md · skill
