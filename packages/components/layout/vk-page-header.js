@@ -14,7 +14,7 @@ const styles = `
   .main { min-width: 0; flex: 1; }
   .title {
     font-family: var(--vk-font-display); font-size: var(--vk-font-size-2xl);
-    font-weight: var(--vk-font-weight-bold); letter-spacing: var(--vk-tracking-tight);
+    font-weight: var(--vk-font-weight-heading); letter-spacing: var(--vk-tracking-tight);
     color: var(--vk-color-text); margin: 0 0 var(--vk-spacing-xs); line-height: var(--vk-line-height-tight);
   }
   .desc { font-size: var(--vk-font-size-base); color: var(--vk-color-text-secondary); margin: 0; max-width: 42rem; line-height: var(--vk-line-height); }

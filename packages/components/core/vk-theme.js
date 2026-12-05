@@ -93,6 +93,7 @@ themeStyles.textContent = `
     --vk-font-weight-medium:   500;
     --vk-font-weight-semibold: 600;
     --vk-font-weight-bold:     700;
+    --vk-font-weight-heading:  var(--vk-font-weight-bold);
 
     --vk-line-height:       1.6;
     --vk-line-height-tight: 1.2;
@@ -305,6 +306,30 @@ themeStyles.textContent = `
   }
 `;
 
+
+/*
+ * Bundled fonts (mirrors the @font-face rules in slopkit-ui.css). Only used by
+ * the JS-only fallback below; URLs resolve against this module so they work
+ * wherever the library files are served from.
+ */
+const BUNDLED_FONT_FACES = [
+  ['JetBrains Mono', 'italic', '100 800', 'jetbrains-mono-italic-latin-ext.woff2', 'U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF'],
+  ['JetBrains Mono', 'italic', '100 800', 'jetbrains-mono-italic-latin.woff2', 'U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD'],
+  ['JetBrains Mono', 'normal', '100 800', 'jetbrains-mono-normal-latin-ext.woff2', 'U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF'],
+  ['JetBrains Mono', 'normal', '100 800', 'jetbrains-mono-normal-latin.woff2', 'U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD'],
+  ['Schibsted Grotesk', 'italic', '400 900', 'schibsted-grotesk-italic-latin-ext.woff2', 'U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF'],
+  ['Schibsted Grotesk', 'italic', '400 900', 'schibsted-grotesk-italic-latin.woff2', 'U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD'],
+  ['Schibsted Grotesk', 'normal', '400 900', 'schibsted-grotesk-normal-latin-ext.woff2', 'U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF'],
+  ['Schibsted Grotesk', 'normal', '400 900', 'schibsted-grotesk-normal-latin.woff2', 'U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD'],
+];
+
+function bundledFontFaceCss() {
+  return BUNDLED_FONT_FACES.map(([family, style, weight, file, range]) => {
+    const url = new URL(`../fonts/${file}`, import.meta.url).href;
+    return `@font-face { font-family: '${family}'; font-style: ${style}; font-weight: ${weight}; font-display: swap; src: url('${url}') format('woff2'); unicode-range: ${range}; }`;
+  }).join('\n');
+}
+
 /*
  * Inject the tokens at runtime for zero-config (JS-only) usage.
  *
@@ -324,6 +349,7 @@ function vkCssLinked() {
 
 if (!vkCssLinked() && !document.querySelector('[data-vk-theme-injected]')) {
   themeStyles.setAttribute('data-vk-theme-injected', '');
+  themeStyles.textContent = bundledFontFaceCss() + '\n' + themeStyles.textContent;
   document.head.prepend(themeStyles);
 }
 

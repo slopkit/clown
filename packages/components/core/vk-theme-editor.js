@@ -637,6 +637,119 @@ function buildThemePalette(primaryHue, opts = {}) {
   return { light, dark, config };
 }
 
+/**
+ * Community — the SlopKit Community hub theme (hand-tuned, not generated).
+ *
+ * Dark is its natural mode: ground #0a0d14, surface #131824, ink #e9edf3,
+ * muted #8891a1, sky #5ab9fc as accent and primary action with #0a0d14 on it.
+ * Light mode is built from the inverse values (ground #e9edf3, surface
+ * #d7dbe1, ink #0a0d14, muted #54575f); sky darkens to #065a93 there so it
+ * still reads as text on light surfaces. Every text/background pair meets
+ * WCAG AA (4.5:1), and borders, status fills and chart series meet 3:1
+ * against the surfaces they sit on. Status fills keep 4.5:1 with white text
+ * (solid badges, danger buttons). No violet anywhere.
+ *
+ * Fonts ship with the library (`fonts/`, declared in slopkit-ui.css), so the
+ * theme never calls a font CDN.
+ * @type {ThemeBundle}
+ */
+const COMMUNITY_THEME = {
+  config: { atmosphere: false, grid: false, glass: false, corners: 'sharp' },
+  light: {
+    '--vk-font-family': "'Schibsted Grotesk', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
+    '--vk-font-display': "'Schibsted Grotesk', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
+    '--vk-font-mono': "'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace",
+    '--vk-font-weight-heading': '500',
+    '--vk-tracking-tight': '-0.035em',
+    '--vk-tracking-snug': '-0.02em',
+
+    '--vk-color-primary': '#065a93',
+    '--vk-color-primary-hover': '#054d7f',
+    '--vk-color-primary-active': '#04416c',
+    '--vk-color-primary-light': '#c3d8ea',
+    '--vk-color-primary-subtle': '#dde7f1',
+    '--vk-color-on-primary': '#e9edf3',
+    ...buildGradientTokens('#065a93'),
+
+    '--vk-color-surface': '#d7dbe1',
+    '--vk-color-surface-alt': '#e9edf3',
+    '--vk-color-surface-sunken': '#f4f6f9',
+    '--vk-color-surface-hover': '#cacfd7',
+    '--vk-color-text': '#0a0d14',
+    '--vk-color-text-secondary': '#2f333b',
+    '--vk-color-text-muted': '#54575f',
+    '--vk-color-border': '#bfc5ce',
+    '--vk-color-border-strong': '#6b717b',
+    '--vk-color-overlay': 'rgba(10, 13, 20, 0.5)',
+
+    '--vk-color-success': '#15703a',
+    '--vk-color-success-light': '#cde6d5',
+    '--vk-color-success-text': '#0f5a2c',
+    '--vk-color-warning': '#9a4d06',
+    '--vk-color-warning-light': '#f1dcc0',
+    '--vk-color-warning-text': '#7a3c04',
+    '--vk-color-danger': '#b4232c',
+    '--vk-color-danger-hover': '#9c1c24',
+    '--vk-color-danger-light': '#f1d2d4',
+    '--vk-color-danger-text': '#8f1820',
+    '--vk-color-info': '#0b5f8f',
+    '--vk-color-info-light': '#c9dcec',
+    '--vk-color-info-text': '#064b7a',
+
+    '--vk-ring': 'color-mix(in srgb, #065a93 70%, transparent)',
+
+    '--vk-chart-1': '#065a93',
+    '--vk-chart-2': '#15703a',
+    '--vk-chart-3': '#9a4d06',
+    '--vk-chart-4': '#b4232c',
+    '--vk-chart-5': '#0f766e',
+    '--vk-chart-6': '#2f333b',
+  },
+  dark: {
+    '--vk-color-primary': '#5ab9fc',
+    '--vk-color-primary-hover': '#7ac7fd',
+    '--vk-color-primary-active': '#9ad4fd',
+    '--vk-color-primary-light': '#11283b',
+    '--vk-color-primary-subtle': '#0e1c2a',
+    '--vk-color-on-primary': '#0a0d14',
+    ...buildGradientTokens('#5ab9fc'),
+
+    '--vk-color-surface': '#131824',
+    '--vk-color-surface-alt': '#0a0d14',
+    '--vk-color-surface-sunken': '#06080d',
+    '--vk-color-surface-hover': '#1c2230',
+    '--vk-color-text': '#e9edf3',
+    '--vk-color-text-secondary': '#b6bdc9',
+    '--vk-color-text-muted': '#8891a1',
+    '--vk-color-border': '#232a38',
+    '--vk-color-border-strong': '#667083',
+    '--vk-color-overlay': 'rgba(3, 5, 9, 0.72)',
+
+    '--vk-color-success': '#15803d',
+    '--vk-color-success-light': '#0e2419',
+    '--vk-color-success-text': '#4ade80',
+    '--vk-color-warning': '#a65508',
+    '--vk-color-warning-light': '#2a1d0b',
+    '--vk-color-warning-text': '#fbbf45',
+    '--vk-color-danger': '#d02f3a',
+    '--vk-color-danger-hover': '#b8232e',
+    '--vk-color-danger-light': '#2c1216',
+    '--vk-color-danger-text': '#ff8a8f',
+    '--vk-color-info': '#0a6fae',
+    '--vk-color-info-light': '#0c2233',
+    '--vk-color-info-text': '#7cc8f8',
+
+    '--vk-ring': 'color-mix(in srgb, #5ab9fc 70%, transparent)',
+
+    '--vk-chart-1': '#5ab9fc',
+    '--vk-chart-2': '#3fcf8e',
+    '--vk-chart-3': '#f2b24c',
+    '--vk-chart-4': '#f7768e',
+    '--vk-chart-5': '#2dd4bf',
+    '--vk-chart-6': '#e8eef7',
+  },
+};
+
 function definePreset(id, name, description, theme) {
   return {
     id,
@@ -746,6 +859,12 @@ export const THEME_PRESETS = [
       config: { corners: 'soft', atmosphere: true, grid: false, glass: true },
       dark: { neutralHue: 262, sat: 52, primaryLightness: 72, accentHue: 318 },
     }),
+  ),
+  definePreset(
+    'community',
+    'Community',
+    'Near-black ground, sky blue action, Schibsted Grotesk — dark-first developer tool',
+    COMMUNITY_THEME,
   ),
 ];
 

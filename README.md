@@ -63,6 +63,40 @@ Or self-hosted:
 </script>
 ```
 
+## Themes
+
+Every palette in the header picker and the theme editor is a preset in
+`THEME_PRESETS` (`packages/components/core/vk-theme-editor.js`). `node rebuild.js`
+writes each one as a stylesheet, `packages/components/themes/{id}.css`. To pin a
+theme without the picker, link it after the base stylesheet:
+
+```html
+<link rel="stylesheet" href="@slopkit/slopkit-ui.css">
+<link rel="stylesheet" href="@slopkit/themes/community.css">
+```
+
+Color mode follows `prefers-color-scheme` unless `<html data-vk-theme="dark|light">`
+is set. **Community** is dark-first, so set `data-vk-theme="dark"` to make dark the default.
+Its light mode uses the inverse values, so the mode toggle still works.
+
+### Bundled fonts
+
+`slopkit-ui.css` declares `@font-face` rules for **Schibsted Grotesk** and
+**JetBrains Mono**. The fonts are served from `packages/components/fonts/`
+(variable woff2, Latin and Latin Extended, roman and italic, SIL OFL 1.1; the
+licences are next to the files). The URLs are relative to the stylesheet, so to
+bundle the library, copy `slopkit-ui.css`, `fonts/` and `themes/` together with
+the same layout. No font CDN is called at runtime. A face downloads only when
+the active theme's font stack names it. If you skip the stylesheet and use only
+the JS fallback, `core/vk-theme.js` injects the same faces with URLs resolved
+from its own module URL.
+
+### Theme-level tokens
+
+- `--vk-font-weight-heading` sets the heading weight (defaults to `--vk-font-weight-bold`)
+- `--vk-tracking-tight` sets display tracking
+- `--vk-chart-1` … `--vk-chart-6` set chart series colors (they fall back to the brand and status tokens)
+
 ## Project Structure
 
 ```
