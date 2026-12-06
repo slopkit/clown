@@ -1,11 +1,10 @@
-# SlopKit UI Documentation
+# Clown component notes
 
-Web component library for AI-generated static HTML pages.
-
-## Getting Started
-
-- [Getting Started](getting-started.md) — Installation and usage
-- [Themes](themes.md) — Theme customization
+The docs live at https://clown.slopkit.dev and are built from `apps/docs`:
+[Get started](https://clown.slopkit.dev/start/),
+[Themes](https://clown.slopkit.dev/docs/themes/) and the
+[component reference](https://clown.slopkit.dev/docs/). The files here are
+longer notes on some components.
 
 ## Components
 

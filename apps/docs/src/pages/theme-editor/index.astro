@@ -1,0 +1,1017 @@
+---
+/**
+ * Theme editor: pick a preset or saved theme, edit its tokens, and watch
+ * /theme-editor/preview/ (in the iframe) follow. Themes save to localStorage
+ * and export as CSS or JSON. All logic lives in core/vk-theme-editor.js in the
+ * library; this page is its UI.
+ */
+import Layout from '@slopkit/brand/Layout.astro';
+import breakpointsInit from '../../../../../packages/components/core/vk-breakpoints-init.js?raw';
+---
+<Layout
+  title="Theme editor"
+  description="Edit the Clown design tokens against a live page of components, save themes in the browser, and export them as CSS or JSON."
+>
+  <script slot="head" is:inline set:html={breakpointsInit}></script>
+  <h1 class="te-title">Theme editor</h1>
+<div class="te-layout">
+  <aside class="sidebar">
+    <div class="sidebar-section theme-picker">
+      <h2>Themes</h2>
+      <div class="theme-list" id="themeList"></div>
+    </div>
+    <div class="sidebar-section theme-controls">
+      <h2>Edit theme<span id="dirtyDot" class="dirty-dot" hidden title="Unsaved changes"></span></h2>
+      <div class="mode-tabs" role="tablist">
+        <button type="button" class="active" data-mode="light" role="tab" aria-selected="true">Light palette</button>
+        <button type="button" data-mode="dark" role="tab" aria-selected="false">Dark palette</button>
+      </div>
+      <vk-input id="themeName" label="Theme name" placeholder="My theme" size="sm"></vk-input>
+      <div class="config-fields">
+        <p class="config-label">Style</p>
+        <vk-switch id="cfgAtmosphere" size="sm" checked>Ambient glow</vk-switch>
+        <vk-switch id="cfgGrid" size="sm" checked>Grid texture</vk-switch>
+        <vk-switch id="cfgGlass" size="sm" checked>Glass chrome</vk-switch>
+        <label class="config-row">
+          <span>Corners</span>
+          <vk-segmented id="cfgCorners" options='[{"label":"Rounded","value":"rounded"},{"label":"Soft","value":"soft"},{"label":"Sharp","value":"sharp"}]' value="rounded"></vk-segmented>
+        </label>
+      </div>
+      <div class="control-grid">
+        <vk-button size="sm" variant="primary" id="btnSave" class="span-2">Save theme</vk-button>
+        <vk-button size="sm" variant="ghost" id="btnRevert" title="Discard edits and restore the selected theme">Revert</vk-button>
+        <vk-button size="sm" variant="subtle" id="btnRandom" title="Generate a random harmonious palette">Random</vk-button>
+        <vk-button size="sm" variant="secondary" id="btnImport" title="Import a .css or .json theme">Import</vk-button>
+        <vk-button size="sm" variant="secondary" id="btnExportCss" title="Download as CSS custom properties">Export CSS</vk-button>
+        <vk-button size="sm" variant="secondary" id="btnExportJson" class="span-2" title="Download as JSON">Export JSON</vk-button>
+      </div>
+    </div>
+    <div class="token-area">
+      <div class="token-search">
+        <input id="tokenSearch" type="search" placeholder="Filter tokens…" aria-label="Filter tokens">
+      </div>
+      <div class="token-scroll" id="tokenEditor"></div>
+    </div>
+  </aside>
+
+  <section class="preview-pane">
+    <div class="preview-bar">
+      <span class="preview-bar-label" id="previewModeLabel">Preview: light mode</span>
+      <vk-button size="sm" variant="secondary" id="btnPreviewTheme" aria-label="Switch preview to dark">Switch preview to dark</vk-button>
+    </div>
+    <div class="preview-stage">
+      <iframe class="preview-frame" id="preview" title="Component demo preview" src="/theme-editor/preview/" loading="lazy"></iframe>
+    </div>
+  </section>
+</div>
+
+<input type="file" id="importFile" class="hidden-input" accept=".css,.json,text/css,application/json">
+
+<vk-toast id="toast" position="bottom-right"></vk-toast>
+</Layout>
+
+<script is:inline type="module">
+  // The editor's own controls; the preview iframe loads every component.
+  import '@slopkit/forms/vk-button.js';
+  import '@slopkit/forms/vk-switch.js';
+  import '@slopkit/forms/vk-segmented.js';
+  import '@slopkit/forms/vk-input.js';
+  import '@slopkit/forms/vk-color-picker.js';
+  import '@slopkit/feedback/vk-toast.js';
+  import {
+    TOKEN_GROUPS,
+    clearThemeOverrides,
+    captureCurrentTheme,
+    exportThemeCss,
+    exportThemeJson,
+    importTheme,
+    generateRandomTheme,
+    listThemePresets,
+    listSavedThemes,
+    getThemePreset,
+    getThemeSwatchColors,
+    mergeThemeWithBase,
+    saveTheme,
+    loadTheme,
+    deleteTheme,
+    getActiveThemeId,
+    broadcastThemePreview,
+    downloadFile,
+    normalizeColor,
+    diffTokens,
+    PREVIEW_READY_MSG,
+    DEFAULT_THEME_CONFIG,
+    normalizeThemeConfig,
+    resolveThemeOverrides,
+    CONFIG_TOKEN_NAMES,
+  } from '@slopkit/core/vk-theme-editor.js';
+
+  /** Drop config-encoding tokens so `config` stays the single source of truth. */
+  function stripConfigTokens(map) {
+    const out = { ...(map || {}) };
+    for (const key of CONFIG_TOKEN_NAMES) delete out[key];
+    return out;
+  }
+
+  const toast = document.getElementById('toast');
+  const preview = document.getElementById('preview');
+  const tokenEditor = document.getElementById('tokenEditor');
+  const themeList = document.getElementById('themeList');
+  const themeNameInput = document.getElementById('themeName');
+  const cfgAtmosphere = document.getElementById('cfgAtmosphere');
+  const cfgGrid = document.getElementById('cfgGrid');
+  const cfgGlass = document.getElementById('cfgGlass');
+  const cfgCorners = document.getElementById('cfgCorners');
+  const importFile = document.getElementById('importFile');
+  const dirtyDot = document.getElementById('dirtyDot');
+  const tokenSearch = document.getElementById('tokenSearch');
+
+  /** @type {'light'|'dark'} */
+  let editMode = 'light';
+  /** @type {string|null} */
+  let activeThemeId = getActiveThemeId();
+  /** @type {string|null} */
+  let activePresetId = null;
+  /**
+   * Snapshot the library-default tokens, ignoring any global theme override
+   * the boot script applied to the editor chrome. Keeping the base clean is
+   * what makes token diffs and exports correct regardless of the chrome theme.
+   */
+  function captureBaseTheme() {
+    const ov = document.head.querySelector('style[data-vk-theme-override]');
+    const parent = ov?.parentNode;
+    const next = ov?.nextSibling;
+    if (ov) ov.remove();
+    // The page links this site's theme (themes/<name>.css); switch it off
+    // too, so the base is the library default.
+    const siteThemes = [...document.querySelectorAll('link[rel="stylesheet"][href*="/themes/"]')];
+    siteThemes.forEach((link) => { link.disabled = true; });
+    const base = captureCurrentTheme();
+    siteThemes.forEach((link) => { link.disabled = false; });
+    if (ov && parent) parent.insertBefore(ov, next);
+    return base;
+  }
+
+  /** Base snapshot from defaults (no overrides) */
+  let baseTheme = captureBaseTheme();
+  /** Current working overrides vs base */
+  let workingTheme = { light: {}, dark: {} };
+  /** Theme behavior flags (atmosphere, etc.) */
+  let workingConfig = { ...DEFAULT_THEME_CONFIG };
+  /** Whether the working theme has edits not yet saved. */
+  let dirty = false;
+
+  /** Preview iframe color mode only — does not affect the editor chrome. */
+  let previewColorMode = 'light';
+
+  function syncPreviewAppearance(doc) {
+    doc?.documentElement?.setAttribute('data-vk-theme', previewColorMode);
+  }
+
+  function updatePreviewModeUi() {
+    const label = document.getElementById('previewModeLabel');
+    const btn = document.getElementById('btnPreviewTheme');
+    const isDark = previewColorMode === 'dark';
+    document.body.dataset.previewMode = previewColorMode;
+    if (label) {
+      label.textContent = isDark ? 'Preview: dark mode' : 'Preview: light mode';
+    }
+    if (btn) {
+      btn.textContent = isDark ? 'Switch preview to light' : 'Switch preview to dark';
+      btn.setAttribute('aria-label', btn.textContent);
+    }
+  }
+
+  function setPreviewColorMode(mode) {
+    previewColorMode = mode === 'dark' ? 'dark' : 'light';
+    try {
+      syncPreviewAppearance(preview.contentDocument);
+    } catch { /* iframe not ready */ }
+    updatePreviewModeUi();
+    pushPreview();
+  }
+
+  function notify(msg, variant = 'info') {
+    toast.show(msg, { variant });
+  }
+
+  function updateDirtyUi() {
+    dirtyDot.hidden = !dirty;
+  }
+  function markDirty() {
+    if (dirty) return;
+    dirty = true;
+    updateDirtyUi();
+  }
+  function clearDirty() {
+    dirty = false;
+    updateDirtyUi();
+  }
+
+  function applyTokenFilter() {
+    const q = (tokenSearch.value || '').trim().toLowerCase();
+    let total = 0;
+    tokenEditor.querySelectorAll('.token-group').forEach((group) => {
+      let any = false;
+      group.querySelectorAll('.token-row').forEach((row) => {
+        const label = (row.querySelector('label')?.textContent || '').toLowerCase();
+        const name = (row.dataset.token || '').toLowerCase();
+        const match = !q || label.includes(q) || name.includes(q);
+        row.hidden = !match;
+        if (match) any = true;
+      });
+      group.hidden = !any;
+      if (q && any) group.open = true;
+    });
+    total = tokenEditor.querySelectorAll('.token-row:not([hidden])').length;
+    const empty = tokenEditor.querySelector('.token-empty');
+    if (empty) empty.hidden = total > 0;
+  }
+
+  function syncConfigUi() {
+    cfgAtmosphere.checked = workingConfig.atmosphere !== false;
+    cfgGrid.checked = workingConfig.grid !== false;
+    cfgGlass.checked = workingConfig.glass !== false;
+    cfgCorners.value = workingConfig.corners || 'rounded';
+  }
+
+  function setWorkingConfig(config) {
+    workingConfig = normalizeThemeConfig(config);
+    syncConfigUi();
+  }
+
+  function currentFullTheme() {
+    return resolveThemeOverrides({
+      light: { ...baseTheme.light, ...workingTheme.light },
+      dark: { ...baseTheme.dark, ...workingTheme.dark },
+      config: workingConfig,
+    });
+  }
+
+  function pushPreview() {
+    const theme = currentFullTheme();
+    // Theme edits affect the preview only — the editor chrome stays on the base theme.
+    if (preview.contentWindow) {
+      broadcastThemePreview(theme, preview.contentWindow);
+    }
+  }
+
+  function renderTokenEditor() {
+    const map = editMode === 'light'
+      ? { ...baseTheme.light, ...workingTheme.light }
+      : { ...baseTheme.dark, ...workingTheme.dark };
+
+    tokenEditor.innerHTML = TOKEN_GROUPS.map((group) => {
+      const rows = group.tokens.map((tok) => {
+        const val = map[tok.name] || '';
+        if (tok.type === 'color') {
+          const raw = (val || '').trim();
+          const isHex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(raw);
+          if (isHex) {
+            const hex = normalizeColor(raw);
+            return `<div class="token-row" data-token="${tok.name}">
+              <label>${tok.label}</label>
+              <vk-color-picker class="token-color" size="sm" value="${hex}" aria-label="${tok.label}"></vk-color-picker>
+            </div>`;
+          }
+          // Non-hex color values (rgba / color-mix) keep alpha — stay editable as text.
+          const escaped = raw.replace(/"/g, '&quot;');
+          return `<div class="token-row token-row-color" data-token="${tok.name}">
+            <label>${tok.label}</label>
+            <input type="text" value="${escaped}" aria-label="${tok.label}" style="min-width:0">
+          </div>`;
+        }
+        const escaped = val.replace(/"/g, '&quot;');
+        return `<div class="token-row" data-token="${tok.name}">
+          <label>${tok.label}</label>
+          <input type="text" value="${escaped}" aria-label="${tok.label}">
+        </div>`;
+      }).join('');
+      return `<details class="token-group" open><summary>${group.label}</summary>${rows}</details>`;
+    }).join('') + '<p class="token-empty" hidden>No tokens match your filter.</p>';
+
+    tokenEditor.querySelectorAll('vk-color-picker').forEach((picker) => {
+      const apply = (e) => setToken(picker.closest('.token-row').dataset.token, e.detail.value);
+      picker.addEventListener('vk-input', apply);
+      picker.addEventListener('vk-change', apply);
+    });
+    tokenEditor.querySelectorAll('input[type="text"]').forEach((input) => {
+      input.addEventListener('change', () => {
+        setToken(input.closest('.token-row').dataset.token, input.value);
+      });
+    });
+
+    applyTokenFilter();
+  }
+
+  function setToken(name, value) {
+    const base = editMode === 'light' ? baseTheme.light : baseTheme.dark;
+    const bucket = editMode === 'light' ? workingTheme.light : workingTheme.dark;
+    if ((base[name] || '') === value) {
+      delete bucket[name];
+    } else {
+      bucket[name] = value;
+    }
+    markDirty();
+    pushPreview();
+  }
+
+  function applyPreset(preset, { silent = false } = {}) {
+    workingTheme = {
+      light: stripConfigTokens(diffTokens(baseTheme.light, preset.theme.light)),
+      dark: stripConfigTokens(diffTokens(baseTheme.dark, preset.theme.dark)),
+    };
+    setWorkingConfig(preset.theme.config);
+    themeNameInput.value = preset.name;
+    activeThemeId = null;
+    activePresetId = preset.id;
+    clearDirty();
+    renderTokenEditor();
+    renderThemeList();
+    pushPreview();
+    if (!silent) notify(`Applied “${preset.name}”`, 'success');
+  }
+
+  function renderThemeSwatches(theme) {
+    return getThemeSwatchColors(theme, 'light').map(({ token, color }) =>
+      `<span class="theme-swatch" style="background:${escapeHtml(color)}" title="${escapeHtml(token)}"></span>`
+    ).join('');
+  }
+
+  function renderThemeItem(item) {
+    const isActive = item.kind === 'preset'
+      ? item.id === activePresetId && !activeThemeId
+      : item.id === activeThemeId;
+    const del = item.kind === 'saved'
+      ? `<button type="button" class="del" data-delete="${escapeHtml(item.id)}" aria-label="Delete ${escapeHtml(item.name)}">&times;</button>`
+      : '';
+    return `
+      <div class="theme-item${isActive ? ' active' : ''}" data-kind="${item.kind}" data-id="${escapeHtml(item.id)}" role="button" tabindex="0">
+        <span class="theme-name">${escapeHtml(item.name)}</span>
+        <span class="theme-swatches" aria-hidden="true">${renderThemeSwatches(item.theme)}</span>
+        ${del}
+      </div>`;
+  }
+
+  function renderThemeList() {
+    const presetItems = listThemePresets().map((preset) => ({
+      kind: 'preset',
+      id: preset.id,
+      name: preset.name,
+      theme: preset.theme,
+    }));
+    const savedItems = listSavedThemes().map((t) => ({
+      kind: 'saved',
+      id: t.id,
+      name: t.name,
+      theme: mergeThemeWithBase(baseTheme, t),
+    }));
+
+    const savedBlock = savedItems.length
+      ? `<p class="theme-list-label">Your themes</p>${savedItems.map(renderThemeItem).join('')}`
+      : '';
+
+    themeList.innerHTML = presetItems.map(renderThemeItem).join('') + savedBlock;
+
+    themeList.querySelectorAll('.theme-item').forEach((el) => {
+      const activate = () => {
+        if (el.dataset.kind === 'preset') {
+          const preset = getThemePreset(el.dataset.id);
+          if (preset) applyPreset(preset);
+          return;
+        }
+        loadSaved(el.dataset.id);
+      };
+      el.addEventListener('click', (e) => {
+        if (e.target.closest('[data-delete]')) return;
+        activate();
+      });
+      el.addEventListener('keydown', (e) => {
+        if (e.target.closest('[data-delete]')) return;
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          activate();
+        }
+      });
+    });
+
+    themeList.querySelectorAll('[data-delete]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        deleteTheme(btn.dataset.delete);
+        if (activeThemeId === btn.dataset.delete) {
+          activeThemeId = null;
+          resetWorking(false);
+        }
+        renderThemeList();
+        notify('Theme deleted', 'success');
+      });
+    });
+  }
+
+  function escapeHtml(s) {
+    return String(s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function loadSaved(id, { silent = false } = {}) {
+    const t = loadTheme(id);
+    if (!t) return;
+    activeThemeId = id;
+    activePresetId = null;
+    workingTheme = { light: stripConfigTokens(t.light), dark: stripConfigTokens(t.dark) };
+    setWorkingConfig(t.config);
+    themeNameInput.value = t.name;
+    clearDirty();
+    renderThemeList();
+    renderTokenEditor();
+    pushPreview();
+    if (!silent) notify(`Loaded “${t.name}”`, 'success');
+  }
+
+  function resetWorking(clearSaved = true) {
+    workingTheme = { light: {}, dark: {} };
+    setWorkingConfig(DEFAULT_THEME_CONFIG);
+    if (clearSaved) {
+      activeThemeId = null;
+      activePresetId = null;
+    }
+    if (preview.contentWindow) clearThemeOverrides(preview.contentDocument);
+    renderTokenEditor();
+    renderThemeList();
+    pushPreview();
+  }
+
+  document.querySelectorAll('.mode-tabs button').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      editMode = btn.dataset.mode;
+      document.querySelectorAll('.mode-tabs button').forEach((b) => {
+        b.classList.toggle('active', b === btn);
+        b.setAttribute('aria-selected', b === btn ? 'true' : 'false');
+      });
+      renderTokenEditor();
+    });
+  });
+
+  document.getElementById('btnRevert').addEventListener('click', () => {
+    if (activeThemeId) {
+      loadSaved(activeThemeId, { silent: true });
+      notify('Reverted to saved theme', 'info');
+    } else if (activePresetId && getThemePreset(activePresetId)) {
+      applyPreset(getThemePreset(activePresetId), { silent: true });
+      notify('Reverted to preset', 'info');
+    } else {
+      const first = listThemePresets()[0];
+      if (first) applyPreset(first, { silent: true });
+      notify('Reverted to defaults', 'info');
+    }
+  });
+
+  document.getElementById('btnRandom').addEventListener('click', () => {
+    const random = generateRandomTheme();
+    workingTheme = {
+      light: stripConfigTokens(diffTokens(baseTheme.light, random.light)),
+      dark: stripConfigTokens(diffTokens(baseTheme.dark, random.dark)),
+    };
+    setWorkingConfig(random.config);
+    themeNameInput.value = `Random ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+    activeThemeId = null;
+    activePresetId = null;
+    markDirty();
+    renderTokenEditor();
+    renderThemeList();
+    pushPreview();
+    notify('Random palette generated', 'success');
+  });
+
+  document.getElementById('btnSave').addEventListener('click', () => {
+    const name = themeNameInput.value.trim() || 'Untitled';
+    const entry = saveTheme(name, {
+      light: workingTheme.light,
+      dark: workingTheme.dark,
+      config: workingConfig,
+    }, activeThemeId);
+    activeThemeId = entry.id;
+    activePresetId = null;
+    clearDirty();
+    renderThemeList();
+    notify(`Saved “${entry.name}”`, 'success');
+  });
+
+  document.getElementById('btnExportCss').addEventListener('click', () => {
+    const name = themeNameInput.value.trim() || 'custom-theme';
+    downloadFile(`${slugify(name)}.css`, exportThemeCss({
+      light: workingTheme.light,
+      dark: workingTheme.dark,
+      config: workingConfig,
+    }, name), 'text/css');
+    notify('CSS exported', 'success');
+  });
+
+  document.getElementById('btnExportJson').addEventListener('click', () => {
+    const name = themeNameInput.value.trim() || 'custom-theme';
+    downloadFile(`${slugify(name)}.json`, exportThemeJson({
+      light: workingTheme.light,
+      dark: workingTheme.dark,
+      config: workingConfig,
+    }, name), 'application/json');
+    notify('JSON exported', 'success');
+  });
+
+  document.getElementById('btnImport').addEventListener('click', () => importFile.click());
+
+  importFile.addEventListener('change', async () => {
+    const file = importFile.files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const imported = importTheme(text);
+      workingTheme = { light: stripConfigTokens(imported.light), dark: stripConfigTokens(imported.dark) };
+      setWorkingConfig(imported.config);
+      themeNameInput.value = imported.name || file.name.replace(/\.(css|json)$/i, '');
+      activeThemeId = null;
+      activePresetId = null;
+      markDirty();
+      renderTokenEditor();
+      renderThemeList();
+      pushPreview();
+      notify(`Imported “${themeNameInput.value}”`, 'success');
+    } catch (err) {
+      notify('Import failed: not a theme file', 'danger');
+    }
+    importFile.value = '';
+  });
+
+  function updateConfig(patch) {
+    workingConfig = normalizeThemeConfig({ ...workingConfig, ...patch });
+    markDirty();
+    pushPreview();
+  }
+
+  themeNameInput.addEventListener('input', markDirty);
+  tokenSearch.addEventListener('input', applyTokenFilter);
+
+  cfgAtmosphere.addEventListener('vk-change', (e) => updateConfig({ atmosphere: e.detail?.checked !== false }));
+  cfgGrid.addEventListener('vk-change', (e) => updateConfig({ grid: e.detail?.checked !== false }));
+  cfgGlass.addEventListener('vk-change', (e) => updateConfig({ glass: e.detail?.checked !== false }));
+  cfgCorners.addEventListener('vk-change', (e) => updateConfig({ corners: e.detail?.value || 'rounded' }));
+
+  document.getElementById('btnPreviewTheme').addEventListener('click', () => {
+    setPreviewColorMode(previewColorMode === 'dark' ? 'light' : 'dark');
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
+      e.preventDefault();
+      document.getElementById('btnSave').click();
+    }
+  });
+
+  function slugify(s) {
+    return s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'theme';
+  }
+
+  preview.addEventListener('load', () => {
+    syncPreviewAppearance(preview.contentDocument);
+    updatePreviewModeUi();
+    pushPreview();
+  });
+
+  window.addEventListener('message', (e) => {
+    if (e.data?.type === PREVIEW_READY_MSG) {
+      syncPreviewAppearance(preview.contentDocument);
+      pushPreview();
+    }
+  });
+
+  renderThemeList();
+  renderTokenEditor();
+
+  // Boot: restore the last active saved theme, otherwise load the first preset.
+  const bootSaved = activeThemeId ? loadTheme(activeThemeId) : null;
+  if (bootSaved) {
+    loadSaved(activeThemeId, { silent: true });
+  } else {
+    const firstPreset = listThemePresets()[0];
+    if (firstPreset) applyPreset(firstPreset, { silent: true });
+  }
+
+  syncConfigUi();
+  clearDirty();
+  updatePreviewModeUi();
+</script>
+
+<style is:global>
+.te-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+
+.te-layout {
+  display: grid;
+  height: calc(100dvh - var(--sk-header-h));
+  border-bottom: 1px solid var(--vk-color-border);
+  grid-template-columns: min(380px, 38vw) 1fr;
+  min-height: 0;
+}
+
+.sidebar {
+  border-right: 1px solid var(--vk-color-border);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--vk-color-primary) 4%, var(--vk-color-surface-alt)),
+      var(--vk-color-surface-alt) 22%
+    );
+}
+
+.sidebar-section {
+  padding: var(--vk-spacing-md);
+  border-bottom: 1px solid var(--vk-color-border);
+}
+.sidebar-section h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: var(--vk-font-size-xs);
+  font-weight: var(--vk-font-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: var(--vk-tracking-wide);
+  color: var(--vk-color-text-secondary);
+  margin: 0 0 var(--vk-spacing-sm);
+}
+.sidebar-section h2::before {
+  content: '';
+  width: 0.2rem;
+  height: 0.85rem;
+  border-radius: var(--vk-radius-full);
+  background: linear-gradient(var(--vk-color-primary), var(--vk-color-accent, var(--vk-color-primary)));
+}
+
+/* Slim, themed scrollbars for the sidebar lists */
+.theme-list,
+.token-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--vk-color-border-strong) transparent;
+}
+.theme-list::-webkit-scrollbar,
+.token-scroll::-webkit-scrollbar { width: 8px; }
+.theme-list::-webkit-scrollbar-thumb,
+.token-scroll::-webkit-scrollbar-thumb {
+  background: var(--vk-color-border-strong);
+  border-radius: var(--vk-radius-full);
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+.theme-list::-webkit-scrollbar-thumb:hover,
+.token-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--vk-color-text-muted);
+  background-clip: content-box;
+}
+
+.sidebar-section.theme-picker {
+  flex-shrink: 0;
+  max-height: min(42vh, 320px);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding-bottom: var(--vk-spacing-sm);
+}
+
+.theme-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--vk-spacing-xs);
+  overflow-y: auto;
+  min-height: 0;
+}
+.theme-list-label {
+  margin: var(--vk-spacing-sm) 0 var(--vk-spacing-xs);
+  font-size: 0.65rem;
+  font-weight: var(--vk-font-weight-semibold);
+  letter-spacing: var(--vk-tracking-wide);
+  text-transform: uppercase;
+  color: var(--vk-color-text-muted);
+}
+.theme-item {
+  display: flex;
+  align-items: center;
+  gap: var(--vk-spacing-sm);
+  padding: var(--vk-spacing-xs) var(--vk-spacing-sm);
+  border: 1px solid var(--vk-color-border);
+  border-radius: var(--vk-radius-md);
+  background: var(--vk-color-surface);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--vk-font-size-xs);
+  color: var(--vk-color-text);
+  text-align: left;
+  width: 100%;
+  transition:
+    border-color var(--vk-transition-fast),
+    background var(--vk-transition-fast);
+}
+.theme-item:hover {
+  border-color: var(--vk-color-border-strong);
+  background: var(--vk-color-surface-hover);
+}
+.theme-item.active {
+  border-color: var(--vk-color-primary);
+  background: var(--vk-color-primary-subtle);
+  box-shadow:
+    inset 0.18rem 0 0 var(--vk-color-primary),
+    0 0 0 1px color-mix(in srgb, var(--vk-color-primary) 30%, transparent);
+}
+.theme-item.active .theme-name { color: var(--vk-color-primary); }
+.theme-item:focus-visible {
+  outline: none;
+  box-shadow: var(--vk-shadow-focus);
+}
+.theme-name {
+  flex: 1;
+  min-width: 0;
+  font-weight: var(--vk-font-weight-semibold);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.theme-swatches {
+  display: flex;
+  flex-shrink: 0;
+  gap: 0.22rem;
+  align-items: center;
+}
+.theme-swatch {
+  width: 0.78rem;
+  height: 1.05rem;
+  flex-shrink: 0;
+  border-radius: 2px;
+}
+.theme-item .del {
+  opacity: 0.35;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0 0.15rem;
+  font-size: var(--vk-font-size-lg);
+  line-height: 1;
+  color: inherit;
+  flex-shrink: 0;
+}
+.theme-item .del:hover { opacity: 1; color: var(--vk-color-danger); }
+
+.sidebar-section.theme-controls {
+  flex-shrink: 0;
+}
+.dirty-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-left: 0.4rem;
+  border-radius: var(--vk-radius-full);
+  background: var(--vk-color-warning);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--vk-color-warning) 22%, transparent);
+  vertical-align: middle;
+}
+.dirty-dot[hidden] { display: none; }
+.control-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--vk-spacing-xs);
+  margin-top: var(--vk-spacing-sm);
+}
+.control-grid vk-button { display: block; width: 100%; }
+.control-grid .span-2 { grid-column: 1 / -1; }
+
+.config-fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--vk-spacing-sm);
+  margin-top: var(--vk-spacing-md);
+}
+.config-fields vk-switch { display: flex; }
+.config-label {
+  margin: 0;
+  font-size: var(--vk-font-size-xs);
+  font-weight: var(--vk-font-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: var(--vk-tracking-wide);
+  color: var(--vk-color-text-muted);
+}
+.config-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--vk-spacing-sm);
+  font-size: var(--vk-font-size-base);
+  color: var(--vk-color-text);
+}
+.config-row vk-segmented { font-size: var(--vk-font-size-xs); }
+
+.mode-tabs {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  background: var(--vk-color-surface-sunken);
+  border-radius: var(--vk-radius-md);
+  margin-bottom: var(--vk-spacing-sm);
+}
+.mode-tabs button {
+  flex: 1;
+  border: none;
+  background: transparent;
+  padding: 0.35rem 0.5rem;
+  border-radius: var(--vk-radius-sm);
+  font: inherit;
+  font-size: var(--vk-font-size-xs);
+  font-weight: var(--vk-font-weight-medium);
+  cursor: pointer;
+  color: var(--vk-color-text-secondary);
+}
+.mode-tabs button.active {
+  background: var(--vk-color-surface);
+  color: var(--vk-color-text);
+  box-shadow: var(--vk-shadow-xs);
+}
+
+.token-area {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.token-search {
+  flex-shrink: 0;
+  padding: var(--vk-spacing-sm) var(--vk-spacing-md);
+  border-bottom: 1px solid var(--vk-color-border);
+  background: var(--vk-color-surface-alt);
+}
+.token-search input {
+  width: 100%;
+  font: inherit;
+  font-size: var(--vk-font-size-sm);
+  padding: 0.4rem 0.6rem;
+  border: 1px solid var(--vk-color-border);
+  border-radius: var(--vk-radius-md);
+  background: var(--vk-color-surface);
+  color: var(--vk-color-text);
+}
+.token-search input:focus-visible {
+  outline: none;
+  border-color: var(--vk-color-primary);
+  box-shadow: var(--vk-shadow-focus);
+}
+.token-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--vk-spacing-sm) var(--vk-spacing-md) var(--vk-spacing-xl);
+}
+.token-row[hidden],
+.token-group[hidden] { display: none; }
+.token-empty {
+  padding: var(--vk-spacing-lg) var(--vk-spacing-xs);
+  font-size: var(--vk-font-size-sm);
+  color: var(--vk-color-text-muted);
+  text-align: center;
+}
+.token-empty[hidden] { display: none; }
+
+.token-group {
+  margin-bottom: var(--vk-spacing-md);
+}
+.token-group summary {
+  font-size: var(--vk-font-size-sm);
+  font-weight: var(--vk-font-weight-semibold);
+  cursor: pointer;
+  padding: var(--vk-spacing-xs) 0;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: var(--vk-spacing-xs);
+}
+.token-group summary::-webkit-details-marker { display: none; }
+.token-group summary::before {
+  content: '▸';
+  font-size: 0.65em;
+  color: var(--vk-color-text-muted);
+  transition: transform var(--vk-transition-fast);
+}
+.token-group[open] summary::before { transform: rotate(90deg); }
+
+.token-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--vk-spacing-xs);
+  align-items: center;
+  margin-top: var(--vk-spacing-xs);
+}
+.token-row label {
+  font-size: var(--vk-font-size-xs);
+  color: var(--vk-color-text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.token-row input[type="color"] {
+  width: 2.25rem;
+  height: 1.75rem;
+  padding: 0;
+  border: 1px solid var(--vk-color-border);
+  border-radius: var(--vk-radius-sm);
+  cursor: pointer;
+  background: transparent;
+}
+.token-row input[type="text"] {
+  width: 100%;
+  font: var(--vk-font-size-xs) var(--vk-font-mono);
+  padding: 0.25rem 0.4rem;
+  border: 1px solid var(--vk-color-border);
+  border-radius: var(--vk-radius-sm);
+  background: var(--vk-color-surface);
+  color: var(--vk-color-text);
+}
+.token-row-color {
+  grid-template-columns: 1fr;
+}
+.token-row-color label { margin-bottom: 2px; }
+
+.preview-pane {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--vk-color-surface-sunken);
+}
+body[data-preview-mode="light"] .preview-pane {
+  background: color-mix(
+    in srgb,
+    var(--vk-color-primary) calc(7% * var(--vk-theme-atmosphere, 1)),
+    var(--vk-color-surface-sunken)
+  );
+}
+body[data-preview-mode="light"] .preview-frame {
+  background: color-mix(
+    in srgb,
+    var(--vk-color-accent, var(--vk-color-primary)) calc(4% * var(--vk-theme-atmosphere, 1)),
+    var(--vk-color-surface)
+  );
+}
+.preview-bar {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--vk-spacing-sm);
+  padding: var(--vk-spacing-sm) var(--vk-spacing-lg);
+}
+.preview-bar-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: var(--vk-font-size-xs);
+  font-weight: var(--vk-font-weight-medium);
+  letter-spacing: var(--vk-tracking-wide);
+  text-transform: uppercase;
+  color: var(--vk-color-text-muted);
+}
+.preview-bar-label::before {
+  content: '';
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: var(--vk-radius-full);
+  background: var(--vk-color-success);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--vk-color-success) 20%, transparent);
+}
+.preview-stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  padding: 0 var(--vk-spacing-lg) var(--vk-spacing-lg);
+}
+.preview-frame {
+  flex: 1;
+  border: 1px solid color-mix(in srgb, var(--vk-color-border) 70%, transparent);
+  width: 100%;
+  min-height: 0;
+  background: var(--vk-color-surface);
+  border-radius: var(--vk-radius-lg);
+  box-shadow: var(--vk-shadow-lg);
+}
+html[data-vk-bp-sidebar] .preview-stage {
+  padding: 0 var(--vk-spacing-sm) var(--vk-spacing-sm);
+}
+
+.hidden-input { display: none; }
+
+html[data-vk-bp-sidebar] .te-layout { grid-template-columns: 1fr; grid-template-rows: 45vh 1fr; }
+html[data-vk-bp-sidebar] .sidebar { border-right: none; border-bottom: 1px solid var(--vk-color-border); }
+</style>

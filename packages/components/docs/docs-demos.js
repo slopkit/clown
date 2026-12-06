@@ -114,23 +114,23 @@ export const DOC_DEMOS = {
     ]
   },
   "source-code": {
-    "demo": "<vk-source-code lang=\"html\" linenumbers code=\"<vk-card padding='md'>\n  <span slot='header'>Title</span>\n  Card body\n</vk-card>\"></vk-source-code>",
+    "demo": "<vk-source-code language=\"html\" linenumbers code=\"<vk-card padding='md'>\n  <span slot='header'>Title</span>\n  Card body\n</vk-card>\"></vk-source-code>",
     "variantDemos": [
       {
         "label": "html · line numbers",
-        "html": "<vk-source-code lang=\"html\" linenumbers code=\"<vk-button variant='primary'>Save</vk-button>\n<vk-input label='Email' type='email'></vk-input>\"></vk-source-code>"
+        "html": "<vk-source-code language=\"html\" linenumbers code=\"<vk-button variant='primary'>Save</vk-button>\n<vk-input label='Email' type='email'></vk-input>\"></vk-source-code>"
       },
       {
         "label": "javascript",
-        "html": "<vk-source-code lang=\"js\" linenumbers>import \"@slopkit/vk-all.js\";\n\nconst btn = document.querySelector(\"vk-button\");\nbtn.addEventListener(\"click\", () => console.log(\"clicked\"));</vk-source-code>"
+        "html": "<vk-source-code language=\"js\" linenumbers>import \"@slopkit/vk-all.js\";\n\nconst btn = document.querySelector(\"vk-button\");\nbtn.addEventListener(\"click\", () => console.log(\"clicked\"));</vk-source-code>"
       },
       {
         "label": "json",
-        "html": "<vk-source-code lang=\"json\" linenumbers>{ \"name\": \"Ada\", \"roles\": [\"eng\", \"lead\"], \"active\": true }</vk-source-code>"
+        "html": "<vk-source-code language=\"json\" linenumbers>{ \"name\": \"Ada\", \"roles\": [\"eng\", \"lead\"], \"active\": true }</vk-source-code>"
       },
       {
         "label": "dark",
-        "html": "<vk-source-code theme=\"dark\" lang=\"js\" linenumbers code=\"const theme = getTheme();\\nsetTheme(theme === 'dark' ? 'light' : 'dark');\"></vk-source-code>"
+        "html": "<vk-source-code theme=\"dark\" language=\"js\" linenumbers code=\"const theme = getTheme();\\nsetTheme(theme === 'dark' ? 'light' : 'dark');\"></vk-source-code>"
       }
     ]
   },
@@ -141,7 +141,7 @@ export const DOC_DEMOS = {
     "demo": "<vk-link href=\"https://example.com\" external>Read the source</vk-link>"
   },
   "highlight": {
-    "demo": "<vk-highlight text=\"Filter results by keyword in this sentence.\" query=\"keyword\"></vk-highlight>"
+    "demo": "<vk-highlight query=\"keyword\">Filter results by keyword in this sentence.</vk-highlight>"
   },
   "citation": {
     "demo": "<vk-citation title=\"Design Systems Handbook\" author=\"Team\" url=\"https://example.com\" date=\"2026-01-15\"></vk-citation>"

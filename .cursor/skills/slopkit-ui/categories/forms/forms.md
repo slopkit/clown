@@ -2,7 +2,7 @@
 
 Inputs, buttons, and form controls.
 
-`packages/components/forms/` · docs: `packages/components/docs/index.html#/forms`
+`packages/components/forms/` · docs: https://clown.slopkit.dev/docs/forms/
 
 - vk-button.md
 - vk-toggle-button.md

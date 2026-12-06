@@ -1,0 +1,10 @@
+---
+import { getEntry } from 'astro:content';
+import Layout from '@slopkit/brand/Layout.astro';
+import DocsArticle from '@slopkit/brand/components/DocsArticle.astro';
+
+const entry = (await getEntry('docs', 'start'))!;
+---
+<Layout title="Get started" description={entry.data.description}>
+  <DocsArticle entry={entry} />
+</Layout>

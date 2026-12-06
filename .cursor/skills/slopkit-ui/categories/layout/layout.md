@@ -2,7 +2,7 @@
 
 Grid, stacks, and page containers.
 
-`packages/components/layout/` · docs: `packages/components/docs/index.html#/layout`
+`packages/components/layout/` · docs: https://clown.slopkit.dev/docs/layout/
 
 - vk-container.md
 - vk-scroll-strip.md

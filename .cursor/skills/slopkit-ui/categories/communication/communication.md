@@ -2,7 +2,7 @@
 
 Chat and messaging UI.
 
-`packages/components/communication/` · docs: `packages/components/docs/index.html#/communication`
+`packages/components/communication/` · docs: https://clown.slopkit.dev/docs/communication/
 
 - vk-chat-bubble.md
 - vk-chat-history.md

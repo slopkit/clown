@@ -2,7 +2,7 @@
 
 Headings, text, and code display.
 
-`packages/components/typography/` · docs: `packages/components/docs/index.html#/typography`
+`packages/components/typography/` · docs: https://clown.slopkit.dev/docs/typography/
 
 - vk-heading.md
 - vk-text.md

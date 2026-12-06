@@ -1,4 +1,6 @@
 .cursor/hooks/state/
-public/
+/public/
 node_modules/
 packages/chat/dist/
+apps/docs/dist/
+apps/docs/.astro/

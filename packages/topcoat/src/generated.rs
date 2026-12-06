@@ -900,6 +900,22 @@ pub(crate) struct FontFace {
 /// The fonts declared by `slopkit-ui.css`, served from the crate.
 pub(crate) static FONT_FACES: &[FontFace] = &[
     FontFace {
+        family: "Bricolage Grotesque",
+        style: "normal",
+        weight: "200 800",
+        display: "swap",
+        unicode_range: "U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF",
+        file: asset!("assets/fonts/bricolage-grotesque-latin-ext-opsz-normal.woff2"),
+    },
+    FontFace {
+        family: "Bricolage Grotesque",
+        style: "normal",
+        weight: "200 800",
+        display: "swap",
+        unicode_range: "U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD",
+        file: asset!("assets/fonts/bricolage-grotesque-latin-opsz-normal.woff2"),
+    },
+    FontFace {
         family: "JetBrains Mono",
         style: "italic",
         weight: "100 800",
@@ -971,42 +987,75 @@ pub(crate) static FONT_FACES: &[FontFace] = &[
 /// [`ColorMode`](crate::ColorMode) on `<html data-vk-theme>`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Theme {
+    /// Agency: SlopKit Agency: emerald
+    Agency,
     /// Amber: Golden warmth with high-contrast readability
     Amber,
+    /// Analytics: SlopKit Analytics: amber
+    Analytics,
+    /// Clown: SlopKit Clown: indigo
+    Clown,
     /// Community: Near-black ground, sky blue action, Schibsted Grotesk — dark-first developer tool
     Community,
+    /// Cram: SlopKit Cram: violet
+    Cram,
+    /// Decoy: SlopKit Decoy: coral
+    Decoy,
     /// Forest: Calm teal-green with earthy neutrals
     Forest,
+    /// Hunt: SlopKit Hunt: yellow
+    Hunt,
     /// Indigo: Refined default — indigo on cool slate
     Indigo,
+    /// Jetlag: SlopKit Jetlag: blue
+    Jetlag,
     /// Ocean: Clear cyan-blue for data-heavy interfaces
     Ocean,
     /// Pillow: Soft pastel violet with generous, pillowy corners
     Pillow,
+    /// Pot: SlopKit Pot: magenta
+    Pot,
+    /// Rig: SlopKit Rig: lime
+    Rig,
     /// Rose: Warm rose accent on soft paper tones
     Rose,
     /// Slate: Understated steel blue for neutral tooling UIs
     Slate,
+    /// SlopKit: SlopKit hub: cyan, Bricolage Grotesque display
+    Slopkit,
+    /// Stalker: SlopKit Stalker: cyan
+    Stalker,
     /// White: Neutral grayscale — clean flat surfaces, no glow
     White,
 }
 
 impl Theme {
     /// Every bundled palette.
-    pub const ALL: &[Self] = &[Self::Amber, Self::Community, Self::Forest, Self::Indigo, Self::Ocean, Self::Pillow, Self::Rose, Self::Slate, Self::White];
+    pub const ALL: &[Self] = &[Self::Agency, Self::Amber, Self::Analytics, Self::Clown, Self::Community, Self::Cram, Self::Decoy, Self::Forest, Self::Hunt, Self::Indigo, Self::Jetlag, Self::Ocean, Self::Pillow, Self::Pot, Self::Rig, Self::Rose, Self::Slate, Self::Slopkit, Self::Stalker, Self::White];
 
     /// The palette id, which is also its `topcoat ui` theme name.
     #[must_use]
     pub const fn as_str(self) -> &'static str {
         match self {
+            Self::Agency => "agency",
             Self::Amber => "amber",
+            Self::Analytics => "analytics",
+            Self::Clown => "clown",
             Self::Community => "community",
+            Self::Cram => "cram",
+            Self::Decoy => "decoy",
             Self::Forest => "forest",
+            Self::Hunt => "hunt",
             Self::Indigo => "indigo",
+            Self::Jetlag => "jetlag",
             Self::Ocean => "ocean",
             Self::Pillow => "pillow",
+            Self::Pot => "pot",
+            Self::Rig => "rig",
             Self::Rose => "rose",
             Self::Slate => "slate",
+            Self::Slopkit => "slopkit",
+            Self::Stalker => "stalker",
             Self::White => "white",
         }
     }
@@ -1015,14 +1064,25 @@ impl Theme {
     #[must_use]
     pub const fn stylesheet(self) -> Asset {
         match self {
+            Self::Agency => asset!("registry/themes/agency.css"),
             Self::Amber => asset!("registry/themes/amber.css"),
+            Self::Analytics => asset!("registry/themes/analytics.css"),
+            Self::Clown => asset!("registry/themes/clown.css"),
             Self::Community => asset!("registry/themes/community.css"),
+            Self::Cram => asset!("registry/themes/cram.css"),
+            Self::Decoy => asset!("registry/themes/decoy.css"),
             Self::Forest => asset!("registry/themes/forest.css"),
+            Self::Hunt => asset!("registry/themes/hunt.css"),
             Self::Indigo => asset!("registry/themes/indigo.css"),
+            Self::Jetlag => asset!("registry/themes/jetlag.css"),
             Self::Ocean => asset!("registry/themes/ocean.css"),
             Self::Pillow => asset!("registry/themes/pillow.css"),
+            Self::Pot => asset!("registry/themes/pot.css"),
+            Self::Rig => asset!("registry/themes/rig.css"),
             Self::Rose => asset!("registry/themes/rose.css"),
             Self::Slate => asset!("registry/themes/slate.css"),
+            Self::Slopkit => asset!("registry/themes/slopkit.css"),
+            Self::Stalker => asset!("registry/themes/stalker.css"),
             Self::White => asset!("registry/themes/white.css"),
         }
     }

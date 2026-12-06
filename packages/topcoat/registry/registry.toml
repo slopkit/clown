@@ -4,17 +4,38 @@
 
 version = 1
 
+[themes.agency]
+source = "themes/agency.css"
+
 [themes.amber]
 source = "themes/amber.css"
+
+[themes.analytics]
+source = "themes/analytics.css"
+
+[themes.clown]
+source = "themes/clown.css"
 
 [themes.community]
 source = "themes/community.css"
 
+[themes.cram]
+source = "themes/cram.css"
+
+[themes.decoy]
+source = "themes/decoy.css"
+
 [themes.forest]
 source = "themes/forest.css"
 
+[themes.hunt]
+source = "themes/hunt.css"
+
 [themes.indigo]
 source = "themes/indigo.css"
+
+[themes.jetlag]
+source = "themes/jetlag.css"
 
 [themes.ocean]
 source = "themes/ocean.css"
@@ -22,11 +43,23 @@ source = "themes/ocean.css"
 [themes.pillow]
 source = "themes/pillow.css"
 
+[themes.pot]
+source = "themes/pot.css"
+
+[themes.rig]
+source = "themes/rig.css"
+
 [themes.rose]
 source = "themes/rose.css"
 
 [themes.slate]
 source = "themes/slate.css"
+
+[themes.slopkit]
+source = "themes/slopkit.css"
+
+[themes.stalker]
+source = "themes/stalker.css"
 
 [themes.white]
 source = "themes/white.css"

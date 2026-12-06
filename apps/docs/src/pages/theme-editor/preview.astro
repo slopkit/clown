@@ -1,0 +1,82 @@
+---
+/**
+ * The theme editor's preview, loaded in its iframe. Starts from the library's
+ * default tokens (the site theme is switched off) and applies whatever theme
+ * the editor posts.
+ */
+import Layout from '@slopkit/brand/Layout.astro';
+import PreviewCard from '../../components/PreviewCard.astro';
+import Showcase from '../../components/Showcase.astro';
+import breakpointsInit from '../../../../../packages/components/core/vk-breakpoints-init.js?raw';
+import { modulesForTags } from '../../lib/catalog.ts';
+
+// Every component on this page, PreviewCard's and Showcase's included.
+const modules = modulesForTags([
+  'vk-badge', 'vk-alert', 'vk-row', 'vk-col', 'vk-stat', 'vk-button',
+  'vk-card', 'vk-stack', 'vk-progress', 'vk-checkbox', 'vk-switch',
+  'vk-chart', 'vk-form', 'vk-input', 'vk-select', 'vk-tabs', 'vk-code', 'vk-chat-bubble',
+]);
+const boot = [
+  ...modules.map((path) => `import '@slopkit/${path}';`),
+  "import { subscribeThemePreview } from '@slopkit/core/vk-theme-editor.js';",
+  'subscribeThemePreview();',
+].join('\n');
+---
+<Layout title="Theme preview" description="Components the theme editor restyles as you edit." noindex bare>
+  <Fragment slot="head">
+    <script is:inline>
+      for (const link of document.querySelectorAll('link[rel="stylesheet"][href*="/themes/"]')) link.disabled = true;
+    </script>
+    <script is:inline set:html={breakpointsInit}></script>
+  </Fragment>
+  <div class="tp sk-wrap">
+    <h1>Theme preview</h1>
+    <div class="tp__top">
+      <PreviewCard />
+      <vk-card variant="elevated" padding="lg">
+        <span slot="header">Release checklist</span>
+        <vk-stack gap="sm">
+          <vk-progress value="68" label="Tests passing"></vk-progress>
+          <vk-checkbox checked>Changelog written</vk-checkbox>
+          <vk-checkbox>Migration notes</vk-checkbox>
+          <vk-switch checked>Deploy on merge</vk-switch>
+          <vk-stack direction="row" gap="xs" wrap>
+            <vk-badge variant="success">passed</vk-badge>
+            <vk-badge variant="warning">flaky</vk-badge>
+            <vk-badge variant="danger">failed</vk-badge>
+            <vk-badge variant="info">queued</vk-badge>
+          </vk-stack>
+        </vk-stack>
+      </vk-card>
+    </div>
+    <Showcase />
+  </div>
+</Layout>
+
+<script is:inline type="module" set:html={boot}></script>
+
+<style>
+  .tp {
+    display: grid;
+    gap: 1.5rem;
+    padding-block: 1.5rem;
+  }
+
+  .tp h1 {
+    margin: 0;
+    font-size: 1.75rem;
+  }
+
+  .tp__top {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    align-items: start;
+  }
+
+  @media (max-width: 60rem) {
+    .tp__top {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

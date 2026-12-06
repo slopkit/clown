@@ -2,7 +2,7 @@
 
 Modals, drawers, and popovers.
 
-`packages/components/overlay/` · docs: `packages/components/docs/index.html#/overlay`
+`packages/components/overlay/` · docs: https://clown.slopkit.dev/docs/overlay/
 
 - vk-modal.md
 - vk-drawer.md

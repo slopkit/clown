@@ -1,0 +1,134 @@
+---
+import Layout from '@slopkit/brand/Layout.astro';
+import DocsShell from '../../../components/DocsShell.astro';
+import {
+  categories,
+  categoryHref,
+  demoFrameUrl,
+  demoSections,
+  exampleFor,
+  importExample,
+  inlineCode,
+  modulesFor,
+  modulesForTags,
+  prettifyExample,
+  type DocCategory,
+  type DocComponent,
+} from '../../../lib/catalog.ts';
+
+export function getStaticPaths() {
+  return categories.flatMap((cat) =>
+    cat.components.map((comp) => ({ params: { category: cat.id, component: comp.id }, props: { cat, comp } })),
+  );
+}
+
+interface Props {
+  cat: DocCategory;
+  comp: DocComponent;
+}
+
+const { cat, comp } = Astro.props;
+const sections = demoSections(comp);
+const gallery = sections.length > 1 || Boolean(sections[0]?.label);
+const examples = sections.map((s) => prettifyExample(exampleFor(comp, s)));
+const frame = (src: string, label: string) => ({ src: demoFrameUrl(src), title: `${comp.title}${label ? `, ${label}` : ''} demo` });
+
+const table = (title: string, columns: string[], rows: Record<string, string>[]) => ({
+  title,
+  count: rows.length,
+  columns: columns.join(','),
+  rows: JSON.stringify(rows),
+});
+const attributes = (comp.attributes ?? []).map((a) => ({
+  Name: a.name,
+  Type: a.type || 'string',
+  Values: a.values?.length ? a.values.join(', ') : '—',
+  Default: a.default ?? '—',
+  Description: a.description || '—',
+}));
+const events = (comp.events ?? []).map((e) => ({ Name: e.name, Detail: e.detail || '—' }));
+const slots = (comp.slots ?? []).map((s) => ({ Name: s.name, Description: s.description || '—' }));
+const api = [
+  table('Attributes', ['Name', 'Type', 'Values', 'Default', 'Description'], attributes),
+  table('Events', ['Name', 'Detail'], events),
+  table('Slots', ['Name', 'Description'], slots),
+].filter((t) => t.count > 0);
+// The demo's components load right away; the example tabs and API tables
+// below it load when they come near the viewport.
+const demoModules = [...new Set([...(gallery ? modulesForTags(['vk-panel', 'vk-tabs']) : []), ...modulesFor(comp)])];
+const exampleModules = modulesForTags(['vk-tabs', 'vk-source-code']).join(',');
+const apiModules = modulesForTags(['vk-table']).join(',');
+---
+<Layout title={`${comp.title} (${comp.tag})`} description={comp.description}>
+  <DocsShell category={cat.id} component={comp.id} modules={demoModules}>
+    <nav class="docs-crumbs" aria-label="Breadcrumb">
+      <a href="/docs/">Docs</a><span aria-hidden="true">/</span>
+      <a href={categoryHref(cat)}>{cat.label}</a><span aria-hidden="true">/</span>
+      <span aria-current="page">{comp.title}</span>
+    </nav>
+    <header class="docs-head">
+      <code class="docs-tag">{comp.tag}</code>
+      <h1>{comp.title}</h1>
+      <p class="sk-lede" set:html={inlineCode(comp.description)} />
+      {comp.links && comp.links.length > 0 && (
+        <div class="docs-links">
+          {comp.links.map((l) => <a href={l.href}>{l.label}</a>)}
+        </div>
+      )}
+    </header>
+
+    <section class="docs-section" aria-labelledby="demo">
+      <h2 id="demo">{gallery ? 'Demos' : 'Demo'}</h2>
+      {comp.iframeDemo ? (
+        <div class="docs-demo docs-demo--frame" data-docs-demo data-init={comp.init} data-examples={JSON.stringify(examples)}>
+          <iframe class="docs-frame" loading="lazy" {...frame(comp.iframeDemo, '')}></iframe>
+        </div>
+      ) : gallery ? (
+        <div class="docs-demo docs-demo--gallery" data-docs-demo data-init={comp.init} data-examples={JSON.stringify(examples)}>
+          <vk-panel fill="sunken" padding="none">
+            <vk-tabs embedded labels={sections.map((s, i) => s.label || `Variant ${i + 1}`).join(',')}>
+              {sections.map((s) =>
+                s.iframe ? (
+                  <div class="docs-pane docs-pane--frame">
+                    <iframe class="docs-frame" loading="lazy" {...frame(s.iframe, s.label)}></iframe>
+                  </div>
+                ) : (
+                  <div class="docs-pane" set:html={s.html ?? ''} />
+                ),
+              )}
+            </vk-tabs>
+          </vk-panel>
+        </div>
+      ) : (
+        <div class="docs-demo" data-docs-demo data-init={comp.init} data-examples={JSON.stringify(examples)} set:html={sections[0]?.html ?? ''} />
+      )}
+    </section>
+
+    <section class="docs-section" aria-labelledby="example" data-vk-modules={exampleModules}>
+      <h2 id="example">Example</h2>
+      <vk-tabs class="docs-example" labels="HTML,Import" style={`--docs-code-lines: ${(examples[0] ?? '').split('\n').length}`}>
+        <div>
+          <vk-source-code data-docs-example language="html" linenumbers wrap code={examples[0] ?? ''}></vk-source-code>
+        </div>
+        <div>
+          <p class="docs-note">
+            Pick one import. The page also needs the importmap and <code>slopkit-ui.css</code>; see <a href="/start/">Get started</a>.
+          </p>
+          <vk-source-code language="javascript" linenumbers wrap code={importExample(comp)}></vk-source-code>
+        </div>
+      </vk-tabs>
+    </section>
+
+    {api.length > 0 && (
+      <section class="docs-section" aria-labelledby="api" data-vk-modules={apiModules}>
+        <h2 id="api">API</h2>
+        {api.map((t) => (
+          <>
+            <h3>{t.title}</h3>
+            <vk-table stack-sm striped-cols columns={t.columns} rows={t.rows}></vk-table>
+          </>
+        ))}
+      </section>
+    )}
+  </DocsShell>
+</Layout>

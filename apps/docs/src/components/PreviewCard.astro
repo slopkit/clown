@@ -1,0 +1,93 @@
+---
+/**
+ * The home page's live sample: a page an agent might write, built from real
+ * components. `data-vk-modules` names the modules it needs, loaded right
+ * after the first paint since it sits in the hero (see scripts/load-modules.js).
+ */
+import { modulesForTags } from '../lib/catalog.ts';
+
+const modules = modulesForTags(['vk-badge', 'vk-alert', 'vk-row', 'vk-col', 'vk-stat', 'vk-button']);
+---
+<figure class="preview" aria-label="A page built from Clown components" data-vk-modules={modules.join(',')} data-vk-eager>
+  <div class="preview__card">
+    <div class="preview__head">
+      <span class="preview__dots" aria-hidden="true"><span></span><span></span><span></span></span>
+      <span class="preview__file">dashboard.html</span>
+      <vk-badge variant="success" dot>Live</vk-badge>
+    </div>
+    <div class="preview__body">
+      <vk-alert variant="info"><strong>Agent draft.</strong> Every block on this card is a component.</vk-alert>
+      <vk-row gap="md" stack-sm>
+        <vk-col ratio="1"><vk-stat title="Signups" value="1,204" trend="+8.2%" description="this week"></vk-stat></vk-col>
+        <vk-col ratio="1"><vk-stat title="Churn" value="1.8%" trend="-0.4%" description="vs. last month"></vk-stat></vk-col>
+      </vk-row>
+      <div class="preview__actions">
+        <vk-button variant="primary" size="sm">Ship it</vk-button>
+        <vk-button variant="secondary" size="sm">Change theme</vk-button>
+      </div>
+    </div>
+  </div>
+  <figcaption class="preview__note">
+    <code>&lt;vk-stat title="Churn" value="1.8%" trend="-0.4%"&gt;</code>
+  </figcaption>
+</figure>
+
+<style>
+  .preview {
+    position: relative;
+    margin: 0;
+    min-width: 0;
+  }
+
+  .preview__card {
+    padding: 1.25rem;
+    border: 1px solid var(--sk-line);
+    border-radius: var(--vk-radius-xl, 14px);
+    background: var(--sk-raised);
+    box-shadow: var(--vk-shadow-md);
+  }
+
+  .preview__head {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+    color: var(--sk-ink-2);
+    font-size: 0.875rem;
+  }
+
+  .preview__file {
+    flex: 1;
+    font-family: var(--sk-font-mono);
+  }
+
+  .preview__dots {
+    display: flex;
+    gap: 6px;
+  }
+
+  .preview__dots span {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--vk-color-border-strong, var(--sk-line));
+  }
+
+  .preview__body {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .preview__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .preview__note {
+    margin: 0.875rem 0 0;
+    overflow-wrap: anywhere;
+    color: var(--sk-ink-3);
+    font-size: 0.8125rem;
+  }
+</style>

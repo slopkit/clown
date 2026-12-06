@@ -2,12 +2,13 @@
  * slopkit-ui.css without its @font-face rules (slopkit_ui::head emits them with
  * bundled asset URLs) and without remote @import rules (no font CDN). */
 /* ====================================================================== *
- * Bundled fonts — Schibsted Grotesk and JetBrains Mono (SIL OFL 1.1,
+ * Bundled fonts — Schibsted Grotesk, JetBrains Mono and Bricolage Grotesque (SIL OFL 1.1,
  * licences in fonts/). Served from `fonts/` next to this file, so a page
  * that bundles the library never calls a font CDN. @font-face costs
  * nothing until a theme's font stack names the family (e.g. the
  * Community theme). Latin + Latin Extended, variable weight, roman + italic.
  * ====================================================================== */
+/* Bricolage Grotesque: variable weight and optical size, roman only. */
 /* ====================================================================== *
  * SlopKit UI — base stylesheet
  *

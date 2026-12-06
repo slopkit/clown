@@ -1,0 +1,38 @@
+---
+import Layout from '@slopkit/brand/Layout.astro';
+import DocsShell from '../../../components/DocsShell.astro';
+import { categories, componentHref, inlineCode, type DocCategory } from '../../../lib/catalog.ts';
+
+export function getStaticPaths() {
+  return categories.map((cat) => ({ params: { category: cat.id }, props: { cat } }));
+}
+
+interface Props {
+  cat: DocCategory;
+}
+
+const { cat } = Astro.props;
+---
+<Layout title={`${cat.label} components`} description={`${cat.description} ${cat.components.length} components with live demos, examples and their attributes, events and slots.`}>
+  <DocsShell category={cat.id}>
+    <nav class="docs-crumbs" aria-label="Breadcrumb">
+      <a href="/docs/">Docs</a><span aria-hidden="true">/</span>
+      <span aria-current="page">{cat.label}</span>
+    </nav>
+    <header class="docs-head">
+      <h1>{cat.label}</h1>
+      <p class="sk-lede">{cat.description}</p>
+    </header>
+    <ul class="docs-cards">
+      {cat.components.map((comp) => (
+        <li>
+          <a class="docs-card" href={componentHref(cat, comp)}>
+            <code>{comp.tag}</code>
+            <h2>{comp.title}</h2>
+            <p set:html={inlineCode(comp.description)} />
+          </a>
+        </li>
+      ))}
+    </ul>
+  </DocsShell>
+</Layout>

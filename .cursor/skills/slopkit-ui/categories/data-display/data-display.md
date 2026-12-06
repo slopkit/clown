@@ -2,7 +2,7 @@
 
 Cards, tables, stats, and structured content.
 
-`packages/components/data-display/` · docs: `packages/components/docs/index.html#/data-display`
+`packages/components/data-display/` · docs: https://clown.slopkit.dev/docs/data-display/
 
 - vk-card.md
 - vk-stat.md

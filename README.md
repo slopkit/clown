@@ -1,38 +1,90 @@
-# SlopKit UI
+# Clown
 
-A toolkit for creating static HTML pages with AI.
-Web components (Custom Elements v1), vanilla CSS/JS, no build step.
+Web components for static pages. Clown (`@slopkit/ui`) is a library of
+`vk-*` custom elements for plain HTML: link one stylesheet, map one import,
+and write tags. Pre-alpha.
 
-## Features
+- Docs and component reference: https://clown.slopkit.dev
+- Hosted library: https://ui.slopkit.dev (the same deployment)
 
-- **Web Components** — autonomous custom elements with Shadow DOM encapsulation
-- **No Build Step** — raw ES modules loaded via importmap
-- **Granular Imports** — import everything or a single component
-- **Hosted ESM** — import from [ui.slopkit.dev](https://ui.slopkit.dev) or self-host
-- **Theme System** — CSS custom properties, light/dark mode, full customization
-- **Container Queries** — responsive by default
-- **Accessible** — ARIA, keyboard navigation, focus management
-- **Charts** — Apache ECharts wrapper web component
-- **Icons** — SVG sprite + custom SVG via slot
+## What it is
 
-## Dev Server
+- Custom Elements v1 with open shadow DOM, vanilla CSS and JS, no build step
+- ES modules loaded through an importmap: everything, one category, or one component
+- Design tokens as CSS custom properties, light and dark, with bundled themes
+- Container queries for responsive layout
+- ARIA roles, keyboard navigation and focus management in the components
+- Charts through Apache ECharts, diagrams through Mermaid, maps through Leaflet
+
+## Repository
+
+| Path | What |
+|---|---|
+| `packages/components/` | The library. Served from the site root: `/slopkit-ui.css`, `/themes/<name>.css`, `/fonts/*`, `/core/*.js`, `/<category>.js`, `/<category>/vk-*.js` |
+| `packages/chat/` | `@slopkit/chat`, built to `/chat/` |
+| `packages/topcoat/` | The `slopkit-ui` Rust crate for Topcoat apps |
+| `apps/docs/` | The docs site (Astro, `@slopkit/brand`): every HTML page on clown.slopkit.dev |
+| `.cursor/skills/slopkit-ui/` | Agent skills, one file per category and component |
+| `docs/components/` | Longer notes on some components |
+
+`node rebuild.js` regenerates everything derived from the `@vk-component`
+doc blocks in source: component sidecars, theme stylesheets, the docs catalog
+(`packages/components/docs/docs-data.js`), the agent skills and the Topcoat
+wrappers.
+
+## Develop
+
+The library has no dependencies. Serve it:
 
 ```bash
 node serve.js packages/components
 # → http://localhost:8080/
 ```
 
-Zero dependencies — uses only Node built-in `http` + `fs`.
-Works on Linux, macOS, and Windows.
+The docs site reads the catalog from `packages/components/docs/` at build
+time and loads the components from the library origin. Point it at the dev
+server:
 
-## Quick Start
+```bash
+cd apps/docs
+bun install
+PUBLIC_SLOPKIT_UI_ORIGIN=http://localhost:8080 bun run dev
+```
+
+In the `landing-pages` pot stack, `@slopkit/brand` is linked from the
+thread's `site` checkout instead of the package registry.
+
+After a change to the share card or favicon, rebuild the committed images in
+`apps/docs/public/`:
+
+```bash
+cd apps/docs && bun run build && nix shell nixpkgs#chromium -c bun run og
+```
+
+## Build and deploy
+
+`Dockerfile` builds the library, the chat package and the docs site, then
+`ci/build-site.mjs` merges them into one nginx root: library files keep their
+paths, and the build fails if a docs file would replace one. SlopKit Push
+deploys it (`deploy.nix`) to ui.slopkit.dev and clown.slopkit.dev.
+
+To assemble the same `public/` without Docker:
+
+```bash
+node rebuild.js
+(cd packages/chat && npm ci && npm run build)
+(cd apps/docs && bun install && bun run build)
+node ci/build-site.mjs && node ci/verify-chat-site.mjs && node ci/verify-site.mjs
+```
+
+## Quick start
 
 ```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <!-- Link first to prevent FOUC: provides tokens + cloaks components
-       until they upgrade. See docs/getting-started.md. -->
+       until they upgrade. See https://clown.slopkit.dev/start/ -->
   <link rel="stylesheet" href="https://ui.slopkit.dev/slopkit-ui.css">
 
   <script type="importmap">
@@ -83,64 +135,26 @@ topcoat ui add vk_button vk_input --registry slopkit-ui
 
 ## Themes
 
-Every palette in the header picker and the theme editor is a preset in
-`THEME_PRESETS` (`packages/components/core/vk-theme-editor.js`). `node rebuild.js`
-writes each one as a stylesheet, `packages/components/themes/{id}.css`. To pin a
-theme without the picker, link it after the base stylesheet:
+Every palette in the theme editor is a preset in `THEME_PRESETS`
+(`packages/components/core/vk-theme-editor.js`), and `node rebuild.js` writes
+each one to `packages/components/themes/<id>.css`. Link one after the base
+stylesheet:
 
 ```html
-<link rel="stylesheet" href="@slopkit/slopkit-ui.css">
-<link rel="stylesheet" href="@slopkit/themes/community.css">
+<link rel="stylesheet" href="https://ui.slopkit.dev/slopkit-ui.css">
+<link rel="stylesheet" href="https://ui.slopkit.dev/themes/community.css">
 ```
 
-Color mode follows `prefers-color-scheme` unless `<html data-vk-theme="dark|light">`
-is set. **Community** is dark-first, so set `data-vk-theme="dark"` to make dark the default.
-Its light mode uses the inverse values, so the mode toggle still works.
-
-### Bundled fonts
-
-`slopkit-ui.css` declares `@font-face` rules for **Schibsted Grotesk** and
-**JetBrains Mono**. The fonts are served from `packages/components/fonts/`
-(variable woff2, Latin and Latin Extended, roman and italic, SIL OFL 1.1; the
-licences are next to the files). The URLs are relative to the stylesheet, so to
-bundle the library, copy `slopkit-ui.css`, `fonts/` and `themes/` together with
-the same layout. No font CDN is called at runtime. A face downloads only when
-the active theme's font stack names it. If you skip the stylesheet and use only
-the JS fallback, `core/vk-theme.js` injects the same faces with URLs resolved
-from its own module URL.
-
-### Theme-level tokens
-
-- `--vk-font-weight-heading` sets the heading weight (defaults to `--vk-font-weight-bold`)
-- `--vk-tracking-tight` sets display tracking
-- `--vk-chart-1` … `--vk-chart-6` set chart series colors (they fall back to the brand and status tokens)
-
-## Project Structure
-
-```
-slopkit-ui/
-├── packages/components/   Web component library
-├── packages/topcoat/      slopkit-ui Rust crate (Topcoat registry + head())
-├── .cursor/skills/        AI agent skillsets (slopkit-ui)
-└── docs/                  Documentation
-```
-
-Page editor, GitLab integration, and Cursor bridge → [viber-review](https://gitlab.techtailors.net/dev-agency/viber-review)
+[Themes](https://clown.slopkit.dev/docs/themes/) covers the tokens, dark mode
+and the bundled fonts. The [theme editor](https://clown.slopkit.dev/theme-editor/)
+edits a theme against live components and exports it.
 
 ## Components
 
-| Category | Components |
-|---|---|
-| Layout | Container, Row, Col, Stack |
-| Typography | Text, Heading, Code, Blockquote |
-| Data Display | Card, Table, Accordion, Carousel, List |
-| Feedback | Alert, Badge, Progress, Spinner, Toast, Tooltip |
-| Overlay | Modal, Drawer, Popover |
-| Navigation | Tabs, Navbar, Breadcrumb, Pagination |
-| Forms | Button, Input, Select, Checkbox, Radio, Switch, Form |
-| Media | Icon, Image |
-| Charts | Chart (ECharts) |
-| Editor | Editable |
+The [component reference](https://clown.slopkit.dev/docs/) lists every
+component by category, with a live demo, example markup, the import line and
+its attributes, events and slots. It is generated from the `@vk-component` doc
+blocks in source and the demos in `packages/components/docs/docs-demos.js`.
 
 ## License
 

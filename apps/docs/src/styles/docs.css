@@ -1,0 +1,393 @@
+/* Component reference: sidebar frame, page head, demos, API tables. */
+
+.docs {
+  display: grid;
+  grid-template-columns: 14rem minmax(0, 1fr);
+  gap: 2rem 3rem;
+  align-items: start;
+  padding-block: clamp(2rem, 5vw, 3.5rem) 3rem;
+}
+
+.docs__side {
+  position: sticky;
+  top: calc(var(--sk-header-h) + 1.5rem);
+  max-height: calc(100dvh - var(--sk-header-h) - 3rem);
+  overflow-y: auto;
+  font-size: 0.875rem;
+  scrollbar-width: thin;
+}
+
+.docs__search {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 2.5rem;
+  margin-bottom: 1.25rem;
+  padding: 0 0.625rem;
+  border: 1px solid var(--sk-line);
+  border-radius: var(--vk-radius-md, 6px);
+  background: var(--sk-raised);
+  color: var(--sk-ink-2);
+  font: inherit;
+  cursor: pointer;
+}
+
+.docs__search:hover {
+  color: var(--sk-ink);
+}
+
+.docs__search span {
+  flex: 1;
+  text-align: left;
+}
+
+.docs__search kbd {
+  padding: 0.05rem 0.35rem;
+  border: 1px solid var(--sk-line);
+  border-radius: 4px;
+  color: var(--sk-ink-3);
+  font-size: 0.6875rem;
+}
+
+.docs__nav summary {
+  display: none;
+}
+
+.docs__nav nav {
+  display: grid;
+  gap: 0.125rem;
+}
+
+.docs__nav a {
+  display: block;
+  padding: 0.25rem 0 0.25rem 0.75rem;
+  border-left: 1px solid var(--sk-line);
+  color: var(--sk-ink-2);
+  text-decoration: none;
+}
+
+.docs__nav a:hover {
+  color: var(--sk-ink);
+}
+
+.docs__nav a[aria-current] {
+  border-left-color: var(--sk-accent);
+  color: var(--sk-ink);
+  font-weight: 600;
+}
+
+.docs__nav .docs__nav-top {
+  color: var(--sk-ink);
+}
+
+.docs__group ul {
+  margin: 0.125rem 0 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.docs__group li a {
+  padding-left: 1.5rem;
+}
+
+.docs__body {
+  min-width: 0;
+}
+
+/* Page head */
+
+.docs-crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin: 0 0 1.25rem;
+  color: var(--sk-ink-3);
+  font-size: 0.875rem;
+}
+
+.docs-crumbs a {
+  color: var(--sk-ink-2);
+  text-underline-offset: 0.2em;
+}
+
+.docs-head {
+  max-width: 46rem;
+  margin-bottom: 2.5rem;
+}
+
+.docs-head h1 {
+  margin: 0.5rem 0 1rem;
+  font-size: clamp(2rem, 4.5vw, 2.75rem);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+}
+
+.docs-head .sk-lede {
+  margin: 0;
+}
+
+.docs-tag {
+  display: inline-block;
+  padding: 0.1em 0.5em;
+  border-radius: 4px;
+  /* A light tint keeps the accent text above 4.5:1 in both modes. */
+  background: color-mix(in srgb, var(--sk-accent) 7%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--sk-accent) 24%, transparent);
+  color: var(--sk-accent);
+  font-family: var(--sk-font-mono);
+  font-size: 0.875rem;
+}
+
+.docs-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin-top: 1rem;
+  font-size: 0.875rem;
+}
+
+.docs-links a {
+  color: var(--vk-color-link, var(--sk-accent));
+  text-underline-offset: 0.2em;
+}
+
+/* Sections */
+
+.docs-section {
+  margin-bottom: 3rem;
+}
+
+.docs-section > h2 {
+  margin: 0 0 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--sk-line);
+  font-size: 1.375rem;
+}
+
+.docs-section > h3 {
+  margin: 1.75rem 0 0.75rem;
+  color: var(--sk-ink-2);
+  font-size: 1rem;
+}
+
+.docs-note {
+  margin: 0 0 0.75rem;
+  color: var(--sk-ink-2);
+  font-size: 0.875rem;
+}
+
+.docs-note a {
+  color: var(--vk-color-link, var(--sk-accent));
+}
+
+/* Live demos. Block content stretches; compact widgets stay centred. */
+
+.docs-demo {
+  --docs-demo-min: 8rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: var(--docs-demo-min);
+  padding: 1.5rem;
+  border: 1px solid var(--sk-line);
+  border-radius: var(--vk-radius-lg, 10px);
+  background: var(--vk-color-surface-sunken, var(--sk-raised));
+}
+
+.docs-demo--gallery {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.docs-demo--frame {
+  padding: 0;
+  overflow: hidden;
+}
+
+.docs-pane {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: var(--docs-demo-min);
+  width: 100%;
+}
+
+.docs-demo > *,
+.docs-pane > * {
+  max-width: 100%;
+}
+
+:is(.docs-demo:not(.docs-demo--gallery), .docs-pane) > :is(
+    vk-button, vk-badge, vk-tag, vk-icon, vk-avatar, vk-checkbox, vk-radio, vk-switch, vk-rating, vk-copy,
+    vk-toggle-button, vk-calendar, vk-date-range, vk-editable, vk-segmented, vk-item-group, vk-combobox,
+    vk-popover, vk-spinner:not([overlay]), [style*='max-width']
+  ) {
+  align-self: center;
+}
+
+/*
+ * Hold each demo's size while its modules load, so the page does not jump
+ * when they upgrade. A gallery shows its first variant under a gap the size
+ * of the tab strip; charts take the height they will draw at; an element
+ * given a height inline keeps it.
+ */
+.docs-demo--gallery vk-tabs:not(:defined) {
+  display: block !important;
+  padding-top: 2.25rem;
+}
+
+.docs-demo--gallery vk-tabs:not(:defined) > :not(:first-child) {
+  display: none;
+}
+
+:is(.docs-demo, .docs-pane) > :not(:defined)[style*='height'] {
+  display: block;
+}
+
+.docs-demo :is(vk-chart, vk-chart-map):not(:defined) {
+  display: block !important;
+  visibility: hidden;
+  min-height: 300px;
+  min-height: attr(height px, 300px);
+}
+
+.docs-demo vk-radar:not(:defined) {
+  display: block !important;
+  visibility: hidden;
+  min-height: 320px;
+  min-height: attr(height px, 320px);
+}
+
+.docs-frame {
+  display: block;
+  width: 100%;
+  height: 480px;
+  border: 0;
+  background: var(--vk-color-surface-sunken, var(--sk-raised));
+}
+
+.docs-pane--frame {
+  padding: 0;
+}
+
+.docs-section vk-table {
+  display: block;
+  margin-bottom: 1.5rem;
+  --vk-table-first-col-width: 8.5rem;
+}
+
+/*
+ * The example tabs hold the height they will have once upgraded: the tab
+ * strip, the panel padding, and the code panel's header and lines.
+ */
+.docs-example:not(:defined) {
+  display: block !important;
+  padding: 4.0625rem 0 1.5rem;
+}
+
+.docs-example:not(:defined) > :not(:first-child) {
+  display: none;
+}
+
+.docs-example vk-source-code:not(:defined) {
+  min-height: calc(4.125rem + var(--docs-code-lines, 1) * 1.3rem);
+}
+
+.docs-section vk-source-code {
+  display: block;
+  max-width: 100%;
+  min-width: 0;
+}
+
+/* Card grids: categories and components */
+
+.docs-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.docs-card {
+  display: block;
+  height: 100%;
+  padding: 1.25rem;
+  border: 1px solid var(--sk-line);
+  border-radius: var(--vk-radius-lg, 10px);
+  background: var(--sk-raised);
+  color: inherit;
+  text-decoration: none;
+  transition: border-color 120ms var(--sk-ease);
+}
+
+.docs-card:hover {
+  border-color: var(--sk-accent);
+}
+
+.docs-card h2,
+.docs-card h3 {
+  margin: 0.375rem 0;
+  font-size: 1.0625rem;
+}
+
+.docs-card p {
+  margin: 0;
+  color: var(--sk-ink-2);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.docs-card code,
+.docs-card__count {
+  color: var(--sk-ink-3);
+  font-family: var(--sk-font-mono);
+  font-size: 0.75rem;
+}
+
+.docs-card code {
+  color: var(--sk-accent);
+}
+
+@media (max-width: 60rem) {
+  .docs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .docs__side {
+    position: static;
+    max-height: none;
+    overflow: visible;
+  }
+
+  .docs__search {
+    margin-bottom: 0.75rem;
+  }
+
+  .docs__nav {
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--sk-line);
+    border-radius: var(--vk-radius-md, 6px);
+  }
+
+  .docs__nav summary {
+    display: list-item;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .docs__nav[open] summary {
+    margin-bottom: 0.75rem;
+  }
+
+  .docs-demo {
+    padding: 1rem;
+  }
+
+  .docs-frame {
+    height: min(56vh, 420px);
+  }
+}

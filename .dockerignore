@@ -1,7 +1,10 @@
 .git
 .push
-public
+/public
 node_modules
 packages/components/node_modules
 packages/chat/node_modules
 packages/chat/dist
+apps/docs/node_modules
+apps/docs/dist
+apps/docs/.astro

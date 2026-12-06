@@ -15,7 +15,7 @@ No-build Custom Elements v1 library. Stack: open Shadow DOM, CSS vars, ESM impor
 1. Pick categories from the **index** below → open `categories/{id}/{id}.md` for component filenames.
 2. Read **only** `categories/{id}/{tag}.md` for components you need (tag matches source filename, e.g. `vk-row.js` → `categories/layout/vk-row.md`).
 3. Full API lives in `@vk-component` doc blocks in source; docs and skills are generated from those.
-4. For interactive demos and variant galleries, use `packages/components/docs/index.html#/{category}/{id}`.
+4. For interactive demos and variant galleries, use `https://clown.slopkit.dev/docs/{category}/{id}/` (built from `apps/docs`).
 
 Regenerate everything: `node rebuild.js`
 
@@ -25,8 +25,8 @@ Regenerate everything: `node rebuild.js`
 |---|---|
 | **src** | `packages/components/{category}/vk-*.js` — `@vk-component` doc block + implementation |
 | **bundle** | `{category}/vk-all.js` → `vk-all.js` |
-| **demo** | `packages/components/index.html` |
-| **docs** | `docs-data.js` (generated) + `docs/index.html#/{category}/{id}` |
+| **demo** | `apps/docs/src/components/PreviewCard.astro`, `Showcase.astro` (home page, theme editor preview) |
+| **docs** | `docs-data.js` (generated) → `apps/docs` page `/docs/{category}/{id}/` |
 | **docs-md** | `docs/components/*.md` (partial) |
 | **skill** | `.cursor/skills/slopkit-ui/categories/{category}/{tag}.md` |
 

@@ -2,7 +2,7 @@
 
 Data visualization with ECharts and Mermaid diagrams.
 
-`packages/components/charts/` · docs: `packages/components/docs/index.html#/charts`
+`packages/components/charts/` · docs: https://clown.slopkit.dev/docs/charts/
 
 - vk-chart.md
 - vk-chart-map.md

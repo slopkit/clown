@@ -20,4 +20,4 @@ icon — Custom leading icon (overrides the icon attribute)
 
 ## mentions
 
-src · bundle · demo · docs(api,example,live,variants) · skill
+src · bundle · docs(api,example,live,variants) · skill

@@ -1,0 +1,337 @@
+---
+import Layout from '@slopkit/brand/Layout.astro';
+import { Code } from 'astro:components';
+import PreviewCard from '../components/PreviewCard.astro';
+import Showcase from '../components/Showcase.astro';
+import QuickStart from '../components/QuickStart.astro';
+import { categories, categoryHref, codeThemes, componentCount, themeCount } from '../lib/catalog.ts';
+import loadModules from '../scripts/load-modules.js?raw';
+
+const steps = [
+  {
+    title: 'Link the stylesheet',
+    text: 'It carries the design tokens and hides interactive tags until they load, so the first paint is already styled.',
+    code: '<link rel="stylesheet" href="https://ui.slopkit.dev/slopkit-ui.css">',
+  },
+  {
+    title: 'Map the imports',
+    text: 'One importmap entry points @slopkit/ at ui.slopkit.dev, or at your own copy of the folder.',
+    code: '<script type="importmap">\n  { "imports": { "@slopkit/": "https://ui.slopkit.dev/" } }\n</script>',
+  },
+  {
+    title: 'Write tags',
+    text: 'Import a component, a category or everything, then use the tags in plain HTML.',
+    code: '<script type="module">\n  import \'@slopkit/forms.js\';\n</script>\n\n<vk-input label="Email" type="email"></vk-input>\n<vk-button variant="primary">Subscribe</vk-button>',
+  },
+  {
+    title: 'Pick a theme',
+    text: 'Link a bundled theme after the base stylesheet, or override the tokens at :root.',
+    code: '<link rel="stylesheet" href="https://ui.slopkit.dev/themes/forest.css">',
+  },
+];
+---
+<Layout
+  description={`Clown is a library of ${componentCount} web components for static HTML pages. Link one stylesheet, map one import, and write tags. No build step.`}
+>
+  <section class="hero sk-wrap">
+    <div class="hero__copy">
+      <h1>Web components for static pages</h1>
+      <p class="sk-lede">
+        Clown is {componentCount} custom elements for plain HTML: forms, tables, charts, overlays,
+        navigation and chat. Link one stylesheet, map one import, and your agents write
+        <code>&lt;vk-card&gt;</code> instead of seven nested divs.
+      </p>
+      <div class="actions">
+        <a class="sk-button sk-button--primary" href="/start/">Get started</a>
+        <a class="sk-button" href="/docs/">Browse components</a>
+      </div>
+      <p class="hero__meta">Pre-alpha. No build step, no framework. Served from ui.slopkit.dev.</p>
+    </div>
+    <PreviewCard />
+  </section>
+
+  <section class="section sk-wrap" id="how" aria-labelledby="how-title">
+    <div class="section__intro">
+      <h2 id="how-title">From an empty HTML file to a styled page</h2>
+      <p>
+        The library is ES modules and one stylesheet, loaded straight into the browser. There is
+        nothing to install and nothing to bundle.
+      </p>
+    </div>
+    <ol class="steps">
+      {steps.map((step) => (
+        <li class="step">
+          <div>
+            <h3>{step.title}</h3>
+            <p>{step.text}</p>
+          </div>
+          <Code code={step.code} lang="html" themes={codeThemes} defaultColor={false} />
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="section sk-wrap" aria-labelledby="values-title">
+    <div class="section__intro">
+      <h2 id="values-title">What the tags do for you</h2>
+    </div>
+    <div class="values">
+      <article class="value">
+        <h3>Your CSS stays out</h3>
+        <p>
+          Each component renders in its own shadow DOM, so a page-wide reset does not zero a
+          card's padding or a button's spacing.
+        </p>
+      </article>
+      <article class="value">
+        <h3>One set of tokens</h3>
+        <p>
+          Colour, type, spacing and corners are CSS custom properties with light and dark values.
+          {themeCount} themes ship as stylesheets, and the <a href="/theme-editor/">theme editor</a>
+          exports new ones.
+        </p>
+      </article>
+      <article class="value">
+        <h3>Readable before JavaScript</h3>
+        <p>
+          Text and layout tags show their content before the modules load. Form controls that wrap
+          a native input still post a plain form.
+        </p>
+      </article>
+      <article class="value">
+        <h3>Skills for agents</h3>
+        <p>
+          The repository has an agent skill for every component category, generated from the same
+          doc blocks as these docs, so an agent reaches for an existing tag.
+        </p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section sk-wrap" aria-labelledby="box-title">
+    <div class="section__intro">
+      <h2 id="box-title">Live, on this page</h2>
+      <p>These are the components themselves, loaded from the library like on any other page.</p>
+    </div>
+    <Showcase />
+    <ul class="cats">
+      {categories.map((cat) => (
+        <li>
+          <a href={categoryHref(cat)}>
+            <span>{cat.label}</span>
+            <span class="cats__count">{cat.components.length}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="section split sk-wrap" aria-labelledby="start-title">
+    <div class="section__intro">
+      <h2 id="start-title">Quick start</h2>
+      <p>
+        Paste this into an HTML file and open it. <code>vk-all.js</code> loads every component,
+        which suits a prototype; import categories once you know what the page uses.
+      </p>
+      <a class="more" href="/start/">Read Get started</a>
+    </div>
+    <QuickStart />
+  </section>
+</Layout>
+
+<script is:inline type="module" set:html={loadModules}></script>
+
+<style>
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: clamp(2rem, 5vw, 4rem);
+    align-items: center;
+    padding-block: clamp(3rem, 8vw, 6rem) clamp(2.5rem, 6vw, 4.5rem);
+  }
+
+  .hero h1 {
+    margin: 0 0 1.25rem;
+    font-size: clamp(2.5rem, 6vw, 4rem);
+    font-weight: 700;
+    letter-spacing: -0.04em;
+  }
+
+  .hero .sk-lede {
+    margin: 0 0 1.75rem;
+  }
+
+  .hero .sk-lede code {
+    font-size: 0.85em;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .hero__meta {
+    margin: 1.25rem 0 0;
+    color: var(--sk-ink-3);
+    font-size: 0.875rem;
+  }
+
+  .section {
+    padding-block: clamp(2.5rem, 6vw, 4.5rem);
+    border-top: 1px solid var(--sk-line);
+  }
+
+  .section__intro {
+    max-width: 40rem;
+    margin-bottom: 2rem;
+  }
+
+  .section__intro h2 {
+    margin: 0 0 0.75rem;
+    font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+  }
+
+  .section__intro p {
+    margin: 0;
+    color: var(--sk-ink-2);
+  }
+
+  .section__intro a {
+    color: var(--vk-color-link, var(--sk-accent));
+  }
+
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+  }
+
+  .step {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1rem;
+    min-width: 0;
+    padding: 1.25rem;
+    border: 1px solid var(--sk-line);
+    border-radius: var(--vk-radius-lg, 10px);
+    counter-increment: step;
+  }
+
+  .step h3 {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    margin: 0 0 0.5rem;
+    font-size: 1.125rem;
+  }
+
+  .step h3::before {
+    content: counter(step);
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 50%;
+    background: var(--sk-accent);
+    color: var(--vk-color-on-primary);
+    font-family: var(--sk-font-mono);
+    font-size: 0.8125rem;
+  }
+
+  .step p {
+    margin: 0;
+    color: var(--sk-ink-2);
+  }
+
+  .step :global(pre) {
+    margin: 0;
+    font-size: 0.8125rem;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .values {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem 3rem;
+  }
+
+  .value h3 {
+    margin: 0 0 0.5rem;
+    font-size: 1.125rem;
+  }
+
+  .value p {
+    margin: 0;
+    color: var(--sk-ink-2);
+  }
+
+  .value a {
+    color: var(--vk-color-link, var(--sk-accent));
+  }
+
+  .cats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 2rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .cats a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.25rem;
+    padding: 0 0.75rem;
+    border: 1px solid var(--sk-line);
+    border-radius: 999px;
+    color: var(--sk-ink);
+    font-size: 0.875rem;
+    text-decoration: none;
+  }
+
+  .cats a:hover {
+    border-color: var(--sk-accent);
+  }
+
+  .cats__count {
+    color: var(--sk-ink-3);
+    font-family: var(--sk-font-mono);
+    font-size: 0.75rem;
+  }
+
+  .split {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: 2rem 3rem;
+    align-items: start;
+  }
+
+  .split :global(pre) {
+    margin: 0;
+  }
+
+  .more {
+    display: inline-block;
+    margin-top: 1.25rem;
+    font-weight: 600;
+  }
+
+  @media (max-width: 60rem) {
+    .hero,
+    .split,
+    .steps,
+    .values {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

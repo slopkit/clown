@@ -13,6 +13,9 @@
 # Either set is enough; purge:cloudflare runs when one is present.
 
 include:
+  - project: slopkit/site
+    ref: main
+    file: /ci/audit.yml
   - component: $CI_SERVER_FQDN/slopkit/push/deploy@main
     inputs:
       deploy_nix: deploy.nix
@@ -204,3 +207,15 @@ publish:local-release:
     - npm publish --registry "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/npm/"
   rules:
     - if: $CI_COMMIT_TAG =~ /^v?[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9.]+)?$/
+
+# Lighthouse budget for the docs app (see slopkit/site ci/audit.yml).
+audit:
+  variables:
+    SLOPKIT_AUDIT_DIR: apps/docs
+    # The docs load the library from their own origin, which the audit's
+    # server (dist/ only) doesn't have; measure against the published one.
+    PUBLIC_SLOPKIT_UI_ORIGIN: https://ui.slopkit.dev
+    # vk-mermaid lays out on the main thread (~300ms under Lighthouse's CPU
+    # throttle); beautiful-mermaid's layout engine fails in a worker. Remove
+    # once the library renders off the main thread.
+    SLOPKIT_AUDIT_SKIP: /docs/charts/mermaid/

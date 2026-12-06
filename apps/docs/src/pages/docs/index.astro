@@ -1,0 +1,72 @@
+---
+import Layout from '@slopkit/brand/Layout.astro';
+import DocsShell from '../../components/DocsShell.astro';
+import QuickStart from '../../components/QuickStart.astro';
+import { categories, categoryHref, componentCount } from '../../lib/catalog.ts';
+---
+<Layout
+  title="Docs"
+  description={`Reference for all ${componentCount} Clown web components: live demos, markup to copy, imports, and every attribute, event and slot.`}
+>
+  <script slot="head" is:inline>
+    // The old docs were one page with hash routes (/docs/#/forms/button).
+    // Send those links to the page that replaced them.
+    (() => {
+      const m = location.hash.match(/^#\/([a-z0-9-]+)(?:\/([a-z0-9-]+))?\/?$/);
+      if (m) location.replace(`/docs/${m[1]}/${m[2] ? `${m[2]}/` : ''}`);
+    })();
+  </script>
+  <DocsShell>
+    <header class="docs-head">
+      <h1>Docs</h1>
+      <p class="sk-lede">
+        Every component has a live demo, the markup to copy, the line that imports it, and its
+        attributes, events and slots. {componentCount} components in {categories.length} categories.
+      </p>
+    </header>
+
+    <section class="docs-section" aria-labelledby="categories">
+      <h2 id="categories">Components</h2>
+      <ul class="docs-cards">
+        {categories.map((cat) => (
+          <li>
+            <a class="docs-card" href={categoryHref(cat)}>
+              <span class="docs-card__count">{cat.components.length} components</span>
+              <h3>{cat.label}</h3>
+              <p>{cat.description}</p>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="docs-section" aria-labelledby="guides">
+      <h2 id="guides">Guides</h2>
+      <ul class="docs-cards">
+        <li>
+          <a class="docs-card" href="/start/">
+            <h3>Get started</h3>
+            <p>Load the library from ui.slopkit.dev or your own copy, avoid the flash of unstyled tags, and pick what to import.</p>
+          </a>
+        </li>
+        <li>
+          <a class="docs-card" href="/docs/themes/">
+            <h3>Themes</h3>
+            <p>The design tokens every component reads, the bundled palettes, and dark mode.</p>
+          </a>
+        </li>
+        <li>
+          <a class="docs-card" href="/theme-editor/">
+            <h3>Theme editor</h3>
+            <p>Edit the tokens against a live page of components, then export the theme as CSS or JSON.</p>
+          </a>
+        </li>
+      </ul>
+    </section>
+
+    <section class="docs-section" aria-labelledby="quick-start">
+      <h2 id="quick-start">Quick start</h2>
+      <QuickStart />
+    </section>
+  </DocsShell>
+</Layout>

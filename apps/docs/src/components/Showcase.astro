@@ -1,0 +1,77 @@
+---
+/**
+ * A spread of live components: cards, a chart, a form, tabs and chat. Used
+ * on the home page and as the theme editor's preview. `data-vk-modules`
+ * names the modules it needs (see scripts/load-modules.js).
+ */
+import { modulesForTags } from '../lib/catalog.ts';
+
+const modules = modulesForTags([
+  'vk-card', 'vk-chart', 'vk-form', 'vk-input', 'vk-select', 'vk-button',
+  'vk-alert', 'vk-tabs', 'vk-badge', 'vk-code', 'vk-chat-bubble',
+]);
+---
+<div class="showcase" data-vk-modules={modules.join(',')}>
+  <div class="showcase__col">
+    <vk-card variant="elevated" padding="lg">
+      <span slot="header">Layout and data</span>
+      Cards, tables, stats, accordions, tabs and steps.
+    </vk-card>
+    <vk-chart
+      type="bar"
+      height="180"
+      data='{"labels":["Mon","Tue","Wed","Thu","Fri"],"datasets":[{"label":"Sessions","values":[120,200,150,180,220]}]}'
+    ></vk-chart>
+  </div>
+  <div class="showcase__col">
+    <vk-form>
+      <div class="showcase__form">
+        <vk-input label="Project" placeholder="my-dashboard"></vk-input>
+        <vk-select label="Theme" value="Auto" options="Auto,Light,Dark"></vk-select>
+        <vk-button variant="primary">Save</vk-button>
+      </div>
+    </vk-form>
+    <vk-alert variant="success">ARIA roles, keyboard navigation and focus traps in overlays come with the tags.</vk-alert>
+  </div>
+  <div class="showcase__col">
+    <vk-tabs labels="Preview,Code" variant="pills">
+      <div><vk-badge variant="primary">New</vk-badge> <vk-badge variant="neutral">Draft</vk-badge></div>
+      <div><vk-code block>import '@slopkit/forms/vk-button.js';</vk-code></div>
+    </vk-tabs>
+    <vk-chat-bubble name="Agent" time="now">Here is your dashboard. The header is eleven divs.</vk-chat-bubble>
+    <vk-chat-bubble side="right" time="now" status="read">Use <code>vk-page-header</code> instead.</vk-chat-bubble>
+  </div>
+</div>
+
+<style>
+  .showcase {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    align-items: start;
+  }
+
+  .showcase__col,
+  .showcase__form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    min-width: 0;
+  }
+
+  .showcase__form {
+    gap: 0.5rem;
+  }
+
+  /* Hold the chart's height while its module loads, so the column does not grow. */
+  .showcase vk-chart:not(:defined) {
+    display: block !important;
+    height: 180px;
+  }
+
+  @media (max-width: 60rem) {
+    .showcase {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>
