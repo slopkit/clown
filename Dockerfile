@@ -21,13 +21,15 @@ COPY packages/chat packages/chat
 RUN node rebuild.js && cd packages/chat && npm run build
 
 # The docs read the component catalog (docs-data.js, generated above) and the
-# theme list from the library at build time.
+# theme list from the library at build time. The theme editor inlines
+# core/vk-breakpoints-init.js.
 FROM oven/bun:1.4-alpine AS docs
 
 WORKDIR /app
 
 COPY --from=build /app/packages/components/docs packages/components/docs
 COPY --from=build /app/packages/components/themes packages/components/themes
+COPY --from=build /app/packages/components/core/vk-breakpoints-init.js packages/components/core/
 
 COPY apps/docs/package.json apps/docs/bunfig.toml apps/docs/bun.lock apps/docs/
 RUN cd apps/docs && bun install --frozen-lockfile
