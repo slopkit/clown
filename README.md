@@ -144,4 +144,4 @@ Page editor, GitLab integration, and Cursor bridge → [viber-review](https://gi
 
 ## License
 
-MIT
+[EUPL-1.2](LICENSE)

@@ -2,7 +2,7 @@
   "name": "@slopkit/ui",
   "version": "0.1.0",
   "description": "AI-first web component library for static HTML pages — Custom Elements, CSS tokens, ES modules via importmap.",
-  "license": "MIT",
+  "license": "EUPL-1.2",
   "type": "module",
   "repository": {
     "type": "git",
