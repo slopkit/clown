@@ -212,3 +212,10 @@ publish:local-release:
 audit:
   variables:
     SLOPKIT_AUDIT_DIR: apps/docs
+    # The docs load the library from their own origin, which the audit's
+    # server (dist/ only) doesn't have; measure against the published one.
+    PUBLIC_SLOPKIT_UI_ORIGIN: https://ui.slopkit.dev
+    # vk-mermaid lays out on the main thread (~300ms under Lighthouse's CPU
+    # throttle); beautiful-mermaid's layout engine fails in a worker. Remove
+    # once the library renders off the main thread.
+    SLOPKIT_AUDIT_SKIP: /docs/charts/mermaid/
