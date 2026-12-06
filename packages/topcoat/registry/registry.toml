@@ -49,6 +49,9 @@ source = "themes/pot.css"
 [themes.rig]
 source = "themes/rig.css"
 
+[themes.roast]
+source = "themes/roast.css"
+
 [themes.rose]
 source = "themes/rose.css"
 

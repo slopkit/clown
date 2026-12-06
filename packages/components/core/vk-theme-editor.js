@@ -846,6 +846,7 @@ const PRODUCT_ACCENTS = [
   ['jetlag', 'Jetlag', '#60a5fa', 'SlopKit Jetlag: blue'],
   ['pot', 'Pot', '#d946ef', 'SlopKit Pot: magenta'],
   ['rig', 'Rig', '#84cc16', 'SlopKit Rig: lime'],
+  ['roast', 'Roast', '#ea580c', 'SlopKit Roast: orange'],
   ['stalker', 'Stalker', '#22d3ee', 'SlopKit Stalker: cyan'],
 ];
 
