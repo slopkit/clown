@@ -23,6 +23,11 @@ Every component has an HTML page at /docs/<category>/<component>/ with a live de
       },
     }),
   ],
+  build: {
+    // Each page's own CSS is a few KB; inline it rather than block the first
+    // paint on another request.
+    inlineStylesheets: 'always',
+  },
   vite: {
     // The component catalog is generated into the library package.
     server: { fs: { allow: ['../..'] } },

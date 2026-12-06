@@ -4,6 +4,7 @@
  * exactly the modules another site would.
  */
 import { demoInits } from './demo-inits.ts';
+import { afterPaint, loadModules } from './load-modules.js';
 
 const RECENTS_KEY = 'clown-docs-recents';
 const MAX_RECENTS = 6;
@@ -45,11 +46,20 @@ function initSearch() {
   const here = findItem(palette, location.pathname);
   if (here) writeRecents([here, ...readRecents().filter((r) => r.value !== here.value)]);
 
-  const open = () => {
+  // The palette is only needed once someone searches: load it then, or when
+  // the pointer or focus reaches the search button.
+  let ready: Promise<unknown> | undefined;
+  const define = () =>
+    (ready ??= load('@slopkit/navigation/vk-command-palette.js').then(() => customElements.whenDefined('vk-command-palette')));
+  const open = async () => {
+    await define();
     palette.setAttribute('recents', JSON.stringify(readRecents()));
     palette.open = true;
   };
-  document.querySelector('[data-docs-search]')?.addEventListener('click', open);
+  const button = document.querySelector('[data-docs-search]');
+  button?.addEventListener('click', open);
+  button?.addEventListener('pointerenter', define, { once: true });
+  button?.addEventListener('focus', define, { once: true });
   document.addEventListener('keydown', (e) => {
     if (!(e.metaKey || e.ctrlKey) || e.key.toLowerCase() !== 'k') return;
     if ((e.target as Element | null)?.closest?.('input, textarea, [contenteditable="true"]')) return;
@@ -108,9 +118,11 @@ function initExample(demo: HTMLElement) {
 export async function initDocs() {
   initNav();
   initSearch();
-  const root = document.querySelector<HTMLElement>('[data-docs-barrels]');
-  const barrels = (root?.dataset.docsBarrels || '').split(',').filter(Boolean);
-  await Promise.all(barrels.map((id) => load(`@slopkit/${id}.js`)));
+  const root = document.querySelector<HTMLElement>('[data-docs-modules]');
+  const modules = (root?.dataset.docsModules || '').split(',').filter(Boolean);
+  // Fonts and the stylesheet get the network first; the demo follows.
+  await afterPaint();
+  await loadModules(modules);
 
   const demo = document.querySelector<HTMLElement>('[data-docs-demo]');
   if (!demo) return;

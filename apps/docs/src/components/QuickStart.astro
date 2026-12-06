@@ -1,6 +1,7 @@
 ---
 /** The four lines every page needs, against the hosted library. */
 import { Code } from 'astro:components';
+import { codeThemes } from '../lib/catalog.ts';
 
 const code = `<link rel="stylesheet" href="https://ui.slopkit.dev/slopkit-ui.css">
 <script type="importmap">
@@ -12,4 +13,4 @@ const code = `<link rel="stylesheet" href="https://ui.slopkit.dev/slopkit-ui.css
 
 <vk-button variant="primary">Save</vk-button>`;
 ---
-<Code code={code} lang="html" themes={{ light: 'github-light', dark: 'github-dark' }} defaultColor={false} />
+<Code code={code} lang="html" themes={codeThemes} defaultColor={false} />

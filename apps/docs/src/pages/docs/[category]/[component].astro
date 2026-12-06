@@ -2,7 +2,6 @@
 import Layout from '@slopkit/brand/Layout.astro';
 import DocsShell from '../../../components/DocsShell.astro';
 import {
-  barrelsFor,
   categories,
   categoryHref,
   demoFrameUrl,
@@ -10,6 +9,8 @@ import {
   exampleFor,
   importExample,
   inlineCode,
+  modulesFor,
+  modulesForTags,
   prettifyExample,
   type DocCategory,
   type DocComponent,
@@ -52,9 +53,14 @@ const api = [
   table('Events', ['Name', 'Detail'], events),
   table('Slots', ['Name', 'Description'], slots),
 ].filter((t) => t.count > 0);
+// The demo's components load right away; the example tabs and API tables
+// below it load when they come near the viewport.
+const demoModules = [...new Set([...(gallery ? modulesForTags(['vk-panel', 'vk-tabs']) : []), ...modulesFor(comp)])];
+const exampleModules = modulesForTags(['vk-tabs', 'vk-source-code']).join(',');
+const apiModules = modulesForTags(['vk-table']).join(',');
 ---
 <Layout title={`${comp.title} (${comp.tag})`} description={comp.description}>
-  <DocsShell category={cat.id} component={comp.id} barrels={barrelsFor(cat, comp)}>
+  <DocsShell category={cat.id} component={comp.id} modules={demoModules}>
     <nav class="docs-crumbs" aria-label="Breadcrumb">
       <a href="/docs/">Docs</a><span aria-hidden="true">/</span>
       <a href={categoryHref(cat)}>{cat.label}</a><span aria-hidden="true">/</span>
@@ -98,23 +104,23 @@ const api = [
       )}
     </section>
 
-    <section class="docs-section" aria-labelledby="example">
+    <section class="docs-section" aria-labelledby="example" data-vk-modules={exampleModules}>
       <h2 id="example">Example</h2>
-      <vk-tabs labels="HTML,Import">
+      <vk-tabs class="docs-example" labels="HTML,Import" style={`--docs-code-lines: ${(examples[0] ?? '').split('\n').length}`}>
         <div>
-          <vk-source-code data-docs-example lang="html" linenumbers wrap code={examples[0] ?? ''}></vk-source-code>
+          <vk-source-code data-docs-example language="html" linenumbers wrap code={examples[0] ?? ''}></vk-source-code>
         </div>
         <div>
           <p class="docs-note">
             Pick one import. The page also needs the importmap and <code>slopkit-ui.css</code>; see <a href="/start/">Get started</a>.
           </p>
-          <vk-source-code lang="javascript" linenumbers wrap code={importExample(comp)}></vk-source-code>
+          <vk-source-code language="javascript" linenumbers wrap code={importExample(comp)}></vk-source-code>
         </div>
       </vk-tabs>
     </section>
 
     {api.length > 0 && (
-      <section class="docs-section" aria-labelledby="api">
+      <section class="docs-section" aria-labelledby="api" data-vk-modules={apiModules}>
         <h2 id="api">API</h2>
         {api.map((t) => (
           <>

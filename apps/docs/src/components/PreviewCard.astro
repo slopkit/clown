@@ -1,10 +1,14 @@
 ---
 /**
  * The home page's live sample: a page an agent might write, built from real
- * components. Needs layout, feedback, data-display and forms loaded.
+ * components. `data-vk-modules` names the modules it needs, loaded right
+ * after the first paint since it sits in the hero (see scripts/load-modules.js).
  */
+import { modulesForTags } from '../lib/catalog.ts';
+
+const modules = modulesForTags(['vk-badge', 'vk-alert', 'vk-row', 'vk-col', 'vk-stat', 'vk-button']);
 ---
-<figure class="preview" aria-label="A page built from Clown components">
+<figure class="preview" aria-label="A page built from Clown components" data-vk-modules={modules.join(',')} data-vk-eager>
   <div class="preview__card">
     <div class="preview__head">
       <span class="preview__dots" aria-hidden="true"><span></span><span></span><span></span></span>

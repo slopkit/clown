@@ -65,16 +65,39 @@ const tagToCategory: Record<string, string> = Object.fromEntries(
   (DOC_CATEGORIES_META as { id: string; tags: string[] }[]).flatMap((cat) => cat.tags.map((tag) => [tag, cat.id])),
 );
 
-/** Category barrels a component page loads: its own, plus any used by its demos. */
-export function barrelsFor(cat: DocCategory, comp: DocComponent): string[] {
-  const html = [comp.example, comp.demo, ...(comp.variantDemos ?? []).map((s) => s.html)].filter(Boolean).join('\n');
-  const ids = new Set([cat.id]);
-  for (const [, tag] of html.matchAll(/<(vk-[a-z0-9-]+)\b/g)) {
-    const id = tagToCategory[tag];
-    if (id) ids.add(id);
+/** Library module (path under the ui origin) that defines each documented tag. */
+const tagModule: Record<string, string> = Object.fromEntries(
+  categories.flatMap((cat) =>
+    cat.components.map((comp) => [comp.tag, comp.modulePath || `${comp.moduleDir || cat.id}/${comp.tag}.js`]),
+  ),
+);
+
+/**
+ * Library modules that define the given tags. A tag the catalog does not list
+ * (a child element such as a tab panel) falls back to its category barrel.
+ */
+export function modulesForTags(tags: Iterable<string>): string[] {
+  const out = new Set<string>();
+  for (const tag of tags) {
+    const path = tagModule[tag] ?? (tagToCategory[tag] ? `${tagToCategory[tag]}.js` : undefined);
+    if (path) out.add(path);
   }
-  return [...ids];
+  return [...out];
 }
+
+/** Modules for every `vk-*` tag in some markup. */
+export const modulesForHtml = (html: string) => modulesForTags([...html.matchAll(/<(vk-[a-z0-9-]+)\b/g)].map(([, tag]) => tag));
+
+/** Modules a component page loads: the component's own, plus any its demos use. */
+export function modulesFor(comp: DocComponent): string[] {
+  const html = [comp.example, comp.demo, ...(comp.variantDemos ?? []).map((s) => s.html)].filter(Boolean).join('\n');
+  // Demo inits that create elements of their own (demo-inits.ts).
+  const created = comp.init === 'chat' ? ['vk-chat-bubble'] : [];
+  return [...new Set([...modulesForTags([comp.tag, ...created]), ...modulesForHtml(html)])];
+}
+
+/** Shiki themes for <Code>, the pair the brand uses for Markdown code blocks. */
+export const codeThemes = { light: 'github-light-high-contrast', dark: 'github-dark' } as const;
 
 /** Demo iframes are library pages under /docs/demos/, served next to slopkit-ui.css. */
 export const demoFrameUrl = (src: string) => {

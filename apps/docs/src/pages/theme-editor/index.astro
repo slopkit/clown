@@ -6,13 +6,13 @@
  * library; this page is its UI.
  */
 import Layout from '@slopkit/brand/Layout.astro';
-import { UI_ORIGIN } from '../../lib/catalog.ts';
+import breakpointsInit from '../../../../../packages/components/core/vk-breakpoints-init.js?raw';
 ---
 <Layout
   title="Theme editor"
   description="Edit the Clown design tokens against a live page of components, save themes in the browser, and export them as CSS or JSON."
 >
-  <script slot="head" is:inline src={`${UI_ORIGIN}/core/vk-breakpoints-init.js`}></script>
+  <script slot="head" is:inline set:html={breakpointsInit}></script>
   <h1 class="te-title">Theme editor</h1>
 <div class="te-layout">
   <aside class="sidebar">
@@ -60,7 +60,7 @@ import { UI_ORIGIN } from '../../lib/catalog.ts';
       <vk-button size="sm" variant="secondary" id="btnPreviewTheme" aria-label="Switch preview to dark">Switch preview to dark</vk-button>
     </div>
     <div class="preview-stage">
-      <iframe class="preview-frame" id="preview" title="Component demo preview" src="/theme-editor/preview/"></iframe>
+      <iframe class="preview-frame" id="preview" title="Component demo preview" src="/theme-editor/preview/" loading="lazy"></iframe>
     </div>
   </section>
 </div>
@@ -71,7 +71,13 @@ import { UI_ORIGIN } from '../../lib/catalog.ts';
 </Layout>
 
 <script is:inline type="module">
-  import '@slopkit/vk-all.js';
+  // The editor's own controls; the preview iframe loads every component.
+  import '@slopkit/forms/vk-button.js';
+  import '@slopkit/forms/vk-switch.js';
+  import '@slopkit/forms/vk-segmented.js';
+  import '@slopkit/forms/vk-input.js';
+  import '@slopkit/forms/vk-color-picker.js';
+  import '@slopkit/feedback/vk-toast.js';
   import {
     TOKEN_GROUPS,
     clearThemeOverrides,

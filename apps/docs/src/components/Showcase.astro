@@ -1,10 +1,17 @@
 ---
 /**
  * A spread of live components: cards, a chart, a form, tabs and chat. Used
- * on the home page and as the theme editor's preview. Needs vk-all.js.
+ * on the home page and as the theme editor's preview. `data-vk-modules`
+ * names the modules it needs (see scripts/load-modules.js).
  */
+import { modulesForTags } from '../lib/catalog.ts';
+
+const modules = modulesForTags([
+  'vk-card', 'vk-chart', 'vk-form', 'vk-input', 'vk-select', 'vk-button',
+  'vk-alert', 'vk-tabs', 'vk-badge', 'vk-code', 'vk-chat-bubble',
+]);
 ---
-<div class="showcase">
+<div class="showcase" data-vk-modules={modules.join(',')}>
   <div class="showcase__col">
     <vk-card variant="elevated" padding="lg">
       <span slot="header">Layout and data</span>
@@ -54,6 +61,12 @@
 
   .showcase__form {
     gap: 0.5rem;
+  }
+
+  /* Hold the chart's height while its module loads, so the column does not grow. */
+  .showcase vk-chart:not(:defined) {
+    display: block !important;
+    height: 180px;
   }
 
   @media (max-width: 60rem) {

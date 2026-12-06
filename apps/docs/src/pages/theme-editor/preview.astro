@@ -7,14 +7,27 @@
 import Layout from '@slopkit/brand/Layout.astro';
 import PreviewCard from '../../components/PreviewCard.astro';
 import Showcase from '../../components/Showcase.astro';
-import { UI_ORIGIN } from '../../lib/catalog.ts';
+import breakpointsInit from '../../../../../packages/components/core/vk-breakpoints-init.js?raw';
+import { modulesForTags } from '../../lib/catalog.ts';
+
+// Every component on this page, PreviewCard's and Showcase's included.
+const modules = modulesForTags([
+  'vk-badge', 'vk-alert', 'vk-row', 'vk-col', 'vk-stat', 'vk-button',
+  'vk-card', 'vk-stack', 'vk-progress', 'vk-checkbox', 'vk-switch',
+  'vk-chart', 'vk-form', 'vk-input', 'vk-select', 'vk-tabs', 'vk-code', 'vk-chat-bubble',
+]);
+const boot = [
+  ...modules.map((path) => `import '@slopkit/${path}';`),
+  "import { subscribeThemePreview } from '@slopkit/core/vk-theme-editor.js';",
+  'subscribeThemePreview();',
+].join('\n');
 ---
 <Layout title="Theme preview" description="Components the theme editor restyles as you edit." noindex bare>
   <Fragment slot="head">
     <script is:inline>
       for (const link of document.querySelectorAll('link[rel="stylesheet"][href*="/themes/"]')) link.disabled = true;
     </script>
-    <script is:inline src={`${UI_ORIGIN}/core/vk-breakpoints-init.js`}></script>
+    <script is:inline set:html={breakpointsInit}></script>
   </Fragment>
   <div class="tp sk-wrap">
     <h1>Theme preview</h1>
@@ -40,11 +53,7 @@ import { UI_ORIGIN } from '../../lib/catalog.ts';
   </div>
 </Layout>
 
-<script is:inline type="module">
-  import '@slopkit/vk-all.js';
-  import { subscribeThemePreview } from '@slopkit/core/vk-theme-editor.js';
-  subscribeThemePreview();
-</script>
+<script is:inline type="module" set:html={boot}></script>
 
 <style>
   .tp {

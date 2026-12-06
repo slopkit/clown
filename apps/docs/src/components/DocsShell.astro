@@ -1,25 +1,25 @@
 ---
 /**
  * Component reference frame: category sidebar, component search and the
- * page body. Loads the library's category barrels named in `barrels` (plus the
- * ones the frame itself uses) from the same origin as the brand's importmap.
+ * page body. Loads the library modules named in `modules` from the same
+ * origin as the brand's importmap; the search palette loads on first use.
  *
  * Props: `category`, `component` (ids of the current page, for the sidebar),
- * `barrels` (category ids the page's demos need).
+ * `modules` (library module paths the page body needs).
  */
-import { categories, categoryHref, componentHref, UI_ORIGIN } from '../lib/catalog.ts';
+import { categories, categoryHref, componentHref } from '../lib/catalog.ts';
+// Inlined rather than linked: it must run before first paint, and a blocking
+// script request delays that paint on every page.
+import breakpointsInit from '../../../../packages/components/core/vk-breakpoints-init.js?raw';
 import '../styles/docs.css';
 
 interface Props {
   category?: string;
   component?: string;
-  barrels?: string[];
+  modules?: string[];
 }
 
-const { category, component, barrels = [] } = Astro.props;
-// Search palette, tabs, source code, tables, icons and panels.
-const shell = ['navigation', 'typography', 'data-display', 'media', 'layout', 'overlay'];
-const load = [...new Set([...shell, ...barrels])];
+const { category, component, modules = [] } = Astro.props;
 const search = categories.map((cat) => ({
   group: cat.label,
   items: cat.components.map((comp) => ({
@@ -29,8 +29,8 @@ const search = categories.map((cat) => ({
   })),
 }));
 ---
-<script is:inline src={`${UI_ORIGIN}/core/vk-breakpoints-init.js`}></script>
-<div class="docs sk-wrap" data-docs-barrels={load.join(',')}>
+<script is:inline set:html={breakpointsInit}></script>
+<div class="docs sk-wrap" data-docs-modules={modules.join(',')}>
   <aside class="docs__side">
     <button type="button" class="docs__search" data-docs-search aria-label="Search components">
       <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.6" /><path d="m13.2 13.2 3.8 3.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg>
@@ -67,6 +67,11 @@ const search = categories.map((cat) => ({
         <a class="docs__nav-top" href="/theme-editor/">Theme editor</a>
       </nav>
     </details>
+    <script is:inline>
+      // On a phone the component list starts folded. Set before first paint so
+      // the page does not jump when it folds.
+      document.currentScript.previousElementSibling.open = !matchMedia('(max-width: 60rem)').matches;
+    </script>
   </aside>
   <div class="docs__body">
     <slot />

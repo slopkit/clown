@@ -137,7 +137,10 @@ export class VkChatBubble extends VkBase {
 
   connectedCallback() {
     super.connectedCallback();
-    if (!this.hasAttribute('role')) this.setAttribute('role', 'listitem');
+    // A listitem outside a list is an ARIA error; only claim the role in one.
+    if (!this.hasAttribute('role') && this.parentElement?.matches('ul, ol, [role="list"]')) {
+      this.setAttribute('role', 'listitem');
+    }
   }
 
   render() {

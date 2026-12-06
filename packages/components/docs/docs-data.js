@@ -776,10 +776,15 @@ export const DOC_CATEGORIES = [
             "description": "Source text (or use slot)"
           },
           {
-            "name": "lang",
+            "name": "language",
             "type": "string",
             "default": "text",
             "description": "Language: html, js, json"
+          },
+          {
+            "name": "lang",
+            "type": "string",
+            "description": "Deprecated alias of `language`. `lang` is the global attribute for the human language of the content, so a value like `html` fails accessibility checks."
           },
           {
             "name": "linenumbers",
@@ -807,26 +812,26 @@ export const DOC_CATEGORIES = [
             "description": "Code content"
           }
         ],
-        "example": "<vk-source-code lang=\"html\" linenumbers>&lt;vk-button variant=\"primary\"&gt;Save&lt;/vk-button&gt;</vk-source-code>",
+        "example": "<vk-source-code language=\"html\" linenumbers>&lt;vk-button variant=\"primary\"&gt;Save&lt;/vk-button&gt;</vk-source-code>",
         "modulePath": "typography/vk-source-code.js",
         "moduleDir": "typography",
-        "demo": "<vk-source-code lang=\"html\" linenumbers code=\"<vk-card padding='md'>\n  <span slot='header'>Title</span>\n  Card body\n</vk-card>\"></vk-source-code>",
+        "demo": "<vk-source-code language=\"html\" linenumbers code=\"<vk-card padding='md'>\n  <span slot='header'>Title</span>\n  Card body\n</vk-card>\"></vk-source-code>",
         "variantDemos": [
           {
             "label": "html · line numbers",
-            "html": "<vk-source-code lang=\"html\" linenumbers code=\"<vk-button variant='primary'>Save</vk-button>\n<vk-input label='Email' type='email'></vk-input>\"></vk-source-code>"
+            "html": "<vk-source-code language=\"html\" linenumbers code=\"<vk-button variant='primary'>Save</vk-button>\n<vk-input label='Email' type='email'></vk-input>\"></vk-source-code>"
           },
           {
             "label": "javascript",
-            "html": "<vk-source-code lang=\"js\" linenumbers>import \"@slopkit/vk-all.js\";\n\nconst btn = document.querySelector(\"vk-button\");\nbtn.addEventListener(\"click\", () => console.log(\"clicked\"));</vk-source-code>"
+            "html": "<vk-source-code language=\"js\" linenumbers>import \"@slopkit/vk-all.js\";\n\nconst btn = document.querySelector(\"vk-button\");\nbtn.addEventListener(\"click\", () => console.log(\"clicked\"));</vk-source-code>"
           },
           {
             "label": "json",
-            "html": "<vk-source-code lang=\"json\" linenumbers>{ \"name\": \"Ada\", \"roles\": [\"eng\", \"lead\"], \"active\": true }</vk-source-code>"
+            "html": "<vk-source-code language=\"json\" linenumbers>{ \"name\": \"Ada\", \"roles\": [\"eng\", \"lead\"], \"active\": true }</vk-source-code>"
           },
           {
             "label": "dark",
-            "html": "<vk-source-code theme=\"dark\" lang=\"js\" linenumbers code=\"const theme = getTheme();\\nsetTheme(theme === 'dark' ? 'light' : 'dark');\"></vk-source-code>"
+            "html": "<vk-source-code theme=\"dark\" language=\"js\" linenumbers code=\"const theme = getTheme();\\nsetTheme(theme === 'dark' ? 'light' : 'dark');\"></vk-source-code>"
           }
         ]
       },
@@ -921,7 +926,7 @@ export const DOC_CATEGORIES = [
         "example": "<vk-highlight text=\"Hello world\" query=\"world\"></vk-highlight>",
         "modulePath": "typography/vk-highlight.js",
         "moduleDir": "typography",
-        "demo": "<vk-highlight text=\"Filter results by keyword in this sentence.\" query=\"keyword\"></vk-highlight>"
+        "demo": "<vk-highlight query=\"keyword\">Filter results by keyword in this sentence.</vk-highlight>"
       },
       {
         "id": "citation",

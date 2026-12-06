@@ -117,19 +117,21 @@ const styles = `
  * Syntax-highlighted code block with vk-copy button.
  * @category typography
  * @attr code string - Source text (or use slot)
- * @attr lang string default=text - Language: html, js, json
+ * @attr language string default=text - Language: html, js, json
+ * @attr lang string - Deprecated alias of `language`. `lang` is the global attribute for the human language of the content, so a value like `html` fails accessibility checks.
  * @attr linenumbers boolean - Show line numbers
  * @attr wrap boolean - Soft-wrap long lines instead of horizontal scroll
  * @attr theme string values=light|dark
  * @slot default - Code content
- * @example <vk-source-code lang="html" linenumbers>&lt;vk-button variant="primary"&gt;Save&lt;/vk-button&gt;</vk-source-code>
+ * @example <vk-source-code language="html" linenumbers>&lt;vk-button variant="primary"&gt;Save&lt;/vk-button&gt;</vk-source-code>
  */
 export class VkSourceCode extends VkBase {
   static tag = 'vk-source-code';
-  static observedAttributes = ['lang', 'theme', 'code', 'linenumbers'];
+  static observedAttributes = ['language', 'lang', 'theme', 'code', 'linenumbers'];
 
-  get lang() { return this.getAttribute('lang') || ''; }
-  set lang(v) { this.setAttribute('lang', v); }
+  /** Code language; falls back to the deprecated `lang` attribute. */
+  get language() { return this.getAttribute('language') || this.getAttribute('lang') || ''; }
+  set language(v) { this.setAttribute('language', v); }
 
   get theme() { return this.getAttribute('theme') || 'light'; }
   set theme(v) { this.setAttribute('theme', v); }
@@ -176,7 +178,7 @@ export class VkSourceCode extends VkBase {
   render() {
     const code = this.code || this.textContent.trim();
     const hasLines = this.linenumbers;
-    const lang = this.lang;
+    const lang = this.language;
     const bodyHtml = this._renderBody(code, lang, hasLines);
     const frameVariant = this.theme === 'dark' ? 'dark' : 'light';
     const label = lang ? escapeHtml(lang) : 'Code';

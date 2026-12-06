@@ -46,7 +46,7 @@ impl VkSourceCodeTheme {
 ///
 /// # Attributes (through `attrs`)
 ///
-/// `code`, `lang`
+/// `code`, `language`, `lang`
 ///
 /// # Slots
 ///
@@ -55,7 +55,7 @@ impl VkSourceCodeTheme {
 /// # Markup
 ///
 /// ```html
-/// <vk-source-code lang="html" linenumbers>&lt;vk-button variant="primary"&gt;Save&lt;/vk-button&gt;</vk-source-code>
+/// <vk-source-code language="html" linenumbers>&lt;vk-button variant="primary"&gt;Save&lt;/vk-button&gt;</vk-source-code>
 /// ```
 #[component]
 pub async fn vk_source_code(

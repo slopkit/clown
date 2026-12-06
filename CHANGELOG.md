@@ -41,6 +41,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Fixed
 
+- `vk-source-code` takes the code language as `language`. `lang` still works as a deprecated alias, but it is the global attribute for the human language of the content, so `lang="html"` failed accessibility checks (axe `valid-lang`).
+- `vk-chat-bubble` sets `role="listitem"` only inside a list (`ul`, `ol` or `role="list"`). A bubble on its own, or in `vk-chat-history`, no longer has a list item role without a list (axe `aria-required-parent`).
 - Fixed `@attr` types in the doc blocks of `vk-progress` (`variant`, `size`), `vk-rating`, `vk-tooltip` and `vk-chat-bubble` (`size`), `vk-text` (`align`) and `vk-avatar` (`alt`): they were documented as booleans, so the docs, the agent skills and the generated wrappers offered a flag instead of the values.
 - Fixed `vk-table` rendering unstyled: an unclosed `:not(` in its stylesheet dropped every rule after it.
 - `vk-input` no longer indents its text by the empty prefix and suffix areas.
