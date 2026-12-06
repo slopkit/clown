@@ -1,0 +1,15 @@
+---
+/** The four lines every page needs, against the hosted library. */
+import { Code } from 'astro:components';
+
+const code = `<link rel="stylesheet" href="https://ui.slopkit.dev/slopkit-ui.css">
+<script type="importmap">
+  { "imports": { "@slopkit/": "https://ui.slopkit.dev/" } }
+</script>
+<script type="module">
+  import '@slopkit/vk-all.js';
+</script>
+
+<vk-button variant="primary">Save</vk-button>`;
+---
+<Code code={code} lang="html" themes={{ light: 'github-light', dark: 'github-dark' }} defaultColor={false} />

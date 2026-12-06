@@ -50,7 +50,11 @@ for (const dir of readdirSync(join(root, PKG))) {
   } catch { /* skip */ }
 }
 
-const demoHtml = readFileSync(join(root, PKG, 'index.html'), 'utf8');
+// "demo": the tag is on the docs app's home page or theme editor preview.
+const DEMO_FILES = ['apps/docs/src/components/PreviewCard.astro', 'apps/docs/src/components/Showcase.astro'];
+const demoHtml = DEMO_FILES.filter((f) => existsSync(join(root, f)))
+  .map((f) => readFileSync(join(root, f), 'utf8'))
+  .join('\n');
 const demoTags = new Set([...demoHtml.matchAll(/<(vk-[a-z0-9-]+)/g)].map((m) => m[1]));
 const bundledTags = new Set([...byTag.keys()].filter((t) => byTag.get(t).rel));
 
@@ -144,7 +148,7 @@ for (const cat of DOC_CATEGORIES_META) {
     '',
     cat.description,
     '',
-    `\`${PKG}/${cat.id}/\` · docs: \`${PKG}/docs/index.html#/${cat.id}\``,
+    `\`${PKG}/${cat.id}/\` · docs: https://clown.slopkit.dev/docs/${cat.id}/`,
     '',
     ...files.map((f) => `- ${f}`),
     '',

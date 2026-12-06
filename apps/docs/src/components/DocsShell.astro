@@ -1,0 +1,80 @@
+---
+/**
+ * Component reference frame: category sidebar, component search and the
+ * page body. Loads the library's category barrels named in `barrels` (plus the
+ * ones the frame itself uses) from the same origin as the brand's importmap.
+ *
+ * Props: `category`, `component` (ids of the current page, for the sidebar),
+ * `barrels` (category ids the page's demos need).
+ */
+import { categories, categoryHref, componentHref, UI_ORIGIN } from '../lib/catalog.ts';
+import '../styles/docs.css';
+
+interface Props {
+  category?: string;
+  component?: string;
+  barrels?: string[];
+}
+
+const { category, component, barrels = [] } = Astro.props;
+// Search palette, tabs, source code, tables, icons and panels.
+const shell = ['navigation', 'typography', 'data-display', 'media', 'layout', 'overlay'];
+const load = [...new Set([...shell, ...barrels])];
+const search = categories.map((cat) => ({
+  group: cat.label,
+  items: cat.components.map((comp) => ({
+    value: componentHref(cat, comp),
+    label: comp.title,
+    hint: `${comp.tag} · ${cat.label}`,
+  })),
+}));
+---
+<script is:inline src={`${UI_ORIGIN}/core/vk-breakpoints-init.js`}></script>
+<div class="docs sk-wrap" data-docs-barrels={load.join(',')}>
+  <aside class="docs__side">
+    <button type="button" class="docs__search" data-docs-search aria-label="Search components">
+      <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="9" cy="9" r="5.5" fill="none" stroke="currentColor" stroke-width="1.6" /><path d="m13.2 13.2 3.8 3.8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg>
+      <span>Search</span>
+      <kbd data-docs-kbd>Ctrl K</kbd>
+    </button>
+    <details class="docs__nav" data-docs-nav open>
+      <summary>Components</summary>
+      <nav aria-label="Components">
+        <a class="docs__nav-top" href="/docs/" aria-current={!category ? 'page' : undefined}>Overview</a>
+        {categories.map((cat) => (
+          <div class="docs__group">
+            <a
+              class="docs__group-label"
+              href={categoryHref(cat)}
+              aria-current={cat.id === category && !component ? 'page' : undefined}
+            >
+              {cat.label}
+            </a>
+            {cat.id === category && (
+              <ul>
+                {cat.components.map((comp) => (
+                  <li>
+                    <a href={componentHref(cat, comp)} aria-current={comp.id === component ? 'page' : undefined}>
+                      {comp.title}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        ))}
+        <a class="docs__nav-top" href="/docs/themes/">Themes</a>
+        <a class="docs__nav-top" href="/theme-editor/">Theme editor</a>
+      </nav>
+    </details>
+  </aside>
+  <div class="docs__body">
+    <slot />
+  </div>
+</div>
+<vk-command-palette data-docs-palette placeholder="Search components" options={JSON.stringify(search)}></vk-command-palette>
+
+<script>
+  import { initDocs } from '../scripts/docs.ts';
+  initDocs();
+</script>

@@ -7,13 +7,9 @@
  * Steps:
  *   1. component sidecars — *.shell.js / *.styles.js from optional sidecar files
  *   2. theme stylesheets — themes/{preset}.css from THEME_PRESETS
- *   3. docs-data.js  — interactive docs API catalog
+ *   3. docs-data.js  — component catalog, read by the docs site (apps/docs) at build time
  *   4. agent skills  — .cursor/skills/slopkit-ui/categories/…/*.md
  *   5. topcoat crate — packages/topcoat registry wrappers, themes, bundled assets
- *
- * Future (Phase 3): static per-component HTML pages — see
- * packages/components/docs/static-pages.md. Planned hook:
- *   node rebuild.js --static-docs  →  build-static-docs.mjs
  */
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';

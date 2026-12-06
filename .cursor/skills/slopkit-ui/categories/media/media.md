@@ -2,7 +2,7 @@
 
 Icons, images, avatars, and maps.
 
-`packages/components/media/` · docs: `packages/components/docs/index.html#/media`
+`packages/components/media/` · docs: https://clown.slopkit.dev/docs/media/
 
 - vk-icon.md
 - vk-image.md

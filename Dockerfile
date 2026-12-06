@@ -1,10 +1,14 @@
+# One nginx root serves the library (ui.slopkit.dev: /slopkit-ui.css,
+# /themes/*, /fonts/*, ES modules) and the docs site built from apps/docs
+# (clown.slopkit.dev: every HTML page). ci/build-site.mjs merges them and
+# fails if a docs file would replace a library file.
+
 FROM node:24-alpine AS build
 
 WORKDIR /app
 
 COPY rebuild.js ./
-COPY ci/build-site.mjs ci/build-site.mjs
-COPY ci/verify-chat-site.mjs ci/verify-chat-site.mjs
+COPY ci ci
 COPY docs/components docs/components
 COPY packages/components packages/components
 COPY .cursor/skills/slopkit-ui .cursor/skills/slopkit-ui
@@ -14,11 +18,35 @@ RUN cd packages/chat && npm ci
 
 COPY packages/chat packages/chat
 
-RUN node rebuild.js && cd packages/chat && npm run build && cd /app && node ci/build-site.mjs && node ci/verify-chat-site.mjs
+RUN node rebuild.js && cd packages/chat && npm run build
+
+# The docs read the component catalog (docs-data.js, generated above) and the
+# theme list from the library at build time.
+FROM oven/bun:1.4-alpine AS docs
+
+WORKDIR /app
+
+COPY --from=build /app/packages/components/docs packages/components/docs
+COPY --from=build /app/packages/components/themes packages/components/themes
+
+COPY apps/docs/package.json apps/docs/bunfig.toml apps/docs/
+# No bun.lock yet: @slopkit/brand is not published. Use --frozen-lockfile
+# once the lock is committed.
+RUN cd apps/docs && bun install
+
+COPY apps/docs apps/docs
+# Pages load the library from https://ui.slopkit.dev unless this is set.
+ARG PUBLIC_SLOPKIT_UI_ORIGIN=
+RUN cd apps/docs && PUBLIC_SLOPKIT_UI_ORIGIN="$PUBLIC_SLOPKIT_UI_ORIGIN" bun run build
+
+FROM build AS site
+
+COPY --from=docs /app/apps/docs/dist apps/docs/dist
+RUN node ci/build-site.mjs && node ci/verify-chat-site.mjs && node ci/verify-site.mjs
 
 FROM nginx:1.27.4-alpine
 
 COPY nginx-default.conf /etc/nginx/conf.d/default.conf
-COPY --from=build /app/public /usr/share/nginx/html
+COPY --from=site /app/public /usr/share/nginx/html
 
 EXPOSE 80

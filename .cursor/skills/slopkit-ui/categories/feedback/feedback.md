@@ -2,7 +2,7 @@
 
 Alerts, progress, and status indicators.
 
-`packages/components/feedback/` · docs: `packages/components/docs/index.html#/feedback`
+`packages/components/feedback/` · docs: https://clown.slopkit.dev/docs/feedback/
 
 - vk-alert.md
 - vk-badge.md
