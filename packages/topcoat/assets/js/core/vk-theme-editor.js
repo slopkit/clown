@@ -750,6 +750,106 @@ const COMMUNITY_THEME = {
   },
 };
 
+function relativeLuminance(hex) {
+  const rgb = parseHex(hex);
+  if (!rgb) return 0;
+  const lin = (c) => {
+    const v = c / 255;
+    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * lin(rgb.r) + 0.7152 * lin(rgb.g) + 0.0722 * lin(rgb.b);
+}
+
+/** WCAG 2 contrast ratio between two hex colours. */
+export function contrastRatio(a, b) {
+  const [hi, lo] = [relativeLuminance(a), relativeLuminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+/**
+ * Walks `hex` along HSL lightness (darker for `step < 0`, lighter for
+ * `step > 0`) until it reaches `ratio` against every colour in `against`.
+ */
+function reachContrast(hex, against, ratio, step) {
+  const { h, s, l } = hexToHsl(hex);
+  for (let light = l; light >= 0 && light <= 100; light += step) {
+    const candidate = hslToHex(h, s, light);
+    if (against.every((bg) => contrastRatio(candidate, bg) >= ratio)) return candidate;
+  }
+  return step < 0 ? '#000000' : '#ffffff';
+}
+
+/**
+ * A theme that keeps `base`'s neutrals, status colours and fonts and swaps
+ * in one accent. The accent is darkened in light mode and lightened in dark
+ * mode until it meets WCAG AA (4.5:1) as text on every surface, so a brand
+ * colour picked for looks still passes. `fonts` overrides the base's font
+ * tokens (e.g. a display face).
+ * @param {ThemeBundle} base
+ * @param {string} accent hex
+ * @param {{ fonts?: Record<string, string> }} [opts]
+ * @returns {ThemeBundle}
+ */
+function buildAccentTheme(base, accent, opts = {}) {
+  const lightSurfaces = ['--vk-color-surface', '--vk-color-surface-alt', '--vk-color-surface-sunken']
+    .map((t) => base.light[t]);
+  const darkSurfaces = ['--vk-color-surface', '--vk-color-surface-alt', '--vk-color-surface-sunken']
+    .map((t) => base.dark[t]);
+  const lightOn = base.light['--vk-color-surface-sunken'];
+  const darkOn = base.dark['--vk-color-surface-alt'];
+
+  const light = reachContrast(accent, [...lightSurfaces, lightOn], 4.5, -1);
+  const dark = reachContrast(accent, darkSurfaces, 4.5, 1);
+  const shade = (hex, dl) => {
+    const c = hexToHsl(hex);
+    return hslToHex(c.h, c.s, c.l + dl);
+  };
+  const accentTokens = (primary, on, ground, dir) => ({
+    '--vk-color-primary': primary,
+    '--vk-color-primary-hover': shade(primary, 5 * dir),
+    '--vk-color-primary-active': shade(primary, 10 * dir),
+    '--vk-color-primary-light': mixHex(primary, ground, 0.8),
+    '--vk-color-primary-subtle': mixHex(primary, ground, 0.9),
+    '--vk-color-on-primary': on,
+    ...buildGradientTokens(primary),
+    '--vk-ring': `color-mix(in srgb, ${primary} 70%, transparent)`,
+    '--vk-chart-1': primary,
+  });
+
+  return {
+    config: base.config,
+    light: {
+      ...base.light,
+      ...(opts.fonts || {}),
+      ...accentTokens(light, lightOn, base.light['--vk-color-surface-alt'], -1),
+    },
+    dark: {
+      ...base.dark,
+      ...accentTokens(dark, darkOn, darkOn, 1),
+    },
+  };
+}
+
+/**
+ * SlopKit product themes: Community's neutrals, fonts and status colours with
+ * one product accent each. The hub (`slopkit`) sets its display face to
+ * Bricolage Grotesque, which the page itself must load.
+ */
+const PRODUCT_ACCENTS = [
+  ['slopkit', 'SlopKit', '#a5f3fc', 'SlopKit hub: cyan, Bricolage Grotesque display'],
+  ['agency', 'Agency', '#10b981', 'SlopKit Agency: emerald'],
+  ['analytics', 'Analytics', '#f59e0b', 'SlopKit Analytics: amber'],
+  ['cram', 'Cram', '#a78bfa', 'SlopKit Cram: violet'],
+  ['decoy', 'Decoy', '#fb7185', 'SlopKit Decoy: coral'],
+  ['hunt', 'Hunt', '#eab308', 'SlopKit Hunt: yellow'],
+  ['jetlag', 'Jetlag', '#60a5fa', 'SlopKit Jetlag: blue'],
+  ['pot', 'Pot', '#d946ef', 'SlopKit Pot: magenta'],
+  ['rig', 'Rig', '#84cc16', 'SlopKit Rig: lime'],
+  ['stalker', 'Stalker', '#22d3ee', 'SlopKit Stalker: cyan'],
+];
+
+const BRICOLAGE = "'Bricolage Grotesque', 'Schibsted Grotesk', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
+
 function definePreset(id, name, description, theme) {
   return {
     id,
@@ -866,6 +966,14 @@ export const THEME_PRESETS = [
     'Near-black ground, sky blue action, Schibsted Grotesk — dark-first developer tool',
     COMMUNITY_THEME,
   ),
+  ...PRODUCT_ACCENTS.map(([id, name, accent, description]) => definePreset(
+    id,
+    name,
+    description,
+    buildAccentTheme(COMMUNITY_THEME, accent, id === 'slopkit'
+      ? { fonts: { '--vk-font-display': BRICOLAGE } }
+      : {}),
+  )),
 ];
 
 /** @param {string} id */

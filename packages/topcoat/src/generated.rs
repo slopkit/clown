@@ -971,42 +971,72 @@ pub(crate) static FONT_FACES: &[FontFace] = &[
 /// [`ColorMode`](crate::ColorMode) on `<html data-vk-theme>`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Theme {
+    /// Agency: SlopKit Agency: emerald
+    Agency,
     /// Amber: Golden warmth with high-contrast readability
     Amber,
+    /// Analytics: SlopKit Analytics: amber
+    Analytics,
     /// Community: Near-black ground, sky blue action, Schibsted Grotesk — dark-first developer tool
     Community,
+    /// Cram: SlopKit Cram: violet
+    Cram,
+    /// Decoy: SlopKit Decoy: coral
+    Decoy,
     /// Forest: Calm teal-green with earthy neutrals
     Forest,
+    /// Hunt: SlopKit Hunt: yellow
+    Hunt,
     /// Indigo: Refined default — indigo on cool slate
     Indigo,
+    /// Jetlag: SlopKit Jetlag: blue
+    Jetlag,
     /// Ocean: Clear cyan-blue for data-heavy interfaces
     Ocean,
     /// Pillow: Soft pastel violet with generous, pillowy corners
     Pillow,
+    /// Pot: SlopKit Pot: magenta
+    Pot,
+    /// Rig: SlopKit Rig: lime
+    Rig,
     /// Rose: Warm rose accent on soft paper tones
     Rose,
     /// Slate: Understated steel blue for neutral tooling UIs
     Slate,
+    /// SlopKit: SlopKit hub: cyan, Bricolage Grotesque display
+    Slopkit,
+    /// Stalker: SlopKit Stalker: cyan
+    Stalker,
     /// White: Neutral grayscale — clean flat surfaces, no glow
     White,
 }
 
 impl Theme {
     /// Every bundled palette.
-    pub const ALL: &[Self] = &[Self::Amber, Self::Community, Self::Forest, Self::Indigo, Self::Ocean, Self::Pillow, Self::Rose, Self::Slate, Self::White];
+    pub const ALL: &[Self] = &[Self::Agency, Self::Amber, Self::Analytics, Self::Community, Self::Cram, Self::Decoy, Self::Forest, Self::Hunt, Self::Indigo, Self::Jetlag, Self::Ocean, Self::Pillow, Self::Pot, Self::Rig, Self::Rose, Self::Slate, Self::Slopkit, Self::Stalker, Self::White];
 
     /// The palette id, which is also its `topcoat ui` theme name.
     #[must_use]
     pub const fn as_str(self) -> &'static str {
         match self {
+            Self::Agency => "agency",
             Self::Amber => "amber",
+            Self::Analytics => "analytics",
             Self::Community => "community",
+            Self::Cram => "cram",
+            Self::Decoy => "decoy",
             Self::Forest => "forest",
+            Self::Hunt => "hunt",
             Self::Indigo => "indigo",
+            Self::Jetlag => "jetlag",
             Self::Ocean => "ocean",
             Self::Pillow => "pillow",
+            Self::Pot => "pot",
+            Self::Rig => "rig",
             Self::Rose => "rose",
             Self::Slate => "slate",
+            Self::Slopkit => "slopkit",
+            Self::Stalker => "stalker",
             Self::White => "white",
         }
     }
@@ -1015,14 +1045,24 @@ impl Theme {
     #[must_use]
     pub const fn stylesheet(self) -> Asset {
         match self {
+            Self::Agency => asset!("registry/themes/agency.css"),
             Self::Amber => asset!("registry/themes/amber.css"),
+            Self::Analytics => asset!("registry/themes/analytics.css"),
             Self::Community => asset!("registry/themes/community.css"),
+            Self::Cram => asset!("registry/themes/cram.css"),
+            Self::Decoy => asset!("registry/themes/decoy.css"),
             Self::Forest => asset!("registry/themes/forest.css"),
+            Self::Hunt => asset!("registry/themes/hunt.css"),
             Self::Indigo => asset!("registry/themes/indigo.css"),
+            Self::Jetlag => asset!("registry/themes/jetlag.css"),
             Self::Ocean => asset!("registry/themes/ocean.css"),
             Self::Pillow => asset!("registry/themes/pillow.css"),
+            Self::Pot => asset!("registry/themes/pot.css"),
+            Self::Rig => asset!("registry/themes/rig.css"),
             Self::Rose => asset!("registry/themes/rose.css"),
             Self::Slate => asset!("registry/themes/slate.css"),
+            Self::Slopkit => asset!("registry/themes/slopkit.css"),
+            Self::Stalker => asset!("registry/themes/stalker.css"),
             Self::White => asset!("registry/themes/white.css"),
         }
     }
