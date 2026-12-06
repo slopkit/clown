@@ -54,7 +54,9 @@ export const componentCount = categories.reduce((n, c) => n + c.components.lengt
 export const themeCount = Object.keys(import.meta.glob('../../../../packages/components/themes/*.css')).length;
 
 /** slopkit/ui origin, the same rule the brand layout uses for its stylesheet and importmap. */
-export const UI_ORIGIN: string = import.meta.env.PUBLIC_SLOPKIT_UI_ORIGIN || 'https://ui.slopkit.dev';
+import { UI_ORIGIN } from '@slopkit/brand/site';
+
+export { UI_ORIGIN };
 
 export const categoryHref = (cat: DocCategory) => `/docs/${cat.id}/`;
 export const componentHref = (cat: DocCategory, comp: DocComponent) => `/docs/${cat.id}/${comp.id}/`;
@@ -75,7 +77,10 @@ export function barrelsFor(cat: DocCategory, comp: DocComponent): string[] {
 }
 
 /** Demo iframes are library pages under /docs/demos/, served next to slopkit-ui.css. */
-export const demoFrameUrl = (src: string) => new URL(src, `${UI_ORIGIN}/docs/`).href;
+export const demoFrameUrl = (src: string) => {
+  const url = new URL(src, `${UI_ORIGIN || 'https://same-origin.invalid'}/docs/`);
+  return UI_ORIGIN ? url.href : url.pathname + url.search + url.hash;
+};
 
 export function demoSections(comp: DocComponent): DemoSection[] {
   if (comp.iframeDemo) return [{ label: '', iframe: comp.iframeDemo, html: comp.example || comp.demo || '' }];

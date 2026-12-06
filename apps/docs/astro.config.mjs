@@ -8,6 +8,9 @@ export default defineConfig({
   integrations: [
     slopkit({
       product: 'clown',
+      // Served by the same nginx as the library, so a preview deploy demos
+      // the library under review.
+      uiOrigin: '',
       nav: [
         { label: 'How it works', href: '/#how' },
         { label: 'Get started', href: '/start/' },

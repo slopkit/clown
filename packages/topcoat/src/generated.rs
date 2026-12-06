@@ -977,6 +977,8 @@ pub enum Theme {
     Amber,
     /// Analytics: SlopKit Analytics: amber
     Analytics,
+    /// Clown: SlopKit Clown: indigo
+    Clown,
     /// Community: Near-black ground, sky blue action, Schibsted Grotesk — dark-first developer tool
     Community,
     /// Cram: SlopKit Cram: violet
@@ -1013,7 +1015,7 @@ pub enum Theme {
 
 impl Theme {
     /// Every bundled palette.
-    pub const ALL: &[Self] = &[Self::Agency, Self::Amber, Self::Analytics, Self::Community, Self::Cram, Self::Decoy, Self::Forest, Self::Hunt, Self::Indigo, Self::Jetlag, Self::Ocean, Self::Pillow, Self::Pot, Self::Rig, Self::Rose, Self::Slate, Self::Slopkit, Self::Stalker, Self::White];
+    pub const ALL: &[Self] = &[Self::Agency, Self::Amber, Self::Analytics, Self::Clown, Self::Community, Self::Cram, Self::Decoy, Self::Forest, Self::Hunt, Self::Indigo, Self::Jetlag, Self::Ocean, Self::Pillow, Self::Pot, Self::Rig, Self::Rose, Self::Slate, Self::Slopkit, Self::Stalker, Self::White];
 
     /// The palette id, which is also its `topcoat ui` theme name.
     #[must_use]
@@ -1022,6 +1024,7 @@ impl Theme {
             Self::Agency => "agency",
             Self::Amber => "amber",
             Self::Analytics => "analytics",
+            Self::Clown => "clown",
             Self::Community => "community",
             Self::Cram => "cram",
             Self::Decoy => "decoy",
@@ -1048,6 +1051,7 @@ impl Theme {
             Self::Agency => asset!("registry/themes/agency.css"),
             Self::Amber => asset!("registry/themes/amber.css"),
             Self::Analytics => asset!("registry/themes/analytics.css"),
+            Self::Clown => asset!("registry/themes/clown.css"),
             Self::Community => asset!("registry/themes/community.css"),
             Self::Cram => asset!("registry/themes/cram.css"),
             Self::Decoy => asset!("registry/themes/decoy.css"),

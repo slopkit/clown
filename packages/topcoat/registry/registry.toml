@@ -13,6 +13,9 @@ source = "themes/amber.css"
 [themes.analytics]
 source = "themes/analytics.css"
 
+[themes.clown]
+source = "themes/clown.css"
+
 [themes.community]
 source = "themes/community.css"
 

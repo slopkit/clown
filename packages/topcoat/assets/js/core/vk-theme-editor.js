@@ -839,6 +839,7 @@ const PRODUCT_ACCENTS = [
   ['slopkit', 'SlopKit', '#a5f3fc', 'SlopKit hub: cyan, Bricolage Grotesque display'],
   ['agency', 'Agency', '#10b981', 'SlopKit Agency: emerald'],
   ['analytics', 'Analytics', '#f59e0b', 'SlopKit Analytics: amber'],
+  ['clown', 'Clown', '#6366f1', 'SlopKit Clown: indigo'],
   ['cram', 'Cram', '#a78bfa', 'SlopKit Cram: violet'],
   ['decoy', 'Decoy', '#fb7185', 'SlopKit Decoy: coral'],
   ['hunt', 'Hunt', '#eab308', 'SlopKit Hunt: yellow'],
