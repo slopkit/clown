@@ -29,10 +29,8 @@ WORKDIR /app
 COPY --from=build /app/packages/components/docs packages/components/docs
 COPY --from=build /app/packages/components/themes packages/components/themes
 
-COPY apps/docs/package.json apps/docs/bunfig.toml apps/docs/
-# No bun.lock yet: @slopkit/brand is not published. Use --frozen-lockfile
-# once the lock is committed.
-RUN cd apps/docs && bun install
+COPY apps/docs/package.json apps/docs/bunfig.toml apps/docs/bun.lock apps/docs/
+RUN cd apps/docs && bun install --frozen-lockfile
 
 COPY apps/docs apps/docs
 # Pages load the library from https://ui.slopkit.dev unless this is set.
