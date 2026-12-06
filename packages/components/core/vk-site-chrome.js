@@ -123,8 +123,8 @@ function swatchDots(theme, mode, max = 5) {
     .join('');
 }
 
-/** Source repo for SlopKit UI (demo/docs/editor chrome). */
-const GITLAB_PROJECT_URL = 'https://gitlab.techtailors.net/slopkit/ui';
+/** Source repo for SlopKit UI (Clown) (demo/docs/editor chrome). */
+const GITHUB_PROJECT_URL = 'https://github.com/slopkit/clown';
 
 /* ------------------------------------------------------------------ *
  * <vk-site-header>
@@ -643,7 +643,7 @@ function getSiteHeaderTemplate() {
             <a class="vk-sc-nav-link" data-page="demo" href="#">About</a>
             <a class="vk-sc-nav-link" data-page="docs" href="#">Docs</a>
             <a class="vk-sc-nav-link" data-page="editor" href="#">Theme Editor</a>
-            <a class="vk-sc-nav-link vk-sc-nav-external" href="${GITLAB_PROJECT_URL}" target="_blank" rel="noopener noreferrer">GitLab</a>
+            <a class="vk-sc-nav-link vk-sc-nav-external" href="${GITHUB_PROJECT_URL}" target="_blank" rel="noopener noreferrer">GitHub</a>
           </nav>
         </div>
         <div class="actions">
@@ -712,7 +712,7 @@ export class VkSiteFooter extends VkBase {
             <a href="${esc(b + 'index.html')}">About</a>
             <a href="${esc(b + 'docs/index.html')}">Docs</a>
             <a href="${esc(b + 'theme-editor.html')}">Theme Editor</a>
-            <a href="${esc(GITLAB_PROJECT_URL)}" target="_blank" rel="noopener noreferrer">GitLab</a>
+            <a href="${esc(GITHUB_PROJECT_URL)}" target="_blank" rel="noopener noreferrer">GitHub</a>
           </nav>
           <p class="foot-meta">Web components · no build step · MIT licensed</p>
         </div>
