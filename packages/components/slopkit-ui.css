@@ -1974,7 +1974,12 @@ html[data-vk-bp-sm] :where(vk-vote[size="lg"]):not(:defined) > :is(button, a) {
  *      (`<script type="module" src=".../vk-site-chrome.js" blocking="render">`,
  *      before any catalog import). `<vk-site-header>` uses
  *      `view-transition-name: vk-site-header` so MPA navigation keeps the bar
- *      stable while the page body cross-fades.
+ *      stable while the page body cross-fades. An app header built from
+ *      `<vk-navbar>` does the same with the modules of the navbar and of what
+ *      sits in it (`navigation/vk-navbar.js`, `media/vk-avatar.js`,
+ *      `forms/vk-button.js`; Topcoat: `head(blocking: &[…])`). Without that,
+ *      the transition captures the new page before the bar upgrades and fades
+ *      into its fallback layout: the header jumps and the avatar blinks.
  *
  *   2. `@view-transition` opts every same-origin navigation into a native
  *      cross-document View Transition (a smooth cross-fade by default) in

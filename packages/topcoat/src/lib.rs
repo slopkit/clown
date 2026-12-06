@@ -71,15 +71,23 @@ impl ColorMode {
 /// - `modules`: the `@slopkit/…` modules to load. Defaults to
 ///   [`ALL_MODULES`]; pass category modules such as `"@slopkit/forms.js"` to
 ///   load less. The import map covers what they import, nothing more.
+/// - `blocking`: modules the page must not paint without, loaded with
+///   `blocking="render"` before `modules`: the site chrome, such as
+///   `"@slopkit/navigation/vk-navbar.js"` and what sits in its actions slot.
+///   Without them every navigation paints the chrome un-upgraded and the
+///   cross-document view transition fades into that, so the header jumps and
+///   blinks. Keep it to the chrome; each one delays the first paint.
 /// - `nonce`: a CSP nonce for the inline `<style>` and import map and the scripts.
 ///
 /// The stylesheet loads before any script, so server-rendered markup is styled
-/// on first paint, and form controls that wrap a native `<input>`, `<button>`
-/// or `<a>` stay usable before the modules load and without JavaScript.
+/// on first paint, the `blocking` modules define their elements before it, and
+/// form controls that wrap a native `<input>`, `<button>` or `<a>` stay usable
+/// before the modules load and without JavaScript.
 ///
 /// # Errors
 ///
-/// Returns an error if `modules` names a module this crate does not bundle.
+/// Returns an error if `modules` or `blocking` names a module this crate does
+/// not bundle.
 ///
 /// # Panics
 ///
@@ -97,26 +105,24 @@ pub async fn head(
     #[into]
     stylesheet: Option<Asset>,
     #[default(&[ALL_MODULES])] modules: &[&str],
+    #[default] blocking: &[&str],
     #[default] nonce: Option<&str>,
 ) -> Result<impl View> {
-    let entries = modules
-        .iter()
-        .map(|specifier| {
-            module_index(specifier).ok_or_else(|| {
-                Error::msg(format!(
-                    "slopkit_ui::head: unknown module `{specifier}`; expected an `@slopkit/…` specifier such as `{ALL_MODULES}`"
-                ))
-            })
-        })
-        .collect::<Result<Vec<_>>>()?;
-    let import_map = import_map(&reachable(&entries), |asset| {
+    let blocking = module_indices(blocking)?;
+    let entries = module_indices(modules)?;
+    let all: Vec<usize> = blocking.iter().chain(&entries).copied().collect();
+    let import_map = import_map(&reachable(&all), |asset| {
         asset_config(cx).resolve(cx, asset)
     });
     let font_faces = font_face_css(|asset| asset_config(cx).resolve(cx, asset));
-    let entry_assets: Vec<Asset> = entries
-        .iter()
-        .map(|&index| generated::MODULES[index].asset)
-        .collect();
+    let assets = |indices: &[usize]| -> Vec<Asset> {
+        indices
+            .iter()
+            .map(|&index| generated::MODULES[index].asset)
+            .collect()
+    };
+    let blocking_assets = assets(&blocking);
+    let entry_assets = assets(&entries);
 
     Ok(view! {
         <link rel="stylesheet" href=(generated::STYLESHEET)>
@@ -131,10 +137,27 @@ pub async fn head(
             <script src=(*script) nonce=(nonce)></script>
         }
         <script type="importmap" nonce=(nonce)>(Unescaped::new_unchecked(import_map))</script>
+        for asset in blocking_assets {
+            <script type="module" src=(asset) blocking="render" nonce=(nonce)></script>
+        }
         for asset in entry_assets {
             <script type="module" src=(asset) nonce=(nonce)></script>
         }
     })
+}
+
+/// The indices in [`generated::MODULES`] of module specifiers.
+fn module_indices(specifiers: &[&str]) -> Result<Vec<usize>> {
+    specifiers
+        .iter()
+        .map(|specifier| {
+            module_index(specifier).ok_or_else(|| {
+                Error::msg(format!(
+                    "slopkit_ui::head: unknown module `{specifier}`; expected an `@slopkit/…` specifier such as `{ALL_MODULES}`"
+                ))
+            })
+        })
+        .collect()
 }
 
 /// The index in [`generated::MODULES`] of a module specifier.
