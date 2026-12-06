@@ -146,6 +146,63 @@ async fn head_emits_local_assets_only() {
 }
 
 #[tokio::test]
+async fn head_render_blocks_the_chrome_before_the_other_modules() {
+    let cx = cx();
+    let cx = &cx;
+    let html = render(
+        cx,
+        view! {
+            head(
+                modules: &["@slopkit/forms.js"],
+                blocking: &["@slopkit/navigation/vk-navbar.js", "@slopkit/media/vk-avatar.js"],
+            )
+        },
+    )
+    .await;
+
+    let navbar = module_index("@slopkit/navigation/vk-navbar.js").unwrap();
+    let avatar = module_index("@slopkit/media/vk-avatar.js").unwrap();
+    let forms = module_index("@slopkit/forms.js").unwrap();
+    let tag = |n: usize, blocking: bool| {
+        let extra = if blocking {
+            r#" blocking="render""#
+        } else {
+            ""
+        };
+        format!(r#"<script type="module" src="/assets/module-{n}.js"{extra}></script>"#)
+    };
+    let import_map = html.find(r#"type="importmap""#).unwrap();
+    let navbar_at = html.find(&tag(navbar, true)).expect(&html);
+    let avatar_at = html.find(&tag(avatar, true)).expect(&html);
+    let forms_at = html.find(&tag(forms, false)).expect(&html);
+    assert!(
+        import_map < navbar_at && navbar_at < avatar_at && avatar_at < forms_at,
+        "{html}"
+    );
+    // The import map covers what the blocking modules import, too.
+    assert!(
+        html.contains(r#""@slopkit/navigation/vk-navbar.js":"#),
+        "{html}"
+    );
+    assert!(html.contains(r#""@slopkit/core/vk-base.js":"#), "{html}");
+}
+
+#[tokio::test]
+async fn head_rejects_unknown_blocking_modules() {
+    let cx = cx();
+    let cx = &cx;
+    let error = view! { head(blocking: &["@slopkit/nope.js"]) }
+        .first()
+        .await
+        .unwrap_err();
+    assert!(
+        error
+            .to_string()
+            .contains("unknown module `@slopkit/nope.js`")
+    );
+}
+
+#[tokio::test]
 async fn head_rejects_unknown_modules() {
     let cx = cx();
     let cx = &cx;
