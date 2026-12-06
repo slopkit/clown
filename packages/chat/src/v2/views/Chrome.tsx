@@ -87,8 +87,10 @@ export function ChatTabs({
         return (
           <button
             key={item.k}
+            type="button"
             className="nav-item"
-            aria-selected={value === item.k}
+            aria-pressed={value === item.k}
+            aria-label={item.label}
             onClick={() => onChange(item.k)}
           >
             <Icon />

@@ -1016,7 +1016,7 @@ describe("slopkit-chat v2 element", () => {
     await waitFor(() =>
       expect(
         first.shadowRoot!.querySelector(
-          '.side-nav .nav-item[aria-selected="true"]',
+          '.side-nav .nav-item[aria-pressed="true"]',
         )?.textContent,
       ).toContain("Git"),
     );
@@ -1061,7 +1061,7 @@ describe("slopkit-chat v2 element", () => {
     ).toBe("dark");
     expect(
       second.shadowRoot!.querySelector(
-        '.side-nav .nav-item[aria-selected="true"]',
+        '.side-nav .nav-item[aria-pressed="true"]',
       )?.textContent,
     ).toContain("Git");
     unmount(second);
@@ -1076,7 +1076,7 @@ describe("slopkit-chat v2 element", () => {
       el.shadowRoot!.querySelector(".sk-chat")!.getAttribute("data-theme"),
     ).toBe("light");
     expect(
-      el.shadowRoot!.querySelector('.nav-item[aria-selected="true"]')
+      el.shadowRoot!.querySelector('.nav-item[aria-pressed="true"]')
         ?.textContent,
     ).toContain("Chat");
     unmount(el);
@@ -1119,7 +1119,7 @@ describe("slopkit-chat v2 element", () => {
     await waitFor(() =>
       expect(
         el.shadowRoot!.querySelector(
-          '.inspector-nav .nav-item[aria-selected="true"]',
+          '.inspector-nav .nav-item[aria-pressed="true"]',
         )?.textContent,
       ).toContain("Files"),
     );
@@ -1179,7 +1179,7 @@ describe("slopkit-chat v2 element", () => {
         el.shadowRoot!.querySelector(".sk-chat")!.getAttribute("data-theme"),
       ).toBe("light");
       expect(
-        el.shadowRoot!.querySelector('.nav-item[aria-selected="true"]')
+        el.shadowRoot!.querySelector('.nav-item[aria-pressed="true"]')
           ?.textContent,
       ).toContain("Chat");
       unmount(el);
