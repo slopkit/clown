@@ -847,6 +847,7 @@ const PRODUCT_ACCENTS = [
   ['pot', 'Pot', '#d946ef', 'SlopKit Pot: magenta'],
   ['rig', 'Rig', '#84cc16', 'SlopKit Rig: lime'],
   ['roast', 'Roast', '#ea580c', 'SlopKit Roast: orange'],
+  ['skills', 'Skills', '#e11d48', 'SlopKit Skills: rose'],
   ['stalker', 'Stalker', '#22d3ee', 'SlopKit Stalker: cyan'],
 ];
 

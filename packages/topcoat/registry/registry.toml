@@ -55,6 +55,9 @@ source = "themes/roast.css"
 [themes.rose]
 source = "themes/rose.css"
 
+[themes.skills]
+source = "themes/skills.css"
+
 [themes.slate]
 source = "themes/slate.css"
 
