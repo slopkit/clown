@@ -1003,18 +1003,30 @@ pub enum Theme {
     Decoy,
     /// Forest: Calm teal-green with earthy neutrals
     Forest,
+    /// Gawk: SlopKit Gawk: teal
+    Gawk,
+    /// Hoard: SlopKit Hoard: gold
+    Hoard,
     /// Hunt: SlopKit Hunt: yellow
     Hunt,
+    /// Hurl: SlopKit Hurl: deep cyan
+    Hurl,
     /// Indigo: Refined default — indigo on cool slate
     Indigo,
     /// Jetlag: SlopKit Jetlag: blue
     Jetlag,
+    /// Mem: SlopKit Mem: pink
+    Mem,
+    /// Narc: SlopKit Narc: red
+    Narc,
     /// Ocean: Clear cyan-blue for data-heavy interfaces
     Ocean,
     /// Pillow: Soft pastel violet with generous, pillowy corners
     Pillow,
     /// Pot: SlopKit Pot: magenta
     Pot,
+    /// Reftag: SlopKit Reftag: green
+    Reftag,
     /// Rig: SlopKit Rig: lime
     Rig,
     /// Roast: SlopKit Roast: orange
@@ -1035,7 +1047,7 @@ pub enum Theme {
 
 impl Theme {
     /// Every bundled palette.
-    pub const ALL: &[Self] = &[Self::Agency, Self::Amber, Self::Analytics, Self::Clown, Self::Community, Self::Cram, Self::Decoy, Self::Forest, Self::Hunt, Self::Indigo, Self::Jetlag, Self::Ocean, Self::Pillow, Self::Pot, Self::Rig, Self::Roast, Self::Rose, Self::Skills, Self::Slate, Self::Slopkit, Self::Stalker, Self::White];
+    pub const ALL: &[Self] = &[Self::Agency, Self::Amber, Self::Analytics, Self::Clown, Self::Community, Self::Cram, Self::Decoy, Self::Forest, Self::Gawk, Self::Hoard, Self::Hunt, Self::Hurl, Self::Indigo, Self::Jetlag, Self::Mem, Self::Narc, Self::Ocean, Self::Pillow, Self::Pot, Self::Reftag, Self::Rig, Self::Roast, Self::Rose, Self::Skills, Self::Slate, Self::Slopkit, Self::Stalker, Self::White];
 
     /// The palette id, which is also its `topcoat ui` theme name.
     #[must_use]
@@ -1049,12 +1061,18 @@ impl Theme {
             Self::Cram => "cram",
             Self::Decoy => "decoy",
             Self::Forest => "forest",
+            Self::Gawk => "gawk",
+            Self::Hoard => "hoard",
             Self::Hunt => "hunt",
+            Self::Hurl => "hurl",
             Self::Indigo => "indigo",
             Self::Jetlag => "jetlag",
+            Self::Mem => "mem",
+            Self::Narc => "narc",
             Self::Ocean => "ocean",
             Self::Pillow => "pillow",
             Self::Pot => "pot",
+            Self::Reftag => "reftag",
             Self::Rig => "rig",
             Self::Roast => "roast",
             Self::Rose => "rose",
@@ -1078,12 +1096,18 @@ impl Theme {
             Self::Cram => asset!("registry/themes/cram.css"),
             Self::Decoy => asset!("registry/themes/decoy.css"),
             Self::Forest => asset!("registry/themes/forest.css"),
+            Self::Gawk => asset!("registry/themes/gawk.css"),
+            Self::Hoard => asset!("registry/themes/hoard.css"),
             Self::Hunt => asset!("registry/themes/hunt.css"),
+            Self::Hurl => asset!("registry/themes/hurl.css"),
             Self::Indigo => asset!("registry/themes/indigo.css"),
             Self::Jetlag => asset!("registry/themes/jetlag.css"),
+            Self::Mem => asset!("registry/themes/mem.css"),
+            Self::Narc => asset!("registry/themes/narc.css"),
             Self::Ocean => asset!("registry/themes/ocean.css"),
             Self::Pillow => asset!("registry/themes/pillow.css"),
             Self::Pot => asset!("registry/themes/pot.css"),
+            Self::Reftag => asset!("registry/themes/reftag.css"),
             Self::Rig => asset!("registry/themes/rig.css"),
             Self::Roast => asset!("registry/themes/roast.css"),
             Self::Rose => asset!("registry/themes/rose.css"),

@@ -28,14 +28,29 @@ source = "themes/decoy.css"
 [themes.forest]
 source = "themes/forest.css"
 
+[themes.gawk]
+source = "themes/gawk.css"
+
+[themes.hoard]
+source = "themes/hoard.css"
+
 [themes.hunt]
 source = "themes/hunt.css"
+
+[themes.hurl]
+source = "themes/hurl.css"
 
 [themes.indigo]
 source = "themes/indigo.css"
 
 [themes.jetlag]
 source = "themes/jetlag.css"
+
+[themes.mem]
+source = "themes/mem.css"
+
+[themes.narc]
+source = "themes/narc.css"
 
 [themes.ocean]
 source = "themes/ocean.css"
@@ -45,6 +60,9 @@ source = "themes/pillow.css"
 
 [themes.pot]
 source = "themes/pot.css"
+
+[themes.reftag]
+source = "themes/reftag.css"
 
 [themes.rig]
 source = "themes/rig.css"
