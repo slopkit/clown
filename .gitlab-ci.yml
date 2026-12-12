@@ -58,11 +58,14 @@ default:
 # git dependency builds without Node; this fails when they drift.
 topcoat:generated:
   stage: check
+  # On the NixOS shell runners with topcoat:test, not the Kubernetes runner on
+  # omega: Node 24 from the same nixpkgs revision, and git is already there.
+  tags: [nix]
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE != "schedule"
   script:
-    - apk add --no-cache git
+    - export PATH="$(nix --extra-experimental-features 'nix-command flakes' build --no-link --print-out-paths 'github:NixOS/nixpkgs/d2f67949798825fe853f7c5d0492b8bf016d3f88#nodejs_24')/bin:$PATH"
     - node rebuild.js
     - |
       if [ -n "$(git status --porcelain -- packages/topcoat)" ]; then
