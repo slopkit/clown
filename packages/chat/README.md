@@ -197,11 +197,20 @@ SlopKitChat.registerTool("my-tool", { single: MyTool, multi: MyMulti });
 ```
 
 The tool registry is a shared array exposed as `chat.toolRenderers`. Built-ins
-cover `edit`/`write`/`multiedit`/`patch` (rendered with `@pierre/diffs` on
-`ToolCallContent::Diff`), `read`/`glob`/`grep`/`list`, `bash`/`terminal`, and
-`plan`; unknown tools fall back to a generic row. `@pierre/diffs` and
-`@pierre/trees` are imported lazily per tab, so Shiki stays out of the base
-bundle.
+render `edit`/`write`/`multiedit`/`patch` as a `@pierre/diffs` view, `read`/
+`view`/`cat` as a syntax-highlighted code block, `glob`/`grep`/`list`/`search`
+as plain output, `bash`/`terminal` with the literal command in the header and
+output on expand, and `plan` as a checklist. Unknown tools fall back to a
+generic row. An edit tool that sends no diff content block still gets a diff,
+built from its structured input (`file_path`/`path`, `old_string`/`new_string`,
+`content`). `@pierre/diffs` and `@pierre/trees` are imported lazily per tab, so
+Shiki stays out of the base bundle.
+
+Human and agent message bodies render as markdown (`markdown-it` with
+`html: false`, `linkify`, `breaks`), so raw HTML is escaped and the default link
+validator drops `javascript:` and `data:` URLs. The minimap marks both user and
+agent turns, with smaller, fainter dots for agent messages, and the transcript
+scrolls to the latest message when turns first appear.
 
 A failed turn is not an agent bubble. When an `agent_message_chunk` carries
 `_meta.error`, the transcript renders the chunk text as an error block — danger
