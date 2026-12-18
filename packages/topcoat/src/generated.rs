@@ -1025,6 +1025,8 @@ pub enum Theme {
     Pillow,
     /// Pot: SlopKit Pot: magenta
     Pot,
+    /// Quickpage: SlopKit Quickpage: purple
+    Quickpage,
     /// Reftag: SlopKit Reftag: green
     Reftag,
     /// Rig: SlopKit Rig: lime
@@ -1047,7 +1049,7 @@ pub enum Theme {
 
 impl Theme {
     /// Every bundled palette.
-    pub const ALL: &[Self] = &[Self::Agency, Self::Amber, Self::Analytics, Self::Clown, Self::Community, Self::Cram, Self::Decoy, Self::Forest, Self::Gawk, Self::Hoard, Self::Hunt, Self::Hurl, Self::Indigo, Self::Jetlag, Self::Mem, Self::Narc, Self::Ocean, Self::Pillow, Self::Pot, Self::Reftag, Self::Rig, Self::Roast, Self::Rose, Self::Skills, Self::Slate, Self::Slopkit, Self::Stalker, Self::White];
+    pub const ALL: &[Self] = &[Self::Agency, Self::Amber, Self::Analytics, Self::Clown, Self::Community, Self::Cram, Self::Decoy, Self::Forest, Self::Gawk, Self::Hoard, Self::Hunt, Self::Hurl, Self::Indigo, Self::Jetlag, Self::Mem, Self::Narc, Self::Ocean, Self::Pillow, Self::Pot, Self::Quickpage, Self::Reftag, Self::Rig, Self::Roast, Self::Rose, Self::Skills, Self::Slate, Self::Slopkit, Self::Stalker, Self::White];
 
     /// The palette id, which is also its `topcoat ui` theme name.
     #[must_use]
@@ -1072,6 +1074,7 @@ impl Theme {
             Self::Ocean => "ocean",
             Self::Pillow => "pillow",
             Self::Pot => "pot",
+            Self::Quickpage => "quickpage",
             Self::Reftag => "reftag",
             Self::Rig => "rig",
             Self::Roast => "roast",
@@ -1107,6 +1110,7 @@ impl Theme {
             Self::Ocean => asset!("registry/themes/ocean.css"),
             Self::Pillow => asset!("registry/themes/pillow.css"),
             Self::Pot => asset!("registry/themes/pot.css"),
+            Self::Quickpage => asset!("registry/themes/quickpage.css"),
             Self::Reftag => asset!("registry/themes/reftag.css"),
             Self::Rig => asset!("registry/themes/rig.css"),
             Self::Roast => asset!("registry/themes/roast.css"),

@@ -61,6 +61,9 @@ source = "themes/pillow.css"
 [themes.pot]
 source = "themes/pot.css"
 
+[themes.quickpage]
+source = "themes/quickpage.css"
+
 [themes.reftag]
 source = "themes/reftag.css"
 

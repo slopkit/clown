@@ -850,6 +850,7 @@ const PRODUCT_ACCENTS = [
   ['mem', 'Mem', '#f472b6', 'SlopKit Mem: pink'],
   ['narc', 'Narc', '#dc2626', 'SlopKit Narc: red'],
   ['pot', 'Pot', '#d946ef', 'SlopKit Pot: magenta'],
+  ['quickpage', 'Quickpage', '#a855f7', 'SlopKit Quickpage: purple'],
   ['reftag', 'Reftag', '#4ade80', 'SlopKit Reftag: green'],
   ['rig', 'Rig', '#84cc16', 'SlopKit Rig: lime'],
   ['roast', 'Roast', '#ea580c', 'SlopKit Roast: orange'],
