@@ -13,6 +13,14 @@
 # Either set is enough; purge:cloudflare runs when one is present.
 
 include:
+  # Run the Protector build `.protector/stack.nix` pins: bump its protector
+  # `rev` and `version` here together, to a short SHA published under
+  # `packages/generic/protector`.
+  - component: $CI_SERVER_FQDN/slopkit/protector/check@main
+    inputs:
+      stage: check
+      gate: ci
+      version: "540841b1"
   # Lighthouse budget for the docs app (apps/docs) and the Push deploy.
   - project: slopkit/site
     ref: main
@@ -152,3 +160,9 @@ audit:
     # throttle); beautiful-mermaid's layout engine fails in a worker. Remove
     # once the library renders off the main thread.
     SLOPKIT_AUDIT_SKIP: /docs/charts/mermaid/
+
+# Run Protector's check on the Nix runner, as slopkit/cram does: the Execution
+# Shell is substituted from cache.slopkit.dev, which other runners cannot use.
+protector:check:
+  tags:
+    - nix
