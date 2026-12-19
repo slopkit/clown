@@ -1,3 +1,6 @@
+---
+mr_iid: 48
+---
 # Clear the protector expect backlog in CI and topcoat
 
 Status: draft (kit::spec). Scope: `.protector/expect.nix`, `.gitlab-ci.yml`, and `packages/topcoat`.
