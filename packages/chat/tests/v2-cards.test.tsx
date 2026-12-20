@@ -244,4 +244,23 @@ describe("tool cards", () => {
     );
     act(() => el.remove());
   });
+  it("reads slopkit/mem's MCP tools and their text replies as memory cards", () => {
+    const el = mount();
+    call(el, "m1", "mcp__memory__read", { scope: "shared", path: "index.md" }, "# Index\n\n- [a](a.md)");
+    call(el, "m2", "mcp__memory__write", { scope: "role", path: "notes.md", content: "token here" }, "wrote roles/developer/notes.md\nmem: redacted gitlab-token\n");
+    call(el, "m3", "mcp__memory__grep", { scope: "both", pattern: "retry" }, "shared/a.md:3:we retry twice\nshared/a.md:9:no retry on 4xx\nroles/developer/b.md:1:retry\n… 4 more matches; narrow the pattern\n");
+    call(el, "m4", "mcp__memory__list", { scope: "shared" }, "shared/a.md\nshared/index.md\n");
+    const root = el.shadowRoot!;
+    const cards = root.querySelectorAll(".tool.card");
+    expect(cards).toHaveLength(4);
+    expect(cards[0].querySelector(".tool-name")?.textContent).toBe("memory_read");
+    expect(cards[0].querySelector(".md h1")?.textContent).toBe("Index");
+    expect(cards[1].querySelector(".tool-target")?.textContent).toBe("role · roles/developer/notes.md");
+    expect(cards[1].querySelector(".chip")?.textContent).toBe("redacted gitlab-token");
+    expect(cards[2].querySelectorAll(".sheet-grep li.f")).toHaveLength(2);
+    expect(cards[2].querySelectorAll(".sheet-grep mark")).toHaveLength(3);
+    expect(cards[2].querySelector(".chip")?.textContent).toBe("7 hits, 3 shown");
+    expect(cards[3].querySelector(".chip")?.textContent).toBe("2 files");
+    act(() => el.remove());
+  });
 });
