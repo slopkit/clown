@@ -44,6 +44,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Fixed
 
+- Chat: rig's memory layer serves slopkit/mem as the MCP server `memory`, so its tools reach the transcript as `mcp__memory__read`, `write`, `grep` and `list`. They showed as plain file reads; they now get the memory cards, which read mem's text replies (`wrote <path>`, `path:line:text` grep lines, one page per line, and the redaction note).
 - Chat: a collapsed shell command fills the row up to the chevron and fades only when it is cut off. It used to break at its first `&&` or `;` and fade a few words in, and a short command faded too.
 - Chat: a tool whose harness sends its name only as the title keeps that name instead of being guessed from its input, so `memory_write` no longer shows as an edit.
 - `slopkit-chat` Context pane: the context window, turn and tool call counts work. Turns and tool calls are counted from the transcript (a host-set `session.turns` or `session.tools` still wins), and an ACP `usage_update` (`{used, size}`) fills the meter. With no usage reported the pane says "not reported" instead of drawing an empty "0.0k / 128k" bar.

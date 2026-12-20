@@ -18,12 +18,21 @@ export function useToolEnv(): SessionInfo | undefined {
  * OpenCode registers plugin tools by file name (`mr-comment`), Claude Code
  * prefixes MCP tools (`mcp__agency__mr_comment`), and some harnesses keep a
  * server prefix with a dot or slash. All of them fold to `mr_comment`.
+ *
+ * rig's memory layer serves slopkit/mem over MCP as the `memory` server, whose
+ * tools are bare verbs (`mcp__memory__read`). Those fold to `memory_read`, the
+ * name Agency's own memory tools use, so both get the memory cards rather than
+ * the file-read row.
  */
 export function bareToolName(name: string | undefined): string {
   const value = (name ?? "").trim().toLowerCase();
-  const segment = value.split("__").pop() ?? value;
-  const last = segment.split(/[./]/).pop() ?? segment;
-  return last.replace(/-/g, "_");
+  const parts = value.split("__").flatMap((part) => part.split(/[./]/));
+  const last = (parts.pop() ?? value).replace(/-/g, "_");
+  const server = parts.pop();
+  if ((server === "memory" || server === "mem") && last && !last.startsWith("memory_")) {
+    return `memory_${last}`;
+  }
+  return last;
 }
 
 export function asRecord(value: unknown): Record<string, unknown> | null {

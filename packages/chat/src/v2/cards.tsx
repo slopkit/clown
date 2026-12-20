@@ -19,6 +19,7 @@ import { Markdown } from "./Markdown.js";
 import { registerTool, type ToolSingleProps } from "./registry.js";
 import {
   asRecord,
+  bareToolName,
   byteSize,
   inputOf,
   lineCount,
@@ -79,7 +80,7 @@ function Card({
     <div className="tool card" data-state={state}>
       <ToolHead
         icon={<IconComponent />}
-        name={tool.name}
+        name={tool.name.includes("__") ? bareToolName(tool.name) : tool.name}
         target={target}
         link={link}
         state={state}
@@ -761,7 +762,10 @@ function memoryTarget(input: Record<string, unknown>, path?: string): string {
 function MemoryWriteCard({ tool }: ToolSingleProps) {
   const input = inputOf(tool);
   const result = resultOf(tool);
-  const path = str(result.path) ?? str(input.path);
+  // slopkit/mem replies in text: `wrote <path>`, then `mem: redacted <kinds>`.
+  const reply = memText(tool, result);
+  const path = str(result.path) ?? reply.match(/^wrote (.+)$/m)?.[1] ?? str(input.path);
+  const redacted = reply.match(/^mem: redacted (.+)$/m)?.[1];
   const content = str(input.content) ?? "";
   const sha = str(result.sha);
   const error = resultError(result);
@@ -774,11 +778,14 @@ function MemoryWriteCard({ tool }: ToolSingleProps) {
       target={fileUrl ? undefined : target}
       link={fileUrl ? { href: fileUrl, label: target } : undefined}
       chips={
-        sha ? (
-          <ShaChip sha={sha} href={str(result.commitUrl)} />
-        ) : result.committed === false || error ? (
-          <Chip tone="err">not committed</Chip>
-        ) : null
+        <>
+          {redacted ? <Chip>redacted {redacted}</Chip> : null}
+          {sha ? (
+            <ShaChip sha={sha} href={str(result.commitUrl)} />
+          ) : result.committed === false || error ? (
+            <Chip tone="err">not committed</Chip>
+          ) : null}
+        </>
       }
       error={error}
     >
@@ -816,6 +823,24 @@ function MemoryReadCard({ tool }: ToolSingleProps) {
 }
 
 type Hit = { path: string; line?: number; text: string };
+
+/**
+ * The text of a reply that is not JSON: slopkit/mem's MCP tools answer in
+ * plain text, which `resultOf` leaves as an empty record.
+ */
+function memText(tool: ToolCall, result: Record<string, unknown>): string {
+  return Object.keys(result).length === 0 ? (tool.output ?? "") : "";
+}
+
+/** slopkit/mem's grep reply: one `path:line:text` per match. */
+function textHits(text: string): Hit[] {
+  const hits: Hit[] = [];
+  for (const line of text.split("\n")) {
+    const match = /^([^:\n]+\.md):(\d+):(.*)$/.exec(line);
+    if (match) hits.push({ path: match[1], line: Number(match[2]), text: match[3] });
+  }
+  return hits;
+}
 
 function hitsOf(result: Record<string, unknown>): Hit[] {
   const raw = Array.isArray(result.hits)
@@ -862,7 +887,10 @@ function MemoryGrepCard({ tool }: ToolSingleProps) {
   const input = inputOf(tool);
   const result = resultOf(tool);
   const pattern = str(input.pattern) ?? str(input.query) ?? "";
-  const hits = hitsOf(result);
+  const structured = hitsOf(result);
+  const reply = memText(tool, result);
+  const hits = structured.length > 0 ? structured : textHits(reply);
+  const more = reply.match(/^… (\d+) more matches/m)?.[1];
   const re = matcher(pattern);
   const byPath = new Map<string, Hit[]>();
   for (const hit of hits) byPath.set(hit.path, [...(byPath.get(hit.path) ?? []), hit]);
@@ -876,7 +904,14 @@ function MemoryGrepCard({ tool }: ToolSingleProps) {
       tool={tool}
       icon={IconSearch}
       target={target}
-      chips={done ? <Chip>{sessionNoun(hits.length, "hit", "hits")}</Chip> : null}
+      chips={
+        done ? (
+          <Chip>
+            {sessionNoun(hits.length + Number(more ?? 0), "hit", "hits")}
+            {more ? `, ${hits.length} shown` : ""}
+          </Chip>
+        ) : null
+      }
       error={resultError(result)}
     >
       {hits.length > 0 ? (
@@ -921,6 +956,13 @@ function MemoryListCard({ tool }: ToolSingleProps) {
       (value) => Array.isArray(value) && strings(value).length > 0,
     );
     paths = strings(firstList);
+  }
+  if (paths.length === 0) {
+    // slopkit/mem: one page per line, or `(no pages)`.
+    paths = memText(tool, result)
+      .split("\n")
+      .map((line) => line.trim())
+      .filter((line) => line && line !== "(no pages)");
   }
   const target = [str(input.scope), str(input.prefix) ?? str(input.project)]
     .filter(Boolean)
