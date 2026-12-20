@@ -502,15 +502,22 @@ function exitCodeOf(
  * Split an ACP update into a canonical tool label and a target worth showing.
  *
  * The label must not be the title when the title is a human description, and a
- * title equal to the label is not a target. Harnesses disagree here: Flue puts
- * the tool name in the title, older OpenCode builds put the command there with
- * only a `kind`, and rig normalizes both before they reach the client.
+ * title equal to the label is not a target. Harnesses disagree here: Flue and
+ * OpenCode send `name`, Claude Code's adapter sends `_meta.claudeCode.toolName`
+ * (and `name` only on the first `tool_call`), and older OpenCode builds put the
+ * command in the title with only a `kind`.
  */
 function toolLabel(
   rec: Record<string, unknown>,
   input: unknown,
 ): { name: string; title?: string } {
-  const rawName = str(rec.name) ?? str(rec.toolName);
+  // Claude Code's adapter names the tool only in `_meta.claudeCode.toolName`
+  // on its updates; without it the title (a command or a sentence) would
+  // replace the name the first `tool_call` gave.
+  const rawName =
+    str(rec.name) ??
+    str(rec.toolName) ??
+    str(asRecord(meta(rec)?.claudeCode)?.toolName);
   const kind = str(rec.kind);
   const title = str(rec.title);
   // A title that is one identifier (`memory_write`, `mr-comment`) is the tool's
