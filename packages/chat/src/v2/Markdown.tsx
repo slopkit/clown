@@ -17,6 +17,18 @@ md.renderer.rules.link_open = (tokens, idx, options, env, self) => {
     : self.renderToken(tokens, idx, options);
 };
 
+/**
+ * GitLab task lists: an item that starts with `[ ]` or `[x]` gets a read-only
+ * checkbox instead of the literal brackets.
+ */
+function taskLists(html: string): string {
+  return html.replace(
+    /<li>(<p>)?\[([ xX])\]\s/g,
+    (_match, paragraph: string | undefined, mark: string) =>
+      `<li class="task">${paragraph ?? ""}<input type="checkbox" disabled${mark === " " ? "" : " checked"}> `,
+  );
+}
+
 /** Renders a markdown string to React-safe HTML. Raw HTML is escaped. */
 export function Markdown({
   text,
@@ -25,7 +37,7 @@ export function Markdown({
   text: string;
   className?: string;
 }) {
-  const html = useMemo(() => md.render(text), [text]);
+  const html = useMemo(() => taskLists(md.render(text)), [text]);
   return (
     <div
       className={className ? `md ${className}` : "md"}

@@ -1,4 +1,10 @@
-import { Fragment, useState, type ReactNode } from "react";
+import {
+  Fragment,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { CodeBlock } from "./CodeBlock.js";
 import { diffStat, DiffView } from "./Diff.js";
 import {
@@ -7,10 +13,13 @@ import {
   type ToolMultiProps,
   type ToolSingleProps,
 } from "./registry.js";
+import { KvTable, RawView } from "./Json.js";
 import { sameLabel, stripVerb, toolFailed } from "./tool-label.js";
 import type { ToolCall } from "./types.js";
 import {
+  IconBraces,
   IconCheck,
+  IconExternal,
   IconChevron,
   IconEdit,
   IconFile,
@@ -89,10 +98,13 @@ export function commandOf(tool: ToolCall): string {
   );
 }
 
-function ToolHead({
+export type ToolLink = { href: string; label: ReactNode; title?: string };
+
+export function ToolHead({
   icon,
   name,
   target,
+  link,
   state,
   badge,
   running,
@@ -101,10 +113,15 @@ function ToolHead({
   onClick,
   shell,
   stat,
+  chips,
+  raw,
+  onRaw,
 }: {
   icon: ReactNode;
   name: string;
-  target: string;
+  target?: ReactNode;
+  /** A target that opens elsewhere (an MR, a note, a page): an anchor beside the toggle. */
+  link?: ToolLink;
   state: "running" | "done" | "error";
   badge?: string;
   running?: boolean;
@@ -113,25 +130,61 @@ function ToolHead({
   onClick: () => void;
   shell?: boolean;
   stat?: { adds: number; dels: number };
+  /** Result chips at the row's end: a state, a commit, a count. */
+  chips?: ReactNode;
+  /** Whether the raw view is on; omit onRaw for a row with no raw toggle. */
+  raw?: boolean;
+  onRaw?: () => void;
 }) {
-  const showTarget = !sameLabel(target, name);
+  const showTarget =
+    !link &&
+    (typeof target === "string" ? !sameLabel(target, name) : Boolean(target));
   return (
-    <button
-      className="tool-head"
-      type="button"
-      disabled={!expandable}
-      onClick={onClick}
-      aria-expanded={expandable ? open : undefined}
+    <div
+      className="tool-row"
       data-state={state}
-      data-shell={shell ? "" : undefined}
+      data-open={open ? "" : undefined}
+      data-expandable={expandable ? "" : undefined}
+      data-linked={link ? "" : undefined}
+      onClick={(event) => {
+        // The row's empty space toggles too; its links and buttons do their own thing.
+        if (!expandable) return;
+        if ((event.target as Element).closest("a, button")) return;
+        onClick();
+      }}
     >
-      <span className="tool-ic">{icon}</span>
-      <span className="tool-name">{name}</span>
-      {showTarget ? (
-        <span className="tool-target">
-          <TargetText text={target} shell={shell} />
-        </span>
+      <button
+        className="tool-head"
+        type="button"
+        disabled={!expandable}
+        onClick={onClick}
+        aria-expanded={expandable ? open : undefined}
+        data-state={state}
+        data-shell={shell ? "" : undefined}
+      >
+        <span className="tool-ic">{icon}</span>
+        <span className="tool-name">{name}</span>
+        {showTarget ? (
+          typeof target === "string" ? (
+            <ToolTarget text={target} shell={shell} open={open} />
+          ) : (
+            <span className="tool-target">{target}</span>
+          )
+        ) : null}
+      </button>
+      {link ? (
+        <a
+          className="tool-target tool-link"
+          href={link.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          title={link.title}
+        >
+          <span>{link.label}</span>
+          <IconExternal class="ext" />
+        </a>
       ) : null}
+      {link ? <span className="tool-fill" /> : null}
       {stat && (stat.adds > 0 || stat.dels > 0) ? (
         <span
           className="tool-stat"
@@ -140,21 +193,78 @@ function ToolHead({
           +{stat.adds} <i>−{stat.dels}</i>
         </span>
       ) : null}
+      {chips}
       {badge ? <span className="tool-badge">{badge}</span> : null}
       {running ? <span className="tool-live" aria-label="running" /> : null}
-      {expandable ? (
-        <IconChevron class={`chev ${open ? "open" : ""}`} />
+      {open && onRaw ? (
+        <button
+          className="tool-raw"
+          type="button"
+          aria-pressed={raw ? "true" : "false"}
+          title="Show the raw input and output"
+          onClick={onRaw}
+        >
+          <IconBraces />
+          raw
+        </button>
       ) : null}
-    </button>
+      {expandable ? (
+        <span className="tool-chev" aria-hidden="true">
+          <IconChevron class={`chev ${open ? "open" : ""}`} />
+        </span>
+      ) : null}
+    </div>
   );
 }
 
 /**
- * A shell command breaks before `&&`, `||`, and `;` when the row is expanded.
- * A zero-width `<wbr>` creates only those break points; words stay whole.
+ * The row's target. A collapsed shell command stays on one line, takes all the
+ * room up to the chevron, and fades only when it is actually cut off; an
+ * expanded one wraps at its logical operators.
  */
-function TargetText({ text, shell }: { text: string; shell?: boolean }) {
-  if (!shell) return <>{text}</>;
+function ToolTarget({
+  text,
+  shell,
+  open,
+}: {
+  text: string;
+  shell?: boolean;
+  open: boolean;
+}) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const [clipped, setClipped] = useState(false);
+  useLayoutEffect(() => {
+    const node = ref.current;
+    if (!shell || open || !node) {
+      setClipped(false);
+      return;
+    }
+    const measure = () => setClipped(node.scrollWidth > node.clientWidth + 1);
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [shell, open, text]);
+  return (
+    <span
+      ref={ref}
+      className="tool-target"
+      data-clipped={clipped ? "" : undefined}
+    >
+      <TargetText text={text} wrap={Boolean(shell && open)} />
+    </span>
+  );
+}
+
+/**
+ * An expanded shell command breaks before `&&`, `||`, and `;`. A zero-width
+ * `<wbr>` creates only those break points; words stay whole. Collapsed rows get
+ * none: browsers honour `<wbr>` even under `white-space: nowrap`, which would
+ * cut the command at its first operator.
+ */
+function TargetText({ text, wrap }: { text: string; wrap: boolean }) {
+  if (!wrap) return <>{text}</>;
   const parts = text.split(/(?=\s*(?:&&|\|\||;))/);
   return (
     <>
@@ -170,7 +280,8 @@ function TargetText({ text, shell }: { text: string; shell?: boolean }) {
 
 export function CompactTool({ tool }: ToolSingleProps) {
   const [open, setOpen] = useState(false);
-  const expandable = Boolean(tool.output);
+  const [raw, setRaw] = useState(false);
+  const expandable = Boolean(tool.output) || hasInput(tool);
   const Icon = TOOL_ICON[tool.name] ?? IconFile;
   const state = toolFailed(tool) ? "error" : tool.status;
   return (
@@ -185,16 +296,27 @@ export function CompactTool({ tool }: ToolSingleProps) {
         expandable={expandable}
         open={open}
         onClick={() => setOpen((value) => !value)}
+        raw={raw}
+        onRaw={() => setRaw((value) => !value)}
       />
-      {open && tool.output ? <pre className="out">{tool.output}</pre> : null}
+      {open ? (
+        raw ? (
+          <RawSheet tool={tool} />
+        ) : tool.output ? (
+          <pre className="out">{tool.output}</pre>
+        ) : (
+          <InputSheet tool={tool} />
+        )
+      ) : null}
     </div>
   );
 }
 
 export function TerminalTool({ tool }: ToolSingleProps) {
   const [open, setOpen] = useState(false);
+  const [raw, setRaw] = useState(false);
   const command = commandOf(tool);
-  const expandable = Boolean(tool.output);
+  const expandable = Boolean(tool.output) || hasInput(tool);
   const state = toolFailed(tool) ? "error" : tool.status;
   return (
     <div className="tool" data-state={state}>
@@ -209,15 +331,24 @@ export function TerminalTool({ tool }: ToolSingleProps) {
         open={open}
         onClick={() => setOpen((value) => !value)}
         shell
+        raw={raw}
+        onRaw={() => setRaw((value) => !value)}
       />
-      {open && tool.output ? <pre className="out">{tool.output}</pre> : null}
+      {open ? (
+        raw ? (
+          <RawSheet tool={tool} />
+        ) : tool.output ? (
+          <pre className="out">{tool.output}</pre>
+        ) : null
+      ) : null}
     </div>
   );
 }
 
 export function CodeTool({ tool, dark }: ToolSingleProps) {
   const [open, setOpen] = useState(false);
-  const expandable = Boolean(tool.output);
+  const [raw, setRaw] = useState(false);
+  const expandable = Boolean(tool.output) || hasInput(tool);
   const Icon = TOOL_ICON[tool.name] ?? IconFile;
   const path = pathOf(tool);
   const state = toolFailed(tool) ? "error" : tool.status;
@@ -233,8 +364,11 @@ export function CodeTool({ tool, dark }: ToolSingleProps) {
         expandable={expandable}
         open={open}
         onClick={() => setOpen((value) => !value)}
+        raw={raw}
+        onRaw={() => setRaw((value) => !value)}
       />
-      {open && tool.output ? (
+      {open && raw ? <RawSheet tool={tool} /> : null}
+      {open && !raw && tool.output ? (
         <div className="tool-code">
           <CodeBlock code={tool.output} name={path} dark={dark} lineNumbers />
         </div>
@@ -245,6 +379,7 @@ export function CodeTool({ tool, dark }: ToolSingleProps) {
 
 export function DiffTool({ tool, dark }: ToolSingleProps) {
   const [open, setOpen] = useState(false);
+  const [raw, setRaw] = useState(false);
   const Icon = TOOL_ICON[tool.name] ?? IconEdit;
   const target = tool.diff?.path || pathOf(tool) || targetOf(tool);
   const state = toolFailed(tool) ? "error" : tool.status;
@@ -264,8 +399,11 @@ export function DiffTool({ tool, dark }: ToolSingleProps) {
         open={open}
         onClick={() => setOpen((value) => !value)}
         stat={stat}
+        raw={raw}
+        onRaw={() => setRaw((value) => !value)}
       />
-      {open && tool.diff ? (
+      {open && raw ? <RawSheet tool={tool} /> : null}
+      {open && !raw && tool.diff ? (
         <div className="tool-diff">
           <DiffView
             name={tool.diff.path}
@@ -280,9 +418,14 @@ export function DiffTool({ tool, dark }: ToolSingleProps) {
   );
 }
 
+/**
+ * Any tool with no card of its own: the head row, and when open its input as a
+ * key-value table and its output beside it.
+ */
 export function GenericTool({ tool }: ToolSingleProps) {
   const [open, setOpen] = useState(false);
-  const expandable = Boolean(tool.output);
+  const [raw, setRaw] = useState(false);
+  const expandable = Boolean(tool.output) || hasInput(tool);
   const state = toolFailed(tool) ? "error" : tool.status;
   return (
     <div className="tool" data-state={state}>
@@ -296,13 +439,49 @@ export function GenericTool({ tool }: ToolSingleProps) {
         expandable={expandable}
         open={open}
         onClick={() => setOpen((value) => !value)}
+        raw={raw}
+        onRaw={() => setRaw((value) => !value)}
       />
-      {open && tool.output ? <pre className="out">{tool.output}</pre> : null}
+      {open ? (
+        raw ? (
+          <RawSheet tool={tool} />
+        ) : (
+          <>
+            <InputSheet tool={tool} />
+            {tool.output ? <pre className="out">{tool.output}</pre> : null}
+          </>
+        )
+      ) : null}
     </div>
   );
 }
 
-function errorBadge(tool: ToolCall): string | undefined {
+function hasInput(tool: ToolCall): boolean {
+  const input = asInput(tool);
+  return Boolean(input && Object.keys(input).length > 0);
+}
+
+/** The input's first level as a key-value table, in the card's sheet. */
+export function InputSheet({ tool }: { tool: ToolCall }) {
+  const input = asInput(tool);
+  if (!input || Object.keys(input).length === 0) return null;
+  return (
+    <div className="sheet">
+      <KvTable value={input} label="Input" />
+    </div>
+  );
+}
+
+/** The raw input and output, in the card's sheet. */
+export function RawSheet({ tool }: { tool: ToolCall }) {
+  return (
+    <div className="sheet">
+      <RawView tool={tool} />
+    </div>
+  );
+}
+
+export function errorBadge(tool: ToolCall): string | undefined {
   if (!toolFailed(tool)) return undefined;
   return tool.exitCode !== undefined && tool.exitCode !== 0
     ? `exit ${tool.exitCode}`

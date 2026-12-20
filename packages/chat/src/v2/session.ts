@@ -512,8 +512,14 @@ function toolLabel(
   const rawName = str(rec.name) ?? str(rec.toolName);
   const kind = str(rec.kind);
   const title = str(rec.title);
+  // A title that is one identifier (`memory_write`, `mr-comment`) is the tool's
+  // own name, as Flue sends it: trust it over a guess from the input's shape,
+  // which would read `{ path, content }` as an edit.
+  const titleName =
+    title && /^[A-Za-z][\w-]*$/.test(title.trim()) ? canonicalToolName(title) : undefined;
   const name =
     canonicalToolName(rawName, kind) ??
+    titleName ??
     inferToolName(asRecord(input)) ??
     knownToolName(title) ??
     title?.trim() ??
@@ -564,6 +570,8 @@ export function parseToolCall(
   if (input !== undefined) call.input = input;
   const output = extractOutput(rec);
   if (output !== undefined) call.output = output;
+  const rawOutput = rec.rawOutput ?? rec.raw_output;
+  if (rawOutput !== undefined && rawOutput !== null) call.rawOutput = rawOutput;
   const errorText = errorTextOf(rec);
   if (errorText !== undefined) call.errorText = errorText;
   const exitCode = exitCodeOf(rec, output);
@@ -624,6 +632,7 @@ function patchTool(prev: ToolCall, next: ToolCall): ToolCall {
     name,
     input: next.input ?? prev.input,
     output: next.output ?? prev.output,
+    rawOutput: next.rawOutput ?? prev.rawOutput,
     exitCode: next.exitCode ?? prev.exitCode,
     errorText: next.errorText ?? prev.errorText,
     diff: next.diff ?? prev.diff,
