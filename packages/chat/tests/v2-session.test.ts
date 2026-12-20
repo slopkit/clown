@@ -651,6 +651,47 @@ describe("tool call parsing", () => {
     expect(call.exitCode).toBe(1);
     expect(call.output).toBe("command exited with code 1");
   });
+
+  it("keeps Claude Code's tool name through updates that carry it only in _meta", () => {
+    // claude-agent-acp sends `name` on the first tool_call only; its updates
+    // name the tool in `_meta.claudeCode.toolName` next to a title.
+    const state = applyUpdates(createSessionState(), [
+      {
+        sessionUpdate: "tool_call",
+        toolCallId: "c1",
+        name: "mcp__memory__read",
+        title: "mcp__memory__read",
+        kind: "other",
+        status: "pending",
+        rawInput: { path: "index.md" },
+        _meta: { claudeCode: { toolName: "mcp__memory__read" } },
+      },
+      {
+        sessionUpdate: "tool_call_update",
+        toolCallId: "c1",
+        title: "Read memory index",
+        status: "completed",
+        content: [{ type: "content", content: { type: "text", text: "# Index" } }],
+        _meta: { claudeCode: { toolName: "mcp__memory__read" } },
+      },
+      {
+        sessionUpdate: "tool_call_update",
+        toolCallId: "c2",
+        title: "ls -la",
+        kind: "execute",
+        status: "completed",
+        rawInput: { command: "ls -la" },
+        _meta: { claudeCode: { toolName: "Bash" } },
+      },
+    ]);
+    const tools = state.turns[0].entries.flatMap((entry) =>
+      entry.kind === "tool" ? [entry.tool] : [],
+    );
+    expect(tools.map((tool) => [tool.name, tool.title])).toEqual([
+      ["mcp__memory__read", "Read memory index"],
+      ["bash", "ls -la"],
+    ]);
+  });
 });
 
 describe("session payload translations", () => {
