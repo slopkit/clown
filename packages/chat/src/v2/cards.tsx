@@ -122,7 +122,15 @@ function Chip({
   );
 }
 
-function ShaChip({ sha }: { sha: string }) {
+function ShaChip({ sha, href }: { sha: string; href?: string }) {
+  if (href) {
+    return (
+      <a className="chip chip-link" href={href} target="_blank" rel="noopener noreferrer" title={sha}>
+        <IconCommit />
+        {sha.slice(0, 7)}
+      </a>
+    );
+  }
   return (
     <Chip title={sha}>
       <IconCommit />
@@ -262,17 +270,28 @@ export function ScopedLabel({ label }: { label: string }) {
   );
 }
 
+/** The MR or PR number at the end of a link to one. */
+function iidFromUrl(url: string | undefined): number | undefined {
+  const match = url?.match(/\/(?:merge_requests|pull)\/(\d+)/);
+  return match ? Number(match[1]) : undefined;
+}
+
 function scoped(value: string, scope = "status"): string {
   return value.includes("::") ? value : `${scope}::${value}`;
 }
 
-/** `!42`, linked when the session knows its project. */
+/**
+ * `!42`, linked. The tool's own URL wins (agency returns `webUrl`, `noteUrl`);
+ * without one the link is rebuilt from the session's project, if it knows it.
+ */
 function mrLink(
   session: SessionInfo | undefined,
   iid: number | undefined,
   label: ReactNode,
   suffix = "",
+  url?: string,
 ): ToolLink | undefined {
+  if (url) return { href: url, label };
   const href = mrUrl(session, iid);
   return href ? { href: href + suffix, label } : undefined;
 }
@@ -382,8 +401,20 @@ function MrCommentCard({ tool }: ToolSingleProps) {
     : iid
       ? `!${iid}${noteId ? ` · note ${noteId}` : ""}`
       : undefined;
-  const link =
-    !commit && iid ? mrLink(session, iid, label, noteId ? `#note_${noteId}` : "") : undefined;
+  const commitUrl = str(result.commitUrl);
+  const link = commit
+    ? commitUrl
+      ? { href: commitUrl, label: label ?? "" }
+      : undefined
+    : iid
+      ? mrLink(
+          session,
+          iid,
+          label,
+          noteId ? `#note_${noteId}` : "",
+          str(result.noteUrl) ?? str(result.webUrl),
+        )
+      : undefined;
   const shotList = images.length > 0 ? (
         <ul className="sheet-shots" aria-label="Images">
           {images.map((image, index) => {
@@ -427,11 +458,12 @@ function MrDescriptionCard({ tool }: ToolSingleProps) {
   const session = useToolEnv();
   const input = inputOf(tool);
   const result = resultOf(tool);
-  const iid = num(input.mrIid) || sessionMrIid(session);
+  const iid =
+    num(input.mrIid) || iidFromUrl(str(result.webUrl)) || sessionMrIid(session);
   const section = str(result.section) ?? str(input.section) ?? "";
   const markdown = str(input.markdown) ?? str(input.description) ?? "";
   const label = iid ? `!${iid}${section ? ` · ${section}` : ""}` : section || "description";
-  const link = mrLink(session, iid, label);
+  const link = mrLink(session, iid, label, "", str(result.webUrl));
   const characters = num(result.characters);
   return (
     <Card
@@ -500,10 +532,11 @@ function MrSetStatusCard({ tool }: ToolSingleProps) {
   const session = useToolEnv();
   const input = inputOf(tool);
   const result = resultOf(tool);
-  const iid = num(input.mrIid) || sessionMrIid(session);
+  const iid =
+    num(input.mrIid) || iidFromUrl(str(result.webUrl)) || sessionMrIid(session);
   const from = str(result.from);
   const to = str(result.to) ?? str(input.to);
-  const link = mrLink(session, iid, `!${iid}`);
+  const link = mrLink(session, iid, iid ? `!${iid}` : "merge request", "", str(result.webUrl));
   return (
     <Card
       tool={tool}
@@ -531,7 +564,8 @@ function MrMergeCard({ tool }: ToolSingleProps) {
   const session = useToolEnv();
   const input = inputOf(tool);
   const result = resultOf(tool);
-  const iid = num(input.mrIid) || sessionMrIid(session);
+  const iid =
+    num(input.mrIid) || iidFromUrl(str(result.webUrl)) || sessionMrIid(session);
   const webUrl = str(result.webUrl) ?? str(result.web_url);
   const label = iid ? `!${iid}` : "merge request";
   const link = webUrl ? { href: webUrl, label } : mrLink(session, iid, label);
@@ -567,7 +601,13 @@ function MrAskHumanCard({ tool }: ToolSingleProps) {
   const result = resultOf(tool);
   const iid = num(result.mrIid) || num(input.mrIid) || sessionMrIid(session);
   const noteId = num(result.noteId);
-  const link = mrLink(session, iid, `!${iid}`, noteId ? `#note_${noteId}` : "");
+  const link = mrLink(
+    session,
+    iid,
+    `!${iid}`,
+    noteId ? `#note_${noteId}` : "",
+    str(result.noteUrl) ?? str(result.webUrl),
+  );
   const label = str(result.label);
   return (
     <Card
@@ -592,8 +632,9 @@ function MrRetypeCard({ tool }: ToolSingleProps) {
   const session = useToolEnv();
   const input = inputOf(tool);
   const result = resultOf(tool);
-  const iid = num(input.mrIid) || sessionMrIid(session);
-  const link = mrLink(session, iid, `!${iid}`);
+  const iid =
+    num(input.mrIid) || iidFromUrl(str(result.webUrl)) || sessionMrIid(session);
+  const link = mrLink(session, iid, iid ? `!${iid}` : "merge request", "", str(result.webUrl));
   const from = str(result.from);
   const to = str(input.kind) ?? str(input.to) ?? str(result.to);
   return (
@@ -641,12 +682,14 @@ function GitPushCard({ tool }: ToolSingleProps) {
     ...strings(input.paths).map((path) => fileRow(session, path)),
     ...strings(input.removals).map((path) => fileRow(session, path, true)),
   ];
+  const branchUrl = str(result.branchUrl);
   return (
     <Card
       tool={tool}
       icon={IconCommit}
-      target={branch}
-      chips={sha ? <ShaChip sha={sha} /> : null}
+      target={branchUrl ? undefined : branch}
+      link={branchUrl && branch ? { href: branchUrl, label: branch } : undefined}
+      chips={sha ? <ShaChip sha={sha} href={str(result.commitUrl)} /> : null}
       error={resultError(result)}
     >
       {message ? (
@@ -722,14 +765,17 @@ function MemoryWriteCard({ tool }: ToolSingleProps) {
   const content = str(input.content) ?? "";
   const sha = str(result.sha);
   const error = resultError(result);
+  const fileUrl = str(result.fileUrl);
+  const target = memoryTarget(input, path);
   return (
     <Card
       tool={tool}
       icon={IconMemoryWrite}
-      target={memoryTarget(input, path)}
+      target={fileUrl ? undefined : target}
+      link={fileUrl ? { href: fileUrl, label: target } : undefined}
       chips={
         sha ? (
-          <ShaChip sha={sha} />
+          <ShaChip sha={sha} href={str(result.commitUrl)} />
         ) : result.committed === false || error ? (
           <Chip tone="err">not committed</Chip>
         ) : null

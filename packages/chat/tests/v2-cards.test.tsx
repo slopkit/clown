@@ -212,4 +212,36 @@ describe("tool cards", () => {
     expect(keys).toEqual(["project", "object", "mrIid"]);
     act(() => el.remove());
   });
+  it("links what the tool's result points at, with no session project", () => {
+    const el = mount();
+    const mr = "https://gitlab.example.com/g/p/-/merge_requests/42";
+    call(el, "s1", "mr_set_status", { to: "in-review" }, { from: "draft", to: "in-review", sideEffects: [], webUrl: mr });
+    call(el, "m1", "memory_write", { scope: "shared", path: "a.md", content: "x" }, {
+      path: "shared/a.md",
+      committed: true,
+      sha: "abcdef123456",
+      attempts: 1,
+      error: "",
+      fileUrl: "https://gitlab.example.com/g/memory/-/blob/abcdef123456/shared/a.md",
+      commitUrl: "https://gitlab.example.com/g/memory/-/commit/abcdef123456",
+    });
+    call(el, "p1", "git_push_branch", { commitMessage: "m", paths: ["a"], branch: "task/x" }, {
+      pushed: true,
+      reason: "",
+      branch: "task/x",
+      files: ["a"],
+      removed: [],
+      branchUrl: "https://gitlab.example.com/g/p/-/tree/task/x",
+    });
+    const links = Array.from(el.shadowRoot!.querySelectorAll<HTMLAnchorElement>(".tool-link"));
+    expect(links.map((link) => [link.textContent, link.getAttribute("href")])).toEqual([
+      ["!42", mr],
+      ["shared · shared/a.md", "https://gitlab.example.com/g/memory/-/blob/abcdef123456/shared/a.md"],
+      ["task/x", "https://gitlab.example.com/g/p/-/tree/task/x"],
+    ]);
+    expect(el.shadowRoot!.querySelector("a.chip-link")?.getAttribute("href")).toBe(
+      "https://gitlab.example.com/g/memory/-/commit/abcdef123456",
+    );
+    act(() => el.remove());
+  });
 });

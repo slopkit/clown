@@ -897,6 +897,17 @@ a.ext:hover {
   width: 11px;
   height: 11px;
 }
+a.chip-link {
+  text-decoration: none;
+}
+a.chip-link:hover {
+  color: var(--accent);
+  border-color: color-mix(in oklab, var(--accent) 45%, var(--rule));
+}
+a.chip-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
 .chip[data-tone="ok"] {
   color: var(--add);
 }
