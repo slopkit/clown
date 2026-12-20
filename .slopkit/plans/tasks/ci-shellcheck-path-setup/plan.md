@@ -5,6 +5,7 @@ kind: task
 spec: guardian-ci-shellcheck-path
 source_mr_iid: 52
 split_from_mr_iid: 52
+mr_iid: 53
 ---
 # CI PATH setup passes shellcheck with no waiver
 
