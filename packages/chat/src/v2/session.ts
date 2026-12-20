@@ -6,6 +6,7 @@ import type {
   PlanStep,
   QueuedPrompt,
   SessionInfo,
+  SessionUsage,
   ToolCall,
   ToolDiff,
   ToolLocation,
@@ -763,6 +764,8 @@ export function applyUpdate(
   if (!rec) return state;
   const kind = rec.sessionUpdate;
   if (typeof kind === "string" && kind.startsWith("_")) return state;
+  // Session state, routed by the session feed; it must not open a turn.
+  if (kind === "usage_update") return state;
   if (kind === "user_message_chunk") {
     return applyUserChunk(state, rec);
   }
@@ -901,6 +904,41 @@ export function parseUnifiedDiff(text: unknown): FileDiff[] {
   return files;
 }
 
+/**
+ * A context-window reading, or undefined when the value is not one.
+ *
+ * Accepts the ACP `usage_update` shape (`{used, size}`), which is also what a
+ * `usage` field in the session context carries. Token counts that are not
+ * finite, a negative `used`, or a zero `size` are rejected rather than drawn as
+ * an empty or overflowing meter.
+ */
+export function usageFrom(value: unknown): SessionUsage | undefined {
+  const rec = asRecord(value);
+  if (!rec) return undefined;
+  const { used, size } = rec;
+  if (typeof used !== "number" || typeof size !== "number") return undefined;
+  if (!Number.isFinite(used) || !Number.isFinite(size)) return undefined;
+  if (used < 0 || size <= 0) return undefined;
+  return { used, size };
+}
+
+/**
+ * Turns and tool calls in the transcript, for the Context pane.
+ *
+ * A queued turn has not reached the agent yet, so it is not counted. A tool
+ * call is one entry however many `tool_call_update`s patched it.
+ */
+export function transcriptStats(turns: Turn[]): { turns: number; tools: number } {
+  let count = 0;
+  let tools = 0;
+  for (const turn of turns) {
+    if (turn.state === "queued") continue;
+    count += 1;
+    for (const entry of turn.entries) if (entry.kind === "tool") tools += 1;
+  }
+  return { turns: count, tools };
+}
+
 /** Fields the runtime may send as plain strings, in merge order. */
 const CONTEXT_STRINGS = [
   "agent",
@@ -930,7 +968,8 @@ export function mergeSessionContext(
   const pairs = contextPairs(rec.context);
   if (pairs) patch.context = pairs;
   if (Array.isArray(rec.paths)) patch.paths = rec.paths as string[];
-  if (rec.usage) patch.usage = rec.usage as SessionInfo["usage"];
+  const usage = usageFrom(rec.usage);
+  if (usage) patch.usage = usage;
   for (const key of CONTEXT_STRINGS) {
     const next = rec[key];
     if (typeof next === "string") patch[key] = next;

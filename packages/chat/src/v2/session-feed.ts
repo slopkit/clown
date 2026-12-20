@@ -5,7 +5,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { asRecord, mergeRemote, mergeRigUpdate } from "./session.js";
+import { asRecord, mergeRemote, mergeRigUpdate, usageFrom } from "./session.js";
 import type { SessionInfo } from "./types.js";
 
 export type SessionFeedOptions = {
@@ -31,8 +31,8 @@ export type SessionFeed = {
   /** The newest session any merge left, not a snapshot from an earlier render. */
   getSession: () => SessionInfo;
   /**
-   * Route a `_rig/*` update into the session. Returns false for an update that
-   * is not a rig route, which belongs to the transcript.
+   * Route a `_rig/*` update, or an ACP `usage_update`, into the session.
+   * Returns false for any other update, which belongs to the transcript.
    */
   applyRigUpdate: (update: unknown) => boolean;
 };
@@ -97,6 +97,12 @@ export function useSessionFeed({
     (update: unknown): boolean => {
       const rec = asRecord(update);
       const kind = rec?.sessionUpdate;
+      // ACP's `usage_update` is session state, not transcript content.
+      if (kind === "usage_update") {
+        const usage = usageFrom(rec);
+        if (usage) commit((prev) => ({ ...prev, usage }));
+        return true;
+      }
       if (typeof kind !== "string" || !kind.startsWith("_rig/")) return false;
       commit((prev) => mergeRigUpdate(prev, update));
       // The runtime sends `_rig/session_context` after a turn settles. When the
