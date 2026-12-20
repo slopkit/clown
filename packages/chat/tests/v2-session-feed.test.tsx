@@ -1,5 +1,5 @@
 import { act } from "react";
-import { render, waitFor } from "@testing-library/react";
+import { fireEvent, render, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ChatV2 } from "../src/v2/ChatV2.js";
 
@@ -82,5 +82,77 @@ describe("ChatV2 session prop", () => {
       "http://runtime.test/v1/sessions/s2/git/status",
       "http://runtime.test/v1/sessions/s2/git/diff",
     ]);
+  });
+});
+
+function openContext(container: HTMLElement) {
+  const tab = container.querySelector<HTMLButtonElement>(
+    'button.nav-item[aria-label="Context"]',
+  );
+  if (!tab) throw new Error("no Context tab");
+  fireEvent.click(tab);
+}
+
+describe("ChatV2 context window", () => {
+  it("says usage is not reported instead of drawing an empty meter", async () => {
+    const { container } = render(<ChatV2 side="right" />);
+    openContext(container);
+    await waitFor(() =>
+      expect(container.textContent).toContain("Context window"),
+    );
+    expect(container.textContent).toContain("not reported");
+    expect(container.textContent).not.toContain("0.0k / 128k");
+    expect(container.querySelector(".ctx-usage .meter")).toBeNull();
+  });
+
+  it("counts turns and tool calls and reads ACP usage_update", async () => {
+    let handle: Parameters<
+      NonNullable<Parameters<typeof ChatV2>[0]["onReady"]>
+    >[0] | null = null;
+    const { container } = render(
+      <ChatV2 side="right" onReady={(h) => (handle = h)} />,
+    );
+    await waitFor(() => expect(handle).not.toBeNull());
+    openContext(container);
+    act(() => {
+      handle!.appendUpdate({
+        sessionUpdate: "user_message_chunk",
+        _meta: { turnId: "r1" },
+        content: { type: "text", text: "fix it" },
+      });
+      handle!.appendUpdate({
+        sessionUpdate: "tool_call",
+        _meta: { turnId: "r1" },
+        toolCallId: "t1",
+        name: "bash",
+        status: "in_progress",
+      });
+      handle!.appendUpdate({
+        sessionUpdate: "tool_call_update",
+        _meta: { turnId: "r1" },
+        toolCallId: "t1",
+        status: "completed",
+      });
+      handle!.appendUpdate({
+        sessionUpdate: "tool_call",
+        _meta: { turnId: "r1" },
+        toolCallId: "t2",
+        name: "read",
+        status: "completed",
+      });
+      handle!.appendUpdate({
+        sessionUpdate: "usage_update",
+        used: 53_000,
+        size: 200_000,
+      });
+    });
+    await waitFor(() =>
+      expect(container.textContent).toContain("1 turn · 2 tool calls"),
+    );
+    expect(container.textContent).toContain("53.0k / 200k · 27%");
+    const meter = container.querySelector<HTMLElement>(".ctx-usage .meter");
+    expect(meter?.getAttribute("aria-valuenow")).toBe("53000");
+    // The usage update is session state; it opened no extra turn.
+    expect(container.textContent).not.toContain("2 turns");
   });
 });

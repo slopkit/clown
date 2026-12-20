@@ -35,6 +35,7 @@ import {
   removeQueued,
   renameTurn,
   startPrompt,
+  transcriptStats,
   type SessionState,
 } from "./session.js";
 import type { ToolRendererEntry } from "./registry.js";
@@ -825,7 +826,10 @@ export function ChatV2({
   );
 
   const paneFor = (value: Tab) => {
-    if (value === "context") return <ContextPane session={session} />;
+    if (value === "context")
+      return (
+        <ContextPane session={session} stats={transcriptStats(state.turns)} />
+      );
     if (value === "files")
       return (
         <FilesPane

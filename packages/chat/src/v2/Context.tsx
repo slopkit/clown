@@ -31,10 +31,29 @@ function CopyBtn({ value }: { value: string }) {
   );
 }
 
-export function ContextPane({ session }: { session: SessionInfo }) {
-  const usage = session.usage ?? { used: 0, size: 128000 };
-  const pct = usage.size > 0 ? Math.round((usage.used / usage.size) * 100) : 0;
-  const k = (n: number) => `${(n / 1000).toFixed(1)}k`;
+const k = (n: number) => `${(n / 1000).toFixed(1)}k`;
+
+const plural = (n: number, one: string, many: string) =>
+  `${n} ${n === 1 ? one : many}`;
+
+export type ContextStats = { turns: number; tools: number };
+
+export function ContextPane({
+  session,
+  stats,
+}: {
+  session: SessionInfo;
+  /** Counted from the transcript; a host-set `session.turns`/`tools` wins. */
+  stats?: ContextStats;
+}) {
+  // Only a reported reading is drawn. A made-up default would show an empty
+  // meter that reads as "nothing used" instead of "not known".
+  const usage = session.usage;
+  const pct = usage
+    ? Math.min(100, Math.max(0, Math.round((usage.used / usage.size) * 100)))
+    : 0;
+  const turns = session.turns ?? stats?.turns ?? 0;
+  const tools = session.tools ?? stats?.tools ?? 0;
   return (
     <div className="pane-pad ctx">
       <section className="ctx-hero">
@@ -59,15 +78,30 @@ export function ContextPane({ session }: { session: SessionInfo }) {
       <section className="ctx-usage">
         <div className="ctx-usage-top">
           <span>Context window</span>
-          <span className="mono">
-            {k(usage.used)} / {Math.round(usage.size / 1000)}k
-          </span>
+          {usage ? (
+            <span className="mono">
+              {k(usage.used)} / {Math.round(usage.size / 1000)}k · {pct}%
+            </span>
+          ) : (
+            <span>not reported</span>
+          )}
         </div>
-        <div className="meter">
-          <span style={{ width: `${pct}%` }} />
-        </div>
+        {usage ? (
+          <div
+            className="meter"
+            role="meter"
+            aria-label="Context window used"
+            aria-valuemin={0}
+            aria-valuemax={usage.size}
+            aria-valuenow={Math.min(usage.used, usage.size)}
+            aria-valuetext={`${pct}%`}
+          >
+            <span style={{ width: `${pct}%` }} />
+          </div>
+        ) : null}
         <div className="ctx-usage-sub">
-          {session.turns ?? 0} turns · {session.tools ?? 0} tool calls
+          {plural(turns, "turn", "turns")} ·{" "}
+          {plural(tools, "tool call", "tool calls")}
         </div>
       </section>
 

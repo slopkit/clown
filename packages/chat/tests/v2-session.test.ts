@@ -18,6 +18,8 @@ import {
   removeQueued,
   renameTurn,
   startPrompt,
+  transcriptStats,
+  usageFrom,
   type SessionState,
 } from "../src/v2/session.js";
 import type { SessionInfo } from "../src/v2/types.js";
@@ -772,5 +774,36 @@ describe("session payload translations", () => {
       mergeRigUpdate(base, { sessionUpdate: "_rig/file_diff", diff: "" }),
     ).toBe(base);
     expect(mergeRigUpdate(base, { sessionUpdate: "_rig/unknown" })).toBe(base);
+  });
+});
+
+describe("context window inputs", () => {
+  it("accepts only a well-formed usage reading", () => {
+    expect(usageFrom({ used: 10, size: 100 })).toEqual({ used: 10, size: 100 });
+    expect(usageFrom({ used: 10, size: 0 })).toBeUndefined();
+    expect(usageFrom({ used: -1, size: 100 })).toBeUndefined();
+    expect(usageFrom({ used: "10", size: 100 })).toBeUndefined();
+    expect(usageFrom(null)).toBeUndefined();
+  });
+
+  it("drops a malformed usage from the session context", () => {
+    const next = mergeSessionContext({}, { usage: { used: "a" } });
+    expect(next.usage).toBeUndefined();
+  });
+
+  it("counts sent turns and tool calls, not queued ones", () => {
+    const made = makePrompt(createSessionState(), "one", []);
+    let state = startPrompt(made.state, made.prompt);
+    state = applyUpdate(state, {
+      sessionUpdate: "tool_call",
+      toolCallId: "t1",
+      name: "bash",
+    });
+    state = applyUpdate(state, {
+      sessionUpdate: "tool_call_update",
+      toolCallId: "t1",
+      status: "completed",
+    });
+    expect(transcriptStats(state.turns)).toEqual({ turns: 1, tools: 1 });
   });
 });

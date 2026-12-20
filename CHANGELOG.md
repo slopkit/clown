@@ -46,7 +46,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 - Chat: a collapsed shell command fills the row up to the chevron and fades only when it is cut off. It used to break at its first `&&` or `;` and fade a few words in, and a short command faded too.
 - Chat: a tool whose harness sends its name only as the title keeps that name instead of being guessed from its input, so `memory_write` no longer shows as an edit.
-
+- `slopkit-chat` Context pane: the context window, turn and tool call counts work. Turns and tool calls are counted from the transcript (a host-set `session.turns` or `session.tools` still wins), and an ACP `usage_update` (`{used, size}`) fills the meter. With no usage reported the pane says "not reported" instead of drawing an empty "0.0k / 128k" bar.
 - `vk-source-code` takes the code language as `language`. `lang` still works as a deprecated alias, but it is the global attribute for the human language of the content, so `lang="html"` failed accessibility checks (axe `valid-lang`).
 - `vk-chat-bubble` sets `role="listitem"` only inside a list (`ul`, `ol` or `role="list"`). A bubble on its own, or in `vk-chat-history`, no longer has a list item role without a list (axe `aria-required-parent`).
 - Fixed `@attr` types in the doc blocks of `vk-progress` (`variant`, `size`), `vk-rating`, `vk-tooltip` and `vk-chat-bubble` (`size`), `vk-text` (`align`) and `vk-avatar` (`alt`): they were documented as booleans, so the docs, the agent skills and the generated wrappers offered a flag instead of the values.
