@@ -1,3 +1,6 @@
+---
+mr_iid: 52
+---
 # Remove the shellcheck waiver on the CI PATH setup
 
 Status: draft (kit::spec). Scope: `.gitlab-ci.yml` and `.protector/expect.nix`.
