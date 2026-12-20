@@ -55,6 +55,7 @@ import { MessagePopover } from "./views/MessagePopover.js";
 import { LayoutNone } from "./views/LayoutNone.js";
 import { LayoutLeft } from "./views/LayoutLeft.js";
 import { LayoutRight } from "./views/LayoutRight.js";
+import { ToolEnvContext } from "./tool-env.js";
 
 export type AcpPromptResultLike = { stopReason: string; turnId?: string };
 
@@ -889,6 +890,7 @@ export function ChatV2({
       data-fill={fill ? "" : undefined}
       data-vk-phone={phone ? "" : undefined}
     >
+      <ToolEnvContext.Provider value={session}>
       {side === "none" ? (
         <LayoutNone
           title={titleBlock}
@@ -919,6 +921,7 @@ export function ChatV2({
           onWidth={setInspW}
         />
       ) : null}
+      </ToolEnvContext.Provider>
 
       <div
         className="splitter-h dock-foot"

@@ -6,6 +6,7 @@ import {
 } from "react";
 import { AttCard } from "./Attachments.js";
 import { GenericTool, PlanChecklist, ToolMulti } from "./builtins.js";
+import "./cards.js";
 import { Markdown } from "./Markdown.js";
 import { groupEntries, resolveRenderer, type RenderGroup } from "./registry.js";
 import type { Attachment, Turn, TurnState } from "./types.js";

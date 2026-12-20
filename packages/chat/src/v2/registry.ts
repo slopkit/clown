@@ -1,4 +1,5 @@
 import type { ComponentType } from "react";
+import { bareToolName } from "./tool-env.js";
 import type { ChatEntry, ToolCall } from "./types.js";
 
 export type ToolSingleProps = { tool: ToolCall; dark: boolean };
@@ -32,8 +33,10 @@ export function unregisterTool(name: string): void {
 }
 
 export function resolveRenderer(tool: ToolCall): ToolRendererEntry | undefined {
+  const bare = bareToolName(tool.name);
   return (
     registry.find((entry) => entry.name === tool.name) ??
+    registry.find((entry) => entry.name === bare) ??
     (tool.kind ? registry.find((entry) => entry.name === tool.kind) : undefined)
   );
 }

@@ -96,6 +96,27 @@ describe("tool rows", () => {
     act(() => el.remove());
   });
 
+  it("keeps a collapsed command on one line and wraps it at operators when open", () => {
+    const el = mount();
+    act(() => {
+      el.appendUpdate({
+        sessionUpdate: "tool_call",
+        toolCallId: "w1",
+        title: "bash",
+        status: "in_progress",
+        rawInput: { command: "cd /work && git status; git log -3" },
+      });
+      el.appendUpdate({ ...output("clean"), toolCallId: "w1" });
+    });
+    const root = el.shadowRoot!;
+    const target = () => root.querySelector(".tool-target")!;
+    expect(target().querySelectorAll("wbr")).toHaveLength(0);
+    click(root.querySelector(".tool-head"));
+    expect(target().querySelectorAll("wbr").length).toBeGreaterThan(0);
+    expect(target().textContent).toBe("cd /work && git status; git log -3");
+    act(() => el.remove());
+  });
+
   it("shows an OpenCode command title once, labelled by its kind", () => {
     const el = mount();
     act(() => {
@@ -137,17 +158,17 @@ describe("tool rows", () => {
     const root = el.shadowRoot!;
     const group = root.querySelector(".tool-multi");
     expect(group).toBeTruthy();
-    expect(text(group!, ":scope > .tool-head .tool-name")).toEqual(["bash"]);
-    expect(text(group!, ":scope > .tool-head .tool-target")).toEqual(["2 calls"]);
+    expect(text(group!, ":scope > .tool-row .tool-head .tool-name")).toEqual(["bash"]);
+    expect(text(group!, ":scope > .tool-row .tool-head .tool-target")).toEqual(["2 calls"]);
     expect(text(group!, ".multi-body .tool-name")).toEqual(["bash", "bash"]);
     expect(text(group!, ".multi-body .tool-target")).toEqual([
       "ls -la /home",
       "ls -la /tmp",
     ]);
 
-    click(group!.querySelector(":scope > .tool-head"));
+    click(group!.querySelector(":scope > .tool-row .tool-head"));
     expect(group!.querySelector(".multi-body")).toBeNull();
-    click(group!.querySelector(":scope > .tool-head"));
+    click(group!.querySelector(":scope > .tool-row .tool-head"));
     expect(group!.querySelectorAll(".multi-body .tool")).toHaveLength(2);
 
     const rows = group!.querySelectorAll(".multi-body .tool-head");

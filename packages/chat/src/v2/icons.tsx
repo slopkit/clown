@@ -251,6 +251,67 @@ export const IconFullscreen = (p: P) => (
   </svg>
 );
 
+export const IconBraces = (p: P) => (
+  <svg {...base} className={p.class}>
+    <path d="M8 4H7a2 2 0 0 0-2 2v4l-2 2 2 2v4a2 2 0 0 0 2 2h1M16 4h1a2 2 0 0 1 2 2v4l2 2-2 2v4a2 2 0 0 1-2 2h-1" />
+  </svg>
+);
+export const IconComment = (p: P) => (
+  <svg {...base} className={p.class}>
+    <path d="M4 5h16v11H9l-5 4z" />
+  </svg>
+);
+export const IconMemoryWrite = (p: P) => (
+  <svg {...base} className={p.class}>
+    <path d="M6 3h10l3 3v15H6z" />
+    <path d="M9.5 12h6M9.5 16h4" />
+    <path d="M9.5 3v5h5V3" />
+  </svg>
+);
+export const IconNote = (p: P) => (
+  <svg {...base} className={p.class}>
+    <path d="M6 3h10l3 3v15H6z" />
+    <path d="M9.5 12h6M9.5 16h4" />
+  </svg>
+);
+export const IconTag = (p: P) => (
+  <svg {...base} className={p.class}>
+    <path d="M3 12V4h8l10 10-8 8z" />
+    <circle cx="7.5" cy="7.5" r="1.2" />
+  </svg>
+);
+export const IconMerge = (p: P) => (
+  <svg {...base} className={p.class}>
+    <circle cx="6" cy="6" r="2.4" />
+    <circle cx="6" cy="18" r="2.4" />
+    <circle cx="18" cy="18" r="2.4" />
+    <path d="M6 8.4v7.2M8 7c6 0 10 3 10 8.6" />
+  </svg>
+);
+export const IconQuestion = (p: P) => (
+  <svg {...base} className={p.class}>
+    <circle cx="12" cy="12" r="8.5" />
+    <path d="M9.6 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4M12 16.8h.01" />
+  </svg>
+);
+export const IconSplitPlans = (p: P) => (
+  <svg {...base} className={p.class}>
+    <path d="M5 5h5v14H5zM14 5h5v5h-5zM14 14h5v5h-5z" />
+  </svg>
+);
+export const IconGlobe = (p: P) => (
+  <svg {...base} className={p.class}>
+    <circle cx="12" cy="12" r="8.5" />
+    <path d="M3.5 12h17M12 3.5c2.5 2.6 3.6 5.5 3.6 8.5s-1.1 5.9-3.6 8.5c-2.5-2.6-3.6-5.5-3.6-8.5S9.5 6.1 12 3.5z" />
+  </svg>
+);
+export const IconAgent = (p: P) => (
+  <svg {...base} className={p.class}>
+    <rect x="5" y="7" width="14" height="11" rx="3" />
+    <path d="M12 7V4M9.5 12h.01M14.5 12h.01" />
+  </svg>
+);
+
 export const TOOL_ICON: Record<string, (p: P) => ReactElement> = {
   read: IconFile,
   glob: IconFile,
