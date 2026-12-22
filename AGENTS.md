@@ -21,4 +21,4 @@
 
 ## Generated files
 
-`node rebuild.js` regenerates the docs catalog, the theme stylesheets, the component sidecars, the Topcoat wrappers and the agent skills in `.cursor/skills/slopkit-ui/categories/` from the `@vk-component` doc blocks. Edit the doc blocks and rerun it, rather than editing the output. Internal chrome components (`vk-site-*`) carry plain comments, not `@vk-component`, and stay out of `docs-categories.js`, so the catalog, docs and skills leave them out.
+`node rebuild.js` regenerates the docs catalog, the theme stylesheets, the component sidecars, the Topcoat wrappers and the agent skills in `.agents/skills/slopkit-ui/categories/` from the `@vk-component` doc blocks. Edit the doc blocks and rerun it, rather than editing the output. Internal chrome components (`vk-site-*`) carry plain comments, not `@vk-component`, and stay out of `docs-categories.js`, so the catalog, docs and skills leave them out.

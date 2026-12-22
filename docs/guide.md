@@ -24,7 +24,7 @@ and write tags. Pre-alpha.
 | `packages/chat/` | `@slopkit/chat`, built to `/chat/` |
 | `packages/topcoat/` | The `slopkit-ui` Rust crate for Topcoat apps |
 | `apps/docs/` | The docs site (Astro, `@slopkit/brand`): every HTML page on clown.slopkit.dev |
-| `.cursor/skills/slopkit-ui/` | Agent skills, one file per category and component |
+| `.agents/skills/slopkit-ui/` | Agent skills, one file per category and component |
 | `docs/components/` | Longer notes on some components |
 
 `node rebuild.js` regenerates everything derived from the `@vk-component`

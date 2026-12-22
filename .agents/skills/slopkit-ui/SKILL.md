@@ -28,7 +28,7 @@ Regenerate everything: `node rebuild.js`
 | **demo** | `apps/docs/src/components/PreviewCard.astro`, `Showcase.astro` (home page, theme editor preview) |
 | **docs** | `docs-data.js` (generated) → `apps/docs` page `/docs/{category}/{id}/` |
 | **docs-md** | `docs/components/*.md` (partial) |
-| **skill** | `.cursor/skills/slopkit-ui/categories/{category}/{tag}.md` |
+| **skill** | `.agents/skills/slopkit-ui/categories/{category}/{tag}.md` |
 
 Each component skill file ends with a **mentions** line (same codes as before).
 
