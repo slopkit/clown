@@ -1,6 +1,6 @@
 ---
 name: clown-docs
-description: Use when changing the Clown docs site (`apps/docs`, clown.slopkit.dev), a component's reference page or demo, the iframe demos in `packages/components/docs/demos/`, or the theme editor page.
+description: "Use when changing or fixing anything on the Clown docs site (`apps/docs`, clown.slopkit.dev): a component's reference page, its iframe demo (`packages/components/docs/demos/`), or the theme editor."
 ---
 
 # Clown docs site

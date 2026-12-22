@@ -1,9 +1,6 @@
 ---
 name: slopkit-ui
-description: >-
-  Generate static HTML with SlopKit UI web components (vk-*). Use when building
-  pages, UI markup, importmap setup, or choosing components. Read per-component
-  skill files on demand — do not load all component docs upfront.
+description: "Use when writing HTML with SlopKit UI `vk-*` components: building a page or form, picking which component fits, or setting up the importmap and page bootstrap."
 ---
 
 # SlopKit UI
