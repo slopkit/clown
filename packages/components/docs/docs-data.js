@@ -2766,6 +2766,149 @@ export const DOC_CATEGORIES = [
         "modulePath": "forms/vk-color-picker.js",
         "moduleDir": "forms",
         "demo": "<vk-color-picker value=\"#6d28d9\" show-value swatches=\"#6d28d9,#2563eb,#059669,#d97706,#dc2626,#0f172a\"></vk-color-picker>"
+      },
+      {
+        "id": "subscribe",
+        "tag": "vk-subscribe",
+        "title": "Subscribe",
+        "description": "Email sign-up. `variant=\"letter\"` reads like the head of the email people will get, with From and To rows and an optional figure on the top rule; `variant=\"plain\"` is a compact field and button. It checks the address, emits `vk-submit` and shows the `status` and `error` you set; it never sends a request.",
+        "attributes": [
+          {
+            "name": "variant",
+            "type": "string",
+            "default": "letter",
+            "values": [
+              "letter",
+              "plain"
+            ]
+          },
+          {
+            "name": "heading",
+            "type": "string",
+            "description": "Heading above the form (or use the heading slot)"
+          },
+          {
+            "name": "text",
+            "type": "string",
+            "description": "One or two sentences under the heading (or use the text slot)"
+          },
+          {
+            "name": "from-name",
+            "type": "string",
+            "description": "Sender name in the From row (letter)"
+          },
+          {
+            "name": "from-address",
+            "type": "string",
+            "description": "Sender address in the From row (letter)"
+          },
+          {
+            "name": "placeholder",
+            "type": "string",
+            "description": "Placeholder of the email field; letter defaults to \"your email address\""
+          },
+          {
+            "name": "button-label",
+            "type": "string",
+            "default": "Subscribe"
+          },
+          {
+            "name": "note",
+            "type": "string",
+            "description": "Small print under the form (or use the note slot)"
+          },
+          {
+            "name": "frequency",
+            "type": "boolean",
+            "description": "Shows a Right away / Once a day choice"
+          },
+          {
+            "name": "frequency-value",
+            "type": "string",
+            "default": "daily",
+            "values": [
+              "now",
+              "daily"
+            ],
+            "description": "The chosen frequency; follows the reader's choice"
+          },
+          {
+            "name": "status",
+            "type": "string",
+            "default": "idle",
+            "values": [
+              "idle",
+              "pending",
+              "sent"
+            ],
+            "description": "Set `pending` while your request runs and `sent` when it succeeded"
+          },
+          {
+            "name": "error",
+            "type": "string",
+            "description": "Error from your request, shown under the field; removed on the next edit or submit"
+          },
+          {
+            "name": "sent-to",
+            "type": "string",
+            "description": "Address named in the sent message; defaults to the submitted one"
+          }
+        ],
+        "events": [
+          {
+            "name": "vk-submit",
+            "detail": "{ email: string, frequency: \"now\"|\"daily\"|null, website: string }: the address looks valid. `frequency` is null without the `frequency` attribute. A filled `website` is a bot: drop it, but answer as usual"
+          },
+          {
+            "name": "vk-reset",
+            "detail": "{}: \"use another address\" was used; the form is already back, with the address selected"
+          }
+        ],
+        "slots": [
+          {
+            "name": "figure",
+            "description": "Image that stands on the letter's top rule"
+          },
+          {
+            "name": "heading",
+            "description": "Heading element, to pick its level"
+          },
+          {
+            "name": "text",
+            "description": "Text under the heading"
+          },
+          {
+            "name": "note",
+            "description": "Small print, e.g. with links"
+          },
+          {
+            "name": "sent",
+            "description": "Replaces the \"Check your inbox\" message; the \"use another address\" line stays"
+          }
+        ],
+        "example": "<vk-subscribe heading=\"Get the next one by email\" text=\"I write now and then.\" from-name=\"Wito\" from-address=\"wito@example.com\" note=\"You confirm by email first.\"><img slot=\"figure\" src=\"portrait.png\" alt=\"\"></vk-subscribe> <vk-subscribe variant=\"plain\" frequency button-label=\"Follow\" note=\"New comments on this post only.\"></vk-subscribe>",
+        "modulePath": "forms/vk-subscribe.js",
+        "moduleDir": "forms",
+        "init": "subscribe",
+        "demo": "<vk-subscribe heading=\"Get the next one by email\" text=\"I write now and then, when there is something worth sending.\" from-name=\"Wito\" from-address=\"wito@example.com\" note=\"You confirm by email first. Leaving takes one click.\" style=\"max-width:704px\"><svg slot=\"figure\" viewBox=\"0 0 96 96\" aria-hidden=\"true\"><path fill=\"var(--vk-color-text-muted)\" d=\"M48 14a20 20 0 0 1 20 20c0 12-9 23-20 23S28 46 28 34a20 20 0 0 1 20-20zM12 96c2-22 16-33 36-33s34 11 36 33z\"/></svg></vk-subscribe>",
+        "variantDemos": [
+          {
+            "label": "letter",
+            "html": "<vk-subscribe heading=\"Get the next one by email\" text=\"I write now and then, when there is something worth sending.\" from-name=\"Wito\" from-address=\"wito@example.com\" note=\"You confirm by email first. Leaving takes one click.\" style=\"max-width:704px\"><svg slot=\"figure\" viewBox=\"0 0 96 96\" aria-hidden=\"true\"><path fill=\"var(--vk-color-text-muted)\" d=\"M48 14a20 20 0 0 1 20 20c0 12-9 23-20 23S28 46 28 34a20 20 0 0 1 20-20zM12 96c2-22 16-33 36-33s34 11 36 33z\"/></svg></vk-subscribe>"
+          },
+          {
+            "label": "plain + frequency",
+            "html": "<vk-subscribe variant=\"plain\" frequency button-label=\"Follow\" note=\"New comments on this post only.\" style=\"max-width:704px\"></vk-subscribe>"
+          },
+          {
+            "label": "error",
+            "html": "<vk-subscribe heading=\"Get the next one by email\" text=\"I write now and then, when there is something worth sending.\" from-name=\"Wito\" from-address=\"wito@example.com\" error=\"Too many tries from here. Wait a minute and try again.\" style=\"max-width:704px\"><svg slot=\"figure\" viewBox=\"0 0 96 96\" aria-hidden=\"true\"><path fill=\"var(--vk-color-text-muted)\" d=\"M48 14a20 20 0 0 1 20 20c0 12-9 23-20 23S28 46 28 34a20 20 0 0 1 20-20zM12 96c2-22 16-33 36-33s34 11 36 33z\"/></svg></vk-subscribe>"
+          },
+          {
+            "label": "sent",
+            "html": "<vk-subscribe heading=\"Get the next one by email\" text=\"I write now and then, when there is something worth sending.\" from-name=\"Wito\" from-address=\"wito@example.com\" status=\"sent\" sent-to=\"marta@example.com\" style=\"max-width:704px\"><svg slot=\"figure\" viewBox=\"0 0 96 96\" aria-hidden=\"true\"><path fill=\"var(--vk-color-text-muted)\" d=\"M48 14a20 20 0 0 1 20 20c0 12-9 23-20 23S28 46 28 34a20 20 0 0 1 20-20zM12 96c2-22 16-33 36-33s34 11 36 33z\"/></svg></vk-subscribe>"
+          }
+        ]
       }
     ]
   },
@@ -6835,6 +6978,117 @@ export const DOC_CATEGORIES = [
             "html": "<vk-comment-thread style=\"max-width:640px\"><vk-comment author=\"ostap\" time=\"9 days ago\" datetime=\"2026-11-26\" href=\"#comment-5\"><p>The time links to this comment.</p></vk-comment></vk-comment-thread>"
           }
         ]
+      },
+      {
+        "id": "comment-form",
+        "tag": "vk-comment-form",
+        "title": "Comment Form",
+        "description": "Comment composer for vk-comment-thread. Starts as one text field, shows name, email and the buttons once it has focus or text, then a step for the one-time code from the email. It checks the fields and emits events; you send the request and set `pending`, `step` and `errors`. The text is kept through errors, steps and attribute changes until `reset()`.",
+        "attributes": [
+          {
+            "name": "mode",
+            "type": "string",
+            "default": "new",
+            "values": [
+              "new",
+              "reply",
+              "edit"
+            ],
+            "description": "`reply` and `edit` open with the buttons and Cancel; `edit` asks for no name or email"
+          },
+          {
+            "name": "step",
+            "type": "string",
+            "default": "write",
+            "values": [
+              "write",
+              "code"
+            ],
+            "description": "Set `code` once the email with the one-time code is on its way"
+          },
+          {
+            "name": "pending",
+            "type": "boolean",
+            "description": "Your request is running: shows progress and ignores another submit"
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "description": "Label of the text field; defaults to \"Add a comment\", \"Write a reply\" or \"Edit your comment\""
+          },
+          {
+            "name": "submit-label",
+            "type": "string",
+            "description": "Defaults to \"Post comment\", \"Post reply\" or \"Save changes\""
+          },
+          {
+            "name": "author",
+            "type": "string",
+            "description": "Name of a known author; replaces the name and email fields and the GitHub button"
+          },
+          {
+            "name": "github",
+            "type": "boolean",
+            "description": "Shows \"Post with GitHub\""
+          },
+          {
+            "name": "maxlength",
+            "type": "number",
+            "default": "10000",
+            "description": "Longer text is kept and reported as an error, never cut off"
+          },
+          {
+            "name": "sent-to",
+            "type": "string",
+            "description": "Address named in the code step; defaults to the typed one"
+          }
+        ],
+        "events": [
+          {
+            "name": "vk-submit",
+            "detail": "{ body: string, name: string, email: string, website: string }: the fields are valid; `name` and `email` are empty for a known author and in `edit`. A filled `website` is a bot: drop it, but answer as usual"
+          },
+          {
+            "name": "vk-code",
+            "detail": "{ code: string }: all six digits are in, or a full code is sent again"
+          },
+          {
+            "name": "vk-provider",
+            "detail": "{ provider: \"github\", body: string }: the text is valid"
+          },
+          {
+            "name": "vk-back",
+            "detail": "{}: \"Go back and edit\" was used; the form is already back on `write`"
+          },
+          {
+            "name": "vk-cancel",
+            "detail": "{}: Cancel was used in `reply` or `edit`; the text stays until you remove the form or call `reset()`"
+          }
+        ],
+        "slots": [],
+        "example": "<vk-comment-form github></vk-comment-form> <vk-comment-form mode=\"reply\" author=\"Marta\"></vk-comment-form>",
+        "modulePath": "communication/vk-comment-form.js",
+        "moduleDir": "communication",
+        "init": "commentForm",
+        "demo": "<vk-comment-form github style=\"max-width:704px\"></vk-comment-form>",
+        "variantDemos": [
+          {
+            "label": "new",
+            "html": "<vk-comment-form github style=\"max-width:704px\"></vk-comment-form>"
+          },
+          {
+            "label": "reply, known author",
+            "html": "<vk-comment-form mode=\"reply\" author=\"Marta\" style=\"max-width:704px\"></vk-comment-form>"
+          },
+          {
+            "label": "edit",
+            "html": "<vk-comment-form mode=\"edit\" style=\"max-width:704px\"></vk-comment-form>"
+          },
+          {
+            "label": "code step",
+            "html": "<vk-comment-form step=\"code\" sent-to=\"marta@example.com\" style=\"max-width:704px\"></vk-comment-form>"
+          }
+        ]
       }
     ]
   },
@@ -7191,5 +7445,5 @@ export function getAllComponents() {
 }
 
 export function getComponentCount() {
-  return 122;
+  return 124;
 }

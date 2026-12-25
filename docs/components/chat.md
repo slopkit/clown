@@ -133,3 +133,54 @@ comment it answers. Narrow threads use a smaller indent.
 `role-tag` is the role label (`role` stays the ARIA attribute). `deleted` marks a
 deleted member, `removed` a removed comment. With `collapsible`, each comment
 with replies gets a Hide/Show replies button and fires `vk-toggle`.
+
+## vk-comment-form
+
+The composer for a comment thread. It checks the fields and emits events; the
+page sends the requests and sets `pending`, `step` and `errors`.
+
+```html
+<vk-comment-form github></vk-comment-form>
+
+<script type="module">
+  import '@slopkit/communication/vk-comment-form.js';
+  const form = document.querySelector('vk-comment-form');
+
+  form.addEventListener('vk-submit', async (e) => {
+    form.pending = true;
+    const res = await send('/comments', e.detail); // { body, name, email, website }
+    form.pending = false;
+    if (res.status === 202) form.step = 'code'; // the code is in their inbox
+    else if (res.ok) form.reset();
+    else form.errors = { form: 'That did not go through. Try again.' };
+  });
+
+  form.addEventListener('vk-code', async (e) => {
+    form.pending = true;
+    const res = await send('/verify', e.detail); // { code }
+    form.pending = false;
+    if (res.ok) form.reset();
+    else if (res.status === 422) form.errors = { code: 'That code is not right. Type it again.' };
+    else form.errors = { form: 'No connection. Your comment is still here.' };
+  });
+</script>
+```
+
+- `value` is the text and `errors` is `{ body, name, email, code, form }`.
+  Setting `errors` replaces them all and moves the focus to the first field
+  with one. An error for a field that is not on screen shows as the form error.
+- `mode="edit"` starts with the `value` you set. `mode="reply"` and
+  `mode="edit"` show Cancel, which only emits `vk-cancel`: remove the form
+  yourself.
+- `author` is the name of someone you already know. It replaces the name and
+  email fields and the GitHub button.
+- `errors.code` clears the code so it can be typed again. `errors.form` in the
+  code step keeps it and adds a Try again button.
+- `reset()` clears the text and keeps the typed name and email. The focused
+  field goes away with it, so move the focus to the posted comment.
+- `website` in `vk-submit` is a trap field that people never see. When it is
+  filled, drop the comment but answer as usual.
+- Ctrl+Enter (Cmd+Enter) in the text posts it.
+
+On a phone, or in a thread narrower than `--vk-breakpoint-sm`, the buttons and
+links in a comment's actions row are 44px tall.

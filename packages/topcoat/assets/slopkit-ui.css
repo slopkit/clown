@@ -515,7 +515,7 @@ html.no-js vk-text[color="secondary"], html.no-js vk-text[color="muted"] {
   vk-toggle-button, vk-radio, vk-switch,
   vk-form, vk-rating, vk-fieldset, vk-item-group,
   vk-search, vk-slider, vk-copy,
-  vk-color-picker,
+  vk-color-picker, vk-subscribe, vk-comment-form,
   vk-icon, vk-image, vk-avatar, vk-system-logo, vk-audio, vk-map, vk-chart, vk-chart-map, vk-mermaid, vk-gauge, vk-sparkline,
   vk-calendar, vk-date-range, vk-heatmap, vk-editable, vk-resize-handle,
   vk-spinner
@@ -1162,7 +1162,7 @@ html[data-vk-bp-sm] :where(vk-vote[size="lg"]):not(:defined) > :is(button, a) {
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
-  min-height: 1.75rem;
+  min-height: var(--_vk-ct, 1.75rem);
   padding: 0 0.375rem;
   border-radius: var(--vk-radius-sm);
   color: var(--vk-color-text-muted);

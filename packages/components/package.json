@@ -19,9 +19,18 @@
     "static-html",
     "importmap"
   ],
+  "scripts": {
+    "test": "vitest run"
+  },
   "files": [
-    "**/*"
+    "**/*",
+    "!tests",
+    "!vitest.config.js"
   ],
+  "devDependencies": {
+    "jsdom": "^25.0.1",
+    "vitest": "^3.2.4"
+  },
   "publishConfig": {
     "access": "public"
   }

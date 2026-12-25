@@ -366,6 +366,28 @@ export const DOC_DEMOS = {
       }
     ]
   },
+  "subscribe": {
+    "init": "subscribe",
+    "demo": "<vk-subscribe heading=\"Get the next one by email\" text=\"I write now and then, when there is something worth sending.\" from-name=\"Wito\" from-address=\"wito@example.com\" note=\"You confirm by email first. Leaving takes one click.\" style=\"max-width:704px\"><svg slot=\"figure\" viewBox=\"0 0 96 96\" aria-hidden=\"true\"><path fill=\"var(--vk-color-text-muted)\" d=\"M48 14a20 20 0 0 1 20 20c0 12-9 23-20 23S28 46 28 34a20 20 0 0 1 20-20zM12 96c2-22 16-33 36-33s34 11 36 33z\"/></svg></vk-subscribe>",
+    "variantDemos": [
+      {
+        "label": "letter",
+        "html": "<vk-subscribe heading=\"Get the next one by email\" text=\"I write now and then, when there is something worth sending.\" from-name=\"Wito\" from-address=\"wito@example.com\" note=\"You confirm by email first. Leaving takes one click.\" style=\"max-width:704px\"><svg slot=\"figure\" viewBox=\"0 0 96 96\" aria-hidden=\"true\"><path fill=\"var(--vk-color-text-muted)\" d=\"M48 14a20 20 0 0 1 20 20c0 12-9 23-20 23S28 46 28 34a20 20 0 0 1 20-20zM12 96c2-22 16-33 36-33s34 11 36 33z\"/></svg></vk-subscribe>"
+      },
+      {
+        "label": "plain + frequency",
+        "html": "<vk-subscribe variant=\"plain\" frequency button-label=\"Follow\" note=\"New comments on this post only.\" style=\"max-width:704px\"></vk-subscribe>"
+      },
+      {
+        "label": "error",
+        "html": "<vk-subscribe heading=\"Get the next one by email\" text=\"I write now and then, when there is something worth sending.\" from-name=\"Wito\" from-address=\"wito@example.com\" error=\"Too many tries from here. Wait a minute and try again.\" style=\"max-width:704px\"><svg slot=\"figure\" viewBox=\"0 0 96 96\" aria-hidden=\"true\"><path fill=\"var(--vk-color-text-muted)\" d=\"M48 14a20 20 0 0 1 20 20c0 12-9 23-20 23S28 46 28 34a20 20 0 0 1 20-20zM12 96c2-22 16-33 36-33s34 11 36 33z\"/></svg></vk-subscribe>"
+      },
+      {
+        "label": "sent",
+        "html": "<vk-subscribe heading=\"Get the next one by email\" text=\"I write now and then, when there is something worth sending.\" from-name=\"Wito\" from-address=\"wito@example.com\" status=\"sent\" sent-to=\"marta@example.com\" style=\"max-width:704px\"><svg slot=\"figure\" viewBox=\"0 0 96 96\" aria-hidden=\"true\"><path fill=\"var(--vk-color-text-muted)\" d=\"M48 14a20 20 0 0 1 20 20c0 12-9 23-20 23S28 46 28 34a20 20 0 0 1 20-20zM12 96c2-22 16-33 36-33s34 11 36 33z\"/></svg></vk-subscribe>"
+      }
+    ]
+  },
   "vote": {
     "demo": "<vk-stack direction=\"row\" gap=\"md\"><vk-vote count=\"26\" label=\"Vote for Dark theme\"><button name=\"vote\" value=\"up\" aria-pressed=\"false\">26</button></vk-vote><vk-vote count=\"27\" voted label=\"Vote for Dark theme\"><button name=\"vote\" value=\"remove\" aria-pressed=\"true\">27</button></vk-vote><vk-vote count=\"33\" closed label=\"Vote for Pull origins\"><button name=\"vote\" value=\"up\" disabled>33</button></vk-vote><vk-vote count=\"26\" label=\"Sign in to vote for Dark theme\"><a href=\"#/forms/vote\">26</a></vk-vote></vk-stack>",
     "variantDemos": [
@@ -1407,6 +1429,28 @@ export const DOC_DEMOS = {
       {
         "label": "permalink time",
         "html": "<vk-comment-thread style=\"max-width:640px\"><vk-comment author=\"ostap\" time=\"9 days ago\" datetime=\"2026-11-26\" href=\"#comment-5\"><p>The time links to this comment.</p></vk-comment></vk-comment-thread>"
+      }
+    ]
+  },
+  "comment-form": {
+    "init": "commentForm",
+    "demo": "<vk-comment-form github style=\"max-width:704px\"></vk-comment-form>",
+    "variantDemos": [
+      {
+        "label": "new",
+        "html": "<vk-comment-form github style=\"max-width:704px\"></vk-comment-form>"
+      },
+      {
+        "label": "reply, known author",
+        "html": "<vk-comment-form mode=\"reply\" author=\"Marta\" style=\"max-width:704px\"></vk-comment-form>"
+      },
+      {
+        "label": "edit",
+        "html": "<vk-comment-form mode=\"edit\" style=\"max-width:704px\"></vk-comment-form>"
+      },
+      {
+        "label": "code step",
+        "html": "<vk-comment-form step=\"code\" sent-to=\"marta@example.com\" style=\"max-width:704px\"></vk-comment-form>"
       }
     ]
   },

@@ -28,6 +28,9 @@ const EXCLUDE_PREFIXES = [
   'core/docs-catalog-builder.js',
   'core/parse-component-docs.js',
   'scripts/',
+  'tests',
+  'vitest.config.js',
+  'node_modules',
 ];
 
 function shouldCopy(srcPath) {

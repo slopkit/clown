@@ -65,7 +65,8 @@ export const DOC_CATEGORIES_META = [
       "vk-file-input",
       "vk-copy",
       "vk-segmented",
-      "vk-color-picker"
+      "vk-color-picker",
+      "vk-subscribe"
     ]
   },
   {
@@ -191,7 +192,8 @@ export const DOC_CATEGORIES_META = [
       "vk-room-message",
       "vk-reactions",
       "vk-comment-thread",
-      "vk-comment"
+      "vk-comment",
+      "vk-comment-form"
     ]
   },
   {

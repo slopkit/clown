@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- New `vk-subscribe` (forms): email sign-up as the head of a letter (From and To rows, a figure on the top rule) or, with `variant="plain"`, a compact field and button. `frequency` adds a Right away / Once a day choice. It checks the address and emits `vk-submit`; the page sends the request and sets `status` and `error`.
+- New `vk-comment-form` (communication): a composer for `vk-comment-thread`. It starts as one text field, shows name, email, submit and Post with GitHub on focus or text, and has a step for a one-time code from the email. `mode` covers new, reply and edit, and the text stays through errors, steps and attribute changes. Like `vk-subscribe` it only emits events, and passes a `website` trap field through.
+- `--vk-color-primary-text`: the primary colour as text or a thin line, for themes whose primary only reads as a fill. Unset, components mix the primary with the text colour. `vk-avatar`, `vk-comment` and the two new components use it.
+- `--vk-button-min-height` on `vk-button`, for touch targets.
+- `packages/components` has unit tests: `npm install && npm test` there.
+
 - Chat transcript tool cards: the agency tools show the values they were called with, not just their name. `mr_comment` renders the comment as Markdown and links the note; `memory_write` renders the file and its commit; `mr_update_description` shows which section it replaced and the new text; `mr_open_draft` links the draft and lists its files with their git status and `+/−` from the session; `memory_read`, `memory_grep`, `memory_list` show the file, the hits with matches marked, or the paths. `mr_set_status`, `mr_ask_human`, `mr_retype` draw GitLab scoped labels in two segments, and `mr_merge`, `git_push_branch`, `spec_split_to_plans`, `web_search`, `webfetch`, `todowrite`/`update_plan` and `task` have cards of their own. Long content stops after about six lines with a Show all button. OpenCode's hyphenated names (`mr-comment`) and MCP-prefixed names (`mcp__agency__mr_comment`) match the same cards. Links come from the tool's result (`webUrl`, `noteUrl`, `branchUrl`, `fileUrl`, `commitUrl`) and fall back to the session's project URL.
 - Every open tool row has a `raw` toggle that swaps it for the call's input and output: the first level as a key-value table, nested values as syntax-coloured JSON, plain text as text. A tool with no card shows its input as that table when opened.
 
@@ -44,6 +50,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Fixed
 
+- `vk-avatar` initials read at 4.5:1 or better in every bundled theme and with a light primary such as brass. They used the primary colour on its own tint, which was below 4.5:1 in most themes.
+- `vk-comment`: the buttons and links in the actions row are 44px tall on touch screens and in narrow threads.
+- `vk-segmented` keeps the keyboard focus on the option just chosen. It rebuilt its buttons on every change.
+- `vk-otp`: the hint no longer shifts when the first digit is typed, and a code set again after `value` was cleared fires `vk-complete` again.
 - Chat: a Claude Code tool keeps its name after its first update. Claude Code's ACP adapter sends `name` only on the first `tool_call` and names the tool in `_meta.claudeCode.toolName` on later updates, which the chat did not read, so the update's title (the command, or a sentence such as "Read memory index") replaced the name and the row lost its card.
 - Chat: rig's memory layer serves slopkit/mem as the MCP server `memory`, so its tools reach the transcript as `mcp__memory__read`, `write`, `grep` and `list`. They showed as plain file reads; they now get the memory cards, which read mem's text replies (`wrote <path>`, `path:line:text` grep lines, one page per line, and the redaction note).
 - Chat: a collapsed shell command fills the row up to the chevron and fades only when it is cut off. It used to break at its first `&&` or `;` and fade a few words in, and a short command faded too.
