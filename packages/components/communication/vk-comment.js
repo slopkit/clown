@@ -94,7 +94,9 @@ const styles = `
     flex-wrap: wrap;
     align-items: center;
     gap: var(--vk-spacing-2xs);
-    margin: 0.375rem 0 0 calc(var(--_vk-cb, 1.875rem) - 0.375rem);
+    margin: 0.375rem 0 0 var(--_vk-cb, 1.875rem);
+    /* Buttons and links hang by their padding, so their labels sit near the text; plain text lines up with it. */
+    --_vk-ch: 0.375rem;
     font-size: var(--vk-font-size-sm);
     color: var(--vk-color-text-muted);
   }
@@ -106,6 +108,7 @@ const styles = `
     align-items: center;
     gap: 0.25rem;
     min-height: var(--_vk-ct, 1.75rem);
+    margin: 0 var(--_vk-ch) 0 calc(-1 * var(--_vk-ch));
     padding: 0 0.375rem;
     border: 0;
     border-radius: var(--vk-radius-sm);

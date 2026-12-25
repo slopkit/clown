@@ -17,6 +17,7 @@ const styles = `
   :host {
     display: inline-flex;
     vertical-align: middle;
+    margin-inline: calc(-1 * var(--_vk-ch, 0rem)) var(--_vk-ch, 0rem); /* set by vk-comment's actions row */
   }
   :host([block]) { display: flex; }
   ${on(':host([block])')} { width: 100%; }

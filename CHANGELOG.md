@@ -52,6 +52,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 - `vk-avatar` initials read at 4.5:1 or better in every bundled theme and with a light primary such as brass. They used the primary colour on its own tint, which was below 4.5:1 in most themes.
 - `vk-comment`: the buttons and links in the actions row are 44px tall on touch screens and in narrow threads.
+- Links in a `vk-comment` or `vk-room-message` body use `--vk-color-primary-text`, so they read on a light ground with a pale primary colour.
+- `vk-comment`: plain text in the actions row lines up with the comment text. Only buttons, links and scores hang to the left by their padding.
 - `vk-segmented` keeps the keyboard focus on the option just chosen. It rebuilt its buttons on every change.
 - `vk-otp`: the hint no longer shifts when the first digit is typed, and a code set again after `value` was cleared fires `vk-complete` again.
 - Chat: a Claude Code tool keeps its name after its first update. Claude Code's ACP adapter sends `name` only on the first `tool_call` and names the tool in `_meta.claudeCode.toolName` on later updates, which the chat did not read, so the update's title (the command, or a sentence such as "Read memory index") replaced the name and the row lost its card.
