@@ -1,9 +1,6 @@
 ---
 name: slopkit-ui
-description: >-
-  Generate static HTML with SlopKit UI web components (vk-*). Use when building
-  pages, UI markup, importmap setup, or choosing components. Read per-component
-  skill files on demand — do not load all component docs upfront.
+description: "Use when writing HTML with SlopKit UI `vk-*` components: building a page or form, picking which component fits, or setting up the importmap and page bootstrap."
 ---
 
 # SlopKit UI
@@ -28,7 +25,7 @@ Regenerate everything: `node rebuild.js`
 | **demo** | `apps/docs/src/components/PreviewCard.astro`, `Showcase.astro` (home page, theme editor preview) |
 | **docs** | `docs-data.js` (generated) → `apps/docs` page `/docs/{category}/{id}/` |
 | **docs-md** | `docs/components/*.md` (partial) |
-| **skill** | `.cursor/skills/slopkit-ui/categories/{category}/{tag}.md` |
+| **skill** | `.agents/skills/slopkit-ui/categories/{category}/{tag}.md` |
 
 Each component skill file ends with a **mentions** line (same codes as before).
 

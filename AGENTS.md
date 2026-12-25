@@ -1,32 +1,24 @@
-## Learned User Preferences
+# Clown (SlopKit UI): agent rules
 
-- Backwards compatibility is not required when redesigning or evolving library APIs, tokens, or component markup
-- Split large component work across parallel subagents (per component, roughly five at a time); use multitasking mode when available
-- FOUC prevention must be library-level (e.g., `slopkit-ui.css`), not demo-only fixes in `index.html`; content-bearing tags should stay readable when undefined or under `html.no-js`, while interactive/overlays stay cloaked until defined; keep `blocking="render"` on site chrome (not the full VK bundle) for header FOUC
-- Charts must use transparent backgrounds and inherit colors from SlopKit UI design tokens, not ECharts built-in themes
-- Docs: variant demo galleries for multi-variant components; live demo above example (raw `vk-tabs`, three import paths); iframe demos for page-chrome effects (`packages/components/docs/demos/` uses `../../slopkit-ui.css`, `@slopkit/` → `../../`, and stays a library file served at `/docs/demos/`)
-- Accessibility styles used inside Shadow DOM (e.g., `.sr-only`) must be defined in each component's shadow styles, not only in global CSS
-- Host SlopKit UI itself from `ui.slopkit.dev` (importmap / CSS); do not use jsDelivr or other third-party CDNs for the library assets
-- Keep SlopKit UI agent skills only under `.cursor/skills/slopkit-ui/` with tree `categories/{category}.md` and `categories/{category}/{component}.md`
-- Breakpoints must be configurable via CSS variables (`--vk-breakpoint-*`); do not hardcode breakpoint values in components
-- Responsive table stacking is a `vk-table` concern (e.g. `stack-sm`), not docs/page-level dual markup or alternate components
-- An element cannot respond to its own `@container` query (container queries only style descendants). For self-responsive components, put `container-type` on `:host` but the responsive layout on an inner wrapper element (e.g. `vk-row` flexes an inner `.row`, not `:host`); `vk-table` instead toggles a JS-set `data-stacked` attribute
-- Theme editor: the shared header picker controls the global theme everywhere (chrome included, like demo/docs), so the editor chrome respects the global palette + color mode; editing tokens / picking sidebar presets changes only the live preview and the working theme, captured against a clean base (the editor strips the global override before `captureCurrentTheme()` so exports stay complete)
+`docs/guide.md` covers the layout, the dev server, the docs site, the build and the deploy. Work on the docs site or component reference pages is the `clown-docs` skill.
 
-## Learned Workspace Facts
+## Library design
 
-- SlopKit UI is an AI-first web component library (~97 `vk-*` components) for static HTML pages with no build step; published as `@slopkit/ui` and hosted at `ui.slopkit.dev` (also `clown.slopkit.dev`)
-- Stack: Custom Elements v1, open Shadow DOM, CSS custom properties, ES modules via importmap (`@slopkit/{category}.js` + individual `@slopkit/{category}/vk-*.js`)
-- Dev server: `node serve.js packages/components` → http://localhost:8080/ serves the library only (rebuilds optional component sidecars on demand). Docs: `cd apps/docs && bun install && PUBLIC_SLOPKIT_UI_ORIGIN=http://localhost:8080 bun run dev`. No `bun.lock` until `@slopkit/brand` is published
-- FOUC prevention: link `slopkit-ui.css` before scripts; `vk-theme.js` skips runtime injection when the CSS sentinel is present. The active global theme is painted before first paint by `core/vk-theme-boot.js` — a synchronous classic `<script>` in `<head>` (after breakpoints-init) that reads `vk-color-mode` and a cached override CSS string `vk-global-theme-css` from `localStorage`; the header (`vk-site-chrome.js`) and `applyGlobalTheme()` keep that cache fresh via `themeOverrideCss()`. The boot script skips when `?theme-preview` is in the URL (editor drives that iframe via postMessage)
-- Breakpoints: `--vk-breakpoint-*` tokens; `core/vk-breakpoints-init.js` syncs `html[data-vk-bp-*]` because CSS variables are unreliable in `@media`/`@container`
-- Every HTML page on clown.slopkit.dev comes from `apps/docs` (Astro, static, bun, `@slopkit/brand` with `product: 'clown'`): home `/`, `/start/` and `/docs/themes/` (Markdown in `src/content/docs/`), the component reference `/docs/<category>/<component>/` (rendered at build time from `packages/components/docs/docs-data.js`), and `/theme-editor/` with its iframe preview `/theme-editor/preview/`. The brand supplies header, footer, head tags, theme (`community`), og image, favicons, `/llms.txt` and `/404`. Copy follows the brand's `VOICE.md`; repository links go to github.com/slopkit/clown only
-- Library boundary: nothing under `packages/` imports `@slopkit/brand`. The docs pages load components only through the brand's importmap (`@slopkit/…`, origin `PUBLIC_SLOPKIT_UI_ORIGIN`, default https://ui.slopkit.dev); never load a library module by a second URL, or elements get defined twice
-- Serving: one nginx root. `ci/build-site.mjs` copies the library, then `packages/chat/dist` to `/chat/`, then `apps/docs/dist`, and fails if a docs file would replace a library file. Library paths (`/slopkit-ui.css`, `/themes/*`, `/fonts/*`, `/core/*`, `/<category>.js`, `/<category>/vk-*.js`) are a public API that every SlopKit site imports; do not move them. `ci/verify-site.mjs` checks both sides
-- Component reference: API tables use `vk-table stack-sm`; demo `init` hooks live in `apps/docs/src/scripts/demo-inits.ts`; old hash URLs (`/docs/#/forms/button`) redirect from `/docs/` to `/docs/forms/button/`. `core/vk-site-chrome.js` (`vk-site-header`/`vk-site-footer`, palette picker) is no longer used by any page but stays in the library
-- `vk-item-group` syncs `data-vk-group-item` / `data-vk-group-dir` on slotted children; grouped styling via `vk-group-item-styles.js` with interior edges losing radius/shadow so the group reads as one unit
-- Motion: `--vk-duration-*` / `--vk-transition-*` tokens; overlay exit animations via `core/vk-overlay-motion.js` (`data-closing`, `prefers-reduced-motion`)
-- `node rebuild.js` regenerates docs-data, agent skills, and optional component sidecars (`.shell.html` / `.styles.css` → `.shell.js` / `.styles.js`) from `@vk-component` doc blocks / sidecar sources; internal chrome components (`vk-site-*`) are excluded from the generated catalog/docs/skills by omitting them from `docs-categories.js` (use plain comments, not `@vk-component`)
-- `vk-col` uses ratio-based `ratio` attribute (not fixed span) for proportional column widths inside `vk-row`
-- Categories: `vk-gauge` and `vk-mermaid` live under charts; `vk-dashboard` / `vk-dashboard-tile` under dashboards; maps are split as `vk-chart-map` (ECharts, charts) and `vk-map` (Leaflet, media); `vk-mermaid` uses Craft's [beautiful-mermaid](https://agents.craft.do/mermaid) (lazy-loaded)
-- Deploy via SlopKit Push (GitLab catalog component `slopkit/push/deploy` + `deploy.nix`), not GitLab Pages
+- Break APIs, tokens and markup freely when a redesign calls for it: backwards compatibility is not required.
+- The library serves from ui.slopkit.dev (importmap and CSS) only, never from jsDelivr or another third-party CDN.
+- Library paths (`/slopkit-ui.css`, `/themes/*`, `/fonts/*`, `/core/*`, `/<category>.js`, `/<category>/vk-*.js`) are a public API every SlopKit site imports: keep them where they are. `ci/verify-site.mjs` checks them.
+- Nothing under `packages/` imports `@slopkit/brand`.
+
+## Components
+
+- Prevent FOUC in the library (`slopkit-ui.css`), never with a demo-only fix in a page. Content-bearing tags stay readable while undefined or under `html.no-js`; interactive elements and overlays stay cloaked until defined.
+- Define accessibility styles used inside shadow DOM (`.sr-only` and the like) in each component's shadow styles: global CSS does not reach them.
+- Read breakpoints from the `--vk-breakpoint-*` tokens, never hardcoded values. CSS variables do not work in `@media` or `@container`, so `core/vk-breakpoints-init.js` mirrors them as `html[data-vk-bp-*]`.
+- An element cannot match its own `@container` query. For a self-responsive component put `container-type` on `:host` and the responsive layout on an inner wrapper (`vk-row` flexes an inner `.row`); `vk-table` toggles a JS-set `data-stacked` instead.
+- Responsive table stacking belongs to `vk-table` (`stack-sm`), not to page-level dual markup or another component.
+- Charts use a transparent background and take their colours from the design tokens, never an ECharts built-in theme.
+- Theme editor: the shared header picker sets the global theme everywhere, editor chrome included. Token edits and sidebar presets change only the live preview and the working theme, which is captured against a clean base: strip the global override before `captureCurrentTheme()`, or exports come out incomplete.
+
+## Generated files
+
+`node rebuild.js` regenerates the docs catalog, the theme stylesheets, the component sidecars, the Topcoat wrappers and the agent skills in `.agents/skills/slopkit-ui/categories/` from the `@vk-component` doc blocks. Edit the doc blocks and rerun it, rather than editing the output. Internal chrome components (`vk-site-*`) carry plain comments, not `@vk-component`, and stay out of `docs-categories.js`, so the catalog, docs and skills leave them out.

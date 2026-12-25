@@ -8,7 +8,7 @@
  *   1. component sidecars — *.shell.js / *.styles.js from optional sidecar files
  *   2. theme stylesheets — themes/{preset}.css from THEME_PRESETS
  *   3. docs-data.js  — component catalog, read by the docs site (apps/docs) at build time
- *   4. agent skills  — .cursor/skills/slopkit-ui/categories/…/*.md
+ *   4. agent skills  — .agents/skills/slopkit-ui/categories/…/*.md
  *   5. topcoat crate — packages/topcoat registry wrappers, themes, bundled assets
  */
 import { spawnSync } from 'node:child_process';
@@ -23,7 +23,7 @@ const STEPS = [
   { name: 'component sidecars', script: 'packages/components/build-component-sidecars.mjs' },
   { name: 'theme stylesheets', script: 'packages/components/build-themes.mjs' },
   { name: 'docs (docs-data.js)', script: 'packages/components/docs/build-docs-data.mjs' },
-  { name: 'agent skills', script: '.cursor/skills/slopkit-ui/scripts/sync-skills.mjs' },
+  { name: 'agent skills', script: '.agents/skills/slopkit-ui/scripts/sync-skills.mjs' },
   // Optional: the site image (Dockerfile) copies only the JS packages.
   { name: 'topcoat crate (slopkit-ui)', script: 'packages/topcoat/generate.mjs', optional: true },
 ];

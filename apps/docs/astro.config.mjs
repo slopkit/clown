@@ -19,7 +19,7 @@ export default defineConfig({
       llms: {
         notes: `## Component reference
 
-Every component has an HTML page at /docs/<category>/<component>/ with a live demo, example markup, the import line and its attributes, events and slots. Agent skills with the same reference, one Markdown file per category and component, are in the repository under .cursor/skills/slopkit-ui/ (https://github.com/slopkit/clown/tree/main/.cursor/skills/slopkit-ui).`,
+Every component has an HTML page at /docs/<category>/<component>/ with a live demo, example markup, the import line and its attributes, events and slots. Agent skills with the same reference, one Markdown file per category and component, are in the repository under .agents/skills/slopkit-ui/ (https://github.com/slopkit/clown/tree/main/.agents/skills/slopkit-ui).`,
       },
     }),
   ],

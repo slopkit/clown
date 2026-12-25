@@ -101,7 +101,7 @@ slopkit-ui/
 │       └── editor/
 │           └── vk-editable.js    # Inline editing primitive (library component)
 │
-├── .cursor/skills/slopkit-ui/     # Skillsets for AI coding agents
+├── .agents/skills/slopkit-ui/     # Skillsets for AI coding agents
 │   ├── SKILL.md
 │   ├── components/               # Per-category component references
 │   └── scripts/                  # sync-categories.mjs
