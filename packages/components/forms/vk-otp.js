@@ -24,6 +24,7 @@ const styles = `
   .field {
     position: relative;
     display: inline-block;
+    vertical-align: top; /* on the baseline, the first digit would shift the hint */
     max-width: 100%;
   }
 
@@ -144,6 +145,8 @@ export class VkOtp extends FormAssociated(VkBase) {
   }
   set value(v) {
     const next = this._clean(v == null ? '' : String(v));
+    // After the value was replaced, the same code can complete again.
+    if (next !== this._completed) this._completed = null;
     if (this._native) this._native.value = next;
     else {
       this._value = next;

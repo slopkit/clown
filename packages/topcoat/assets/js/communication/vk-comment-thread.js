@@ -15,6 +15,10 @@ const styles = `
     --_vk-ci: var(--vk-comment-indent-compact, 0.75rem);
     --_vk-cg: var(--vk-comment-guide-offset-compact, 0.25rem);
     --_vk-cb: 0rem;
+    --_vk-ct: 2.75rem; /* touch target of the actions */
+  }
+  @media (pointer: coarse) {
+    :host { --_vk-ct: 2.75rem; }
   }
 `;
 

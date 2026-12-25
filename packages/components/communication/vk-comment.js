@@ -75,7 +75,7 @@ const styles = `
   .time-link { color: inherit; text-decoration: none; }
   .time-link:hover { text-decoration: underline; }
   a:focus-visible, button:focus-visible {
-    outline: 2px solid var(--vk-color-primary);
+    outline: 2px solid var(--vk-color-primary-text, color-mix(in oklab, var(--vk-color-primary) 40%, var(--vk-color-text)));
     outline-offset: 2px;
   }
 
@@ -99,13 +99,13 @@ const styles = `
     color: var(--vk-color-text-muted);
   }
   .actions:not(.has) { display: none; }
-  .actions ::slotted(*) { display: inline-flex; align-items: center; gap: var(--vk-spacing-2xs); flex-wrap: wrap; }
+  .actions ::slotted(*) { --vk-button-min-height: var(--_vk-ct, 0); display: inline-flex; align-items: center; gap: var(--vk-spacing-2xs); flex-wrap: wrap; }
 
   .toggle {
     display: inline-flex;
     align-items: center;
     gap: 0.25rem;
-    min-height: 1.75rem;
+    min-height: var(--_vk-ct, 1.75rem);
     padding: 0 0.375rem;
     border: 0;
     border-radius: var(--vk-radius-sm);

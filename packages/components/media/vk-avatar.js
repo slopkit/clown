@@ -39,7 +39,8 @@ const styles = `
     align-items: center;
     justify-content: center;
     background: linear-gradient(135deg, var(--vk-color-primary-light), color-mix(in srgb, var(--vk-color-primary-light) 60%, var(--vk-color-primary) 14%));
-    color: var(--vk-color-primary);
+    /* The primary colour is a fill; as text on its own tint it needs the text colour mixed in. */
+    color: var(--vk-color-primary-text, color-mix(in oklab, var(--vk-color-primary) 40%, var(--vk-color-text)));
     font-family: var(--vk-font-display);
     font-weight: var(--vk-font-weight-semibold);
     font-size: calc(var(--vk-avatar-size, 40px) * 0.4);
