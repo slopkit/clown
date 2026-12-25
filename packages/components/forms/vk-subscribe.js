@@ -86,7 +86,7 @@ function getStyles() {
   .to input::placeholder { color: var(--vk-color-text-muted); opacity: 1; }
   .to input:focus { outline: none; }
   .to:has(input:focus) { border-bottom-color: var(--_accent); box-shadow: 0 1px 0 var(--_accent); }
-  .bad .to { border-bottom-color: var(--vk-color-danger); box-shadow: 0 1px 0 var(--vk-color-danger); }
+  .letter.bad .to { border-bottom-color: var(--vk-color-danger); box-shadow: 0 1px 0 var(--vk-color-danger); }
 
   /* variant="plain" */
   .line { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.9rem; align-items: end; }
