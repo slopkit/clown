@@ -21,3 +21,4 @@ import '@slopkit/forms/vk-file-input.js';
 import '@slopkit/forms/vk-copy.js';
 import '@slopkit/forms/vk-segmented.js';
 import '@slopkit/forms/vk-color-picker.js';
+import '@slopkit/forms/vk-subscribe.js';

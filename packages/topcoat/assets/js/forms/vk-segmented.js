@@ -79,6 +79,22 @@ export class VkSegmented extends VkBase {
 
   get linkMode() { return !this.hasAttribute('options') && !!this.querySelector(':scope > a'); }
 
+  attributeChangedCallback(name, oldVal, newVal) {
+    // Only the pressed state changes with the value: rebuilding the buttons
+    // would drop the focus from the one just used.
+    if (name === 'value' && oldVal !== newVal && this.$('button')) {
+      this._press();
+      return;
+    }
+    super.attributeChangedCallback(name, oldVal, newVal);
+  }
+
+  _press() {
+    const buttons = [...this.$$('button')];
+    const val = this.value || buttons[0]?.dataset.value;
+    for (const b of buttons) b.setAttribute('aria-pressed', String(b.dataset.value === val));
+  }
+
   connectedCallback() {
     super.connectedCallback();
     this._shadow.addEventListener('click', this);
@@ -94,9 +110,6 @@ export class VkSegmented extends VkBase {
     const val = btn.dataset.value;
     if (!val || val === this.value) return;
     this.value = val;
-    this._shadow.querySelectorAll('button').forEach((b) => {
-      b.setAttribute('aria-pressed', String(b.dataset.value === val));
-    });
     this.emit('vk-change', { value: val });
   }
 

@@ -13,6 +13,7 @@ const styles = `
   :host {
     display: inline-flex;
     vertical-align: middle;
+    margin-inline: calc(-1 * var(--_vk-ch, 0rem)) var(--_vk-ch, 0rem); /* set by vk-comment's actions row */
     font-family: var(--vk-font-family);
     -webkit-tap-highlight-color: transparent;
   }

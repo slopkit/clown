@@ -47,6 +47,7 @@ Components read `var(--vk-*)` tokens. `slopkit-ui.css` defines all of them, for 
 Theme-level tokens:
 
 - `--vk-font-weight-heading` sets the heading weight (defaults to `--vk-font-weight-bold`).
+- `--vk-color-primary-text` is the primary colour as text or a thin line. Set it when the primary only reads as a fill; unset, components mix the primary with the text colour.
 - `--vk-tracking-tight` sets display tracking.
 - `--vk-chart-1` to `--vk-chart-6` set chart series colours. They fall back to the brand and status tokens.
 - `--vk-breakpoint-*` set the breakpoints that components and `vk-breakpoints-init.js` use.

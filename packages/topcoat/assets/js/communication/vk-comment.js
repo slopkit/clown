@@ -75,7 +75,7 @@ const styles = `
   .time-link { color: inherit; text-decoration: none; }
   .time-link:hover { text-decoration: underline; }
   a:focus-visible, button:focus-visible {
-    outline: 2px solid var(--vk-color-primary);
+    outline: 2px solid var(--vk-color-primary-text, color-mix(in oklab, var(--vk-color-primary) 40%, var(--vk-color-text)));
     outline-offset: 2px;
   }
 
@@ -94,18 +94,21 @@ const styles = `
     flex-wrap: wrap;
     align-items: center;
     gap: var(--vk-spacing-2xs);
-    margin: 0.375rem 0 0 calc(var(--_vk-cb, 1.875rem) - 0.375rem);
+    margin: 0.375rem 0 0 var(--_vk-cb, 1.875rem);
+    /* Buttons and links hang by their padding, so their labels sit near the text; plain text lines up with it. */
+    --_vk-ch: 0.375rem;
     font-size: var(--vk-font-size-sm);
     color: var(--vk-color-text-muted);
   }
   .actions:not(.has) { display: none; }
-  .actions ::slotted(*) { display: inline-flex; align-items: center; gap: var(--vk-spacing-2xs); flex-wrap: wrap; }
+  .actions ::slotted(*) { --vk-button-min-height: var(--_vk-ct, 0); display: inline-flex; align-items: center; gap: var(--vk-spacing-2xs); flex-wrap: wrap; }
 
   .toggle {
     display: inline-flex;
     align-items: center;
     gap: 0.25rem;
-    min-height: 1.75rem;
+    min-height: var(--_vk-ct, 1.75rem);
+    margin: 0 var(--_vk-ch) 0 calc(-1 * var(--_vk-ch));
     padding: 0 0.375rem;
     border: 0;
     border-radius: var(--vk-radius-sm);

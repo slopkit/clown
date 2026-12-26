@@ -178,6 +178,9 @@ source = "components/vk_command_palette.rs"
 [components.vk_comment]
 source = "components/vk_comment.rs"
 
+[components.vk_comment_form]
+source = "components/vk_comment_form.rs"
+
 [components.vk_comment_thread]
 source = "components/vk_comment_thread.rs"
 
@@ -414,6 +417,9 @@ source = "components/vk_stat.rs"
 
 [components.vk_steps]
 source = "components/vk_steps.rs"
+
+[components.vk_subscribe]
+source = "components/vk_subscribe.rs"
 
 [components.vk_switch]
 source = "components/vk_switch.rs"

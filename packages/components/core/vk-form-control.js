@@ -217,3 +217,23 @@ export function implicitSubmit(form) {
   }
   form.requestSubmit?.();
 }
+
+/** Same shape the browser and the mail server will accept, minus the exotic cases. */
+export function isEmail(value) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+}
+
+/**
+ * Trap field for forms open to anyone: people never see or reach it, and
+ * password managers are told to skip it, so a filled one means a bot. Clipped
+ * rather than `display: none`, which bots check for.
+ */
+export const trapFieldHtml = `
+  <div class="trap" aria-hidden="true">
+    <label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"
+      data-1p-ignore data-lpignore="true" data-bwignore data-protonpass-ignore="true" data-form-type="other"></label>
+  </div>
+`;
+export const trapFieldStyles = `
+  .trap { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; pointer-events: none; }
+`;

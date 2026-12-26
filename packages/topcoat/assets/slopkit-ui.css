@@ -515,7 +515,7 @@ html.no-js vk-text[color="secondary"], html.no-js vk-text[color="muted"] {
   vk-toggle-button, vk-radio, vk-switch,
   vk-form, vk-rating, vk-fieldset, vk-item-group,
   vk-search, vk-slider, vk-copy,
-  vk-color-picker,
+  vk-color-picker, vk-subscribe, vk-comment-form,
   vk-icon, vk-image, vk-avatar, vk-system-logo, vk-audio, vk-map, vk-chart, vk-chart-map, vk-mermaid, vk-gauge, vk-sparkline,
   vk-calendar, vk-date-range, vk-heatmap, vk-editable, vk-resize-handle,
   vk-spinner
@@ -1079,7 +1079,7 @@ html[data-vk-bp-sm] :where(vk-vote[size="lg"]):not(:defined) > :is(button, a) {
   margin-top: 0.5em;
 }
 :where(vk-room-message, vk-comment) :where(a):not(:where(:where(vk-room-message, vk-comment) > [slot]:not(vk-comment), :where(vk-room-message, vk-comment) > [slot]:not(vk-comment) *)) {
-  color: var(--vk-color-primary);
+  color: var(--vk-color-primary-text, color-mix(in oklab, var(--vk-color-primary) 40%, var(--vk-color-text)));
   text-decoration: underline;
   text-underline-offset: 0.15em;
   text-decoration-thickness: 1px;
@@ -1162,7 +1162,8 @@ html[data-vk-bp-sm] :where(vk-vote[size="lg"]):not(:defined) > :is(button, a) {
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
-  min-height: 1.75rem;
+  min-height: var(--_vk-ct, 1.75rem);
+  margin-inline: calc(-1 * var(--_vk-ch, 0rem)) var(--_vk-ch, 0rem);
   padding: 0 0.375rem;
   border-radius: var(--vk-radius-sm);
   color: var(--vk-color-text-muted);
@@ -1177,7 +1178,7 @@ html[data-vk-bp-sm] :where(vk-vote[size="lg"]):not(:defined) > :is(button, a) {
 }
 :where(vk-comment) > :where([slot="actions"]) :where(a:not([class])):focus-visible,
 :where(vk-comment) > :where(a[slot="actions"]:not([class])):focus-visible {
-  outline: 2px solid var(--vk-color-primary);
+  outline: 2px solid var(--vk-color-primary-text, color-mix(in oklab, var(--vk-color-primary) 40%, var(--vk-color-text)));
   outline-offset: 2px;
 }
 /* vk-page-header before upgrade / without JS: its title and description

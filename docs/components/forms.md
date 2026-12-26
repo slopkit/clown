@@ -266,3 +266,30 @@ Form wrapper with validation and data extraction.
 
 Events: `vk-submit` with `{ data }` detail (keyed by `name` attribute).
 Events: `vk-error` with `{ errors }` detail.
+
+### Email sign-up
+
+```html
+<vk-subscribe heading="Get the next one by email" from-name="Wito" from-address="wito@example.com"
+              note="You confirm by email first.">
+  <img slot="figure" src="portrait.png" alt="">
+</vk-subscribe>
+
+<script type="module">
+  import '@slopkit/forms/vk-subscribe.js';
+  const form = document.querySelector('vk-subscribe');
+  form.addEventListener('vk-submit', async (e) => {
+    form.status = 'pending';
+    const res = await send('/subscribe', e.detail); // { email, frequency, website }
+    form.status = res.ok ? 'sent' : 'idle';
+    if (!res.ok) form.error = 'That did not go through. Try again in a minute.';
+  });
+</script>
+```
+
+`vk-subscribe` checks the address itself and never sends a request. Set
+`status` and `error` from your response. "Use another address" goes back to the
+form on its own and emits `vk-reset`. `website` is a trap field that people
+never see: when it is filled, drop the request but answer as usual.
+`variant="plain"` is the compact version, and `frequency` adds a Right away /
+Once a day choice.

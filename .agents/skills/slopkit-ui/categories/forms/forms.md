@@ -27,3 +27,4 @@ Inputs, buttons, and form controls.
 - vk-copy.md
 - vk-segmented.md
 - vk-color-picker.md
+- vk-subscribe.md

@@ -17,6 +17,7 @@ const styles = `
   :host {
     display: inline-flex;
     vertical-align: middle;
+    margin-inline: calc(-1 * var(--_vk-ch, 0rem)) var(--_vk-ch, 0rem); /* set by vk-comment's actions row */
   }
   :host([block]) { display: flex; }
   ${on(':host([block])')} { width: 100%; }
@@ -29,6 +30,7 @@ const styles = `
     justify-content: center;
     gap: 0.5em;
     width: 100%;
+    min-height: var(--vk-button-min-height, 0);
     margin: 0;
     padding: var(--vk-pad-y, 0.5rem) var(--vk-pad-x, 0.95rem);
     border: 1px solid transparent;

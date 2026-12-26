@@ -14,6 +14,34 @@ export const demoInits: Record<string, Init> = {
       toast?.show('Form submitted', { variant: 'success' });
     });
   },
+  // Stands in for the server: the components only emit events.
+  subscribe(container: any) {
+    container.querySelectorAll('vk-subscribe').forEach((form) => {
+      form.addEventListener('vk-submit', () => {
+        form.status = 'pending';
+        window.setTimeout(() => { form.status = 'sent'; }, 700);
+      });
+    });
+  },
+  commentForm(container: any) {
+    container.querySelectorAll('vk-comment-form').forEach((form) => {
+      if (form.mode === 'edit') form.value = 'The maintenance part is where I am not convinced.';
+      if (form.step === 'code') form.value = 'What happens when a second person starts using the tool?';
+      const answer = (then) => {
+        form.pending = true;
+        window.setTimeout(() => { form.pending = false; then(); }, 700);
+      };
+      form.addEventListener('vk-submit', () => answer(() => {
+        if (form.mode === 'new' && !form.author) form.step = 'code';
+        else if (form.mode === 'new') form.reset();
+      }));
+      form.addEventListener('vk-code', (e) => answer(() => {
+        if (e.detail.code === '000000') form.errors = { code: 'That code is not right. Check the email and type it again.' };
+        else form.reset();
+      }));
+      form.addEventListener('vk-provider', () => answer(() => form.reset()));
+    });
+  },
   toast(container: any) {
     const toast = container.querySelector('#docsToast');
     if (!toast) return;
