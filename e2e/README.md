@@ -7,20 +7,31 @@ This directory is a [SlopKit Hunt](https://gitlab.techtailors.net/slopkit/hunt) 
 | Features and Scenarios | `features/*.feature` |
 | Step definitions (`@slopkit/hunt`) | `steps/**/*.ts` |
 | Hunt configuration | `hunt.toml` |
+| Pages the Scenarios drive | `fixtures/*.html` |
 
-The suite starts empty. The agency tester adds the Scenario for each change a person or client can observe, on that change's merge request; people add them the same way.
+Scenarios cover what a person or client of the library observes, on the merge request that changes it.
 
 ## The environment under test
 
-Steps read the base URL of the environment from `HUNT_BASE_URL`: a merge request's preview in an agency run, production, or a local dev server. Never hardcode it in a Step. When the project has no URL (a CLI or a library), Steps run the build from this checkout; say how here.
+Steps read the base URL of the environment from `HUNT_BASE_URL`. This project has no preview environments (`.slopkit/config.ts` sets `previewEnvironments: false`) and the library has no server of its own, so the environment is the checkout served by the dev server.
+
+```console
+$ node serve.js .
+# → http://localhost:8080/ (or PORT=8090 node serve.js .)
+```
+
+`serve.js` serves the repository root, so the pages in `fixtures/` load the library modules under `/packages/components/` and the real `slopkit-ui.css` tokens. `fixtures/charts.html` renders a `vk-chart` bar chart and a `vk-radar`. ECharts itself is fetched from jsDelivr by `core/vk-echarts-loader.js`, so the machine running the suite needs internet access.
+
+The Scenarios use the browser (`[browser]` in `hunt.toml`), driven by `agent-browser`.
 
 When Steps need anything else (a token, a seeded account, an agent the environment must have), name the variable here and say where it comes from, for example a job artifact of the preview deploy. Never commit a secret.
 
 ## Run it
 
 ```console
-$ npm ci                      # or: mkdir -p node_modules/@slopkit && ln -s "$HUNT_SDK" node_modules/@slopkit/hunt
-$ HUNT_BASE_URL=https://… hunt run
+$ npm ci
+$ (cd .. && node serve.js .) &  # serve this checkout
+$ HUNT_BASE_URL=http://127.0.0.1:8080 hunt run
 ```
 
 `hunt explore "Given …"` tries a Step before you write a Scenario. `hunt run` writes screenshots and other run artifacts under `.hunt/runs/`, which is not committed; `__snapshots__/*.snap` files are, once you have read them.
