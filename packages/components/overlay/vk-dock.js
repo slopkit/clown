@@ -1,17 +1,9 @@
 import { VkBase } from '../core/vk-base.js';
+import { focusableIn, isScrollLocked, lockScroll, trapTab, unlockScroll } from '../core/vk-overlay-focus.js';
 import '../layout/vk-resize-handle.js';
 import '../forms/vk-toggle-button.js';
 import '../forms/vk-button.js';
 import '../media/vk-icon.js';
-
-const FOCUSABLE = [
-  'a[href]',
-  'button:not([disabled])',
-  'textarea:not([disabled])',
-  'input:not([disabled])',
-  'select:not([disabled])',
-  '[tabindex]:not([tabindex="-1"])'
-].join(',');
 
 const styles = `
   :host {
@@ -293,9 +285,6 @@ export class VkDock extends VkBase {
   /** @type {Element[]} */
   _pushEls = [];
 
-  /** @type {boolean} */
-  _scrollLocked = false;
-
   /** @type {Element|null} */
   _previouslyFocused = null;
 
@@ -425,7 +414,7 @@ export class VkDock extends VkBase {
     }
     this._resetHostPosition();
     this._clearPush();
-    this._unlockScroll();
+    unlockScroll(this);
     this._mounted = false;
   }
 
@@ -455,7 +444,7 @@ export class VkDock extends VkBase {
         e.stopPropagation();
         this.close();
       } else if (e.key === 'Tab' && this._effectiveMode() === 'overlay') {
-        this._trapTab(e);
+        trapTab(this, e);
       }
       return;
     }
@@ -607,17 +596,17 @@ export class VkDock extends VkBase {
     this.setAttribute('placement', this.placement);
     this.toggleAttribute('resizable', this.resizable);
 
-    const wasOverlay = this._scrollLocked;
+    const wasOverlay = isScrollLocked(this);
 
     if (this.open && mode === 'push') {
       this._applyPush(true);
-      this._unlockScroll();
+      unlockScroll(this);
     } else {
       this._clearPush();
       if (this.open && mode === 'overlay') {
-        if (!wasOverlay && !this._hasCustomPushTarget()) this._lockScroll();
+        if (!wasOverlay && !this._hasCustomPushTarget()) lockScroll(this);
       } else {
-        this._unlockScroll();
+        unlockScroll(this);
       }
     }
 
@@ -709,7 +698,7 @@ export class VkDock extends VkBase {
     if (this._effectiveMode() === 'overlay') {
       this._previouslyFocused = document.activeElement;
       requestAnimationFrame(() => {
-        const focusables = this._getFocusable();
+        const focusables = focusableIn(this);
         (focusables[0] || this.$('.panel'))?.focus?.();
       });
     }
@@ -717,53 +706,14 @@ export class VkDock extends VkBase {
 
   _onClose() {
     this._clearPush();
-    this._unlockScroll();
+    unlockScroll(this);
     const target = this._previouslyFocused;
     this._previouslyFocused = null;
     if (target && typeof target.focus === 'function') target.focus();
     this._saveStorage();
   }
 
-  _lockScroll() {
-    if (this._scrollLocked) return;
-    this._prevBodyOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    this._scrollLocked = true;
-  }
-
-  _unlockScroll() {
-    if (!this._scrollLocked) return;
-    document.body.style.overflow = this._prevBodyOverflow || '';
-    this._scrollLocked = false;
-  }
-
-  _getFocusable() {
-    const visible = (el) => el.offsetWidth > 0 || el.offsetHeight > 0 || el.getClientRects().length > 0;
-    return [...this._shadow.querySelectorAll(FOCUSABLE), ...this.querySelectorAll(FOCUSABLE)].filter(visible);
-  }
-
   /** @param {KeyboardEvent} e */
-  _trapTab(e) {
-    const focusables = this._getFocusable();
-    if (!focusables.length) {
-      e.preventDefault();
-      return;
-    }
-    const first = focusables[0];
-    const last = focusables[focusables.length - 1];
-    const active = this._shadow.activeElement || document.activeElement;
-    if (!focusables.includes(active)) {
-      e.preventDefault();
-      first.focus();
-    } else if (e.shiftKey && active === first) {
-      e.preventDefault();
-      last.focus();
-    } else if (!e.shiftKey && active === last) {
-      e.preventDefault();
-      first.focus();
-    }
-  }
-
   _syncPinToggle() {
     const toggle = this.$('vk-toggle-button[data-action="toggle-pin"]');
     if (!toggle) return;

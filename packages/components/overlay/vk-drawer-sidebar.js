@@ -1,4 +1,5 @@
 import { VkBase } from '../core/vk-base.js';
+import { focusableIn, lockScroll, trapTab, unlockScroll } from '../core/vk-overlay-focus.js';
 import { readBreakpoint } from '../core/vk-utils.js';
 
 function getStyles() {
@@ -137,15 +138,6 @@ function getStyles() {
 `;
 }
 
-const FOCUSABLE = [
-  'a[href]',
-  'button:not([disabled])',
-  'textarea:not([disabled])',
-  'input:not([disabled])',
-  'select:not([disabled])',
-  '[tabindex]:not([tabindex="-1"])'
-].join(',');
-
 /**
  * @vk-component
  * Persistent or overlay sidebar navigation.
@@ -186,7 +178,7 @@ export class VkDrawerSidebar extends VkBase {
     super.disconnectedCallback();
     this._shadow.removeEventListener('click', this);
     document.removeEventListener('keydown', this);
-    this._unlockScroll();
+    unlockScroll(this);
   }
 
   attributeChangedCallback(name, oldVal, newVal) {
@@ -203,7 +195,7 @@ export class VkDrawerSidebar extends VkBase {
         e.stopPropagation();
         this.close();
       } else if (e.key === 'Tab' && this.mode === 'overlay') {
-        this._trapTab(e);
+        trapTab(this, e);
       }
       return;
     }
@@ -229,59 +221,18 @@ export class VkDrawerSidebar extends VkBase {
   _onOpen() {
     if (this.mode !== 'overlay') return;
     this._previouslyFocused = document.activeElement;
-    this._lockScroll();
+    lockScroll(this);
     requestAnimationFrame(() => {
-      const focusables = this._getFocusable();
+      const focusables = focusableIn(this);
       (focusables[0] || this.$('.sidebar'))?.focus();
     });
   }
 
   _onClose() {
-    this._unlockScroll();
+    unlockScroll(this);
     const target = this._previouslyFocused;
     this._previouslyFocused = null;
     if (target && typeof target.focus === 'function') target.focus();
-  }
-
-  _lockScroll() {
-    if (this._scrollLocked) return;
-    this._prevBodyOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    this._scrollLocked = true;
-  }
-
-  _unlockScroll() {
-    if (!this._scrollLocked) return;
-    document.body.style.overflow = this._prevBodyOverflow || '';
-    this._scrollLocked = false;
-  }
-
-  _getFocusable() {
-    const visible = (el) => el.offsetWidth > 0 || el.offsetHeight > 0 || el.getClientRects().length > 0;
-    const inShadow = [...this._shadow.querySelectorAll(FOCUSABLE)].filter(visible);
-    const inLight = [...this.querySelectorAll(FOCUSABLE)].filter(visible);
-    return [...inShadow, ...inLight];
-  }
-
-  _trapTab(e) {
-    const focusables = this._getFocusable();
-    if (!focusables.length) {
-      e.preventDefault();
-      return;
-    }
-    const first = focusables[0];
-    const last = focusables[focusables.length - 1];
-    const active = this._shadow.activeElement || document.activeElement;
-    if (!focusables.includes(active)) {
-      e.preventDefault();
-      first.focus();
-    } else if (e.shiftKey && active === first) {
-      e.preventDefault();
-      last.focus();
-    } else if (!e.shiftKey && active === last) {
-      e.preventDefault();
-      first.focus();
-    }
   }
 
   render() {
