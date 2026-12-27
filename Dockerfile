@@ -43,6 +43,10 @@ FROM build AS site
 
 COPY --from=docs /app/apps/docs/dist apps/docs/dist
 RUN node ci/build-site.mjs && node ci/verify-chat-site.mjs && node ci/verify-site.mjs
+# nginx sends these copies (gzip_static), so compressing costs no CPU at runtime.
+RUN find public -type f -size +1k \( -name '*.css' -o -name '*.js' -o -name '*.mjs' -o -name '*.json' \
+    -o -name '*.map' -o -name '*.svg' -o -name '*.html' -o -name '*.md' -o -name '*.txt' -o -name '*.xml' \) \
+    -exec gzip -9 -k {} +
 
 FROM nginx:1.27.4-alpine
 
