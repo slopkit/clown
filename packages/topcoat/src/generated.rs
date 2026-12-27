@@ -38,7 +38,7 @@ pub(crate) static MODULES: &[Module] = &[
     Module {
         specifier: "@slopkit/charts/vk-chart-map.js",
         asset: asset!("assets/js/charts/vk-chart-map.js"),
-        deps: &[19, 20, 38],
+        deps: &[19, 20, 21, 38],
     },
     Module {
         specifier: "@slopkit/charts/vk-chart.js",
