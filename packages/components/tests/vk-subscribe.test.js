@@ -131,6 +131,21 @@ describe.each(['letter', 'plain'])('vk-subscribe variant="%s"', (variant) => {
   });
 });
 
+it('writes the sender the way a mail app does', () => {
+  mount('<vk-subscribe from-name="Wito" from-address="wito@example.com"></vk-subscribe>');
+  expect($('.from .value').textContent).toBe('Wito <wito@example.com>');
+  el.removeAttribute('from-name');
+  expect($('.from .value').textContent.trim()).toBe('wito@example.com');
+});
+
+it('keeps what a password manager adds next to the input away from the button', () => {
+  mount('<vk-subscribe></vk-subscribe>');
+  const row = [...$('.to').children];
+  email().after(document.createElement('div'));
+  email().before(document.createElement('div'));
+  expect([...$('.to').children]).toEqual(row);
+});
+
 it('keeps the typed address when the variant changes', () => {
   mount('<vk-subscribe></vk-subscribe>');
   type(email(), 'a@b.co');

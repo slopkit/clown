@@ -2,14 +2,14 @@
 
 forms · `packages/components/forms/vk-subscribe.js`
 
-Email sign-up. `variant="letter"` reads like the head of the email people will get, with From and To rows and an optional figure on the top rule; `variant="plain"` is a compact field and button. It checks the address, emits `vk-submit` and shows the `status` and `error` you set; it never sends a request.
+Email sign-up. `variant="letter"` reads like the head of the email people will get, with a From row, the email field as its To row and an optional figure on the top rule; `variant="plain"` is a compact field and button. It checks the address, emits `vk-submit` and shows the `status` and `error` you set; it never sends a request.
 
 ## attrs
 variant: letter|plain = letter
 heading: string — Heading above the form (or use the heading slot)
 text: string — One or two sentences under the heading (or use the text slot)
 from-name: string — Sender name in the From row (letter)
-from-address: string — Sender address in the From row (letter)
+from-address: string — Sender address in the From row (letter), in angle brackets after a name
 placeholder: string — Placeholder of the email field; letter defaults to "your email address"
 button-label: string = Subscribe
 note: string — Small print under the form (or use the note slot)
