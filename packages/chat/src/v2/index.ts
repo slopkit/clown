@@ -3,7 +3,7 @@ export {
   type AcpChatLike,
   type ChatV2Handle,
   type ChatV2Props,
-} from "./ChatV2.js";
+} from "./ChatV2.tsx";
 export {
   groupEntries,
   registerTool,
@@ -15,7 +15,7 @@ export {
   type ToolRendererEntry,
   type ToolRenderers,
   type ToolSingleProps,
-} from "./registry.js";
+} from "./registry.ts";
 export {
   applyUpdate,
   applyUpdates,
@@ -28,7 +28,7 @@ export {
   removeQueued,
   startPrompt,
   type SessionState,
-} from "./session.js";
+} from "./session.ts";
 export {
   captureElement,
   captureRegion,
@@ -36,12 +36,12 @@ export {
   rectFrom,
   selectorOf,
   type Rect,
-} from "./attachments.js";
+} from "./attachments.ts";
 export {
   requestSessionJson,
   sessionFileReader,
   type FileQuery,
   type FileSession,
-} from "./files.js";
-export { clamp, computeMarks, computeWindow, percent } from "./minimap.js";
-export type * from "./types.js";
+} from "./files.ts";
+export { clamp, computeMarks, computeWindow, percent } from "./minimap.ts";
+export type * from "./types.ts";

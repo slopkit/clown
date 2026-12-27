@@ -1,27 +1,25 @@
-import type { ChatItem } from "../model/types.js";
-import type { ChatSource } from "../transport/source.js";
-import "../v2/builtins.js";
+import type { ChatSource } from "../transport/source.ts";
+import "../v2/builtins.tsx";
 import {
   ChatV2,
   type AcpChatLike,
   type ChatV2Handle,
   type ChatV2Props,
-} from "../v2/ChatV2.js";
+} from "../v2/ChatV2.tsx";
 import {
   registerTool,
   toolRenderers as getToolRenderers,
   type ToolRenderers,
-} from "../v2/registry.js";
+} from "../v2/registry.ts";
 import type {
   Attachment,
   PickMode,
-  SessionInfo,
   Side,
   Tab,
   Theme,
-} from "../v2/types.js";
+} from "../v2/types.ts";
 import v2Css from "../v2/styles.css?inline";
-import { defineReactElement } from "./define-element.js";
+import { defineReactElement } from "./define-element.tsx";
 
 const TAG = "slopkit-chat";
 
@@ -339,17 +337,23 @@ defineReactElement<ChatV2Props>(TAG, ChatV2, {
     });
     Object.defineProperty(el, "theme", {
       get: () => el._theme ?? themeAttr(el) ?? "light",
-      set: (next: Theme) => el.setTheme(next),
+      set: (next: Theme) => {
+        el.setTheme(next);
+      },
       configurable: true,
     });
     Object.defineProperty(el, "layout", {
       get: () => el._side ?? sideAttr(el) ?? "none",
-      set: (next: Side) => el.setLayout(next),
+      set: (next: Side) => {
+        el.setLayout(next);
+      },
       configurable: true,
     });
     Object.defineProperty(el, "autoscroll", {
       get: () => el.handle?.getAutoscroll() ?? el._autoscroll ?? true,
-      set: (next: boolean) => el.setAutoscroll(next),
+      set: (next: boolean) => {
+        el.setAutoscroll(next);
+      },
       configurable: true,
     });
   },

@@ -1,4 +1,4 @@
-import type { ChatStatus as ChatStatusValue } from "../model/types.js";
+import type { ChatStatus as ChatStatusValue } from "../model/types.ts";
 
 export type ChatStatusProps = {
   state: ChatStatusValue;

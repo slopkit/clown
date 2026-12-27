@@ -1,4 +1,4 @@
-import type { Attachment } from "./types.js";
+import type { Attachment } from "./types.ts";
 
 export type Rect = { x: number; y: number; w: number; h: number };
 

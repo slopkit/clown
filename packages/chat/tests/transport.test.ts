@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { iterableSource, pollingSource, sseSource, webSocketSource } from "../src/transport/index.js";
+import { iterableSource, pollingSource, sseSource, webSocketSource } from "../src/transport/index.ts";
 
 describe("transport", () => {
   it("streams an async iterable and closes", async () => {

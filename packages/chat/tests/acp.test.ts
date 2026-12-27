@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { acpChat } from "../src/transport/acp.js";
+import { acpChat } from "../src/transport/acp.ts";
 
 class FakeSocket {
   static instances: FakeSocket[] = [];

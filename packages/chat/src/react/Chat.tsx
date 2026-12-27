@@ -8,19 +8,19 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { appendPart } from "../model/merge-parts.js";
-import { userPromptNav } from "../model/prompt-nav.js";
-import { sessionPartFromAcp } from "../model/session-part.js";
-import type { ChatItem, ChatPart, ChatStatus, UserPrompt } from "../model/types.js";
-import type { ChatSource } from "../transport/source.js";
-import { ChatComposer } from "./ChatComposer.js";
-import { ChatPromptNav } from "./ChatPromptNav.js";
-import { ChatStatus as ChatStatusView } from "./ChatStatus.js";
+import { appendPart } from "../model/merge-parts.ts";
+import { userPromptNav } from "../model/prompt-nav.ts";
+import { sessionPartFromAcp } from "../model/session-part.ts";
+import type { ChatItem, ChatPart, ChatStatus, UserPrompt } from "../model/types.ts";
+import type { ChatSource } from "../transport/source.ts";
+import { ChatComposer } from "./ChatComposer.tsx";
+import { ChatPromptNav } from "./ChatPromptNav.tsx";
+import { ChatStatus as ChatStatusView } from "./ChatStatus.tsx";
 import {
   ChatTranscript,
   preferredBehavior,
   type ChatDensity,
-} from "./ChatTranscript.js";
+} from "./ChatTranscript.tsx";
 
 export type ChatHandle = {
   connect: (source?: ChatSource) => void;

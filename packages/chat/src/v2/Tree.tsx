@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { FileTreeOptions, GitStatus, GitStatusEntry } from "@pierre/trees";
-import { useLazyModule } from "./lazy-module.js";
-import type { FileDiff, FilePreview, GitEntry } from "./types.js";
-import { CodeBlock } from "./CodeBlock.js";
-import { DiffView } from "./Diff.js";
-import { IconChevron, IconExternal, IconTree } from "./icons.js";
+import { useLazyModule } from "./lazy-module.ts";
+import type { FileDiff, FilePreview, GitEntry } from "./types.ts";
+import { CodeBlock } from "./CodeBlock.tsx";
+import { DiffView } from "./Diff.tsx";
+import { IconChevron, IconExternal, IconTree } from "./icons.tsx";
 
 type TreesModule = typeof import("@pierre/trees/react");
 

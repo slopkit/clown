@@ -1,5 +1,5 @@
-import { ChatMessage, type ChatMessageProps } from "../react/ChatMessage.js";
-import { defineReactElement } from "./define-element.js";
+import { ChatMessage, type ChatMessageProps } from "../react/ChatMessage.tsx";
+import { defineReactElement } from "./define-element.tsx";
 
 defineReactElement<ChatMessageProps>("slopkit-chat-message", ChatMessage, {
   observed: [],

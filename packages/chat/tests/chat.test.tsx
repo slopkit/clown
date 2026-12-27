@@ -1,13 +1,13 @@
 import { act, createRef } from "react";
 import { fireEvent, render, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { Chat, type ChatHandle } from "../src/react/Chat.js";
-import type { ChatItem } from "../src/model/types.js";
+import { Chat, type ChatHandle } from "../src/react/Chat.tsx";
+import type { ChatItem } from "../src/model/types.ts";
 import type {
   ChatSource,
   ChatSourceHandlers,
-} from "../src/transport/index.js";
-import "../src/elements/chat.js";
+} from "../src/transport/index.ts";
+import "../src/elements/chat.tsx";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT =
   true;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { appendPart, sessionPartFromAcp, mergeParts, userPromptNav } from "../src/model/index.js";
+import { appendPart, sessionPartFromAcp, mergeParts, userPromptNav } from "../src/model/index.ts";
 
 describe("model", () => {
   it("maps text chunks and merges consecutive assistant text", () => {

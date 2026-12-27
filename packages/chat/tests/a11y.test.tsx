@@ -1,13 +1,13 @@
 import { fireEvent, render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import type { ChatItem } from "../src/model/types.js";
-import { ChatComposer } from "../src/react/ChatComposer.js";
-import { ChatMessage } from "../src/react/ChatMessage.js";
-import { ChatPromptNav } from "../src/react/ChatPromptNav.js";
-import { ChatReasoning } from "../src/react/ChatReasoning.js";
-import { ChatStatus } from "../src/react/ChatStatus.js";
-import { ChatTool } from "../src/react/ChatTool.js";
-import { ChatTranscript } from "../src/react/ChatTranscript.js";
+import type { ChatItem } from "../src/model/types.ts";
+import { ChatComposer } from "../src/react/ChatComposer.tsx";
+import { ChatMessage } from "../src/react/ChatMessage.tsx";
+import { ChatPromptNav } from "../src/react/ChatPromptNav.tsx";
+import { ChatReasoning } from "../src/react/ChatReasoning.tsx";
+import { ChatStatus } from "../src/react/ChatStatus.tsx";
+import { ChatTool } from "../src/react/ChatTool.tsx";
+import { ChatTranscript } from "../src/react/ChatTranscript.tsx";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT =
   true;

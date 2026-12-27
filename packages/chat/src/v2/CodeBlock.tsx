@@ -1,4 +1,4 @@
-import { DiffBoundary, useDiffsModule } from "./Diff.js";
+import { DiffBoundary, useDiffsModule } from "./Diff.tsx";
 
 export type CodeBlockProps = {
   code: string;

@@ -1,5 +1,5 @@
-import { clamp } from "../minimap.js";
-import { startDrag } from "../drag.js";
+import { clamp } from "../minimap.ts";
+import { startDrag } from "../drag.ts";
 
 /**
  * The vertical splitter between a side pane and the content box.

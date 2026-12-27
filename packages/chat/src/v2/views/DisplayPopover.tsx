@@ -7,8 +7,8 @@ import {
   IconPaneRight,
   IconPaneTop,
   IconSun,
-} from "../icons.js";
-import type { Side, Theme } from "../types.js";
+} from "../icons.tsx";
+import type { Side, Theme } from "../types.ts";
 
 const LAYOUTS: {
   k: Side;

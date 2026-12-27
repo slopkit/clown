@@ -3,7 +3,7 @@ import {
   requestSessionJson,
   sessionFileReader,
   type FileSession,
-} from "../src/v2/files.js";
+} from "../src/v2/files.ts";
 
 const session: FileSession = {
   baseUrl: "http://runtime.test",

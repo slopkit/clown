@@ -1,4 +1,4 @@
-import type { ChatItem, ChatPart, ChatTool } from "./types.js";
+import type { ChatItem, ChatPart, ChatTool } from "./types.ts";
 
 function patchTool(prev: ChatTool | undefined, next: ChatTool): ChatTool {
   const name =

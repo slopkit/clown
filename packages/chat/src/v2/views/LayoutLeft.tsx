@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
-import { ChatTabs, TABS } from "./Chrome.js";
-import { VerticalSplitter } from "./VerticalSplitter.js";
-import type { Tab } from "../types.js";
+import { ChatTabs, TABS } from "./Chrome.tsx";
+import { VerticalSplitter } from "./VerticalSplitter.tsx";
+import type { Tab } from "../types.ts";
 
 /**
  * `side="left"`: the toggle and title share the side top, the tab strip sits

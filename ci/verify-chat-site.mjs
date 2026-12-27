@@ -35,10 +35,10 @@ const bundle = existsSync(chatDir)
 
 const hasDefineHelper = /customElements\.define\(/.test(bundle);
 const tagVar = bundle.match(
-  /([A-Za-z_$][\w$]*)\s*=\s*["']slopkit-chat["']/,
+  /([A-Za-z_$][\w$]*)\s*=\s*["'`]slopkit-chat["'`]/,
 )?.[1];
 const tagReachesDefineCall =
-  /["']slopkit-chat["']\s*[,)]/.test(bundle) ||
+  /\(\s*["'`]slopkit-chat["'`]\s*,/.test(bundle) ||
   (tagVar !== undefined &&
     new RegExp(`(?:^|[^\\w$])${tagVar}\\s*,`).test(bundle));
 

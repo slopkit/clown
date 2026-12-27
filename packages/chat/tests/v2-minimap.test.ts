@@ -5,7 +5,7 @@ import {
   computeWindow,
   percent,
   scrubFraction,
-} from "../src/v2/minimap.js";
+} from "../src/v2/minimap.ts";
 
 describe("minimap math", () => {
   it("returns zero for a non-positive total", () => {

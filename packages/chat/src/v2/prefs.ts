@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { Side, Tab, Theme } from "./types.js";
+import type { Side, Tab, Theme } from "./types.ts";
 
 const PREFS_KEY = "slopkit.chat.prefs";
 

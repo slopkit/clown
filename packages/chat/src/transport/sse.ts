@@ -1,5 +1,5 @@
-import type { ChatSource, ChatDecode } from "./source.js";
-import { defaultDecode } from "./source.js";
+import type { ChatSource, ChatDecode } from "./source.ts";
+import { defaultDecode } from "./source.ts";
 
 export function sseSource(options: {
   url: string;

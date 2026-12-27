@@ -1,4 +1,4 @@
-import type { ChatPart, ChatTool, ToolState } from "./types.js";
+import type { ChatPart, ChatTool, ToolState } from "./types.ts";
 
 type AcpRec = {
   sessionUpdate?: unknown;

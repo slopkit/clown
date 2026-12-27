@@ -1,7 +1,7 @@
 import { Component, useState, type ErrorInfo, type ReactNode } from "react";
-import { useLazyModule } from "./lazy-module.js";
-import type { FileDiff } from "./types.js";
-import { IconChevron, IconFold, IconSplit, IconUnfold, IconUnified } from "./icons.js";
+import { useLazyModule } from "./lazy-module.ts";
+import type { FileDiff } from "./types.ts";
+import { IconChevron, IconFold, IconSplit, IconUnfold, IconUnified } from "./icons.tsx";
 
 type DiffsModule = typeof import("@pierre/diffs/react");
 

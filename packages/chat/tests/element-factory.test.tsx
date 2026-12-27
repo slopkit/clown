@@ -3,8 +3,8 @@ import { describe, expect, it } from "vitest";
 import {
   defineReactElement,
   type ElementProps,
-} from "../src/elements/define-element.js";
-import "../src/elements/chat.js";
+} from "../src/elements/define-element.tsx";
+import "../src/elements/chat.tsx";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT =
   true;

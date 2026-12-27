@@ -5,17 +5,17 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { CodeBlock } from "./CodeBlock.js";
-import { diffStat, DiffView } from "./Diff.js";
+import { CodeBlock } from "./CodeBlock.tsx";
+import { diffStat, DiffView } from "./Diff.tsx";
 import {
   registerTool,
   resolveRenderer,
   type ToolMultiProps,
   type ToolSingleProps,
-} from "./registry.js";
-import { KvTable, RawView } from "./Json.js";
-import { sameLabel, stripVerb, toolFailed } from "./tool-label.js";
-import type { ToolCall } from "./types.js";
+} from "./registry.ts";
+import { KvTable, RawView } from "./Json.tsx";
+import { sameLabel, stripVerb, toolFailed } from "./tool-label.ts";
+import type { ToolCall } from "./types.ts";
 import {
   IconBraces,
   IconCheck,
@@ -26,7 +26,7 @@ import {
   IconPlan,
   IconTerminal,
   TOOL_ICON,
-} from "./icons.js";
+} from "./icons.tsx";
 
 function asInput(tool: ToolCall): Record<string, unknown> | null {
   const input = tool.input;

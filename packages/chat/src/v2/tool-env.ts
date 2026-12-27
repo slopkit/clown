@@ -1,5 +1,5 @@
 import { createContext, useContext } from "react";
-import type { SessionInfo, ToolCall } from "./types.js";
+import type { SessionInfo, ToolCall } from "./types.ts";
 
 /**
  * The session a tool row renders in. Cards read the repository link to build
