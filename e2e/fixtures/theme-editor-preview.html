@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Theme preview</title>
+  <link rel="stylesheet" href="/packages/components/slopkit-ui.css">
+  <script type="importmap">
+  { "imports": { "@slopkit/": "/packages/components/" } }
+  </script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 1.25rem;
+      background: var(--vk-color-surface-sunken);
+      color: var(--vk-color-text);
+      font-family: var(--vk-font-family);
+    }
+    h1 {
+      margin: 0 0 0.75rem;
+      font-size: var(--vk-font-size-lg, 1.125rem);
+    }
+    .card {
+      display: grid;
+      gap: 0.75rem;
+      padding: 1rem;
+      background: var(--vk-color-surface);
+      border: 1px solid var(--vk-color-border);
+      border-radius: var(--vk-radius-lg, 12px);
+    }
+    .card p {
+      margin: 0;
+      color: var(--vk-color-text-secondary);
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    button {
+      font: inherit;
+      padding: 0.5rem 0.75rem;
+      border: 1px solid var(--vk-color-primary);
+      border-radius: var(--vk-radius-md, 8px);
+      background: var(--vk-color-primary);
+      color: var(--vk-color-on-primary, #fff);
+    }
+    .chip {
+      display: inline-block;
+      width: 3.5rem;
+      height: 2rem;
+      border: 1px solid var(--vk-color-border);
+      border-radius: var(--vk-radius-md, 8px);
+      background: var(--vk-color-primary);
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Theme preview</h1>
+    <div class="card">
+      <p>This card follows the theme the editor posts.</p>
+      <div class="actions">
+        <button type="button">Primary action</button>
+        <span class="chip"></span>
+      </div>
+    </div>
+  </main>
+  <script type="module">
+    import { subscribeThemePreview } from '@slopkit/core/vk-theme-editor.js';
+    subscribeThemePreview();
+    document.body.dataset.previewReady = 'true';
+  </script>
+</body>
+</html>

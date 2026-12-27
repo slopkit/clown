@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Theme editor demo</title>
+  <link rel="stylesheet" href="/packages/components/slopkit-ui.css">
+  <script type="importmap">
+  { "imports": { "@slopkit/": "/packages/components/" } }
+  </script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: var(--vk-spacing-lg, 2rem);
+      background: var(--vk-color-surface-sunken);
+      color: var(--vk-color-text);
+      font-family: var(--vk-font-family);
+    }
+    main {
+      max-width: 56rem;
+      margin: 0 auto;
+      display: grid;
+      gap: var(--vk-spacing-lg, 1.5rem);
+    }
+    h1 {
+      margin: 0;
+      font-size: var(--vk-font-size-2xl, 1.75rem);
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    select, button {
+      font: inherit;
+      padding: 0.5rem 0.75rem;
+      border: 1px solid var(--vk-color-border);
+      border-radius: var(--vk-radius-md, 8px);
+      background: var(--vk-color-surface);
+      color: var(--vk-color-text);
+    }
+    button {
+      background: var(--vk-color-primary);
+      border-color: var(--vk-color-primary);
+      color: var(--vk-color-on-primary, #fff);
+      cursor: pointer;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--vk-spacing-lg, 1.5rem);
+      align-items: start;
+    }
+    .card {
+      padding: var(--vk-spacing-lg, 1.5rem);
+      background: var(--vk-color-surface);
+      border: 1px solid var(--vk-color-border);
+      border-radius: var(--vk-radius-lg, 12px);
+    }
+    .card h2 {
+      margin: 0 0 0.5rem;
+      font-size: var(--vk-font-size-lg, 1.125rem);
+    }
+    .card p {
+      margin: 0;
+      color: var(--vk-color-text-secondary);
+    }
+    .swatch {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 1rem;
+    }
+    .chip {
+      width: 3.5rem;
+      height: 2rem;
+      border: 1px solid var(--vk-color-border);
+      border-radius: var(--vk-radius-md, 8px);
+    }
+    .chip.primary { background: var(--vk-color-primary); }
+    .chip.accent { background: var(--vk-color-accent); }
+    .chip.success { background: var(--vk-color-success); }
+    .chip.warning { background: var(--vk-color-warning); }
+    iframe {
+      width: 100%;
+      height: 16rem;
+      border: 1px solid var(--vk-color-border);
+      border-radius: var(--vk-radius-lg, 12px);
+      background: var(--vk-color-surface);
+    }
+    pre {
+      margin: 0;
+      padding: 1rem;
+      max-height: 10rem;
+      background: var(--vk-color-surface);
+      border: 1px solid var(--vk-color-border);
+      border-radius: var(--vk-radius-lg, 12px);
+      overflow: auto;
+      font-size: 0.8125rem;
+    }
+    pre[hidden] { display: none; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Theme editor demo</h1>
+    <div class="controls">
+      <label for="preset">Preset</label>
+      <select id="preset"></select>
+      <button id="apply" type="button">Apply preset</button>
+    </div>
+    <div class="grid">
+      <section class="card" id="editor-card">
+        <h2>Editor page</h2>
+        <p>Tokens and config flags follow the preset the editor applies.</p>
+        <div class="swatch">
+          <span class="chip primary"></span>
+          <span class="chip accent"></span>
+          <span class="chip success"></span>
+          <span class="chip warning"></span>
+        </div>
+      </section>
+      <iframe id="preview" title="Theme preview" src="/e2e/fixtures/theme-editor-preview.html"></iframe>
+    </div>
+    <pre id="css" hidden></pre>
+  </main>
+  <script type="module">
+    import {
+      applyThemeOverrides,
+      broadcastThemePreview,
+      exportThemeCss,
+      getThemePreset,
+      listThemePresets,
+      PREVIEW_READY_MSG,
+    } from '@slopkit/core/vk-theme-editor.js';
+
+    const select = document.getElementById('preset');
+    const preview = document.getElementById('preview');
+    const css = document.getElementById('css');
+    let previewReady = false;
+    let currentTheme = null;
+
+    for (const preset of listThemePresets()) {
+      const option = document.createElement('option');
+      option.value = preset.id;
+      option.textContent = preset.name;
+      select.append(option);
+    }
+
+    function sendToPreview() {
+      if (currentTheme && previewReady) {
+        broadcastThemePreview(currentTheme, preview.contentWindow);
+      }
+    }
+
+    window.addEventListener('message', (event) => {
+      if (event.source !== preview.contentWindow) return;
+      if (event.data?.type === PREVIEW_READY_MSG) {
+        previewReady = true;
+        sendToPreview();
+      }
+    });
+
+    if (preview.contentDocument?.body?.dataset.previewReady === 'true') {
+      previewReady = true;
+    }
+
+    document.getElementById('apply').addEventListener('click', () => {
+      const preset = getThemePreset(select.value);
+      if (!preset) return;
+      currentTheme = preset.theme;
+      applyThemeOverrides(preset.theme);
+      sendToPreview();
+      css.textContent = exportThemeCss(preset.theme, preset.name);
+      css.hidden = false;
+      document.body.dataset.appliedPreset = preset.id;
+    });
+  </script>
+</body>
+</html>
