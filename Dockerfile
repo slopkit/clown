@@ -3,7 +3,7 @@
 # (clown.slopkit.dev: every HTML page). ci/build-site.mjs merges them and
 # fails if a docs file would replace a library file.
 
-FROM node:24-alpine AS build
+FROM node:26-alpine AS build
 
 WORKDIR /app
 
