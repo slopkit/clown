@@ -76,7 +76,7 @@ Every palette in the theme editor is also a stylesheet at `themes/<name>.css`. T
 <link rel="stylesheet" href="https://ui.slopkit.dev/themes/community.css">
 ```
 
-The themes are `agency`, `amber`, `analytics`, `community`, `cram`, `decoy`, `forest`, `hunt`, `indigo`, `jetlag`, `ocean`, `pillow`, `pot`, `rig`, `rose`, `slate`, `slopkit`, `stalker` and `white`. The presets live in `THEME_PRESETS` in `core/vk-theme-editor.js`, and `node rebuild.js` writes the stylesheets from them.
+The themes are `agency`, `amber`, `analytics`, `community`, `cram`, `decoy`, `forest`, `hunt`, `indigo`, `jetlag`, `ocean`, `pillow`, `pot`, `rig`, `rose`, `slate`, `slopkit`, `stalker` and `white`. The presets live in `THEME_PRESETS` in `core/vk-theme-presets.js`, and `node rebuild.js` writes the stylesheets from them.
 
 Community is dark-first: set `data-vk-theme="dark"` on `<html>` to make dark the default. Its light mode uses the inverse values, so a mode toggle still works.
 

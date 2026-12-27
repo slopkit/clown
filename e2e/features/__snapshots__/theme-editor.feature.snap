@@ -1,0 +1,21 @@
+// Hunt Snapshot v1
+
+exports[`A preset restyles the editor page and its preview › screen Theme editor · Narc preset applied`] = `
+image sha256:40e39e7b3479dbf989b6dc05053b18a5ae5802e2d77292b1a655f9758ff45637
+`;
+
+exports[`A preset restyles the editor page and its preview › screen Theme editor · before applying a preset`] = `
+image sha256:cab12063ed334a68cd30abb4b40e9c143cce9bff04242bee081c1bbfb4ab8af3
+`;
+
+exports[`The preview follows the dark theme block of the applied theme › screen Theme editor · Narc preset applied`] = `
+image sha256:40e39e7b3479dbf989b6dc05053b18a5ae5802e2d77292b1a655f9758ff45637
+`;
+
+exports[`The preview follows the dark theme block of the applied theme › screen Theme editor · before applying a preset`] = `
+image sha256:cab12063ed334a68cd30abb4b40e9c143cce9bff04242bee081c1bbfb4ab8af3
+`;
+
+exports[`The preview follows the dark theme block of the applied theme › screen Theme editor · preview switched to dark`] = `
+image sha256:63176818733650c805d423fffc8be166b14f3e5af4e28b43b6ba4e38059c2198
+`;

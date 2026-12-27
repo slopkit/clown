@@ -11,7 +11,8 @@
  *   <link rel="stylesheet" href="@slopkit/slopkit-ui.css">
  *   <link rel="stylesheet" href="@slopkit/themes/community.css">
  *
- * Source of truth: THEME_PRESETS in core/vk-theme-editor.js.
+ * Source of truth: THEME_PRESETS in core/vk-theme-presets.js (re-exported by
+ * core/vk-theme-editor.js).
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
