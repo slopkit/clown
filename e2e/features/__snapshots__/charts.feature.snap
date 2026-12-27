@@ -1,0 +1,17 @@
+// Hunt Snapshot v1
+
+exports[`A chart takes its height from the height attribute › screen Charts · light theme`] = `
+image sha256:6e61512c210780ac9494d3c82bd2ab1deda74e4c8529665f2110bca31d547734
+`;
+
+exports[`Charts redraw when the page switches to the dark theme › screen Charts · dark theme`] = `
+image sha256:321fbc83602c111d1e67910d98b91d20ce09faefdea2db2f8295d9e4053a80ca
+`;
+
+exports[`Charts redraw when the page switches to the dark theme › screen Charts · light theme`] = `
+image sha256:6e61512c210780ac9494d3c82bd2ab1deda74e4c8529665f2110bca31d547734
+`;
+
+exports[`The bar and radar charts draw with accessible summaries › screen Charts · light theme`] = `
+image sha256:6e61512c210780ac9494d3c82bd2ab1deda74e4c8529665f2110bca31d547734
+`;

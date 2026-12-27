@@ -9,3 +9,6 @@ runtime = ["node"]
 # (slopkit/hunt docs/hosted.md). The token is read from HUNT_TOKEN.
 url = "https://hunt-server.slopkit.dev"
 project = "ui"
+
+[browser]
+adapter = "agent-browser"

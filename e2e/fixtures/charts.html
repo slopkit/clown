@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Charts demo</title>
+  <link rel="stylesheet" href="/packages/components/slopkit-ui.css">
+  <script type="importmap">
+  { "imports": { "@slopkit/": "/packages/components/" } }
+  </script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: var(--vk-spacing-lg, 2rem);
+      background: var(--vk-color-surface-sunken);
+      color: var(--vk-color-text);
+      font-family: var(--vk-font-family);
+    }
+    main {
+      max-width: 56rem;
+      margin: 0 auto;
+      display: grid;
+      gap: var(--vk-spacing-lg, 1.5rem);
+    }
+    h1 {
+      margin: 0;
+      font-size: var(--vk-font-size-2xl, 1.75rem);
+    }
+    .card {
+      padding: var(--vk-spacing-lg, 1.5rem);
+      background: var(--vk-color-surface);
+      border: 1px solid var(--vk-color-border);
+      border-radius: var(--vk-radius-lg, 12px);
+    }
+    .card h2 {
+      margin: 0 0 var(--vk-spacing-md, 1rem);
+      font-size: var(--vk-font-size-lg, 1.125rem);
+      color: var(--vk-color-text-secondary);
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Charts demo</h1>
+    <section class="card">
+      <h2>Quarterly revenue</h2>
+      <vk-chart
+        id="revenue"
+        type="bar"
+        height="260"
+        data='{"labels":["Q1","Q2","Q3","Q4"],"datasets":[{"label":"Sales","values":[42,58,64,81]},{"label":"Cost","values":[28,34,39,45]}]}'
+        options='{"animation":false}'
+      ></vk-chart>
+    </section>
+    <section class="card">
+      <h2>Service coverage</h2>
+      <vk-radar
+        id="coverage"
+        data='{"axes":["Safety","Coverage","Latency","Uptime"],"series":[{"label":"protector","values":[90,72,64,88]},{"label":"guardian","values":[78,86,71,80]}]}'
+        options='{"animation":false}'
+      ></vk-radar>
+    </section>
+  </main>
+  <script type="module" src="/packages/components/charts.js"></script>
+</body>
+</html>
