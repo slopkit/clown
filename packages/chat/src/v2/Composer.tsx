@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { AttChip } from "./Attachments.js";
-import type { Attachment, PickMode, QueuedPrompt } from "./types.js";
+import { AttChip } from "./Attachments.tsx";
+import type { Attachment, PickMode, QueuedPrompt } from "./types.ts";
 import {
   IconClose,
   IconFile,
@@ -10,7 +10,7 @@ import {
   IconSend,
   IconShot,
   IconStop,
-} from "./icons.js";
+} from "./icons.tsx";
 
 export type ComposerProps = {
   value: string;

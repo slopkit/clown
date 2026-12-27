@@ -1,5 +1,5 @@
-import { ChatTool, type ChatToolProps } from "../react/ChatTool.js";
-import { defineReactElement } from "./define-element.js";
+import { ChatTool, type ChatToolProps } from "../react/ChatTool.tsx";
+import { defineReactElement } from "./define-element.tsx";
 
 defineReactElement<ChatToolProps>("slopkit-chat-tool", ChatTool, {
   observed: [],

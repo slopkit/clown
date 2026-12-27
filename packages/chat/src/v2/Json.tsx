@@ -1,6 +1,6 @@
 import { Fragment, type ReactNode } from "react";
-import { asRecord, parseJson } from "./tool-env.js";
-import type { ToolCall } from "./types.js";
+import { asRecord, parseJson } from "./tool-env.ts";
+import type { ToolCall } from "./types.ts";
 
 /** Nested values shorter than this, as compact JSON, stay on one line. */
 const INLINE_LIMIT = 64;

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-import type { UserPrompt } from "../model/types.js";
+import type { UserPrompt } from "../model/types.ts";
 
 export type ChatPromptNavProps = {
   prompts: UserPrompt[];

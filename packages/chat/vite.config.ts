@@ -27,6 +27,10 @@ const elementEntries: Record<string, string> = {
   ),
 };
 
+// Browsers load these files as they are, so minify whitespace too: Vite leaves it
+// in ES library builds, for a later bundler to use.
+const output = { minify: true } as const;
+
 const esmFileNames = (_format: string, entryName: string) => `${entryName}.js`;
 
 export default defineConfig(({ mode }) => {
@@ -42,7 +46,7 @@ export default defineConfig(({ mode }) => {
     return {
       plugins: [react(), tailwind()],
       build: {
-        minify: "esbuild",
+        minify: true,
         outDir: "dist",
         emptyOutDir: false,
         lib: {
@@ -51,7 +55,8 @@ export default defineConfig(({ mode }) => {
           fileName: (_format, entryName) => `${entryName}.js`,
           cssFileName: "chat",
         },
-        rollupOptions: {
+        rolldownOptions: {
+          output,
           external: [
             "react",
             "react-dom",
@@ -66,7 +71,7 @@ export default defineConfig(({ mode }) => {
   if (mode === "core") {
     return {
       build: {
-        minify: "esbuild",
+        minify: true,
         outDir: "dist",
         emptyOutDir: false,
         lib: {
@@ -77,6 +82,7 @@ export default defineConfig(({ mode }) => {
           formats: ["es"],
           fileName: esmFileNames,
         },
+        rolldownOptions: { output },
       },
     };
   }
@@ -87,7 +93,7 @@ export default defineConfig(({ mode }) => {
       "process.env.NODE_ENV": JSON.stringify("production"),
     },
     build: {
-      minify: "esbuild",
+      minify: true,
       outDir: "dist",
       emptyOutDir: !watching,
       lib: {
@@ -95,6 +101,7 @@ export default defineConfig(({ mode }) => {
         formats: ["es"],
         fileName: esmFileNames,
       },
+      rolldownOptions: { output },
     },
   };
 });

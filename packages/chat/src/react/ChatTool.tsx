@@ -1,5 +1,5 @@
 import { useId, useState } from "react";
-import type { ToolState } from "../model/types.js";
+import type { ToolState } from "../model/types.ts";
 
 export type ChatToolProps = {
   name: string;

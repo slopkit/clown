@@ -1,9 +1,9 @@
 import { act } from "react";
 import { fireEvent, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import "../src/elements/chat.js";
-import type { AcpChatLike, ChatV2Handle } from "../src/v2/ChatV2.js";
-import type { ChatSource } from "../src/transport/source.js";
+import "../src/elements/chat.tsx";
+import type { AcpChatLike, ChatV2Handle } from "../src/v2/ChatV2.tsx";
+import type { ChatSource } from "../src/transport/source.ts";
 
 // The real tree renders inside its own shadow root and cannot be selected from
 // a test, so the preview read runs against a stub that paints one button per
@@ -46,7 +46,7 @@ vi.mock("@pierre/trees/react", () => ({
 
 // The highlighter needs a browser stylesheet API jsdom lacks; the preview text
 // is what these tests read.
-vi.mock("../src/v2/CodeBlock.js", () => ({
+vi.mock("../src/v2/CodeBlock.tsx", () => ({
   CodeBlock: ({ code }: { code: string }) => (
     <pre className="fake-code">{code}</pre>
   ),
@@ -1501,7 +1501,7 @@ describe("slopkit-chat session feed", () => {
       el.setLayout("none");
     });
     let attempts = 0;
-    const runtime = stubRuntime((url) => {
+    stubRuntime((url) => {
       if (!url.endsWith("/files?root=1")) return jsonResponse(null);
       attempts += 1;
       // A non-ok status and a thrown request are both a failed read.
@@ -1545,7 +1545,7 @@ describe("slopkit-chat session feed", () => {
       el.setLayout("none");
     });
     let attempts = 0;
-    const runtime = stubRuntime((url) => {
+    stubRuntime((url) => {
       if (!url.endsWith("/files?root=1")) return jsonResponse(null);
       attempts += 1;
       return jsonResponse(attempts === 1 ? {} : { files: ["home/a.ts"] });
@@ -1649,7 +1649,7 @@ describe("slopkit-chat session feed", () => {
       el.setLayout("none");
     });
     let release: ((response: unknown) => void) | null = null;
-    const runtime = stubRuntime((url) => {
+    stubRuntime((url) => {
       if (url.endsWith("/s1/files?root=1"))
         return new Promise((resolve) => {
           release = resolve;

@@ -1,7 +1,7 @@
 import type { MouseEvent as ReactMouseEvent } from "react";
-import type { MinimapMark, MinimapWindow } from "./Transcript.js";
-import { scrubFraction } from "./minimap.js";
-import { IconLock, IconUnlock } from "./icons.js";
+import type { MinimapMark, MinimapWindow } from "./Transcript.tsx";
+import { scrubFraction } from "./minimap.ts";
+import { IconLock, IconUnlock } from "./icons.tsx";
 
 function trackRect(el: HTMLElement): { top: number; height: number } {
   const rect = el.getBoundingClientRect();

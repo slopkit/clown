@@ -1,6 +1,6 @@
 import { useState } from "react";
-import type { SessionInfo } from "./types.js";
-import { Ext } from "./Tree.js";
+import type { SessionInfo } from "./types.ts";
+import { Ext } from "./Tree.tsx";
 import {
   IconBranch,
   IconCheck,
@@ -11,7 +11,7 @@ import {
   IconLock,
   IconServer,
   IconSpark,
-} from "./icons.js";
+} from "./icons.tsx";
 
 function CopyBtn({ value }: { value: string }) {
   const [done, setDone] = useState(false);

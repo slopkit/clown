@@ -1,6 +1,6 @@
 import type { ComponentType } from "react";
-import { bareToolName } from "./tool-env.js";
-import type { ChatEntry, ToolCall } from "./types.js";
+import { bareToolName } from "./tool-env.ts";
+import type { ChatEntry, ToolCall } from "./types.ts";
 
 export type ToolSingleProps = { tool: ToolCall; dark: boolean };
 export type ToolMultiProps = { tools: ToolCall[]; dark: boolean; name: string };

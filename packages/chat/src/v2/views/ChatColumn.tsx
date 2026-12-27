@@ -1,7 +1,7 @@
 import type { ComponentProps, RefObject } from "react";
-import { Minimap } from "../Minimap.js";
-import { Transcript } from "../Transcript.js";
-import type { Turn } from "../types.js";
+import { Minimap } from "../Minimap.tsx";
+import { Transcript } from "../Transcript.tsx";
+import type { Turn } from "../types.ts";
 
 /**
  * The chat surface every shape mounts exactly once: the minimap rail and the

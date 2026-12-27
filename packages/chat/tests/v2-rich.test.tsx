@@ -1,9 +1,9 @@
 import { act } from "react";
 import { waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import "../src/elements/chat.js";
-import type { AcpChatLike } from "../src/v2/ChatV2.js";
-import type { ChatSource } from "../src/transport/source.js";
+import "../src/elements/chat.tsx";
+import type { AcpChatLike } from "../src/v2/ChatV2.tsx";
+import type { ChatSource } from "../src/transport/source.ts";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT =
   true;

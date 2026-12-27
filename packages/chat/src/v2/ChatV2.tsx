@@ -10,22 +10,22 @@ import {
   type ComponentProps,
 } from "react";
 import "../../../components/overlay/vk-popover.js";
-import type { ChatItem } from "../model/types.js";
-import type { ChatSource } from "../transport/index.js";
-import type { ChatStatus } from "../model/types.js";
-import { ContextPane } from "./Context.js";
-import { Composer } from "./Composer.js";
-import { DiffPane } from "./Diff.js";
-import { FilesPane, GitPane } from "./Tree.js";
-import { useMinimap } from "./Transcript.js";
+import type { ChatItem } from "../model/types.ts";
+import type { ChatSource } from "../transport/index.ts";
+import type { ChatStatus } from "../model/types.ts";
+import { ContextPane } from "./Context.tsx";
+import { Composer } from "./Composer.tsx";
+import { DiffPane } from "./Diff.tsx";
+import { FilesPane, GitPane } from "./Tree.tsx";
+import { useMinimap } from "./Transcript.tsx";
 import {
   requestSessionJson,
   sessionFileReader,
   type FileQuery,
-} from "./files.js";
-import { useSessionFeed } from "./session-feed.js";
-import { clamp } from "./minimap.js";
-import { useLayoutPrefs } from "./prefs.js";
+} from "./files.ts";
+import { useSessionFeed } from "./session-feed.ts";
+import { clamp } from "./minimap.ts";
+import { useLayoutPrefs } from "./prefs.ts";
 import {
   applyUpdates,
   createSessionState,
@@ -37,8 +37,8 @@ import {
   startPrompt,
   transcriptStats,
   type SessionState,
-} from "./session.js";
-import type { ToolRendererEntry } from "./registry.js";
+} from "./session.ts";
+import type { ToolRendererEntry } from "./registry.ts";
 import type {
   Attachment,
   PickMode,
@@ -48,15 +48,15 @@ import type {
   Tab,
   Theme,
   Turn,
-} from "./types.js";
-import { DockTitle, DisplayToggle } from "./views/Chrome.js";
-import { ChatColumn } from "./views/ChatColumn.js";
-import { DisplayPopover } from "./views/DisplayPopover.js";
-import { MessagePopover } from "./views/MessagePopover.js";
-import { LayoutNone } from "./views/LayoutNone.js";
-import { LayoutLeft } from "./views/LayoutLeft.js";
-import { LayoutRight } from "./views/LayoutRight.js";
-import { ToolEnvContext } from "./tool-env.js";
+} from "./types.ts";
+import { DockTitle, DisplayToggle } from "./views/Chrome.tsx";
+import { ChatColumn } from "./views/ChatColumn.tsx";
+import { DisplayPopover } from "./views/DisplayPopover.tsx";
+import { MessagePopover } from "./views/MessagePopover.tsx";
+import { LayoutNone } from "./views/LayoutNone.tsx";
+import { LayoutLeft } from "./views/LayoutLeft.tsx";
+import { LayoutRight } from "./views/LayoutRight.tsx";
+import { ToolEnvContext } from "./tool-env.ts";
 
 export type AcpPromptResultLike = { stopReason: string; turnId?: string };
 

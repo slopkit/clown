@@ -13,10 +13,10 @@ import {
   type CSSProperties,
   type ReactNode,
 } from "react";
-import { errorBadge, RawSheet, ToolHead, type ToolLink } from "./builtins.js";
-import { diffStat } from "./Diff.js";
-import { Markdown } from "./Markdown.js";
-import { registerTool, type ToolSingleProps } from "./registry.js";
+import { errorBadge, RawSheet, ToolHead, type ToolLink } from "./builtins.tsx";
+import { diffStat } from "./Diff.tsx";
+import { Markdown } from "./Markdown.tsx";
+import { registerTool, type ToolSingleProps } from "./registry.ts";
 import {
   asRecord,
   bareToolName,
@@ -29,9 +29,9 @@ import {
   sessionMrIid,
   str,
   useToolEnv,
-} from "./tool-env.js";
-import { toolFailed } from "./tool-label.js";
-import type { GitStatus, SessionInfo, ToolCall } from "./types.js";
+} from "./tool-env.ts";
+import { toolFailed } from "./tool-label.ts";
+import type { GitStatus, SessionInfo, ToolCall } from "./types.ts";
 import {
   IconAgent,
   IconCheck,
@@ -47,7 +47,7 @@ import {
   IconSearch,
   IconSplitPlans,
   IconTag,
-} from "./icons.js";
+} from "./icons.tsx";
 
 type Icon = ComponentType<{ class?: string }>;
 

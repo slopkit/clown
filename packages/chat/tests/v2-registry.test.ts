@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
-import "../src/v2/builtins.js";
+import "../src/v2/builtins.tsx";
 import {
   groupEntries,
   registerTool,
   resolveRenderer,
   toolRenderers,
   unregisterTool,
-} from "../src/v2/registry.js";
-import type { ChatEntry, ToolCall } from "../src/v2/types.js";
+} from "../src/v2/registry.ts";
+import type { ChatEntry, ToolCall } from "../src/v2/types.ts";
 
 function tool(name: string, id = name): ChatEntry {
   const call: ToolCall = { id, name, status: "done" };

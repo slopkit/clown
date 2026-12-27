@@ -1,6 +1,6 @@
 import { act } from "react";
 import { describe, expect, it } from "vitest";
-import "../src/elements/chat.js";
+import "../src/elements/chat.tsx";
 
 type ChatElement = HTMLElement & {
   appendUpdate: (update: unknown) => void;

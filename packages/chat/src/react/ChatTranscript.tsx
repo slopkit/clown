@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import type { ChatItem } from "../model/types.js";
-import { ChatError } from "./ChatError.js";
-import { ChatMessage } from "./ChatMessage.js";
-import { ChatReasoning } from "./ChatReasoning.js";
-import { ChatTool } from "./ChatTool.js";
+import type { ChatItem } from "../model/types.ts";
+import { ChatError } from "./ChatError.tsx";
+import { ChatMessage } from "./ChatMessage.tsx";
+import { ChatReasoning } from "./ChatReasoning.tsx";
+import { ChatTool } from "./ChatTool.tsx";
 
 export type ChatDensity = "comfortable" | "compact";
 
