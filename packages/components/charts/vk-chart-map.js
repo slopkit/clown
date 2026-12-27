@@ -1,5 +1,6 @@
 import { VkBase } from '../core/vk-base.js';
 import { loadECharts } from '../core/vk-echarts-loader.js';
+import { cssVar, echartsThemeTokens } from '../core/vk-echarts.js';
 import { watchWhenVisible, hasVisibleSize } from '../core/vk-visible-resize.js';
 
 const MAPS_CDN = 'https://echarts-maps.github.io/echarts-countries-js/echarts-countries-js';
@@ -235,33 +236,9 @@ export class VkChartMap extends VkBase {
     }
   }
 
-  _cssVar(name, fallback) {
-    const v = getComputedStyle(this).getPropertyValue(name).trim();
-    return v || fallback;
-  }
-
   _buildThemeFromTokens() {
-    const text = this._cssVar('--vk-color-text', '#111827');
-    const secondary = this._cssVar('--vk-color-text-secondary', '#475569');
-    const border = this._cssVar('--vk-color-border', '#e2e8f0');
-    const surface = this._cssVar('--vk-color-surface', '#ffffff');
-    const fontFamily = this._cssVar('--vk-font-family', 'system-ui, sans-serif');
-    // Series colors: a theme may set --vk-chart-1…6; otherwise fall back to
-    // the brand and status tokens.
-    const palette = [
-      ['--vk-color-primary', '#5b5bd6'],
-      ['--vk-color-success', '#16a34a'],
-      ['--vk-color-warning', '#d97706'],
-      ['--vk-color-danger', '#e5484d'],
-      ['--vk-color-info', '#0a8acb'],
-    ].map(([token, fallback], i) =>
-      this._cssVar(`--vk-chart-${i + 1}`, this._cssVar(token, fallback)));
-    const noGlow = {
-      textBorderWidth: 0,
-      textBorderColor: 'transparent',
-      textShadowBlur: 0,
-      textShadowColor: 'transparent',
-    };
+    const { text, secondary, border, surface, fontFamily, palette, noGlow } =
+      echartsThemeTokens(this);
 
     return {
       color: palette,
@@ -282,12 +259,12 @@ export class VkChartMap extends VkBase {
       geo: {
         label: { color: secondary, ...noGlow },
         itemStyle: {
-          areaColor: this._cssVar('--vk-color-surface-sunken', '#f1f5f9'),
+          areaColor: cssVar(this, '--vk-color-surface-sunken', '#f1f5f9'),
           borderColor: border,
         },
         emphasis: {
           label: { color: text, ...noGlow },
-          itemStyle: { areaColor: this._cssVar('--vk-color-primary-light', palette[0]) },
+          itemStyle: { areaColor: cssVar(this, '--vk-color-primary-light', palette[0]) },
         },
       },
     };
@@ -341,8 +318,8 @@ export class VkChartMap extends VkBase {
           data: scatter,
           symbolSize: 10,
           itemStyle: {
-            color: this._cssVar('--vk-color-primary', '#5b5bd6'),
-            borderColor: this._cssVar('--vk-color-surface', '#fff'),
+            color: cssVar(this, '--vk-color-primary', '#5b5bd6'),
+            borderColor: cssVar(this, '--vk-color-surface', '#fff'),
             borderWidth: 2,
           },
           emphasis: { scale: 1.2 },

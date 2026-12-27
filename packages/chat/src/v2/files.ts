@@ -29,8 +29,9 @@ export type FileQuery = {
  * the request: nothing is sent without a base URL, a session id, and a `fetch`
  * to call, the token rides only in the authorization header, and every failure
  * — a non-ok status, a thrown request, an unparsable body — comes back as null
- * rather than an error. Callers decide whether the body they get is usable,
- * because the file trees and the single-file read disagree about that.
+ * rather than an error. Callers decide whether the body they get is usable:
+ * a file tree rejects a body without `files`, while the single-file read and
+ * the session hydration merge whatever parsed.
  */
 export async function requestSessionJson(
   session: FileSession,

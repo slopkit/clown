@@ -5,6 +5,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { requestSessionJson } from "./files.js";
 import { asRecord, mergeRemote, mergeRigUpdate, usageFrom } from "./session.js";
 import type { SessionInfo } from "./types.js";
 
@@ -64,20 +65,11 @@ export function useSessionFeed({
   }, [sessionProp]);
 
   useEffect(() => {
-    const base = session.baseUrl;
-    const id = session.sessionId;
-    if (!base || !id || typeof fetch !== "function") return;
     let alive = true;
-    const headers: Record<string, string> = {};
-    if (session.token) headers.authorization = `Bearer ${session.token}`;
-    const get = (path: string): Promise<unknown> =>
-      fetch(`${base}${path}`, { headers })
-        .then((response) => (response.ok ? response.json() : null))
-        .catch(() => null);
     void Promise.all([
-      get(`/v1/sessions/${id}/context`),
-      get(`/v1/sessions/${id}/git/status`),
-      get(`/v1/sessions/${id}/git/diff`),
+      requestSessionJson(session, "/context"),
+      requestSessionJson(session, "/git/status"),
+      requestSessionJson(session, "/git/diff"),
     ]).then(([context, git, diff]) => {
       if (!alive) return;
       commit((prev) => mergeRemote(prev, context, git, diff));
