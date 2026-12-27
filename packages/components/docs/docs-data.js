@@ -2820,7 +2820,7 @@ export const DOC_CATEGORIES = [
           {
             "name": "frequency",
             "type": "boolean",
-            "description": "Shows a Right away / Once a day choice"
+            "description": "Shows a Right away / Once a day choice beside the button: a menu in the letter, two segments in plain"
           },
           {
             "name": "frequency-value",

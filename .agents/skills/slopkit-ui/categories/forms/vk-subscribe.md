@@ -13,7 +13,7 @@ from-address: string — Sender address in the From row (letter), in angle brack
 placeholder: string — Placeholder of the email field; letter defaults to "your email address"
 button-label: string = Subscribe
 note: string — Small print under the form (or use the note slot)
-frequency: bool — Shows a Right away / Once a day choice
+frequency: bool — Shows a Right away / Once a day choice beside the button: a menu in the letter, two segments in plain
 frequency-value: now|daily = daily — The chosen frequency; follows the reader's choice
 status: idle|pending|sent = idle — Set `pending` while your request runs and `sent` when it succeeded
 error: string — Error from your request, shown under the field; removed on the next edit or submit

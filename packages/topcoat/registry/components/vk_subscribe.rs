@@ -84,7 +84,7 @@ impl VkSubscribeStatus {
 /// # Props
 ///
 /// - `variant: VkSubscribeVariant` → `variant` (default `letter`)
-/// - `frequency: bool` → `frequency` — Shows a Right away / Once a day choice
+/// - `frequency: bool` → `frequency` — Shows a Right away / Once a day choice beside the button: a menu in the letter, two segments in plain
 /// - `frequency_value: VkSubscribeFrequencyValue` → `frequency-value` (default `daily`) — The chosen frequency; follows the reader's choice
 /// - `status: VkSubscribeStatus` → `status` (default `idle`) — Set `pending` while your request runs and `sent` when it succeeded
 ///

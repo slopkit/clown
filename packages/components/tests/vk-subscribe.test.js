@@ -120,11 +120,21 @@ describe.each(['letter', 'plain'])('vk-subscribe variant="%s"', (variant) => {
     el.toggleAttribute('frequency', true);
     type(email(), 'a@b.co');
     submit();
-    const now = $('vk-segmented').shadowRoot.querySelector('[data-value="now"]');
-    now.focus();
-    now.click();
-    expect(now.getAttribute('aria-pressed')).toBe('true');
-    expect($('vk-segmented').shadowRoot.activeElement).toBe(now);
+    if (variant === 'letter') {
+      const select = $('select');
+      expect(select.getAttribute('aria-label')).toBe('How often');
+      expect(select.value).toBe('daily');
+      select.focus();
+      select.value = 'now';
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+      expect(focused()).toBe(select);
+    } else {
+      const now = $('vk-segmented').shadowRoot.querySelector('[data-value="now"]');
+      now.focus();
+      now.click();
+      expect(now.getAttribute('aria-pressed')).toBe('true');
+      expect($('vk-segmented').shadowRoot.activeElement).toBe(now);
+    }
     submit();
     expect(events.map(([t, d]) => [t, d.frequency])).toEqual([['vk-submit', 'daily'], ['vk-submit', 'now']]);
     expect(el.getAttribute('frequency-value')).toBe('now');
