@@ -1,14 +1,14 @@
 import { act } from "react";
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { Transcript } from "../src/v2/Transcript.js";
+import { Transcript } from "../src/v2/Transcript.tsx";
 import {
   applyUpdate,
   createSessionState,
   makePrompt,
   startPrompt,
   type SessionState,
-} from "../src/v2/session.js";
+} from "../src/v2/session.ts";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT =
   true;

@@ -1,5 +1,5 @@
-import type { Attachment } from "./types.js";
-import { IconClose, IconFile, IconShot } from "./icons.js";
+import type { Attachment } from "./types.ts";
+import { IconClose, IconFile, IconShot } from "./icons.tsx";
 
 export function ElementVisual({
   html,

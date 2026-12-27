@@ -1,11 +1,11 @@
-import "./chat.js";
-import "./chat-code.js";
-import "./chat-composer.js";
-import "./chat-message.js";
-import "./chat-prompt-nav.js";
-import "./chat-reasoning.js";
-import "./chat-status.js";
-import "./chat-tool.js";
-import "./chat-transcript.js";
+import "./chat.tsx";
+import "./chat-code.tsx";
+import "./chat-composer.tsx";
+import "./chat-message.tsx";
+import "./chat-prompt-nav.tsx";
+import "./chat-reasoning.tsx";
+import "./chat-status.tsx";
+import "./chat-tool.tsx";
+import "./chat-transcript.tsx";
 
-export * from "../react/index.js";
+export * from "../react/index.ts";

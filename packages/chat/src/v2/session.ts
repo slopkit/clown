@@ -13,13 +13,13 @@ import type {
   ToolStatus,
   Turn,
   TurnState,
-} from "./types.js";
+} from "./types.ts";
 import {
   canonicalToolName,
   inferToolName,
   knownToolName,
   stripVerb,
-} from "./tool-label.js";
+} from "./tool-label.ts";
 
 export type SessionState = {
   turns: Turn[];

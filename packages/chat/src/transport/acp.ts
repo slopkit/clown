@@ -1,4 +1,4 @@
-import type { ChatSource, ChatSourceHandlers } from "./source.js";
+import type { ChatSource, ChatSourceHandlers } from "./source.ts";
 
 export type AcpChatOptions = {
   /** WebSocket URL of the runtime ACP endpoint (`/v1/acp`). */

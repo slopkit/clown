@@ -1,4 +1,4 @@
-import type { ToolCall, ToolStatus } from "./types.js";
+import type { ToolCall, ToolStatus } from "./types.ts";
 
 /**
  * Harness tool names for the same action.

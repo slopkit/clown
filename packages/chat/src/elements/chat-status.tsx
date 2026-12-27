@@ -1,5 +1,5 @@
-import { ChatStatus, type ChatStatusProps } from "../react/ChatStatus.js";
-import { defineReactElement } from "./define-element.js";
+import { ChatStatus, type ChatStatusProps } from "../react/ChatStatus.tsx";
+import { defineReactElement } from "./define-element.tsx";
 
 defineReactElement<ChatStatusProps>("slopkit-chat-status", ChatStatus, {
   observed: [],

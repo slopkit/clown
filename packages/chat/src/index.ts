@@ -1,2 +1,2 @@
-export * from "./elements/index.js";
-export * from "./v2/index.js";
+export * from "./elements/index.ts";
+export * from "./v2/index.ts";

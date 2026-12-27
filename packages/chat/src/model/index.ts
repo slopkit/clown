@@ -1,4 +1,4 @@
-export * from "./types.js";
-export { sessionPartFromAcp } from "./session-part.js";
-export { appendPart, mergeParts } from "./merge-parts.js";
-export { userPromptNav } from "./prompt-nav.js";
+export * from "./types.ts";
+export { sessionPartFromAcp } from "./session-part.ts";
+export { appendPart, mergeParts } from "./merge-parts.ts";
+export { userPromptNav } from "./prompt-nav.ts";

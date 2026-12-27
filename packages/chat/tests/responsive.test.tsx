@@ -1,13 +1,13 @@
 import { act } from "react";
 import { render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import type { ChatItem } from "../src/model/types.js";
-import { Chat } from "../src/react/Chat.js";
-import { ChatCode } from "../src/react/ChatCode.js";
-import { ChatTool } from "../src/react/ChatTool.js";
-import { ChatTranscript } from "../src/react/ChatTranscript.js";
+import type { ChatItem } from "../src/model/types.ts";
+import { Chat } from "../src/react/Chat.tsx";
+import { ChatCode } from "../src/react/ChatCode.tsx";
+import { ChatTool } from "../src/react/ChatTool.tsx";
+import { ChatTranscript } from "../src/react/ChatTranscript.tsx";
 import css from "../src/styles/chat.css?inline";
-import "../src/elements/chat.js";
+import "../src/elements/chat.tsx";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT =
   true;

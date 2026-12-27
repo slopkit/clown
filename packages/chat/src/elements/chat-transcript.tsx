@@ -1,13 +1,13 @@
-import type { ChatItem } from "../model/types.js";
-import { appendPart } from "../model/merge-parts.js";
-import { sessionPartFromAcp } from "../model/session-part.js";
+import type { ChatItem } from "../model/types.ts";
+import { appendPart } from "../model/merge-parts.ts";
+import { sessionPartFromAcp } from "../model/session-part.ts";
 import {
   ChatTranscript,
   preferredBehavior,
   scrollToEnd,
   type ChatTranscriptProps,
-} from "../react/ChatTranscript.js";
-import { defineReactElement } from "./define-element.js";
+} from "../react/ChatTranscript.tsx";
+import { defineReactElement } from "./define-element.tsx";
 
 const TAG = "slopkit-chat-transcript";
 

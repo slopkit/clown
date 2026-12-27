@@ -4,13 +4,13 @@ import {
   useState,
   type RefObject,
 } from "react";
-import { AttCard } from "./Attachments.js";
-import { GenericTool, PlanChecklist, ToolMulti } from "./builtins.js";
-import "./cards.js";
-import { Markdown } from "./Markdown.js";
-import { groupEntries, resolveRenderer, type RenderGroup } from "./registry.js";
-import type { Attachment, Turn, TurnState } from "./types.js";
-import { IconSpark, IconUser } from "./icons.js";
+import { AttCard } from "./Attachments.tsx";
+import { GenericTool, PlanChecklist, ToolMulti } from "./builtins.tsx";
+import "./cards.tsx";
+import { Markdown } from "./Markdown.tsx";
+import { groupEntries, resolveRenderer, type RenderGroup } from "./registry.ts";
+import type { Attachment, Turn, TurnState } from "./types.ts";
+import { IconSpark, IconUser } from "./icons.tsx";
 
 export function ToolGroupView({
   group,

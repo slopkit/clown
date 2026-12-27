@@ -1,9 +1,9 @@
 import { act } from "react";
 import { render, fireEvent } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { ChatTranscript } from "../src/react/ChatTranscript.js";
-import { appendPart, mergeParts, sessionPartFromAcp } from "../src/model/index.js";
-import "../src/elements/chat-transcript.js";
+import { ChatTranscript } from "../src/react/ChatTranscript.tsx";
+import { appendPart, mergeParts, sessionPartFromAcp } from "../src/model/index.ts";
+import "../src/elements/chat-transcript.tsx";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT =
   true;

@@ -1,10 +1,10 @@
 import { act } from "react";
 import { render, fireEvent } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { ChatComposer } from "../src/react/ChatComposer.js";
-import { ChatPromptNav } from "../src/react/ChatPromptNav.js";
-import "../src/elements/chat-composer.js";
-import "../src/elements/chat-prompt-nav.js";
+import { ChatComposer } from "../src/react/ChatComposer.tsx";
+import { ChatPromptNav } from "../src/react/ChatPromptNav.tsx";
+import "../src/elements/chat-composer.tsx";
+import "../src/elements/chat-prompt-nav.tsx";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT =
   true;
