@@ -75,7 +75,7 @@ impl VkSubscribeStatus {
     }
 }
 
-/// Email sign-up. `variant="letter"` reads like the head of the email people will get, with From and To rows and an optional figure on the top rule; `variant="plain"` is a compact field and button. It checks the address, emits `vk-submit` and shows the `status` and `error` you set; it never sends a request.
+/// Email sign-up. `variant="letter"` reads like the head of the email people will get, with a From row, the email field as its To row and an optional figure on the top rule; `variant="plain"` is a compact field and button. It checks the address, emits `vk-submit` and shows the `status` and `error` you set; it never sends a request.
 ///
 /// Renders `<vk-subscribe>`. Typed props cover enum and boolean attributes; pass every
 /// other attribute (`name`, `value`, `href`, `aria-*`, `data-*`, …) through `attrs`
@@ -84,7 +84,7 @@ impl VkSubscribeStatus {
 /// # Props
 ///
 /// - `variant: VkSubscribeVariant` → `variant` (default `letter`)
-/// - `frequency: bool` → `frequency` — Shows a Right away / Once a day choice
+/// - `frequency: bool` → `frequency` — Shows a Right away / Once a day choice beside the button: a menu in the letter, two segments in plain
 /// - `frequency_value: VkSubscribeFrequencyValue` → `frequency-value` (default `daily`) — The chosen frequency; follows the reader's choice
 /// - `status: VkSubscribeStatus` → `status` (default `idle`) — Set `pending` while your request runs and `sent` when it succeeded
 ///
