@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Map demo</title>
+  <link rel="stylesheet" href="/packages/components/slopkit-ui.css">
+  <script type="importmap">
+  { "imports": { "@slopkit/": "/packages/components/" } }
+  </script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: var(--vk-spacing-lg, 2rem);
+      background: var(--vk-color-surface-sunken);
+      color: var(--vk-color-text);
+      font-family: var(--vk-font-family);
+    }
+    main {
+      max-width: 56rem;
+      margin: 0 auto;
+      display: grid;
+      gap: var(--vk-spacing-lg, 1.5rem);
+    }
+    h1 {
+      margin: 0;
+      font-size: var(--vk-font-size-2xl, 1.75rem);
+    }
+    .card {
+      padding: var(--vk-spacing-lg, 1.5rem);
+      background: var(--vk-color-surface);
+      border: 1px solid var(--vk-color-border);
+      border-radius: var(--vk-radius-lg, 12px);
+    }
+    .card h2 {
+      margin: 0 0 var(--vk-spacing-md, 1rem);
+      font-size: var(--vk-font-size-lg, 1.125rem);
+      color: var(--vk-color-text-secondary);
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Map demo</h1>
+    <section class="card">
+      <h2>Regional coverage</h2>
+      <vk-chart-map
+        id="map"
+        region="France"
+        height="260"
+        data='[{"name":"Brittany","value":80},{"name":"Ile-de-France","value":100}]'
+        markers='[{"lng":2.3522,"lat":48.8566,"label":"Paris"}]'
+      ></vk-chart-map>
+    </section>
+  </main>
+  <script>
+    // Hunt's browser adds trace headers to fetch(), which the echarts-maps CDN
+    // rejects with a CORS preflight. loadCountryMap only reads the map name
+    // from that fetch; the map geometry itself comes from the <script> it
+    // appends, so answer the name lookup locally. France.js registers its map
+    // as '法国'.
+    const fetchMap = window.fetch;
+    window.fetch = (input, init) => {
+      const url = typeof input === 'string' ? input : input?.url || '';
+      if (url.includes('echarts-maps.github.io')) {
+        return Promise.resolve(new Response("registerMap('法国', {})", {
+          headers: { 'content-type': 'application/javascript' },
+        }));
+      }
+      return fetchMap(input, init);
+    };
+  </script>
+  <script type="module" src="/packages/components/charts.js"></script>
+</body>
+</html>

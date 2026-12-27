@@ -20,7 +20,7 @@ $ node serve.js .
 # → http://localhost:8080/ (or PORT=8090 node serve.js .)
 ```
 
-`serve.js` serves the repository root, so the pages in `fixtures/` load the library modules under `/packages/components/` and the real `slopkit-ui.css` tokens. `fixtures/charts.html` renders a `vk-chart` bar chart and a `vk-radar`. ECharts itself is fetched from jsDelivr by `core/vk-echarts-loader.js`, so the machine running the suite needs internet access.
+`serve.js` serves the repository root, so the pages in `fixtures/` load the library modules under `/packages/components/` and the real `slopkit-ui.css` tokens. `fixtures/charts.html` renders a `vk-chart` bar chart and a `vk-radar`; `fixtures/map.html` renders a `vk-chart-map` country map. ECharts itself is fetched from jsDelivr by `core/vk-echarts-loader.js`, and the map bundle from the echarts-maps GitHub Pages CDN, so the machine running the suite needs internet access. Hunt's browser adds trace headers to `fetch()`, which that CDN rejects with a CORS preflight, so `map.html` answers the component's map-name lookup locally (the map geometry still comes from the CDN `<script>`).
 
 The Scenarios use the browser (`[browser]` in `hunt.toml`), driven by `agent-browser`.
 

@@ -1,10 +1,5 @@
-import {
-  Component,
-  useEffect,
-  useState,
-  type ErrorInfo,
-  type ReactNode,
-} from "react";
+import { Component, useState, type ErrorInfo, type ReactNode } from "react";
+import { useLazyModule } from "./lazy-module.js";
 import type { FileDiff } from "./types.js";
 import { IconChevron, IconFold, IconSplit, IconUnfold, IconUnified } from "./icons.js";
 
@@ -18,20 +13,7 @@ function loadDiffs(): Promise<DiffsModule> {
 }
 
 export function useDiffsModule(): DiffsModule | null {
-  const [mod, setMod] = useState<DiffsModule | null>(null);
-  useEffect(() => {
-    let alive = true;
-    loadDiffs().then(
-      (loaded) => {
-        if (alive) setMod(loaded);
-      },
-      () => undefined,
-    );
-    return () => {
-      alive = false;
-    };
-  }, []);
-  return mod;
+  return useLazyModule(loadDiffs);
 }
 
 export class DiffBoundary extends Component<
