@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { FileTreeOptions, GitStatus, GitStatusEntry } from "@pierre/trees";
+import { useLazyModule } from "./lazy-module.js";
 import type { FileDiff, FilePreview, GitEntry } from "./types.js";
 import { CodeBlock } from "./CodeBlock.js";
 import { DiffView } from "./Diff.js";
@@ -15,20 +16,7 @@ function loadTrees(): Promise<TreesModule> {
 }
 
 function useTreesModule(): TreesModule | null {
-  const [mod, setMod] = useState<TreesModule | null>(null);
-  useEffect(() => {
-    let alive = true;
-    loadTrees().then(
-      (loaded) => {
-        if (alive) setMod(loaded);
-      },
-      () => undefined,
-    );
-    return () => {
-      alive = false;
-    };
-  }, []);
-  return mod;
+  return useLazyModule(loadTrees);
 }
 
 function TreeInner({

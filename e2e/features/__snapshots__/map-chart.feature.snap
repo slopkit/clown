@@ -1,0 +1,9 @@
+// Hunt Snapshot v1
+
+exports[`The country map chart draws with an accessible summary › screen Country map · light theme`] = `
+image sha256:c5821e2f3cddf73d04518637c1ee667255de929633d382624c1987c56572368f
+`;
+
+exports[`The country map chart takes its height from the height attribute › screen Country map · light theme`] = `
+image sha256:c5821e2f3cddf73d04518637c1ee667255de929633d382624c1987c56572368f
+`;

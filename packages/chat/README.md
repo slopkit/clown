@@ -243,12 +243,13 @@ pane stays on that message, and a failed request retries the next time the pane
 is shown. A response that lands after the pane has switched sessions is dropped,
 so the tree never shows the previous session's paths.
 
-The two trees and the single-file read go through `requestSessionJson` in
-`src/v2/files.ts`. It owns the guard, the bearer header, the query encoding, and
-the rule that a non-ok status, a thrown request, and an unparsable body are all
-nothing at all; each caller decides whether the body it gets is usable. A tree
-needs a `files` array (`{ "files": [] }` is a real answer; a body without one is
-a failure that retries), and a file read wants whatever parsed. The read
+The context, status and diff reads, the two trees and the single-file read go
+through `requestSessionJson` in `src/v2/files.ts`. It owns the guard, the bearer
+header, the query encoding, and the rule that a non-ok status, a thrown request,
+and an unparsable body are all nothing at all; each caller decides whether the
+body it gets is usable. A tree needs a `files` array (`{ "files": [] }` is a real
+answer; a body without one is a failure that retries), while a file read and the
+session hydration merge whatever parsed. The read
 resolves the session at call time, so one made after a switch goes to the new
 id, and `sessionFileReader` keeps one identity so a session update does not
 re-read the file already open in the preview.
