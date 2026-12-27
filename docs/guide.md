@@ -136,7 +136,7 @@ topcoat ui add vk_button vk_input --registry slopkit-ui
 ## Themes
 
 Every palette in the theme editor is a preset in `THEME_PRESETS`
-(`packages/components/core/vk-theme-editor.js`), and `node rebuild.js` writes
+(`packages/components/core/vk-theme-presets.js`), and `node rebuild.js` writes
 each one to `packages/components/themes/<id>.css`. Link one after the base
 stylesheet:
 
