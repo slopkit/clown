@@ -1,5 +1,6 @@
 import { VkBase } from '../core/vk-base.js';
 import { animateOverlayClose, CLOSING_ATTR, resolveOpenAttributeChange } from '../core/vk-overlay-motion.js';
+import { lockScroll, unlockScroll } from '../core/vk-overlay-focus.js';
 import { debounce, escapeHtml, readBreakpoint } from '../core/vk-utils.js';
 import '../media/vk-icon.js';
 
@@ -254,7 +255,7 @@ export class VkCommandPalette extends VkBase {
     this._shadow.removeEventListener('keydown', this);
     document.removeEventListener('mousedown', this._onDocClick);
     document.removeEventListener('keydown', this._onDocKeydown);
-    this._unlockScroll();
+    unlockScroll(this);
   }
 
   attributeChangedCallback(name, oldVal, newVal) {
@@ -418,7 +419,7 @@ export class VkCommandPalette extends VkBase {
     this._query = '';
     this._highlight = -1;
     this.emit('vk-open');
-    this._lockScroll();
+    lockScroll(this);
     this._refreshResults();
     requestAnimationFrame(() => {
       const input = this.$('input');
@@ -432,21 +433,8 @@ export class VkCommandPalette extends VkBase {
   _onClose() {
     this._query = '';
     this._highlight = -1;
-    this._unlockScroll();
+    unlockScroll(this);
     this._refreshResults();
-  }
-
-  _lockScroll() {
-    if (this._scrollLocked) return;
-    this._prevBodyOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    this._scrollLocked = true;
-  }
-
-  _unlockScroll() {
-    if (!this._scrollLocked) return;
-    document.body.style.overflow = this._prevBodyOverflow || '';
-    this._scrollLocked = false;
   }
 
   _onInput(e) {
