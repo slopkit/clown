@@ -1,4 +1,5 @@
 import { VkBase } from './vk-base.js';
+import { escapeHtml } from './vk-utils.js';
 import { setTheme, getTheme } from './vk-theme.js';
 import {
   THEME_PRESETS,
@@ -108,18 +109,10 @@ function emitThemeChanged(detail) {
  * Shared swatch markup
  * ------------------------------------------------------------------ */
 
-function esc(s) {
-  return String(s)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-}
-
 function swatchDots(theme, mode, max = 5) {
   return getThemeSwatchColors(theme, mode)
     .slice(0, max)
-    .map(({ color }) => `<span class="vk-sc-dot" style="background:${esc(color)}"></span>`)
+    .map(({ color }) => `<span class="vk-sc-dot" style="background:${escapeHtml(color)}"></span>`)
     .join('');
 }
 
@@ -254,9 +247,9 @@ export class VkSiteHeader extends VkBase {
       </button>`);
     for (const preset of THEME_PRESETS) {
       items.push(`
-        <button type="button" class="item" data-kind="preset" data-id="${esc(preset.id)}">
+        <button type="button" class="item" data-kind="preset" data-id="${escapeHtml(preset.id)}">
           <span class="item-dots" aria-hidden="true">${swatchDots(preset.theme, 'light')}</span>
-          <span class="item-name">${esc(preset.name)}</span>
+          <span class="item-name">${escapeHtml(preset.name)}</span>
         </button>`);
     }
     const saved = listSavedThemes();
@@ -265,9 +258,9 @@ export class VkSiteHeader extends VkBase {
       for (const t of saved) {
         const theme = base ? mergeThemeWithBase(base, t) : t;
         items.push(`
-          <button type="button" class="item" data-kind="saved" data-id="${esc(t.id)}">
+          <button type="button" class="item" data-kind="saved" data-id="${escapeHtml(t.id)}">
             <span class="item-dots" aria-hidden="true">${swatchDots(theme, 'light')}</span>
-            <span class="item-name">${esc(t.name)}</span>
+            <span class="item-name">${escapeHtml(t.name)}</span>
           </button>`);
       }
     }
@@ -704,15 +697,15 @@ export class VkSiteFooter extends VkBase {
       <style>${VkSiteFooter.styles}</style>
       <footer class="foot" part="footer">
         <div class="foot-inner">
-          <a class="foot-brand" href="${esc(b + 'index.html')}">
+          <a class="foot-brand" href="${escapeHtml(b + 'index.html')}">
             <span class="foot-mark" aria-hidden="true">SK</span>
             <span class="foot-name">SlopKit UI</span>
           </a>
           <nav class="foot-nav" aria-label="Footer">
-            <a href="${esc(b + 'index.html')}">About</a>
-            <a href="${esc(b + 'docs/index.html')}">Docs</a>
-            <a href="${esc(b + 'theme-editor.html')}">Theme Editor</a>
-            <a href="${esc(GITHUB_PROJECT_URL)}" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a href="${escapeHtml(b + 'index.html')}">About</a>
+            <a href="${escapeHtml(b + 'docs/index.html')}">Docs</a>
+            <a href="${escapeHtml(b + 'theme-editor.html')}">Theme Editor</a>
+            <a href="${escapeHtml(GITHUB_PROJECT_URL)}" target="_blank" rel="noopener noreferrer">GitHub</a>
           </nav>
           <p class="foot-meta">Web components · no build step · MIT licensed</p>
         </div>

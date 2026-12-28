@@ -59,23 +59,6 @@ const KIND_NAMES: Record<string, string> = {
   fetch: "read",
 };
 
-/** ACP `kind` value for a canonical tool name. */
-export function kindOfTool(name: string | undefined): string | undefined {
-  switch (name) {
-    case "edit":
-      return "edit";
-    case "read":
-      return "read";
-    case "bash":
-      return "execute";
-    case "grep":
-    case "glob":
-      return "search";
-    default:
-      return undefined;
-  }
-}
-
 /**
  * Fold a raw tool name or kind into a canonical label.
  *

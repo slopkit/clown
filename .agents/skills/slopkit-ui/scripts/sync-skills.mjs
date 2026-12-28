@@ -113,7 +113,7 @@ for (const [tag, meta] of byTag) {
   const source = readFileSync(abs, 'utf8');
   const doc = parseVkComponentDocs(source);
   if (!doc) {
-    console.warn(`skip ${tag}: missing @vk-component block (run inject-docblocks.mjs)`);
+    console.warn(`skip ${tag}: missing @vk-component block (add it to the component source)`);
     errors++;
     continue;
   }
