@@ -70,13 +70,15 @@ impl ColorMode {
 ///   `topcoat ui init`), loaded after the palette so its tokens win.
 /// - `modules`: the `@slopkit/…` modules to load. Defaults to
 ///   [`ALL_MODULES`]; pass category modules such as `"@slopkit/forms.js"` to
-///   load less. The import map covers what they import, nothing more.
+///   load less. The import map covers what they import, nothing more. They
+///   load with `fetchpriority="low"`, behind everything the first paint needs.
 /// - `blocking`: modules the page must not paint without, loaded with
 ///   `blocking="render"` before `modules`: the site chrome, such as
 ///   `"@slopkit/navigation/vk-navbar.js"` and what sits in its actions slot.
 ///   Without them every navigation paints the chrome un-upgraded and the
 ///   cross-document view transition fades into that, so the header jumps and
-///   blinks. Keep it to the chrome; each one delays the first paint.
+///   blinks. What they import is preloaded. Keep it to the chrome; each one
+///   delays the first paint.
 /// - `nonce`: a CSP nonce for the inline `<style>` and import map and the scripts.
 ///
 /// The stylesheet loads before any script, so server-rendered markup is styled
@@ -121,6 +123,13 @@ pub async fn head(
             .map(|&index| generated::MODULES[index].asset)
             .collect()
     };
+    // What the `blocking` modules import, preloaded so the first paint does not
+    // wait for a second round trip.
+    let preloads: Vec<usize> = reachable(&blocking)
+        .into_iter()
+        .filter(|index| !blocking.contains(index))
+        .collect();
+    let preload_assets = assets(&preloads);
     let blocking_assets = assets(&blocking);
     let entry_assets = assets(&entries);
 
@@ -137,11 +146,14 @@ pub async fn head(
             <script src=(*script) nonce=(nonce)></script>
         }
         <script type="importmap" nonce=(nonce)>(Unescaped::new_unchecked(import_map))</script>
+        for asset in preload_assets {
+            <link rel="modulepreload" href=(asset) nonce=(nonce)>
+        }
         for asset in blocking_assets {
             <script type="module" src=(asset) blocking="render" nonce=(nonce)></script>
         }
         for asset in entry_assets {
-            <script type="module" src=(asset) nonce=(nonce)></script>
+            <script type="module" src=(asset) fetchpriority="low" nonce=(nonce)></script>
         }
     })
 }

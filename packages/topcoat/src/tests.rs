@@ -137,6 +137,10 @@ async fn head_emits_local_assets_only() {
         "{html}"
     );
     assert!(
+        !html.contains("modulepreload"),
+        "only what `blocking` imports is preloaded: {html}"
+    );
+    assert!(
         !html.contains("http"),
         "head must not reference remote URLs: {html}"
     );
@@ -167,7 +171,7 @@ async fn head_render_blocks_the_chrome_before_the_other_modules() {
         let extra = if blocking {
             r#" blocking="render""#
         } else {
-            ""
+            r#" fetchpriority="low""#
         };
         format!(r#"<script type="module" src="/assets/module-{n}.js"{extra}></script>"#)
     };
@@ -185,6 +189,30 @@ async fn head_render_blocks_the_chrome_before_the_other_modules() {
         "{html}"
     );
     assert!(html.contains(r#""@slopkit/core/vk-base.js":"#), "{html}");
+}
+
+#[tokio::test]
+async fn head_preloads_what_the_blocking_modules_import() {
+    let cx = cx();
+    let cx = &cx;
+    let html = render(
+        cx,
+        view! { head(blocking: &["@slopkit/forms/vk-button.js"], nonce: Some("n0")) },
+    )
+    .await;
+
+    let index = |specifier: &str| module_index(specifier).unwrap();
+    let preload =
+        |n: usize| format!(r#"<link rel="modulepreload" href="/assets/module-{n}.js" nonce="n0">"#);
+    let import_map = html.find(r#"type="importmap""#).unwrap();
+    let button = html.find(r#" blocking="render""#).unwrap();
+    for specifier in ["@slopkit/core/vk-base.js", "@slopkit/core/vk-utils.js"] {
+        let at = html.find(&preload(index(specifier))).expect(&html);
+        // After the import map: a browser may ignore a map that follows a preload.
+        assert!(import_map < at && at < button, "{html}");
+    }
+    assert!(!html.contains(&preload(index("@slopkit/forms/vk-button.js"))));
+    assert!(!html.contains(&preload(index(ALL_MODULES))));
 }
 
 #[tokio::test]
