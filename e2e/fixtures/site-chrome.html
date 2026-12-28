@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Site chrome demo</title>
+  <link rel="stylesheet" href="/packages/components/slopkit-ui.css">
+  <script type="importmap">
+  { "imports": { "@slopkit/": "/packages/components/" } }
+  </script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--vk-color-surface-sunken);
+      color: var(--vk-color-text);
+      font-family: var(--vk-font-family);
+    }
+    main {
+      width: 100%;
+      max-width: 56rem;
+      margin: 0 auto;
+      padding: var(--vk-spacing-lg, 2rem) var(--vk-spacing-lg, 2rem);
+      flex: 1;
+      display: grid;
+      gap: var(--vk-spacing-lg, 1.5rem);
+      align-content: start;
+    }
+    h1 {
+      margin: 0;
+      font-size: var(--vk-font-size-2xl, 1.75rem);
+    }
+    .card {
+      padding: var(--vk-spacing-lg, 1.5rem);
+      background: var(--vk-color-surface);
+      border: 1px solid var(--vk-color-border);
+      border-radius: var(--vk-radius-lg, 12px);
+    }
+    .card h2 {
+      margin: 0 0 0.5rem;
+      font-size: var(--vk-font-size-lg, 1.125rem);
+    }
+    .card p {
+      margin: 0 0 1rem;
+      color: var(--vk-color-text-secondary);
+    }
+    .primary-action {
+      font: inherit;
+      font-weight: 600;
+      padding: 0.5rem 0.9rem;
+      border: none;
+      border-radius: var(--vk-radius-md, 8px);
+      background: var(--vk-color-primary);
+      color: var(--vk-color-on-primary, #fff);
+    }
+  </style>
+</head>
+<body>
+  <vk-site-header current="docs" base="/"></vk-site-header>
+  <main>
+    <h1>Site chrome demo</h1>
+    <section class="card">
+      <h2>Shared header and footer</h2>
+      <p>The header opens the global theme picker and the footer links to the site sections.</p>
+      <button class="primary-action" type="button">Primary action</button>
+    </section>
+  </main>
+  <vk-site-footer base="/"></vk-site-footer>
+  <script type="module">
+    import '@slopkit/core/vk-site-chrome.js';
+    import { STORAGE_KEY } from '@slopkit/core/vk-theme-tokens.js';
+
+    const saved = {
+      id: "theme-'quoted'",
+      name: `Ada's "Night" <b>bold</b>`,
+      createdAt: '2026-01-01T00:00:00.000Z',
+      updatedAt: '2026-01-01T00:00:00.000Z',
+      light: { '--vk-color-primary': '#2255aa' },
+      dark: { '--vk-color-primary': '#66aaff' },
+      config: {},
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ themes: [saved], activeId: null }));
+    localStorage.removeItem('vk-global-palette');
+    localStorage.removeItem('vk-color-mode');
+    localStorage.removeItem('vk-global-theme-css');
+
+    const header = document.querySelector('vk-site-header');
+    header.render();
+    header.setActivePalette({ kind: 'saved', id: saved.id });
+  </script>
+</body>
+</html>
