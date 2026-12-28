@@ -79,4 +79,5 @@ All notable changes to this project are documented here. The format follows [Kee
 - The library serves DOMPurify itself (`/vendor/dompurify/purify.es.js`, 3.4.16 unchanged from npm) instead of importing it from cdn.jsdelivr.net. `vk-all.js` contacts no other host and loads when jsDelivr is down.
 - The hosted `vk-all.js` is a bundle that imports 22 files instead of 178, so a page that loads it has its components sooner on a slow connection. Single files keep their addresses and share state with it. A class imported from a component file after `vk-all.js` is not the registered one: take that from `customElements.get()`.
 - `packages/chat` is built with Vite 8: 1.3 s instead of 4.6 s, and the files are 5% smaller.
+- A page opened again after a day no longer waits while the browser checks `slopkit-ui.css`, the themes and the fonts for changes: for one more day it shows its copy and fetches the new one in the background, so a style change can reach a returning visitor one page later. Modules are still checked first.
 
