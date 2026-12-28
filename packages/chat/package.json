@@ -84,7 +84,7 @@
     "@tailwindcss/vite": "^4.3.5",
     "@testing-library/react": "^16.1.0",
     "@types/markdown-it": "^14.2.0",
-    "@types/node": "^24.0.0",
+    "@types/node": "^26.0.0",
     "@types/react": "^19.1.13",
     "@types/react-dom": "^19.1.9",
     "@vitejs/plugin-react": "^6.4.0",
