@@ -65,7 +65,9 @@ cd apps/docs && bun run build && nix shell nixpkgs#chromium -c bun run og
 
 `Dockerfile` builds the library, the chat package and the docs site, then
 `ci/build-site.mjs` merges them into one nginx root: library files keep their
-paths, and the build fails if a docs file would replace one. SlopKit Push
+paths, and the build fails if a docs file would replace one. The published
+`/vk-all.js` is a bundle of the component files that imports `/core/*` from its
+usual address, so a page may load single files next to it. SlopKit Push
 deploys it (`deploy.nix`) to ui.slopkit.dev and clown.slopkit.dev.
 
 To assemble the same `public/` without Docker:
@@ -74,7 +76,7 @@ To assemble the same `public/` without Docker:
 node rebuild.js
 (cd packages/chat && npm ci && npm run build)
 (cd apps/docs && bun install && bun run build)
-node ci/build-site.mjs && node ci/verify-chat-site.mjs && node ci/verify-site.mjs
+node ci/build-site.mjs && node ci/verify-chat-site.mjs && node ci/verify-site.mjs && node ci/verify-vk-all.mjs
 ```
 
 ## Quick start
