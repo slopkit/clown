@@ -1,5 +1,5 @@
-import { type ChatComposerProps, ChatComposer } from "../react/ChatComposer.js";
-import { defineReactElement } from "./define-element.js";
+import { type ChatComposerProps, ChatComposer } from "../react/ChatComposer.tsx";
+import { defineReactElement } from "./define-element.tsx";
 
 type ComposerElement = HTMLElement & {
   value?: string;
@@ -49,17 +49,23 @@ defineReactElement<ChatComposerProps>("slopkit-chat-composer", ChatComposer, {
       disabled: {
         configurable: true,
         get: () => element.hasAttribute("disabled"),
-        set: (next: boolean) => reflect(element, "disabled", next),
+        set: (next: boolean) => {
+          reflect(element, "disabled", next);
+        },
       },
       readOnly: {
         configurable: true,
         get: () => element.hasAttribute("read-only"),
-        set: (next: boolean) => reflect(element, "read-only", next),
+        set: (next: boolean) => {
+          reflect(element, "read-only", next);
+        },
       },
       running: {
         configurable: true,
         get: () => element.hasAttribute("running"),
-        set: (next: boolean) => reflect(element, "running", next),
+        set: (next: boolean) => {
+          reflect(element, "running", next);
+        },
       },
     });
   },

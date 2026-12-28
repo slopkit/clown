@@ -6,8 +6,8 @@ import {
   IconLayers,
   IconMenu,
   IconTree,
-} from "../icons.js";
-import type { SessionInfo, Tab } from "../types.js";
+} from "../icons.tsx";
+import type { SessionInfo, Tab } from "../types.ts";
 
 export const TABS: {
   k: Tab;

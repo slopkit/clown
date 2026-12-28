@@ -5,9 +5,9 @@ import {
   useRef,
   useState,
 } from "react";
-import { requestSessionJson } from "./files.js";
-import { asRecord, mergeRemote, mergeRigUpdate, usageFrom } from "./session.js";
-import type { SessionInfo } from "./types.js";
+import { requestSessionJson } from "./files.ts";
+import { asRecord, mergeRemote, mergeRigUpdate, usageFrom } from "./session.ts";
+import type { SessionInfo } from "./types.ts";
 
 export type SessionFeedOptions = {
   /**

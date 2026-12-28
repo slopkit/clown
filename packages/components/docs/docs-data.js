@@ -2771,7 +2771,7 @@ export const DOC_CATEGORIES = [
         "id": "subscribe",
         "tag": "vk-subscribe",
         "title": "Subscribe",
-        "description": "Email sign-up. `variant=\"letter\"` reads like the head of the email people will get, with From and To rows and an optional figure on the top rule; `variant=\"plain\"` is a compact field and button. It checks the address, emits `vk-submit` and shows the `status` and `error` you set; it never sends a request.",
+        "description": "Email sign-up. `variant=\"letter\"` reads like the head of the email people will get, with a From row, the email field as its To row and an optional figure on the top rule; `variant=\"plain\"` is a compact field and button. It checks the address, emits `vk-submit` and shows the `status` and `error` you set; it never sends a request.",
         "attributes": [
           {
             "name": "variant",
@@ -2800,7 +2800,7 @@ export const DOC_CATEGORIES = [
           {
             "name": "from-address",
             "type": "string",
-            "description": "Sender address in the From row (letter)"
+            "description": "Sender address in the From row (letter), in angle brackets after a name"
           },
           {
             "name": "placeholder",
@@ -2820,7 +2820,7 @@ export const DOC_CATEGORIES = [
           {
             "name": "frequency",
             "type": "boolean",
-            "description": "Shows a Right away / Once a day choice"
+            "description": "Shows a Right away / Once a day choice beside the button: a menu in the letter, two segments in plain"
           },
           {
             "name": "frequency-value",

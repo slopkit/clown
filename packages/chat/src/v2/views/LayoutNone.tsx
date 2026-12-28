@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import { ChatTabs, TABS } from "./Chrome.js";
-import type { Tab } from "../types.js";
+import { ChatTabs, TABS } from "./Chrome.tsx";
+import type { Tab } from "../types.ts";
 
 /**
  * `side="none"`: one content column, the tab strip in the header, the toggle

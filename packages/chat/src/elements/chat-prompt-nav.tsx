@@ -1,9 +1,9 @@
-import type { UserPrompt } from "../model/types.js";
+import type { UserPrompt } from "../model/types.ts";
 import {
   type ChatPromptNavProps,
   ChatPromptNav,
-} from "../react/ChatPromptNav.js";
-import { defineReactElement } from "./define-element.js";
+} from "../react/ChatPromptNav.tsx";
+import { defineReactElement } from "./define-element.tsx";
 
 type PromptNavElement = HTMLElement & {
   prompts: UserPrompt[];

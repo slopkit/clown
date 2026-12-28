@@ -1,4 +1,4 @@
-import type { FilePreview, SessionInfo } from "./types.js";
+import type { FilePreview, SessionInfo } from "./types.ts";
 
 /**
  * The session fields a file request needs: where the runtime is, which session,

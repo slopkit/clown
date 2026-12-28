@@ -65,7 +65,7 @@ export function defineReactElement<P extends ElementProps = ElementProps>(
     }
 
     private resolveProps(): P {
-      const props: ElementProps = { ...(options.mapProps?.(this) ?? {}) };
+      const props: ElementProps = { ...options.mapProps?.(this) };
       for (const name of propNames) {
         props[name] = (this as unknown as Record<string, unknown>)[name];
       }

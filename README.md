@@ -1,5 +1,7 @@
 # Clown
 
+[![AI:X, written by AI](https://img.shields.io/badge/AI-EXECUTE-grey?style=flat&logoSize=auto&labelColor=13171f)](https://wito.dev/blog/my-ai-philosophy)
+
 Clown (`@slopkit/ui`) is a library of `vk-*` web components for plain HTML pages, with no build step.
 
 [![Clown: web components for static pages](https://clown.slopkit.dev/og-image.png)](https://clown.slopkit.dev/)

@@ -50,6 +50,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Fixed
 
+- `ui.slopkit.dev` sends CSS, JavaScript and pages compressed itself: `slopkit-ui.css` is 15 KB instead of 82 KB. Only Cloudflare compressed before, so anyone who reached the server directly got the full size.
 - `vk-avatar` initials read at 4.5:1 or better in every bundled theme and with a light primary such as brass. They used the primary colour on its own tint, which was below 4.5:1 in most themes.
 - `vk-comment`: the buttons and links in the actions row are 44px tall on touch screens and in narrow threads.
 - Links in a `vk-comment` or `vk-room-message` body use `--vk-color-primary-text`, so they read on a light ground with a pale primary colour.
@@ -72,3 +73,8 @@ All notable changes to this project are documented here. The format follows [Kee
 - Fixed `<slopkit-chat>` reading back `autoscroll` as `true` after a `setAutoscroll` call made before the element mounts: the accessor now reports the value that was set.
 
 [Unreleased]: https://gitlab.techtailors.net/slopkit/ui/-/commits/main
+
+### Changed
+
+- `packages/chat` is built with Vite 8: 1.3 s instead of 4.6 s, and the files are 5% smaller.
+

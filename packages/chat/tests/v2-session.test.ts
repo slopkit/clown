@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Attachment } from "../src/v2/types.js";
+import type { Attachment } from "../src/v2/types.ts";
 import {
   applyUpdate,
   applyUpdates,
@@ -21,8 +21,8 @@ import {
   transcriptStats,
   usageFrom,
   type SessionState,
-} from "../src/v2/session.js";
-import type { SessionInfo } from "../src/v2/types.js";
+} from "../src/v2/session.ts";
+import type { SessionInfo } from "../src/v2/types.ts";
 
 const attachment: Attachment = {
   id: "a1",

@@ -16,6 +16,7 @@ const ACCENT = 'var(--vk-color-primary-text, color-mix(in oklab, var(--vk-color-
 
 function getStyles() {
   const narrow = readBreakpoint('--vk-breakpoint-xs', '480px');
+  const medium = readBreakpoint('--vk-breakpoint-sm', '640px');
   return `
   :host {
     display: block;
@@ -53,29 +54,54 @@ function getStyles() {
   .text p, ::slotted([slot="text"]) { max-width: 30rem; margin: 0.45rem 0 0; color: var(--vk-color-text-muted); }
   ::slotted([slot="figure"]) { display: block; width: var(--vk-subscribe-figure-width, 7.2rem); height: auto; }
 
-  /* variant="letter": the head of an email */
-  .letter .mail { border-top: 1px solid var(--vk-color-border-strong); }
+  /* variant="letter": the head of an email. One panel, its last row is the field. */
+  .letter .mail { --_pad: 0.9rem; --_key: 4rem; --_line: 1px solid var(--vk-color-border-strong); border-top: var(--_line); }
   .row {
     display: grid;
-    grid-template-columns: 4rem minmax(0, 1fr) auto;
-    align-items: center;
-    min-height: 3.4rem;
-    border-bottom: 1px solid var(--vk-color-border);
+    grid-template-columns: var(--_key) minmax(0, 1fr) auto;
+    align-items: baseline;
+    align-content: center;
+    min-height: 3rem;
+    padding-inline: var(--_pad);
+    border: var(--_line);
+    border-top: 0;
   }
   .row > label, .key { color: var(--vk-color-text-muted); font-size: 0.95rem; }
   .value { overflow-wrap: anywhere; }
   .address { color: var(--vk-color-text-muted); }
   .to {
-    border-bottom-color: var(--vk-color-border-strong);
+    position: relative;
+    padding-right: 0.25rem;
+    border-radius: 0 0 var(--vk-radius-md) var(--vk-radius-md);
+    background: var(--_field);
+  }
+  /* The field's outline. It covers the line it shares with the row above. */
+  .to::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border: var(--_line);
+    border-radius: inherit;
+    pointer-events: none;
     transition: border-color var(--vk-transition-fast, 130ms ease), box-shadow var(--vk-transition-fast, 130ms ease);
   }
+  .to:hover:not(:has(.choice:hover))::after { border-color: var(--vk-color-text-muted); }
+  .to:has(input:focus)::after { border-color: var(--_accent); box-shadow: var(--vk-shadow-focus); }
+  .letter.bad .to::after { border-color: var(--vk-color-danger); }
+  .letter.bad .to:has(input:focus)::after { box-shadow: 0 0 0 var(--vk-ring-width, 3px) color-mix(in srgb, var(--vk-color-danger) 32%, transparent); }
+  .to > label { padding-block: 0.75rem; cursor: text; }
+  .to.often { grid-template-columns: var(--_key) minmax(0, 1fr) auto auto; }
+  .to vk-button { align-self: center; }
+  /* Password managers put their icon next to the input. In a wrapper of its own it cannot move the button. */
+  .field { min-width: 0; }
   .to input {
+    display: block;
     box-sizing: border-box;
     width: 100%;
     min-width: 0;
-    height: 3.4rem;
+    height: 3rem;
     margin: 0;
-    padding: 0;
+    padding: 0 0.5rem 0 0;
     border: 0;
     border-radius: 0;
     background: none;
@@ -83,10 +109,11 @@ function getStyles() {
     font: inherit;
     font-size: max(16px, 1em);
   }
-  .to input::placeholder { color: var(--vk-color-text-muted); opacity: 1; }
+  .to input::placeholder { color: var(--vk-subscribe-placeholder-color, var(--vk-color-text-muted)); opacity: 1; }
   .to input:focus { outline: none; }
-  .to:has(input:focus) { border-bottom-color: var(--_accent); box-shadow: 0 1px 0 var(--_accent); }
-  .letter.bad .to { border-bottom-color: var(--vk-color-danger); box-shadow: 0 1px 0 var(--vk-color-danger); }
+  /* The browser's autofill colour would fill only the input's part of the row. */
+  .to input:autofill { box-shadow: inset 0 0 0 4rem var(--_field); -webkit-text-fill-color: var(--vk-color-text); caret-color: var(--vk-color-text); }
+  .to button { min-height: 2.5rem; border-color: transparent; border-radius: var(--vk-radius-sm); }
 
   /* variant="plain" */
   .line { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.9rem; align-items: end; }
@@ -101,17 +128,83 @@ function getStyles() {
     --vk-color-surface-sunken: var(--_field);
   }
   vk-segmented::part(item) { min-height: calc(2.625rem - 2px); }
+  /* In the field the choice is one quiet word next to the button: a native select, with a list to match where browsers can style it. */
+  .choice { --_tint: color-mix(in srgb, var(--vk-color-primary) 32%, var(--_field)); position: relative; display: flex; align-self: center; margin-right: 0.35rem; }
+  .choice select {
+    appearance: none;
+    box-sizing: border-box;
+    height: 2.5rem;
+    min-height: 0;
+    margin: 0;
+    padding: 0 1.75rem 0 0.7rem;
+    border: 0;
+    border-radius: var(--vk-radius-sm);
+    outline: none;
+    background: none;
+    color: var(--vk-color-text-muted);
+    font: inherit;
+    font-size: 0.95rem;
+    field-sizing: content;
+    cursor: pointer;
+    transition: background-color var(--vk-transition-fast, 130ms ease), color var(--vk-transition-fast, 130ms ease);
+  }
+  .choice select:hover { background: var(--_tint); color: var(--vk-color-text); }
+  .choice select:open { background: var(--_tint); color: var(--vk-color-text); }
+  .choice select:focus-visible { outline: 2px solid var(--_accent); outline-offset: -2px; }
+  .choice option { background: var(--_field); color: var(--vk-color-text); }
+  .choice svg {
+    position: absolute;
+    top: 50%;
+    right: 0.7rem;
+    margin-top: -5px;
+    color: var(--vk-color-text-muted);
+    pointer-events: none;
+    transition: rotate var(--vk-transition-fast, 130ms ease);
+  }
+  .choice:has(select:open) svg { rotate: 180deg; }
+  /* iOS zooms the page when a smaller control takes the focus. */
+  @supports (-webkit-touch-callout: none) { .choice select { font-size: 16px; } }
+  @supports (appearance: base-select) {
+    .choice select, .choice ::picker(select) { appearance: base-select; }
+    .choice select { align-items: center; }
+    .choice select::picker-icon { display: none; }
+    .choice ::picker(select) {
+      box-sizing: border-box;
+      min-width: anchor-size(width);
+      margin-block: 0.7rem;
+      padding: 0.25rem;
+      border: var(--_line);
+      border-radius: var(--vk-radius-md);
+      background: var(--_field);
+      box-shadow: var(--vk-shadow-lg);
+    }
+    .choice option {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+      min-height: 2.25rem;
+      /* In line with the text of the closed menu. */
+      padding: 0 calc(0.45rem - 1px);
+      border-radius: var(--vk-radius-sm);
+      background: none;
+      color: var(--vk-color-text-muted);
+      cursor: pointer;
+    }
+    .choice option:checked { color: var(--vk-color-text); }
+    .choice option:hover { background: var(--_tint); color: var(--vk-color-text); }
+    .choice option:focus-visible { outline: 2px solid var(--_accent); outline-offset: -2px; }
+    .choice option::checkmark { order: 1; margin-left: auto; content: '\\2713'; }
+  }
 
   .error { margin: 0.6rem 0 0; color: var(--vk-color-danger-text); font-size: 0.95rem; line-height: 1.45; }
-  .letter .error { margin-left: 4rem; }
-  .when vk-segmented { justify-self: start; }
+  .letter .error { margin-left: calc(1px + var(--_pad) + var(--_key)); }
   .note p, ::slotted([slot="note"]) { margin: 0.9rem 0 0; color: var(--vk-color-text-muted); font-size: 0.92rem; }
 
   .sent { outline: none; }
   .sent p { margin: 0; overflow-wrap: anywhere; }
   .sent .again { margin-top: 0.25rem; color: var(--vk-color-text-muted); font-size: 0.95rem; }
   ::slotted([slot="sent"]) { margin: 0; }
-  .letter .sent { padding: 1.1rem 0 1.2rem; border-bottom: 1px solid var(--vk-color-border-strong); }
+  .letter .sent { padding: 1.1rem var(--_pad) 1.2rem; border: var(--_line); border-top: 0; border-radius: 0 0 var(--vk-radius-md) var(--vk-radius-md); }
   .keep { white-space: nowrap; }
   .link {
     position: relative;
@@ -130,22 +223,30 @@ function getStyles() {
   .link:hover { color: var(--_accent); }
   .link:focus-visible { outline: 2px solid var(--_accent); outline-offset: 3px; }
 
+  /* The address gets a line of its own; the choice and the button share the next. */
+  @container (max-width: ${medium}) {
+    .to.often { row-gap: 0.25rem; padding-bottom: 0.25rem; }
+    .to.often .field { grid-column: 2 / -1; }
+    .to.often .choice { grid-column: 2 / 4; justify-self: start; margin-left: -0.7rem; }
+    .to.often vk-button { grid-column: 4; }
+  }
   @container (max-width: ${narrow}) {
     .top { column-gap: 0.75rem; }
     ::slotted([slot="figure"]) { width: var(--vk-subscribe-figure-width, 5.2rem); }
-    .row { grid-template-columns: 3.2rem minmax(0, 1fr); }
-    .when vk-segmented { justify-self: stretch; }
-    .row vk-button { grid-column: 1 / -1; margin: 0.2rem 0 0.9rem; }
-    .letter .error { margin-left: 0; }
+    .letter .mail { --_pad: 0.75rem; --_key: 3.25rem; }
+    .row, .to input { min-height: 3.25rem; }
+    .to vk-button { --vk-pad-x: 0.75rem; }
     .plain .line, .plain .line.often { grid-template-columns: minmax(0, 1fr); }
     vk-segmented, vk-button { display: flex; }
     vk-segmented::part(item) { flex: 1; min-height: 2.75rem; }
+    .choice select { height: 2.75rem; }
+    .choice option { min-height: 2.75rem; }
     .root :is(.line input, vk-button button) { min-height: 2.75rem; }
     .root vk-button button { width: 100%; }
     /* A link inside a sentence keeps its line; only its hit area grows. */
     .link::after { content: ''; position: absolute; inset: -0.7rem 0; }
   }
-  @media (prefers-reduced-motion: reduce) { .to { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .to::after, .choice select, .choice svg { transition: none; } }
   @media (forced-colors: active) { .to input:focus { outline: 2px solid Highlight; } }
 
   ${trapFieldStyles}
@@ -158,17 +259,17 @@ function getStyles() {
 
 /**
  * @vk-component
- * Email sign-up. `variant="letter"` reads like the head of the email people will get, with From and To rows and an optional figure on the top rule; `variant="plain"` is a compact field and button. It checks the address, emits `vk-submit` and shows the `status` and `error` you set; it never sends a request.
+ * Email sign-up. `variant="letter"` reads like the head of the email people will get, with a From row, the email field as its To row and an optional figure on the top rule; `variant="plain"` is a compact field and button. It checks the address, emits `vk-submit` and shows the `status` and `error` you set; it never sends a request.
  * @category forms
  * @attr variant string values=letter|plain default=letter
  * @attr heading string - Heading above the form (or use the heading slot)
  * @attr text string - One or two sentences under the heading (or use the text slot)
  * @attr from-name string - Sender name in the From row (letter)
- * @attr from-address string - Sender address in the From row (letter)
+ * @attr from-address string - Sender address in the From row (letter), in angle brackets after a name
  * @attr placeholder string - Placeholder of the email field; letter defaults to "your email address"
  * @attr button-label string default=Subscribe
  * @attr note string - Small print under the form (or use the note slot)
- * @attr frequency boolean - Shows a Right away / Once a day choice
+ * @attr frequency boolean - Shows a Right away / Once a day choice beside the button: a menu in the letter, two segments in plain
  * @attr frequency-value string values=now|daily default=daily - The chosen frequency; follows the reader's choice
  * @attr status string values=idle|pending|sent default=idle - Set `pending` while your request runs and `sent` when it succeeded
  * @attr error string - Error from your request, shown under the field; removed on the next edit or submit
@@ -182,6 +283,7 @@ function getStyles() {
  * @event vk-reset - {}: "use another address" was used; the form is already back, with the address selected
  * @css-var --vk-subscribe-font-size - Text size (default: inherited)
  * @css-var --vk-subscribe-heading-size - Heading size (default --vk-font-size-xl)
+ * @css-var --vk-subscribe-placeholder-color - Placeholder colour of the letter's email field (default --vk-color-text-muted)
  * @css-var --vk-subscribe-figure-width - Figure width (default 7.2rem, 5.2rem when narrow)
  * @example <vk-subscribe heading="Get the next one by email" text="I write now and then." from-name="Wito" from-address="wito@example.com" note="You confirm by email first."><img slot="figure" src="portrait.png" alt=""></vk-subscribe> <vk-subscribe variant="plain" frequency button-label="Follow" note="New comments on this post only."></vk-subscribe>
  */
@@ -215,7 +317,7 @@ export class VkSubscribe extends VkBase {
   connectedCallback() {
     if (!this._init) {
       this._init = true;
-      for (const t of ['submit', 'input', 'click', 'slotchange', 'vk-input', 'vk-change']) this._shadow.addEventListener(t, this);
+      for (const t of ['submit', 'input', 'click', 'slotchange', 'change', 'vk-input', 'vk-change']) this._shadow.addEventListener(t, this);
     }
     super.connectedCallback();
   }
@@ -286,6 +388,9 @@ export class VkSubscribe extends VkBase {
       case 'slotchange':
         this._sync();
         break;
+      case 'change':
+        if (e.target.localName === 'select') this.frequencyValue = e.target.value;
+        break;
       // The inner controls' own events stay inside.
       case 'vk-change':
         if (e.target.localName === 'vk-segmented') this.frequencyValue = e.detail.value;
@@ -333,11 +438,11 @@ export class VkSubscribe extends VkBase {
     const letter = this.variant === 'letter';
     const id = this._id || (this._id = nextId('vk-subscribe'));
     const input = `<input id="${id}" type="email" name="email" autocomplete="email" autocapitalize="off" spellcheck="false" aria-required="true" aria-describedby="${id}-error">`;
+    const choice = `<div class="choice"><select aria-label="How often">${FREQUENCIES.map((f) => `<option value="${f.value}">${f.label}</option>`).join('')}</select><svg width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5"/></svg></div>`;
     const segmented = `<vk-segmented label="How often" options="${escapeHtml(JSON.stringify(FREQUENCIES))}"></vk-segmented>`;
     const button = `<vk-button variant="primary"><button type="submit" part="button"><vk-spinner size="sm" style="--vk-spinner-size: 1em; --vk-spinner-color: currentColor" aria-hidden="true" hidden></vk-spinner><span class="button-label"></span></button></vk-button>`;
     const fields = letter
-      ? `<div class="row when"><span class="key">When</span>${segmented}</div>
-         <div class="row to"><label for="${id}">To<span class="sr-only">, your email address</span></label>${input}${button}</div>`
+      ? `<div class="row to"><label for="${id}">To:<span class="sr-only"> your email address</span></label><div class="field">${input}</div>${choice}${button}</div>`
       : `<div class="line"><vk-input label="Email">${input}</vk-input>${segmented}${button}</div>`;
     this._shadow.innerHTML = `
       <style>${getStyles()}</style>
@@ -350,7 +455,7 @@ export class VkSubscribe extends VkBase {
           <div class="figure"><slot name="figure"></slot></div>
         </div>
         <div class="mail" part="mail">
-          ${letter ? '<div class="row from"><span class="key">From</span><span class="value"><span class="name"></span> <span class="address"></span></span></div>' : ''}
+          ${letter ? '<div class="row from"><span class="key">From:</span><span class="value"><span class="name"></span> <span class="address"></span></span></div>' : ''}
           <form novalidate part="form">
             ${fields}
             <p class="error" id="${id}-error" role="alert" part="error" hidden></p>
@@ -412,19 +517,16 @@ export class VkSubscribe extends VkBase {
     input.placeholder = this.getAttribute('placeholder') ?? (letter ? 'your email address' : '');
 
     const often = this.hasAttribute('frequency');
-    const segmented = this.$('vk-segmented');
-    segmented.hidden = !often;
-    if (segmented.getAttribute('value') !== this.frequencyValue) segmented.setAttribute('value', this.frequencyValue);
+    show(letter ? '.choice' : 'vk-segmented', often);
     if (letter) {
-      show('.when', often);
+      this.$('select').value = this.frequencyValue;
       const name = this.getAttribute('from-name') || '';
       const address = this.getAttribute('from-address') || '';
       this.$('.name').textContent = name;
-      this.$('.address').textContent = address;
+      this.$('.address').textContent = name && address ? `<${address}>` : address;
       show('.from', Boolean(name || address));
-    } else {
-      this.$('.line').classList.toggle('often', often);
-    }
+    } else if (this.$('vk-segmented').getAttribute('value') !== this.frequencyValue) this.$('vk-segmented').setAttribute('value', this.frequencyValue);
+    this.$(letter ? '.to' : '.line').classList.toggle('often', often);
 
     const error = this._ownError || this.error;
     const errorEl = this.$('.error');

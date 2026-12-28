@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
-import { ChatTabs, INSPECT_TABS } from "./Chrome.js";
-import { VerticalSplitter } from "./VerticalSplitter.js";
-import type { Tab } from "../types.js";
+import { ChatTabs, INSPECT_TABS } from "./Chrome.tsx";
+import { VerticalSplitter } from "./VerticalSplitter.tsx";
+import type { Tab } from "../types.ts";
 
 /**
  * `side="right"`: the content column keeps the slim header and the chat, the

@@ -1,4 +1,4 @@
-import type { ChatItem, ChatStatus } from "../model/index.js";
+import type { ChatItem, ChatStatus } from "../model/index.ts";
 
 export type ChatDecode = (raw: unknown) => ChatItem | ChatItem[] | unknown;
 

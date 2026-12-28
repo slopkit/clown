@@ -1,4 +1,4 @@
-import type { ChatItem, UserPrompt } from "./types.js";
+import type { ChatItem, UserPrompt } from "./types.ts";
 
 const PROMPT_PREVIEW = 80;
 
