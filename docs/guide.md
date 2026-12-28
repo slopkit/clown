@@ -20,7 +20,7 @@ and write tags. Pre-alpha.
 
 | Path | What |
 |---|---|
-| `packages/components/` | The library. Served from the site root: `/slopkit-ui.css`, `/themes/<name>.css`, `/fonts/*`, `/core/*.js`, `/<category>.js`, `/<category>/vk-*.js` |
+| `packages/components/` | The library. Served from the site root: `/slopkit-ui.css`, `/themes/<name>.css`, `/fonts/*`, `/core/*.js`, `/vendor/*`, `/<category>.js`, `/<category>/vk-*.js` |
 | `packages/chat/` | `@slopkit/chat`, built to `/chat/` |
 | `packages/topcoat/` | The `slopkit-ui` Rust crate for Topcoat apps |
 | `apps/docs/` | The docs site (Astro, `@slopkit/brand`): every HTML page on clown.slopkit.dev |
