@@ -80,7 +80,7 @@ async fn layout(cx: &Cx, slot: Slot<'_>) -> Result<impl View> {
 | `blocking` | none | Modules to load with `blocking="render"`, before `modules`: the site chrome, e.g. `&["@slopkit/navigation/vk-navbar.js", "@slopkit/media/vk-avatar.js", "@slopkit/forms/vk-button.js"]`. |
 | `nonce` | none | A CSP nonce for the inline `<style>`, the import map and the scripts. |
 
-It emits, in order: `slopkit-ui.css`, the palette, `@font-face` rules for the bundled Schibsted Grotesk and JetBrains Mono, the breakpoint script, the import map, one render-blocking `<script type="module">` per `blocking` module, and one `<script type="module">` per entry module. The stylesheet comes first, so server-rendered markup is styled on first paint.
+It emits, in order: `slopkit-ui.css`, the palette, `@font-face` rules for the bundled Schibsted Grotesk and JetBrains Mono, the breakpoint script, the import map, a `modulepreload` link for each module the `blocking` ones import, one render-blocking `<script type="module">` per `blocking` module, and one `<script type="module" fetchpriority="low">` per entry module. The stylesheet comes first, so server-rendered markup is styled on first paint, and the entry modules load behind what that paint needs.
 
 Pass your header's modules in `blocking`. `slopkit-ui.css` turns every same-origin navigation into a view transition, and the browser captures the new page at its first paint. If the `<vk-navbar>` has not upgraded by then, the transition fades into its fallback layout and the bar snaps back a moment later: the brand changes size, the links shift and the avatar blinks. A render-blocking module is defined before that first paint. List only the chrome, since each one delays it.
 
