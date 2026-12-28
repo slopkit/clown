@@ -234,20 +234,10 @@ const IMPORT_RES = [
   /(\bimport\(\s*)(['"])([^'"\n]+)\2/g,
 ];
 
-/**
- * Remote modules the library imports statically, vendored in `vendor/` so the
- * crate serves them itself. Bumping a pin in the library fails generation until
- * the vendored copy is updated to match.
- */
-const VENDORED = {
-  'https://cdn.jsdelivr.net/npm/dompurify@3.4.16/dist/purify.es.mjs': 'vendor/dompurify/purify.es.js',
-};
-
 /** @type {Map<string, { source: string, deps: Set<string> }>} keyed by path relative to pkgDir */
 const modules = new Map();
 
 function resolveSpec(fromRel, spec) {
-  if (VENDORED[spec]) return VENDORED[spec];
   if (spec.startsWith('./') || spec.startsWith('../')) return posix.normalize(posix.join(posix.dirname(fromRel), spec));
   if (spec.startsWith('@slopkit/')) return spec.slice('@slopkit/'.length);
   return null;
@@ -255,7 +245,7 @@ function resolveSpec(fromRel, spec) {
 
 function addModule(rel) {
   if (modules.has(rel)) return;
-  const file = rel.startsWith('vendor/') ? join(crateDir, rel) : join(pkgDir, rel);
+  const file = join(pkgDir, rel);
   if (!existsSync(file)) throw new Error(`Module ${rel} is imported but does not exist`);
   const entry = { source: '', deps: new Set() };
   modules.set(rel, entry);
@@ -265,12 +255,11 @@ function addModule(rel) {
       const target = resolveSpec(rel, spec);
       if (target === null) {
         if (/^https?:/.test(spec) && head.trim() !== 'import(') {
-          throw new Error(`${rel} statically imports ${spec}; vendor it in packages/topcoat/vendor and add it to VENDORED`);
+          throw new Error(`${rel} statically imports ${spec}; vendor it in packages/components/vendor and import it by relative path`);
         }
         return whole;
       }
-      const onDisk = target.startsWith('vendor/') ? join(crateDir, target) : join(pkgDir, target);
-      if (!target.endsWith('.js') || !existsSync(onDisk)) return whole; // prose, not code
+      if (!target.endsWith('.js') || !existsSync(join(pkgDir, target))) return whole; // prose, not code
       entry.deps.add(target);
       return `${head}${quote}@slopkit/${target}${quote}`;
     });
@@ -402,6 +391,11 @@ for (const f of fontFiles) {
 for (const rel of moduleList) {
   keepAssets.add(`js/${rel}`);
   write(`assets/js/${rel}`, modules.get(rel).source);
+  if (rel.startsWith('vendor/')) {
+    const license = posix.join(posix.dirname(rel), 'LICENSE');
+    keepAssets.add(`js/${license}`);
+    write(`assets/js/${license}`, readFileSync(join(pkgDir, license), 'utf8'));
+  }
 }
 for (const rel of CLASSIC_SCRIPTS) {
   keepAssets.add(`js/${rel}`);

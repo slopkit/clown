@@ -8,14 +8,15 @@
  * characters, and HTML entities all resolve the way the browser resolves them.
  *
  * DOMPurify is a security gate, so unlike the optional `core/vk-*-loader.js`
- * libraries it is a *static* absolute-URL import: no importmap entry is needed,
- * it is fetched before the component module runs, and the gate fails closed
- * (a CDN failure means no `vk-link`/`vk-citation`/`vk-markdown` at all rather
- * than unguarded hrefs).
+ * libraries it is a *static* import: it is fetched before the component module
+ * runs, and the gate fails closed (a failed fetch means no
+ * `vk-link`/`vk-citation`/`vk-markdown` at all rather than unguarded hrefs).
  *
- * Pin: DOMPurify 3.4.16 (Apache-2.0 OR MPL-2.0).
+ * Pin: DOMPurify 3.4.16 (Apache-2.0 OR MPL-2.0), `dist/purify.es.mjs` from the
+ * npm package unchanged. It is named `.js` so every server sends a JavaScript
+ * MIME type. `tests/vk-url-safe.test.js` checks its hash.
  */
-import DOMPurify from 'https://cdn.jsdelivr.net/npm/dompurify@3.4.16/dist/purify.es.mjs';
+import DOMPurify from '../vendor/dompurify/purify.es.js';
 
 /** Tags `vk-markdown`'s parser can emit; everything else is dropped. */
 const MARKDOWN_ALLOWED_TAGS = [

@@ -16,6 +16,8 @@ const library = [
   'core/vk-theme-boot.js',
   'core/vk-breakpoints-init.js',
   'core/vk-theme-editor.js',
+  'vendor/dompurify/purify.es.js',
+  'vendor/dompurify/LICENSE',
   'themes/community.css',
   'themes/pot.css',
   'fonts/schibsted-grotesk-normal-latin.woff2',

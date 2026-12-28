@@ -13,7 +13,7 @@ repository = "https://gitlab.techtailors.net/slopkit/ui"
 homepage = "https://ui.slopkit.dev"
 keywords = ["topcoat", "web-components", "ui", "design-system"]
 categories = ["web-programming"]
-include = ["/src", "/registry", "/assets", "/vendor", "/README.md"]
+include = ["/src", "/registry", "/assets", "/README.md"]
 
 # Declares this crate as a topcoat-ui component registry: `topcoat ui` reads
 # `registry/registry.toml` and the theme and component sources it names.

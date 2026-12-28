@@ -76,5 +76,6 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Changed
 
+- The library serves DOMPurify itself (`/vendor/dompurify/purify.es.js`, 3.4.16 unchanged from npm) instead of importing it from cdn.jsdelivr.net. `vk-all.js` contacts no other host and loads when jsDelivr is down.
 - `packages/chat` is built with Vite 8: 1.3 s instead of 4.6 s, and the files are 5% smaller.
 
