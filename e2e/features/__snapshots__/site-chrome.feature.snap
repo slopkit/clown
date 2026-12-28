@@ -1,0 +1,17 @@
+// Hunt Snapshot v1
+
+exports[`The footer links to the site sections under the base path › screen Site chrome · page`] = `
+image sha256:01dc286d89e000d6729d3392a8798823c9d1286e14d3fbd06704dbb172465036
+`;
+
+exports[`The header picker shows a saved theme name as plain text and applies its colours › screen Site chrome · page`] = `
+image sha256:01dc286d89e000d6729d3392a8798823c9d1286e14d3fbd06704dbb172465036
+`;
+
+exports[`The header picker shows a saved theme name as plain text and applies its colours › screen Site chrome · saved theme chosen`] = `
+image sha256:89656e9dccd886ebddc8f166d49221de207413963ed21354d9df997459449f4d
+`;
+
+exports[`The header picker shows a saved theme name as plain text and applies its colours › screen Site chrome · theme picker open`] = `
+image sha256:a07f8a0511f6236cce6fb36615a6a2cc168de1e5ac43feea8909ae130ed4009a
+`;
