@@ -77,4 +77,5 @@ All notable changes to this project are documented here. The format follows [Kee
 ### Changed
 
 - `packages/chat` is built with Vite 8: 1.3 s instead of 4.6 s, and the files are 5% smaller.
+- A page opened again after a day no longer waits while the browser checks `slopkit-ui.css`, the themes and the fonts for changes: for one more day it shows its copy and fetches the new one in the background, so a style change can reach a returning visitor one page later. Modules are still checked first.
 

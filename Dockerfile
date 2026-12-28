@@ -52,5 +52,7 @@ FROM nginx:1.27.4-alpine
 
 COPY nginx-default.conf /etc/nginx/conf.d/default.conf
 COPY --from=site /app/public /usr/share/nginx/html
+# Check the cache headers against this image's nginx; a wrong one fails the build.
+RUN --mount=type=bind,source=ci/verify-headers.sh,target=/verify-headers.sh sh /verify-headers.sh
 
 EXPOSE 80
