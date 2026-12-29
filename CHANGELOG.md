@@ -4,6 +4,12 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-29
+
+### Fixed
+
+- `@slopkit/ui/tokens.css` has the dark theme that `setTheme('dark')` and `<html data-vk-theme="dark">` turn on. In 0.1.0 it only followed the system preference. `slopkit-ui.css` was not affected.
+
 ## [0.1.0] - 2026-12-29
 
 The first version on npmjs.org.
@@ -89,4 +95,5 @@ The first version on npmjs.org.
 - A page opened again after a day no longer waits while the browser checks `slopkit-ui.css`, the themes and the fonts for changes: for one more day it shows its copy and fetches the new one in the background, so a style change can reach a returning visitor one page later. Modules are still checked first.
 
 [Unreleased]: https://gitlab.techtailors.net/slopkit/ui/-/commits/main
+[0.1.1]: https://www.npmjs.com/package/@slopkit/ui/v/0.1.1
 [0.1.0]: https://www.npmjs.com/package/@slopkit/ui/v/0.1.0
