@@ -133,7 +133,7 @@ npm:package:
     - (cd packages/chat && npm ci)
     - node ci/build-npm.mjs
     - node ci/verify-npm.mjs
-    - cd "$PKG_DIR"
+    - 'cd "$PKG_DIR" || exit'
 
 publish:local:
   stage: publish
