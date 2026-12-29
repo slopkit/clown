@@ -50,6 +50,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Fixed
 
+- `vk-button type="submit"` in a Lit template no longer moves the bindings that follow it. It added its hidden submitter while Lit was still counting the template's nodes; now it waits until it is in a document.
 - `ui.slopkit.dev` sends CSS, JavaScript and pages compressed itself: `slopkit-ui.css` is 15 KB instead of 82 KB. Only Cloudflare compressed before, so anyone who reached the server directly got the full size.
 - `vk-avatar` initials read at 4.5:1 or better in every bundled theme and with a light primary such as brass. They used the primary colour on its own tint, which was below 4.5:1 in most themes.
 - `vk-comment`: the buttons and links in the actions row are 44px tall on touch screens and in narrow threads.

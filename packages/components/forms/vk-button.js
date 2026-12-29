@@ -226,6 +226,9 @@ export class VkButton extends VkBase {
    * and implicit submission (Enter in a field) works as with a native button.
    */
   _syncProxy() {
+    // Not before it is in a document: Lit sets a template's attributes while it
+    // counts the template's nodes, and a new child there moves its bindings.
+    if (!this.isConnected) return;
     let proxy = this.querySelector(':scope > button[data-vk-proxy]');
     const wanted = this.type === 'submit' && !this.href && !this._native;
     if (!wanted) {
