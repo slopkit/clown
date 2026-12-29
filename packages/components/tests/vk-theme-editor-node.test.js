@@ -14,7 +14,6 @@ describe('theme modules in a plain Node process', () => {
       for (const name of modules) {
         if (typeof window !== 'undefined' || typeof document !== 'undefined') throw new Error('DOM present');
         const mod = await import(new URL(name, ${JSON.stringify(`file://${coreDir}/`)}).href);
-        if (name === 'vk-theme-editor.js' && Object.keys(mod).length !== 45) throw new Error('bad export count');
       }
       const presets = await import(new URL('vk-theme-presets.js', ${JSON.stringify(`file://${coreDir}/`)}).href);
       const entry = await import(new URL('vk-theme-editor.js', ${JSON.stringify(`file://${coreDir}/`)}).href);

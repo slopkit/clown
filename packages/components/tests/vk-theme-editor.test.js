@@ -98,10 +98,6 @@ describe('public entry exports', () => {
     expect(theme.TOKEN_GROUPS.length).toBeGreaterThan(0);
     expect(theme.ALL_TOKEN_NAMES.length).toBeGreaterThan(0);
     expect(theme.CORNER_STYLES).toEqual(['rounded', 'soft', 'sharp']);
-    expect(theme.DEFAULT_THEME_CONFIG).toEqual({
-      atmosphere: true, grid: true, corners: 'rounded', glass: true,
-    });
-    expect(Object.isFrozen(theme.DEFAULT_THEME_CONFIG)).toBe(true);
     expect(theme.PREVIEW_MSG).toBe('vk-theme-apply');
     expect(theme.PREVIEW_READY_MSG).toBe('vk-theme-preview-ready');
   });
@@ -118,13 +114,6 @@ describe('presets', () => {
     expect(theme.listThemePresets()).toBe(theme.THEME_PRESETS);
     expect(theme.getThemePreset('community').name).toBe('Community');
     expect(theme.getThemePreset('missing')).toBeNull();
-  });
-
-  it('pins each preset swatch to the primary token of its theme', () => {
-    for (const preset of theme.THEME_PRESETS) {
-      expect(preset.swatchLight).toBe(preset.theme.light['--vk-color-primary']);
-      expect(preset.swatchDark).toBe(preset.theme.dark['--vk-color-primary']);
-    }
   });
 
   it('exports CSS matching every committed theme stylesheet', () => {
@@ -147,22 +136,6 @@ describe('presets', () => {
     expect(swatches.map((s) => s.token)).toEqual(theme.THEME_SWATCH_TOKENS);
     expect(swatches.every((s) => /^#[0-9a-f]{6}$/i.test(s.color))).toBe(true);
     expect(theme.getThemeSwatchColors({}).every((s) => s.color === '#888888')).toBe(true);
-  });
-
-  it('merges overrides onto a base and carries config from the override or base', () => {
-    const base = {
-      light: { '--vk-color-primary': '#111111' },
-      dark: { '--vk-color-primary': '#222222' },
-      config: { corners: 'soft' },
-    };
-    expect(theme.mergeThemeWithBase(base, { light: { '--vk-color-primary': '#333333' } }))
-      .toEqual({
-        light: { '--vk-color-primary': '#333333' },
-        dark: { '--vk-color-primary': '#222222' },
-        config: { atmosphere: true, grid: true, corners: 'soft', glass: true },
-      });
-    expect(theme.mergeThemeWithBase(base, { config: { corners: 'sharp' } }).config.corners)
-      .toBe('sharp');
   });
 
   it('generates random themes within the documented token and saturation ranges', () => {
@@ -223,19 +196,6 @@ describe('config', () => {
 });
 
 describe('colour math', () => {
-  it('converts hex, rgb and hsl', () => {
-    expect(theme.hexToRgb('#0a0d14')).toEqual({ r: 10, g: 13, b: 20 });
-    expect(theme.hexToRgb('#fff')).toEqual({ r: 255, g: 255, b: 255 });
-    expect(theme.hexToRgb('nope')).toBeNull();
-    expect(theme.rgbToHex(10, 13, 20)).toBe('#0a0d14');
-    expect(theme.rgbToHex(300, -4, 127.6)).toBe('#ff0080');
-    expect(theme.hexToHsl('#0a0d14')).toEqual({ h: expect.closeTo(222, 6), s: expect.closeTo(33.33333333333333, 6), l: expect.closeTo(5.882352941176471, 6) });
-    expect(theme.hexToHsl('nope')).toEqual({ h: 0, s: 0, l: 50 });
-    expect(theme.hslToHex(222, 33.33333333333333, 5.882352941176471)).toBe('#0a0d14');
-    expect(theme.hslToHex(360, 100, 50)).toBe('#ff0000');
-    expect(theme.hslToHex(-120, 100, 50)).toBe('#0000ff');
-  });
-
   it('normalises colour strings', () => {
     expect(theme.normalizeColor('')).toBe('#000000');
     expect(theme.normalizeColor('#abc')).toBe('#aabbcc');

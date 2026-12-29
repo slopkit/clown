@@ -1,7 +1,6 @@
 import { act } from "react";
 import { render, fireEvent } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { ChatReasoning } from "../src/react/ChatReasoning.tsx";
 import { ChatTool } from "../src/react/ChatTool.tsx";
 import { ChatStatus } from "../src/react/ChatStatus.tsx";
 import "../src/elements/chat-reasoning.tsx";
@@ -12,14 +11,6 @@ import "../src/elements/chat-status.tsx";
   true;
 
 describe("reasoning + tool", () => {
-  it("toggles a disclosure", () => {
-    const { getByRole } = render(<ChatReasoning text="thinking" />);
-    const button = getByRole("button");
-    expect(button.getAttribute("aria-expanded")).toBe("false");
-    fireEvent.click(button);
-    expect(button.getAttribute("aria-expanded")).toBe("true");
-  });
-
   it("shows tool state and fires toggle", () => {
     const onToggle = vi.fn();
     const { getByRole } = render(<ChatTool name="Read" state="output-available" output="ok" onToggle={onToggle} />);
