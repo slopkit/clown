@@ -5,6 +5,7 @@ import {
   metricLabelStyles,
   metricValueStyles,
 } from '@slopkit/layout/vk-divider-layout.js';
+import '@slopkit/media/vk-icon.js';
 
 const ICON_VARIANTS = new Set([
   'primary',

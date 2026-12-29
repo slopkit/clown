@@ -1,5 +1,6 @@
 import { VkBase } from '../core/vk-base.js';
 import { escapeHtml } from '../core/vk-utils.js';
+import '../media/vk-avatar.js';
 
 const styles = `
   :host {

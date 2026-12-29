@@ -153,8 +153,26 @@ export function mirrorValidity(internals, control) {
 }
 
 /**
+ * @typedef {object} FormMembers What FormAssociated adds, as on a native control.
+ * @property {HTMLFormElement | null} form
+ * @property {string} name
+ * @property {ValidityState | undefined} validity
+ * @property {string} validationMessage
+ * @property {boolean} willValidate
+ * @property {Iterable<Node>} labels
+ * @property {() => boolean} checkValidity
+ * @property {() => boolean} reportValidity
+ * @property {(message: string) => void} setCustomValidity
+ */
+
+/**
  * Mixin adding the standard form-associated API surface on top of
  * `this._internals` (set by the subclass constructor).
+ *
+ * @type {(Base: typeof import('./vk-base.js').VkBase) => {
+ *   new (): import('./vk-base.js').VkBase & FormMembers,
+ *   tag: string, observedAttributes: string[], shadowOptions: {}, formAssociated: boolean, define(): void,
+ * }}
  */
 export const FormAssociated = (Base) => class extends Base {
   static formAssociated = true;

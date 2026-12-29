@@ -8,3 +8,5 @@ packages/chat/dist
 apps/docs/node_modules
 apps/docs/dist
 apps/docs/.astro
+npm
+npm-types-*

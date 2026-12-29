@@ -1,5 +1,7 @@
 import { VkBase } from '@slopkit/core/vk-base.js';
 import { escapeHtml } from '@slopkit/core/vk-utils.js';
+import '@slopkit/media/vk-avatar.js';
+import '@slopkit/typography/vk-text.js';
 
 const styles = `
   :host {

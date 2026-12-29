@@ -79,6 +79,25 @@ node rebuild.js
 node ci/build-site.mjs && node ci/verify-chat-site.mjs && node ci/verify-site.mjs && node ci/verify-vk-all.mjs
 ```
 
+## npm package
+
+`ci/build-npm.mjs` assembles `@slopkit/ui` in `npm/`: the library files at the
+paths they have on ui.slopkit.dev, `tokens.css`, `fonts.css` and one stylesheet
+per component cut from `slopkit-ui.css`, and types from the JSDoc in source.
+`ci/verify-npm.mjs` then bundles each component on its own. It fails when one
+renders a `vk-*` tag it does not import, pulls in a whole category or the theme
+editor, or grows past its size limit; raise a limit there only on purpose.
+
+```bash
+(cd packages/chat && npm ci)
+node ci/build-npm.mjs && node ci/verify-npm.mjs
+```
+
+To release, raise `version` in `packages/components/package.json`, name the
+version in `CHANGELOG.md`, merge, and start the manual `publish:npm` job on that
+`main` pipeline. It skips a version npmjs.org already has. Every merge to `main`
+also publishes a `-dev` build to the GitLab registry.
+
 ## Quick start
 
 ```html

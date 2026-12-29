@@ -32,6 +32,11 @@ export class VkLog extends VkBase {
   static tag = 'vk-log';
   static observedAttributes = ['lines'];
 
+  /**
+   * Add a line. Shadows ParentNode.append(), hence the wide types.
+   * @param {any} message
+   * @param {any} [level] debug, info, warn or error
+   */
   append(message, level = 'info') {
     const scroll = this.$('.scroll');
     if (!scroll) { this.render(); return this.append(message, level); }

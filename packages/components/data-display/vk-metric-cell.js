@@ -5,6 +5,7 @@ import {
   metricLabelStyles,
   metricValueStyles,
 } from '../layout/vk-divider-layout.js';
+import '../media/vk-icon.js';
 
 const ICON_VARIANTS = new Set([
   'primary',

@@ -1,6 +1,10 @@
 import { VkBase } from '../core/vk-base.js';
 import { escapeHtml } from '../core/vk-utils.js';
 
+// The `user` icon of vk-icon, inline: importing vk-icon for it would add the
+// whole icon set to every component that shows an avatar.
+const userIcon = '<svg viewBox="0 0 24 24" focusable="false"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
+
 const styles = `
   :host {
     display: inline-flex;
@@ -49,8 +53,14 @@ const styles = `
     user-select: none;
   }
 
-  .fallback vk-icon {
-    --vk-icon-size: calc(var(--vk-avatar-size, 40px) * 0.55);
+  .fallback svg {
+    width: calc(var(--vk-avatar-size, 40px) * 0.55);
+    height: calc(var(--vk-avatar-size, 40px) * 0.55);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 
   .badge {
@@ -131,7 +141,7 @@ export class VkAvatar extends VkBase {
     } else if (initials) {
       content = `<div class="fallback" aria-hidden="true">${escapeHtml(initials)}</div>`;
     } else {
-      content = `<div class="fallback" aria-hidden="true"><vk-icon name="user"></vk-icon></div>`;
+      content = `<div class="fallback" aria-hidden="true">${userIcon}</div>`;
     }
 
     this._shadow.innerHTML = `
