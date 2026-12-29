@@ -48,6 +48,7 @@ Theme-level tokens:
 
 - `--vk-font-weight-heading` sets the heading weight (defaults to `--vk-font-weight-bold`).
 - `--vk-color-primary-text` is the primary colour as text or a thin line. Set it when the primary only reads as a fill; unset, components mix the primary with the text colour.
+- `--vk-state-active`, `--vk-state-waiting` and `--vk-state-queued` colour what works, what waits for a person and what waits in a queue, in `vk-time-bar`, `vk-flow` and `vk-question`. Text on the first two is `--vk-state-active-text` and `--vk-state-waiting-text`; the queue is hatched with `--vk-state-queued-soft`. Unset, they are the secondary text colour, the primary and the warning colour.
 - `--vk-tracking-tight` sets display tracking.
 - `--vk-chart-1` to `--vk-chart-6` set chart series colours. They fall back to the brand and status tokens.
 - `--vk-breakpoint-*` set the breakpoints that components and `vk-breakpoints-init.js` use.

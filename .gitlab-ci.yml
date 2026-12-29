@@ -2,11 +2,12 @@
 #
 # Sites:    https://clown.slopkit.dev (also https://ui.slopkit.dev)
 # Local npm: GitLab project registry on default-branch pushes
-# Public npm: manual job on the default branch, publishes the version in
-#           packages/components/package.json
+# Public npm: manual jobs on the default branch. publish:npm publishes the
+#           version in packages/components/package.json as @slopkit/ui,
+#           publish:npm-chat the one in packages/chat/package.json as @slopkit/chat
 #
 # Required CI/CD variables:
-#   NPM_TOKEN — npmjs.com token with write access to @slopkit (protected; publish:npm only)
+#   NPM_TOKEN — npmjs.com token with write access to @slopkit (protected; the two publish:npm jobs only)
 #
 # Optional — enables purge:cloudflare after a default-branch deploy:
 #   CF_API_TOKEN — scoped API token with Zone:Cache Purge on slopkit.dev, or
@@ -122,6 +123,7 @@ npm:package:
   script:
     - npm pack --dry-run
     - cd ../packages/components && npm ci && npm test
+    - cd ../.. && node ci/build-npm-chat.mjs
 
 .npm_package:
   extends: .node
@@ -157,6 +159,25 @@ publish:npm:
   environment:
     name: npm
     url: https://www.npmjs.com/package/@slopkit/ui
+
+publish:npm-chat:
+  extends: .node
+  stage: publish
+  interruptible: false
+  before_script:
+    - *node_build_path
+    - *node_export_path
+    - (cd packages/chat && npm ci)
+    - node ci/build-npm-chat.mjs
+  script:
+    - cd npm-chat && bash "$CI_PROJECT_DIR/ci/publish-npm.sh"
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE != "schedule"
+      when: manual
+      allow_failure: true
+  environment:
+    name: npm
+    url: https://www.npmjs.com/package/@slopkit/chat
 
 publish:local-release:
   stage: publish

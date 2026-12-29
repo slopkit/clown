@@ -22,3 +22,4 @@ import './vk-metric-grid.js';
 import './vk-metric-cell.js';
 import './vk-metric-stack.js';
 import './vk-metric-capacity.js';
+import './vk-time-bar.js';

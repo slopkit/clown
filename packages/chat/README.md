@@ -12,6 +12,29 @@ elements, a generic transport layer, and an ACP model port.
 The package has no product knowledge. The host supplies a `ChatSource` and,
 only if its wire format is not raw ACP, a `decode` function.
 
+## Install
+
+```sh
+npm install @slopkit/chat react react-dom
+```
+
+```js
+import "@slopkit/chat"; // defines <slopkit-chat> and the smaller elements
+```
+
+The npm package is for projects with a bundler. React, `@pierre/diffs` (with
+Shiki), `@pierre/trees` and `markdown-it` are its dependencies, so a project
+that already uses one of them ships it once; diffs and file trees load when they
+are first shown. The elements use React inside, also in a project that does not.
+
+The colours and fonts are the `--vk-*` tokens of
+[`@slopkit/ui`](https://www.npmjs.com/package/@slopkit/ui): import its
+`tokens.css`. The menu for layout and theme is a `<vk-popover>`, so import
+`@slopkit/ui/overlay/vk-popover.js` as well when you show it.
+
+Without a bundler, load the build on ui.slopkit.dev, which has everything
+inside:
+
 ## Import
 
 ### importmap (custom elements)
@@ -47,8 +70,8 @@ import { sessionPartFromAcp } from "@slopkit/chat/model";
 ```
 
 The element bundle inlines its Tailwind CSS into each shadow root and reads
-Viber Kit `--vk-*` tokens from the host. React is bundled for the element
-build and is a peer dependency for `@slopkit/chat/react`.
+`--vk-*` tokens from the host. On ui.slopkit.dev React is part of the element
+build; from npm it is a peer dependency of every entry.
 
 The React build ships the same styles as a standalone stylesheet. React hosts
 must link `@slopkit/chat/chat.css` themselves:
@@ -440,10 +463,11 @@ The WebSocket is expected to emit ACP `session/update` frames, so the default
 
 ```bash
 npm test
-npm run typecheck
+npm run check
 npm run build
 ```
 
-`npm run build` writes `dist/elements.js`, `dist/react.js`, `dist/chat.css`,
+`node ci/build-npm-chat.mjs` in the root of the repository builds the npm
+package. `npm run build` is the build for ui.slopkit.dev: it writes `dist/elements.js`, `dist/react.js`, `dist/chat.css`,
 `dist/model.js`, `dist/transport.js`, one file per element under
 `dist/elements/`, and type declarations under `dist/types/`.

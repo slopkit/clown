@@ -6,3 +6,4 @@ import './vk-comment-thread.js';
 import './vk-comment-form.js';
 import './vk-reactions.js';
 import './vk-room-message.js';
+import './vk-question.js';

@@ -58,7 +58,7 @@ import '@slopkit/ui/themes/community.css';     // after tokens.css
 import '@slopkit/ui/fonts.css';                // the fonts the bundled themes name
 ```
 
-`fonts.css` is separate because a bundler copies every font file it names. Skip it when you load your own fonts. To set light or dark from script:
+`fonts.css` is separate because a bundler copies every font file it names. `fonts/schibsted-grotesk.css`, `fonts/jetbrains-mono.css` and `fonts/bricolage-grotesque.css` have one family each, and with your own fonts you need none of them. To set light or dark from script:
 
 ```js
 import { setTheme } from '@slopkit/ui/core/vk-theme.js';
@@ -85,7 +85,7 @@ The files are plain ES modules with relative imports. Copy the package into your
 
 - **Browser only.** The modules extend `HTMLElement`, so import them on the client: in `useEffect`, `onMount` or a `<script>`, not in code a server renders.
 - **Some components load a library from a CDN when they are used**: charts load ECharts from cdn.jsdelivr.net (`vk-chart-map` also loads its map data from echarts-maps.github.io), `vk-map` loads Leaflet from unpkg.com, and `vk-mermaid` loads its renderer from esm.sh. Set `window.echarts` or `window.L` first to use your own copy of the script; `vk-map` still links Leaflet's stylesheet from unpkg.com.
-- **`vk-agent-chat` needs `@slopkit/chat`**, which this package does not contain. Define `<slopkit-chat>` yourself, or set `VkAgentChat.chatElementsUrl` to `https://ui.slopkit.dev/chat/elements.js`.
+- **`vk-agent-chat` needs [`@slopkit/chat`](https://www.npmjs.com/package/@slopkit/chat)**, which this package does not contain. Import it to define `<slopkit-chat>`, or set `VkAgentChat.chatElementsUrl` to `https://ui.slopkit.dev/chat/elements.js`.
 - **Types are included.** `document.querySelector('vk-button')` is a `VkButton`.
 
 ## License
