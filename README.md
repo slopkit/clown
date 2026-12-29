@@ -32,6 +32,18 @@ Link the stylesheet, map `@slopkit/` to the hosted library, and import what the 
 
 `import '@slopkit/vk-all.js'` loads every component, and `@slopkit/<category>.js` loads one category. To self-host, copy `packages/components/` and point the importmap at it.
 
+With a bundler, install it from npm and import one component at a time ([package README](packages/components/README.md)):
+
+```console
+$ npm install @slopkit/ui
+```
+
+```js
+import '@slopkit/ui/tokens.css';
+import '@slopkit/ui/forms/vk-button.css';
+import '@slopkit/ui/forms/vk-button.js';
+```
+
 ## Develop
 
 The library has no dependencies. Serve it with Node:

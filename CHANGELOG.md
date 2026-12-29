@@ -4,8 +4,13 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-29
+
+The first version on npmjs.org.
+
 ### Added
 
+- `@slopkit/ui` on npm, for projects that bundle the components themselves: `import '@slopkit/ui/forms/vk-button.js'`. Each component comes with its own stylesheet (`forms/vk-button.css`, next to `tokens.css` and `fonts.css`), so one button costs 3.7 kB of JavaScript and 2.3 kB of CSS, gzipped, instead of the 15 kB stylesheet for every component. Types are included. CI bundles every component on its own and fails when one passes its size limit.
 - New `vk-subscribe` (forms): email sign-up as the head of a letter (From and To rows, a figure on the top rule) or, with `variant="plain"`, a compact field and button. `frequency` adds a Right away / Once a day choice. It checks the address and emits `vk-submit`; the page sends the request and sets `status` and `error`.
 - New `vk-comment-form` (communication): a composer for `vk-comment-thread`. It starts as one text field, shows name, email, submit and Post with GitHub on focus or text, and has a step for a one-time code from the email. `mode` covers new, reply and edit, and the text stays through errors, steps and attribute changes. Like `vk-subscribe` it only emits events, and passes a `website` trap field through.
 - `--vk-color-primary-text`: the primary colour as text or a thin line, for themes whose primary only reads as a fill. Unset, components mix the primary with the text colour. `vk-avatar`, `vk-comment` and the two new components use it.
@@ -50,6 +55,8 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Fixed
 
+- Every component works when it is the only one a page imports. `vk-button loading` showed no spinner, `vk-stat` and `vk-metric-cell` no icon, `vk-avatar` no fallback icon, and `vk-chat-bubble` and `vk-chat-history` no avatar or name style, unless the page also imported those elements.
+- Webpack builds that include `vk-agent-chat` or `vk-mermaid` no longer fail or warn. `vk-agent-chat` uses a `<slopkit-chat>` the page has already defined instead of loading its own.
 - `vk-button type="submit"` in a Lit template no longer moves the bindings that follow it. It added its hidden submitter while Lit was still counting the template's nodes; now it waits until it is in a document.
 - `ui.slopkit.dev` sends CSS, JavaScript and pages compressed itself: `slopkit-ui.css` is 15 KB instead of 82 KB. Only Cloudflare compressed before, so anyone who reached the server directly got the full size.
 - `vk-avatar` initials read at 4.5:1 or better in every bundled theme and with a light primary such as brass. They used the primary colour on its own tint, which was below 4.5:1 in most themes.
@@ -73,8 +80,6 @@ All notable changes to this project are documented here. The format follows [Kee
 - Fixed the chat window failing to open when its stored `slopkit.chat.prefs` record is `null`: it now opens with the default window, or with the `side` and `theme` the host supplies.
 - Fixed `<slopkit-chat>` reading back `autoscroll` as `true` after a `setAutoscroll` call made before the element mounts: the accessor now reports the value that was set.
 
-[Unreleased]: https://gitlab.techtailors.net/slopkit/ui/-/commits/main
-
 ### Changed
 
 - The library serves DOMPurify itself (`/vendor/dompurify/purify.es.js`, 3.4.16 unchanged from npm) instead of importing it from cdn.jsdelivr.net. `vk-all.js` contacts no other host and loads when jsDelivr is down.
@@ -83,3 +88,5 @@ All notable changes to this project are documented here. The format follows [Kee
 - `packages/chat` is built with Vite 8: 1.3 s instead of 4.6 s, and the files are 5% smaller.
 - A page opened again after a day no longer waits while the browser checks `slopkit-ui.css`, the themes and the fonts for changes: for one more day it shows its copy and fetches the new one in the background, so a style change can reach a returning visitor one page later. Modules are still checked first.
 
+[Unreleased]: https://gitlab.techtailors.net/slopkit/ui/-/commits/main
+[0.1.0]: https://www.npmjs.com/package/@slopkit/ui/v/0.1.0

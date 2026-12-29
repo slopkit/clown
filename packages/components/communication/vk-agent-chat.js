@@ -1,14 +1,21 @@
 import { VkBase } from '../core/vk-base.js';
 
-/** Resolve the sibling chat artifact served at the site root (`/chat/`). */
-const DEFAULT_CHAT_ELEMENTS_URL = new URL('../chat/elements.js', import.meta.url).href;
+/**
+ * The sibling chat artifact, served at the site root (`/chat/`). The npm package
+ * does not contain it, so the URL goes through a variable: bundlers resolve
+ * `new URL('…', import.meta.url)` at build time and would fail on it.
+ */
+const moduleUrl = import.meta.url;
+const DEFAULT_CHAT_ELEMENTS_URL = new URL('../chat/elements.js', moduleUrl).href;
 
 let chatElementsPromise;
 
 function loadChatElements() {
+  // The page may bring its own copy, e.g. bundled from @slopkit/chat.
+  if (customElements.get('slopkit-chat')) return Promise.resolve();
   if (!chatElementsPromise) {
     chatElementsPromise = import(
-      /* @vite-ignore */ VkAgentChat.chatElementsUrl
+      /* webpackIgnore: true */ /* @vite-ignore */ VkAgentChat.chatElementsUrl
     ).catch((error) => {
       chatElementsPromise = undefined;
       throw error;

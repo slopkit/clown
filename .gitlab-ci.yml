@@ -2,10 +2,11 @@
 #
 # Sites:    https://clown.slopkit.dev (also https://ui.slopkit.dev)
 # Local npm: GitLab project registry on default-branch pushes
-# Public npm: manual job on version tags (set NPM_TOKEN in CI/CD variables)
+# Public npm: manual job on the default branch, publishes the version in
+#           packages/components/package.json
 #
 # Required CI/CD variables:
-#   NPM_TOKEN — npmjs.com automation token (protected; manual publish job only)
+#   NPM_TOKEN — npmjs.com token with write access to @slopkit (protected; publish:npm only)
 #
 # Optional — enables purge:cloudflare after a default-branch deploy:
 #   CF_API_TOKEN — scoped API token with Zone:Cache Purge on slopkit.dev, or
@@ -49,7 +50,8 @@ workflow:
 
 variables:
   NODE_VERSION: "26"
-  PKG_DIR: packages/components
+  # The npm package, assembled by ci/build-npm.mjs.
+  PKG_DIR: npm
   DOCKER_REGISTRY: $CI_REGISTRY_IMAGE
 
 default:
@@ -109,50 +111,58 @@ purge:cloudflare:
   script:
     - CF_PURGE_DELAY_SEC=20 node ci/cloudflare-purge.mjs
 
-.npm_publish_setup:
+# The npm package: each component bundles alone, brings what it renders and stays
+# under its size limit, and the types compile (ci/verify-npm.mjs).
+npm:package:
+  extends: .npm_package
+  stage: check
+  needs: []
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+  script:
+    - npm pack --dry-run
+    - cd ../packages/components && npm ci && npm test
+
+.npm_package:
   extends: .node
   before_script:
     - *node_build_path
     - *node_export_path
-    - &npm_cd_pkg_dir 'cd "$PKG_DIR" || exit'
+    - node rebuild.js
+    # Rolldown, PostCSS and tsc for the two scripts below.
+    - (cd packages/chat && npm ci)
+    - node ci/build-npm.mjs
+    - node ci/verify-npm.mjs
+    - cd "$PKG_DIR"
 
 publish:local:
   stage: publish
-  extends: .npm_publish_setup
+  extends: .npm_package
   interruptible: false
   script:
-    - node ../../rebuild.js
     - bash "$CI_PROJECT_DIR/ci/publish-local.sh"
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE != "schedule"
 
 publish:npm:
-  extends: .npm_publish_setup
+  extends: .npm_package
   stage: publish
   interruptible: false
-  before_script:
-    - *node_build_path
-    - *node_export_path
-    - *npm_cd_pkg_dir
-    - node ../../rebuild.js
   script:
-    - TAG="${CI_COMMIT_TAG#v}"
-    - npm version "$TAG" --no-git-tag-version --allow-same-version
-    - npm config set //registry.npmjs.org/:_authToken "${NPM_TOKEN}" --location=project
-    - npm publish --access public --registry https://registry.npmjs.org
+    - bash "$CI_PROJECT_DIR/ci/publish-npm.sh"
   rules:
-    - if: $CI_COMMIT_TAG =~ /^v?[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9.]+)?$/
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE != "schedule"
       when: manual
+      allow_failure: true
   environment:
     name: npm
     url: https://www.npmjs.com/package/@slopkit/ui
 
 publish:local-release:
   stage: publish
-  extends: .npm_publish_setup
+  extends: .npm_package
   interruptible: false
   script:
-    - node ../../rebuild.js
     - bash "$CI_PROJECT_DIR/ci/publish-local-release.sh"
   rules:
     - if: $CI_COMMIT_TAG =~ /^v?[0-9]+\.[0-9]+\.[0-9]+(-[a-zA-Z0-9.]+)?$/

@@ -1,5 +1,7 @@
 .cursor/hooks/state/
 /public/
+/npm/
+/npm-types-*/
 node_modules/
 packages/chat/dist/
 apps/docs/dist/

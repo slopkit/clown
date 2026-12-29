@@ -1,6 +1,7 @@
 import { VkBase } from '../core/vk-base.js';
 import { escapeHtml } from '../core/vk-utils.js';
 import { groupButtonStylesFor } from '../core/vk-group-item-styles.js';
+import '../feedback/vk-spinner.js';
 
 /**
  * Every rule targets the rendered `.btn` (inner <button> or <a>) and, for the

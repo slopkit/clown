@@ -83,12 +83,12 @@ pub(crate) static MODULES: &[Module] = &[
     Module {
         specifier: "@slopkit/communication/vk-chat-bubble.js",
         asset: asset!("assets/js/communication/vk-chat-bubble.js"),
-        deps: &[19, 38],
+        deps: &[19, 38, 140, 177],
     },
     Module {
         specifier: "@slopkit/communication/vk-chat-history.js",
         asset: asset!("assets/js/communication/vk-chat-history.js"),
-        deps: &[19, 38],
+        deps: &[19, 38, 140],
     },
     Module {
         specifier: "@slopkit/communication/vk-comment-form.js",
@@ -133,7 +133,7 @@ pub(crate) static MODULES: &[Module] = &[
     Module {
         specifier: "@slopkit/core/vk-form-control.js",
         asset: asset!("assets/js/core/vk-form-control.js"),
-        deps: &[],
+        deps: &[19],
     },
     Module {
         specifier: "@slopkit/core/vk-group-item-styles.js",
@@ -323,7 +323,7 @@ pub(crate) static MODULES: &[Module] = &[
     Module {
         specifier: "@slopkit/data-display/vk-metric-cell.js",
         asset: asset!("assets/js/data-display/vk-metric-cell.js"),
-        deps: &[19, 38, 125],
+        deps: &[19, 38, 125, 141],
     },
     Module {
         specifier: "@slopkit/data-display/vk-metric-grid.js",
@@ -358,7 +358,7 @@ pub(crate) static MODULES: &[Module] = &[
     Module {
         specifier: "@slopkit/data-display/vk-stat.js",
         asset: asset!("assets/js/data-display/vk-stat.js"),
-        deps: &[19, 38],
+        deps: &[19, 38, 141],
     },
     Module {
         specifier: "@slopkit/data-display/vk-table.js",
@@ -503,7 +503,7 @@ pub(crate) static MODULES: &[Module] = &[
     Module {
         specifier: "@slopkit/forms/vk-button.js",
         asset: asset!("assets/js/forms/vk-button.js"),
-        deps: &[19, 23, 38],
+        deps: &[19, 23, 38, 90],
     },
     Module {
         specifier: "@slopkit/forms/vk-checkbox.js",

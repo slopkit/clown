@@ -1,6 +1,6 @@
 ---
 title: Get started
-description: Load Clown from ui.slopkit.dev or from your own copy, link the stylesheet so nothing flashes unstyled, and import only the components a page uses.
+description: Load Clown from ui.slopkit.dev, from npm or from your own copy, link the stylesheet so nothing flashes unstyled, and import only the components a page uses.
 path: /start/
 order: 1
 toc:
@@ -10,7 +10,7 @@ toc:
     items: [render-blocking, without-javascript, theme, chat-components, browser-support]
 ---
 
-Clown ships as plain ES modules and one stylesheet. There is no package to install and no build step: a page links the CSS, maps `@slopkit/` to where the library lives, and imports the components it uses.
+Clown ships as plain ES modules and one stylesheet. There is no build step: a page links the CSS, maps `@slopkit/` to where the library lives, and imports the components it uses.
 
 ## Load the library
 
@@ -27,9 +27,25 @@ Clown ships as plain ES modules and one stylesheet. There is no package to insta
 </script>
 ```
 
+### From npm
+
+For a project with a bundler. The paths are the ones on ui.slopkit.dev, under `@slopkit/ui/`:
+
+```sh
+npm install @slopkit/ui
+```
+
+```js
+import '@slopkit/ui/tokens.css';
+import '@slopkit/ui/forms/vk-button.css';
+import '@slopkit/ui/forms/vk-button.js';
+```
+
+`tokens.css` and one stylesheet per component replace `slopkit-ui.css`, which has the styles for all of them. A component brings the elements it renders itself, so one import is enough and adds only that component to the bundle: 2 kB gzipped or less for half of them, 3.7 kB for `vk-button`. Import the stylesheet of every tag you write in your markup. The [package README](https://www.npmjs.com/package/@slopkit/ui) covers themes, fonts and types.
+
 ### From your own copy
 
-Copy `packages/components/` from the [repository](https://github.com/slopkit/clown) into your project and point the importmap at it:
+Copy `packages/components/` from the [repository](https://github.com/slopkit/clown), or the npm package, into your project and point the importmap at it:
 
 ```html
 <script type="importmap">

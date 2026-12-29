@@ -35,6 +35,7 @@ const EXCLUDE_PREFIXES = [
   'tests',
   'vitest.config.js',
   'node_modules',
+  'README.md', // the npm package's
 ];
 
 function shouldCopy(srcPath) {

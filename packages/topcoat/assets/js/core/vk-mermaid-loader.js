@@ -8,7 +8,7 @@ let mermaidPromise = null;
 export function loadBeautifulMermaid() {
   if (mermaidPromise) return mermaidPromise;
 
-  mermaidPromise = import(MERMAID_SRC).catch((err) => {
+  mermaidPromise = import(/* webpackIgnore: true */ /* @vite-ignore */ MERMAID_SRC).catch((err) => {
     mermaidPromise = null;
     throw err;
   });
