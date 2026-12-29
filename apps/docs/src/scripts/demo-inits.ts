@@ -42,6 +42,18 @@ export const demoInits: Record<string, Init> = {
       form.addEventListener('vk-provider', () => answer(() => form.reset()));
     });
   },
+  // Stands in for a program that writes as it goes.
+  output(container: any) {
+    container.querySelectorAll('vk-output').forEach((out) => {
+      const steps = ['$ npm run build\n', '\x1b[36mvite\x1b[0m building for production\n', ...[20, 45, 70, 100].map((n) => `\rtransforming ${n}%`), '\n', ...Array.from({ length: 12 }, (_, i) => `dist/part-${i + 1}.js  \x1b[1m${(i + 3) * 7} kB\x1b[0m\n`), '\x1b[33mwarning\x1b[0m one part is larger than 60 kB\n', '\x1b[32mbuilt in 1.2 s\x1b[0m\n'];
+      const next = () => {
+        if (!steps.length || !out.isConnected) return;
+        out.write(steps.shift());
+        window.setTimeout(next, 180);
+      };
+      next();
+    });
+  },
   toast(container: any) {
     const toast = container.querySelector('#docsToast');
     if (!toast) return;

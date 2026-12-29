@@ -10,6 +10,7 @@
  *
  *   tokens.css               design tokens, light and dark, without fonts
  *   fonts.css                @font-face rules for fonts/
+ *   fonts/<family>.css       the same for one family, since a bundler copies every file a rule names
  *   <category>/vk-*.css      the rules of slopkit-ui.css for that one tag
  *   **\/*.d.ts                types, from the JSDoc in source
  *
@@ -83,6 +84,14 @@ function splitStylesheet(tagFiles) {
   const files = new Map();
   const fonts = css.clone({ nodes: css.nodes.filter((n) => n.name === 'font-face').map((n) => n.clone()) });
   files.set('fonts.css', fonts);
+  for (const face of fonts.nodes) {
+    const family = face.nodes.find((d) => d.prop === 'font-family').value.replace(/['"]/g, '');
+    const file = `fonts/${family.toLowerCase().replaceAll(' ', '-')}.css`;
+    if (!files.has(file)) files.set(file, css.clone({ nodes: [] }));
+    const own = face.clone();
+    own.walkDecls('src', (d) => { d.value = d.value.replaceAll("url('fonts/", "url('"); });
+    files.get(file).append(own);
+  }
   // The tokens in every colour scheme and motion setting, and html.vk-preload,
   // which core/vk-theme-boot.js sets while the page first renders.
   files.set('tokens.css', filterCss(css, (rule) => rule.selectors.filter((s) => /^(:root|\[data-vk-theme|html\.vk-preload)/.test(s))));

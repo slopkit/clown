@@ -4,6 +4,27 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-29
+
+### Added
+
+- Parts that SlopKit Pile had made for itself, now for every app:
+  - `vk-output` (feedback): what a program writes, as it writes it. ANSI colours, progress bars that redraw their line, and a view that stays at the end until the reader scrolls up. `write()` takes pieces that end anywhere, also in the middle of a colour or a letter.
+  - `vk-time-bar` (data-display): what happened over time, with a playhead. One thin strip, or a lane for each worker when it is dragged taller, with zoom, marks and the keyboard.
+  - `vk-flow` (charts): the steps of a process as a graph with the state of each. It lays them out itself, from left to right or from top to bottom, whichever keeps the text readable.
+  - `vk-question` (communication): one question that waits for a person, with answers to choose from and a note. The note stays when the same question arrives again.
+  - `vk-preview-frame` (media): a running website inside the page, with an address bar and the width of a tablet or a phone. It opens only web addresses, and no page of its own origin.
+- `vk-avatar face="builder"` draws a face from a name: the same name always gets the same one. `vk-time-bar` and `vk-flow` draw it for whoever works on a step, or that person's or agent's own `picture`.
+- `vk-copy block` shows the text next to the button. Where the browser does not let the page copy, it selects the text and says so. Every `vk-copy` emits `vk-copy-error` then.
+- `--vk-state-active`, `--vk-state-waiting` and `--vk-state-queued` colour the states in `vk-time-bar`, `vk-flow` and `vk-question`.
+- `fonts/schibsted-grotesk.css`, `fonts/jetbrains-mono.css` and `fonts/bricolage-grotesque.css` in the npm package: `fonts.css` for one family.
+- `@slopkit/chat` on npm, first as 0.1.0. React, Shiki and Pierre's packages are dependencies there, so it has 0.2 MB of JavaScript instead of the 16 MB on ui.slopkit.dev, and an app ships each of them once.
+
+### Fixed
+
+- `vk-avatar` shows new `initials` when they change.
+- `import { registerTool } from '@slopkit/chat'` works as the README says. Its types had it, but the built module only defined the elements.
+
 ## [0.1.1] - 2026-12-29
 
 ### Fixed
@@ -95,5 +116,6 @@ The first version on npmjs.org.
 - A page opened again after a day no longer waits while the browser checks `slopkit-ui.css`, the themes and the fonts for changes: for one more day it shows its copy and fetches the new one in the background, so a style change can reach a returning visitor one page later. Modules are still checked first.
 
 [Unreleased]: https://gitlab.techtailors.net/slopkit/ui/-/commits/main
+[0.2.0]: https://www.npmjs.com/package/@slopkit/ui/v/0.2.0
 [0.1.1]: https://www.npmjs.com/package/@slopkit/ui/v/0.1.1
 [0.1.0]: https://www.npmjs.com/package/@slopkit/ui/v/0.1.0

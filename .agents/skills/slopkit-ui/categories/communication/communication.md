@@ -12,3 +12,4 @@ Chat and messaging UI.
 - vk-comment-thread.md
 - vk-comment.md
 - vk-comment-form.md
+- vk-question.md

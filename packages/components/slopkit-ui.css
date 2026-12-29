@@ -431,9 +431,9 @@ vk-site-header:not(:defined) {
   vk-markdown, vk-citation, vk-link, vk-highlight, vk-diff,
   vk-card, vk-list, vk-stat, vk-timeline, vk-empty, vk-description-list,
   vk-json, vk-comparison, vk-pinboard, vk-metric-row, vk-metric-grid, vk-metric-cell, vk-metric-stack, vk-metric-capacity, vk-panel,
-  vk-alert, vk-badge, vk-callout, vk-tag, vk-log, vk-meter, vk-progress,
+  vk-alert, vk-badge, vk-callout, vk-tag, vk-log, vk-output, vk-meter, vk-progress,
   vk-chat-bubble, vk-chat-history,
-  vk-room-message, vk-reactions, vk-comment-thread, vk-comment
+  vk-room-message, vk-reactions, vk-comment-thread, vk-comment, vk-question
 ):not(:defined),
 html.no-js :where(
   vk-container, vk-row, vk-col, vk-stack, vk-divider, vk-scroll-strip,
@@ -442,9 +442,9 @@ html.no-js :where(
   vk-markdown, vk-citation, vk-link, vk-highlight, vk-diff,
   vk-card, vk-list, vk-stat, vk-timeline, vk-empty, vk-description-list,
   vk-json, vk-comparison, vk-pinboard, vk-metric-row, vk-metric-grid, vk-metric-cell, vk-metric-stack, vk-metric-capacity, vk-panel,
-  vk-alert, vk-badge, vk-callout, vk-tag, vk-log, vk-meter, vk-progress,
+  vk-alert, vk-badge, vk-callout, vk-tag, vk-log, vk-output, vk-meter, vk-progress,
   vk-chat-bubble, vk-chat-history,
-  vk-room-message, vk-reactions, vk-comment-thread, vk-comment
+  vk-room-message, vk-reactions, vk-comment-thread, vk-comment, vk-question
 ) {
   visibility: visible;
   color: var(--vk-color-text);
@@ -588,7 +588,7 @@ html.no-js vk-text[color="secondary"], html.no-js vk-text[color="muted"] {
 
 /* --- Tier 2: interactive — hidden until defined ----------------------- */
 :where(
-  vk-accordion, vk-collapse, vk-carousel, vk-kanban, vk-skeleton, vk-tree,
+  vk-accordion, vk-collapse, vk-carousel, vk-kanban, vk-skeleton, vk-tree, vk-time-bar, vk-flow, vk-preview-frame,
   vk-breadcrumb, vk-pagination, vk-steps, vk-menu,
   vk-toggle-button, vk-radio, vk-switch,
   vk-form, vk-rating, vk-fieldset, vk-item-group,

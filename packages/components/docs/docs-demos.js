@@ -554,6 +554,10 @@ export const DOC_DEMOS = {
       {
         "label": "icon only",
         "html": "<vk-copy icon-only text=\"hello@slopkit-ui\"></vk-copy>"
+      },
+      {
+        "label": "block",
+        "html": "<vk-copy block text=\"npm install @slopkit/ui\" label=\"Copy the command\" style=\"max-width:420px\"></vk-copy>"
       }
     ]
   },
@@ -752,6 +756,23 @@ export const DOC_DEMOS = {
       {
         "label": "markup · slots",
         "html": "<vk-timeline style=\"max-width:640px\"><div step=\"1\" title=\"Kickoff\" desc=\"Align on goals and scope.\"><div step=\"1.1\" icon=\"edit\" title=\"Brief\" desc=\"Share context in plain language.\"></div><div step=\"1.2\" icon=\"message\" title=\"Q&amp;A\" desc=\"Async follow-up questions.\"></div></div><div step=\"2\" title=\"Delivery\" desc=\"Build and ship in iterations.\"><div step=\"2.1\" icon=\"wrench\" title=\"Build\" desc=\"Daily progress on priority work.\"></div></div></vk-timeline>"
+      }
+    ]
+  },
+  "time-bar": {
+    "demo": "<vk-time-bar height=\"180\" label=\"Time\" start=\"2026-01-05T09:00:00.000Z\" end=\"2026-01-05T11:00:00.000Z\" lanes='[{\"id\":\"plan\",\"name\":\"Plan\"},{\"id\":\"build\",\"name\":\"Build\"},{\"id\":\"test\",\"name\":\"Test\"}]' spans='[{\"lane\":\"plan\",\"from\":\"2026-01-05T09:00:00.000Z\",\"to\":\"2026-01-05T09:14:00.000Z\",\"state\":\"active\",\"label\":\"Plan\",\"laneLabel\":\"Round 1\",\"info\":\"Plan: Planner worked 14 min\",\"who\":{\"name\":\"Planner\",\"face\":\"planner\"}},{\"lane\":\"plan\",\"from\":\"2026-01-05T09:14:00.000Z\",\"to\":\"2026-01-05T09:32:00.000Z\",\"state\":\"waiting\",\"label\":[\"Plan, 18 min\",\"Plan\"],\"laneLabel\":\"18 min\",\"info\":\"Plan: waited for a person 18 min\"},{\"lane\":\"build\",\"from\":\"2026-01-05T09:32:00.000Z\",\"to\":\"2026-01-05T10:10:00.000Z\",\"state\":\"active\",\"label\":\"Build\",\"laneLabel\":\"Round 1\",\"info\":\"Build: Builder worked 38 min\",\"who\":{\"name\":\"Builder\",\"face\":\"builder\"}},{\"lane\":\"test\",\"from\":\"2026-01-05T10:10:00.000Z\",\"to\":\"2026-01-05T10:24:00.000Z\",\"state\":\"queued\",\"label\":[\"Test, 14 min\",\"Test\"],\"laneLabel\":\"14 min\",\"info\":\"Test: in a queue 14 min\"},{\"lane\":\"test\",\"from\":\"2026-01-05T10:24:00.000Z\",\"to\":\"2026-01-05T10:40:00.000Z\",\"state\":\"active\",\"label\":\"Test\",\"laneLabel\":\"Round 1\",\"info\":\"Test: Tester worked 16 min\",\"who\":{\"name\":\"Tester\",\"face\":\"tester\"}},{\"lane\":\"build\",\"from\":\"2026-01-05T10:40:00.000Z\",\"state\":\"active\",\"label\":\"Build 2\",\"laneLabel\":\"Round 2\",\"info\":\"Build 2: Builder works on it\",\"who\":{\"name\":\"Builder\",\"face\":\"builder\"}}]' marks='[{\"at\":\"2026-01-05T09:13:00.000Z\",\"label\":\"Plan\",\"icon\":\"file\"},{\"at\":\"2026-01-05T09:32:00.000Z\",\"label\":\"Marta wrote a message\",\"icon\":\"message\"},{\"at\":\"2026-01-05T10:38:00.000Z\",\"label\":\"Recording\",\"icon\":\"video\"}]'></vk-time-bar>",
+    "variantDemos": [
+      {
+        "label": "thin strip",
+        "html": "<vk-time-bar  label=\"Time\" start=\"2026-01-05T09:00:00.000Z\" end=\"2026-01-05T11:00:00.000Z\" lanes='[{\"id\":\"plan\",\"name\":\"Plan\"},{\"id\":\"build\",\"name\":\"Build\"},{\"id\":\"test\",\"name\":\"Test\"}]' spans='[{\"lane\":\"plan\",\"from\":\"2026-01-05T09:00:00.000Z\",\"to\":\"2026-01-05T09:14:00.000Z\",\"state\":\"active\",\"label\":\"Plan\",\"laneLabel\":\"Round 1\",\"info\":\"Plan: Planner worked 14 min\",\"who\":{\"name\":\"Planner\",\"face\":\"planner\"}},{\"lane\":\"plan\",\"from\":\"2026-01-05T09:14:00.000Z\",\"to\":\"2026-01-05T09:32:00.000Z\",\"state\":\"waiting\",\"label\":[\"Plan, 18 min\",\"Plan\"],\"laneLabel\":\"18 min\",\"info\":\"Plan: waited for a person 18 min\"},{\"lane\":\"build\",\"from\":\"2026-01-05T09:32:00.000Z\",\"to\":\"2026-01-05T10:10:00.000Z\",\"state\":\"active\",\"label\":\"Build\",\"laneLabel\":\"Round 1\",\"info\":\"Build: Builder worked 38 min\",\"who\":{\"name\":\"Builder\",\"face\":\"builder\"}},{\"lane\":\"test\",\"from\":\"2026-01-05T10:10:00.000Z\",\"to\":\"2026-01-05T10:24:00.000Z\",\"state\":\"queued\",\"label\":[\"Test, 14 min\",\"Test\"],\"laneLabel\":\"14 min\",\"info\":\"Test: in a queue 14 min\"},{\"lane\":\"test\",\"from\":\"2026-01-05T10:24:00.000Z\",\"to\":\"2026-01-05T10:40:00.000Z\",\"state\":\"active\",\"label\":\"Test\",\"laneLabel\":\"Round 1\",\"info\":\"Test: Tester worked 16 min\",\"who\":{\"name\":\"Tester\",\"face\":\"tester\"}},{\"lane\":\"build\",\"from\":\"2026-01-05T10:40:00.000Z\",\"state\":\"active\",\"label\":\"Build 2\",\"laneLabel\":\"Round 2\",\"info\":\"Build 2: Builder works on it\",\"who\":{\"name\":\"Builder\",\"face\":\"builder\"}}]' marks='[{\"at\":\"2026-01-05T09:13:00.000Z\",\"label\":\"Plan\",\"icon\":\"file\"},{\"at\":\"2026-01-05T09:32:00.000Z\",\"label\":\"Marta wrote a message\",\"icon\":\"message\"},{\"at\":\"2026-01-05T10:38:00.000Z\",\"label\":\"Recording\",\"icon\":\"video\"}]'></vk-time-bar>"
+      },
+      {
+        "label": "lanes",
+        "html": "<vk-time-bar height=\"180\" label=\"Time\" start=\"2026-01-05T09:00:00.000Z\" end=\"2026-01-05T11:00:00.000Z\" lanes='[{\"id\":\"plan\",\"name\":\"Plan\"},{\"id\":\"build\",\"name\":\"Build\"},{\"id\":\"test\",\"name\":\"Test\"}]' spans='[{\"lane\":\"plan\",\"from\":\"2026-01-05T09:00:00.000Z\",\"to\":\"2026-01-05T09:14:00.000Z\",\"state\":\"active\",\"label\":\"Plan\",\"laneLabel\":\"Round 1\",\"info\":\"Plan: Planner worked 14 min\",\"who\":{\"name\":\"Planner\",\"face\":\"planner\"}},{\"lane\":\"plan\",\"from\":\"2026-01-05T09:14:00.000Z\",\"to\":\"2026-01-05T09:32:00.000Z\",\"state\":\"waiting\",\"label\":[\"Plan, 18 min\",\"Plan\"],\"laneLabel\":\"18 min\",\"info\":\"Plan: waited for a person 18 min\"},{\"lane\":\"build\",\"from\":\"2026-01-05T09:32:00.000Z\",\"to\":\"2026-01-05T10:10:00.000Z\",\"state\":\"active\",\"label\":\"Build\",\"laneLabel\":\"Round 1\",\"info\":\"Build: Builder worked 38 min\",\"who\":{\"name\":\"Builder\",\"face\":\"builder\"}},{\"lane\":\"test\",\"from\":\"2026-01-05T10:10:00.000Z\",\"to\":\"2026-01-05T10:24:00.000Z\",\"state\":\"queued\",\"label\":[\"Test, 14 min\",\"Test\"],\"laneLabel\":\"14 min\",\"info\":\"Test: in a queue 14 min\"},{\"lane\":\"test\",\"from\":\"2026-01-05T10:24:00.000Z\",\"to\":\"2026-01-05T10:40:00.000Z\",\"state\":\"active\",\"label\":\"Test\",\"laneLabel\":\"Round 1\",\"info\":\"Test: Tester worked 16 min\",\"who\":{\"name\":\"Tester\",\"face\":\"tester\"}},{\"lane\":\"build\",\"from\":\"2026-01-05T10:40:00.000Z\",\"state\":\"active\",\"label\":\"Build 2\",\"laneLabel\":\"Round 2\",\"info\":\"Build 2: Builder works on it\",\"who\":{\"name\":\"Builder\",\"face\":\"builder\"}}]' marks='[{\"at\":\"2026-01-05T09:13:00.000Z\",\"label\":\"Plan\",\"icon\":\"file\"},{\"at\":\"2026-01-05T09:32:00.000Z\",\"label\":\"Marta wrote a message\",\"icon\":\"message\"},{\"at\":\"2026-01-05T10:38:00.000Z\",\"label\":\"Recording\",\"icon\":\"video\"}]'></vk-time-bar>"
+      },
+      {
+        "label": "looking back",
+        "html": "<vk-time-bar height=\"180\" at=\"2026-01-05T09:50:00.000Z\" label=\"Time\" start=\"2026-01-05T09:00:00.000Z\" end=\"2026-01-05T11:00:00.000Z\" lanes='[{\"id\":\"plan\",\"name\":\"Plan\"},{\"id\":\"build\",\"name\":\"Build\"},{\"id\":\"test\",\"name\":\"Test\"}]' spans='[{\"lane\":\"plan\",\"from\":\"2026-01-05T09:00:00.000Z\",\"to\":\"2026-01-05T09:14:00.000Z\",\"state\":\"active\",\"label\":\"Plan\",\"laneLabel\":\"Round 1\",\"info\":\"Plan: Planner worked 14 min\",\"who\":{\"name\":\"Planner\",\"face\":\"planner\"}},{\"lane\":\"plan\",\"from\":\"2026-01-05T09:14:00.000Z\",\"to\":\"2026-01-05T09:32:00.000Z\",\"state\":\"waiting\",\"label\":[\"Plan, 18 min\",\"Plan\"],\"laneLabel\":\"18 min\",\"info\":\"Plan: waited for a person 18 min\"},{\"lane\":\"build\",\"from\":\"2026-01-05T09:32:00.000Z\",\"to\":\"2026-01-05T10:10:00.000Z\",\"state\":\"active\",\"label\":\"Build\",\"laneLabel\":\"Round 1\",\"info\":\"Build: Builder worked 38 min\",\"who\":{\"name\":\"Builder\",\"face\":\"builder\"}},{\"lane\":\"test\",\"from\":\"2026-01-05T10:10:00.000Z\",\"to\":\"2026-01-05T10:24:00.000Z\",\"state\":\"queued\",\"label\":[\"Test, 14 min\",\"Test\"],\"laneLabel\":\"14 min\",\"info\":\"Test: in a queue 14 min\"},{\"lane\":\"test\",\"from\":\"2026-01-05T10:24:00.000Z\",\"to\":\"2026-01-05T10:40:00.000Z\",\"state\":\"active\",\"label\":\"Test\",\"laneLabel\":\"Round 1\",\"info\":\"Test: Tester worked 16 min\",\"who\":{\"name\":\"Tester\",\"face\":\"tester\"}},{\"lane\":\"build\",\"from\":\"2026-01-05T10:40:00.000Z\",\"state\":\"active\",\"label\":\"Build 2\",\"laneLabel\":\"Round 2\",\"info\":\"Build 2: Builder works on it\",\"who\":{\"name\":\"Builder\",\"face\":\"builder\"}}]' marks='[{\"at\":\"2026-01-05T09:13:00.000Z\",\"label\":\"Plan\",\"icon\":\"file\"},{\"at\":\"2026-01-05T09:32:00.000Z\",\"label\":\"Marta wrote a message\",\"icon\":\"message\"},{\"at\":\"2026-01-05T10:38:00.000Z\",\"label\":\"Recording\",\"icon\":\"video\"}]'></vk-time-bar>"
       }
     ]
   },
@@ -1008,6 +1029,10 @@ export const DOC_DEMOS = {
   "log": {
     "demo": "<vk-log lines='[{\"level\":\"info\",\"message\":\"Server started\"},{\"level\":\"warn\",\"message\":\"Deprecated API\"},{\"level\":\"error\",\"message\":\"Request failed\"}]' style=\"max-width:480px\"></vk-log>"
   },
+  "output": {
+    "init": "output",
+    "demo": "<vk-output label=\"Build\" empty=\"It has written nothing yet.\" style=\"--vk-output-max-height:14rem\"><span slot=\"note\">Connected</span></vk-output>"
+  },
   "modal": {
     "demo": "<vk-button id=\"docsModalOpen\" size=\"sm\">Open modal</vk-button><vk-modal id=\"docsModal\"><span slot=\"title\">Delete project</span>This action cannot be undone.<span slot=\"footer\"><vk-button variant=\"danger\" size=\"sm\" id=\"docsModalClose\">Confirm</vk-button></span></vk-modal>",
     "init": "modal"
@@ -1183,6 +1208,10 @@ export const DOC_DEMOS = {
         "html": "<div style=\"display:flex;gap:0.5rem\"><vk-avatar initials=\"AB\"></vk-avatar><vk-avatar initials=\"CD\" square></vk-avatar></div>"
       },
       {
+        "label": "generated face",
+        "html": "<div style=\"display:flex;gap:0.5rem\"><vk-avatar face=\"planner\" alt=\"Planner\" square></vk-avatar><vk-avatar face=\"builder\" alt=\"Builder\" square></vk-avatar><vk-avatar face=\"reviewer\" alt=\"Reviewer\" square status=\"online\"></vk-avatar></div>"
+      },
+      {
         "label": "online",
         "html": "<vk-avatar initials=\"AB\" status=\"online\"></vk-avatar>"
       },
@@ -1203,6 +1232,9 @@ export const DOC_DEMOS = {
         "html": "<div style=\"display:flex;gap:0.5rem;align-items:center\"><vk-avatar initials=\"S\" size=\"sm\"></vk-avatar><vk-avatar initials=\"M\"></vk-avatar><vk-avatar initials=\"L\" size=\"lg\"></vk-avatar></div>"
       }
     ]
+  },
+  "preview-frame": {
+    "demo": "<vk-preview-frame src=\"https://example.com/\" label=\"Example\" size=\"phone\"></vk-preview-frame>"
   },
   "map": {
     "demo": "<vk-map lat=\"48.8566\" lng=\"2.3522\" zoom=\"12\" height=\"280\" markers='[{\"lat\":48.8566,\"lng\":2.3522,\"label\":\"Paris\"}]' style=\"max-width:480px\"></vk-map>",
@@ -1247,6 +1279,23 @@ export const DOC_DEMOS = {
       {
         "label": "ascii · plain",
         "html": "<vk-mermaid mode=\"ascii\" plain style=\"max-width:520px\" content=\"graph LR\\n  A --> B --> C\"></vk-mermaid>"
+      }
+    ]
+  },
+  "flow": {
+    "demo": "<vk-flow controls grow nodes='[{\"id\":\"plan\",\"name\":\"Plan\",\"state\":\"done\",\"detail\":\"Done in 2 rounds\",\"short\":\"2 rounds\"},{\"id\":\"build\",\"name\":\"Build\",\"state\":\"done\"},{\"id\":\"review\",\"name\":\"Review\",\"state\":\"active\",\"detail\":\"Reviewer works\",\"short\":\"Reviewer\",\"who\":{\"name\":\"Reviewer\",\"face\":\"reviewer\"}},{\"id\":\"test\",\"name\":\"Test\",\"state\":\"queued\"},{\"id\":\"land\",\"name\":\"Land\",\"state\":\"todo\"}]' edges='[{\"from\":\"plan\",\"to\":\"build\"},{\"from\":\"build\",\"to\":\"review\"},{\"from\":\"build\",\"to\":\"test\"},{\"from\":\"review\",\"to\":\"build\",\"back\":true,\"label\":\"Round 1 of 3\",\"short\":\"1 of 3\"},{\"from\":\"review\",\"to\":\"land\"},{\"from\":\"test\",\"to\":\"land\"}]'></vk-flow>",
+    "variantDemos": [
+      {
+        "label": "states",
+        "html": "<vk-flow controls grow nodes='[{\"id\":\"plan\",\"name\":\"Plan\",\"state\":\"done\",\"detail\":\"Done in 2 rounds\",\"short\":\"2 rounds\"},{\"id\":\"build\",\"name\":\"Build\",\"state\":\"done\"},{\"id\":\"review\",\"name\":\"Review\",\"state\":\"active\",\"detail\":\"Reviewer works\",\"short\":\"Reviewer\",\"who\":{\"name\":\"Reviewer\",\"face\":\"reviewer\"}},{\"id\":\"test\",\"name\":\"Test\",\"state\":\"queued\"},{\"id\":\"land\",\"name\":\"Land\",\"state\":\"todo\"}]' edges='[{\"from\":\"plan\",\"to\":\"build\"},{\"from\":\"build\",\"to\":\"review\"},{\"from\":\"build\",\"to\":\"test\"},{\"from\":\"review\",\"to\":\"build\",\"back\":true,\"label\":\"Round 1 of 3\",\"short\":\"1 of 3\"},{\"from\":\"review\",\"to\":\"land\"},{\"from\":\"test\",\"to\":\"land\"}]'></vk-flow>"
+      },
+      {
+        "label": "narrow",
+        "html": "<div style=\"max-width:320px\"><vk-flow controls style=\"height:26rem\" nodes='[{\"id\":\"plan\",\"name\":\"Plan\",\"state\":\"done\",\"detail\":\"Done in 2 rounds\",\"short\":\"2 rounds\"},{\"id\":\"build\",\"name\":\"Build\",\"state\":\"done\"},{\"id\":\"review\",\"name\":\"Review\",\"state\":\"active\",\"detail\":\"Reviewer works\",\"short\":\"Reviewer\",\"who\":{\"name\":\"Reviewer\",\"face\":\"reviewer\"}},{\"id\":\"test\",\"name\":\"Test\",\"state\":\"queued\"},{\"id\":\"land\",\"name\":\"Land\",\"state\":\"todo\"}]' edges='[{\"from\":\"plan\",\"to\":\"build\"},{\"from\":\"build\",\"to\":\"review\"},{\"from\":\"build\",\"to\":\"test\"},{\"from\":\"review\",\"to\":\"build\",\"back\":true,\"label\":\"Round 1 of 3\",\"short\":\"1 of 3\"},{\"from\":\"review\",\"to\":\"land\"},{\"from\":\"test\",\"to\":\"land\"}]'></vk-flow></div>"
+      },
+      {
+        "label": "selectable",
+        "html": "<vk-flow grow selectable selected=\"build\" nodes='[{\"id\":\"plan\",\"name\":\"Plan\",\"detail\":\"Planner\",\"who\":{\"name\":\"Planner\",\"face\":\"plan\"}},{\"id\":\"build\",\"name\":\"Build\",\"detail\":\"Builder\",\"who\":{\"name\":\"Builder\",\"face\":\"build\"}},{\"id\":\"review\",\"name\":\"Review\",\"detail\":\"Reviewer\",\"who\":{\"name\":\"Reviewer\",\"face\":\"review\"}},{\"id\":\"test\",\"name\":\"Test\",\"detail\":\"Tester\",\"who\":{\"name\":\"Tester\",\"face\":\"test\"}},{\"id\":\"land\",\"name\":\"Land\",\"detail\":\"Lander\",\"who\":{\"name\":\"Lander\",\"face\":\"land\"}}]' edges='[{\"from\":\"plan\",\"to\":\"build\"},{\"from\":\"build\",\"to\":\"review\"},{\"from\":\"build\",\"to\":\"test\"},{\"from\":\"review\",\"to\":\"build\",\"back\":true,\"label\":\"Round 1 of 3\",\"short\":\"1 of 3\"},{\"from\":\"review\",\"to\":\"land\"},{\"from\":\"test\",\"to\":\"land\"}]'></vk-flow>"
       }
     ]
   },
@@ -1451,6 +1500,23 @@ export const DOC_DEMOS = {
       {
         "label": "code step",
         "html": "<vk-comment-form step=\"code\" sent-to=\"marta@example.com\" style=\"max-width:704px\"></vk-comment-form>"
+      }
+    ]
+  },
+  "question": {
+    "demo": "<vk-question heading=\"Which price counts for free delivery?\" value=\"after\" submit-label=\"Decide\" options='[{\"value\":\"after\",\"label\":\"After the discount\",\"detail\":\"What the old shop did.\",\"hint\":\"the planner would do this\"},{\"value\":\"before\",\"label\":\"Before the discount\"}]' style=\"max-width:560px\"><span slot=\"lead\">The planner asks you</span><vk-text size=\"sm\">Baskets between 45 and 50 euros change with this.</vk-text></vk-question>",
+    "variantDemos": [
+      {
+        "label": "choice",
+        "html": "<vk-question heading=\"Which price counts for free delivery?\" value=\"after\" options='[{\"value\":\"after\",\"label\":\"After the discount\",\"detail\":\"What the old shop did.\",\"hint\":\"the planner would do this\"},{\"value\":\"before\",\"label\":\"Before the discount\"}]' style=\"max-width:560px\"><span slot=\"lead\">The planner asks you</span></vk-question>"
+      },
+      {
+        "label": "in your own words",
+        "html": "<vk-question heading=\"What should the page be called?\" style=\"max-width:560px\"><span slot=\"lead\">The writer asks you</span></vk-question>"
+      },
+      {
+        "label": "waits for somebody else",
+        "html": "<vk-question quiet readonly heading=\"Which price counts for free delivery?\" options='[{\"value\":\"after\",\"label\":\"After the discount\",\"detail\":\"What the old shop did.\",\"hint\":\"the planner would do this\"},{\"value\":\"before\",\"label\":\"Before the discount\"}]' style=\"max-width:560px\"><span slot=\"lead\">The planner asks Marta</span><span slot=\"foot\">Only Marta can answer.</span></vk-question>"
       }
     ]
   },

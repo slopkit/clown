@@ -82,6 +82,7 @@ export const DOC_CATEGORIES_META = [
       "vk-list",
       "vk-carousel",
       "vk-timeline",
+      "vk-time-bar",
       "vk-kanban",
       "vk-sortable",
       "vk-board",
@@ -113,7 +114,8 @@ export const DOC_CATEGORIES_META = [
       "vk-callout",
       "vk-tag",
       "vk-meter",
-      "vk-log"
+      "vk-log",
+      "vk-output"
     ]
   },
   {
@@ -152,6 +154,7 @@ export const DOC_CATEGORIES_META = [
     "tags": [
       "vk-icon",
       "vk-image",
+      "vk-preview-frame",
       "vk-avatar",
       "vk-system-logo",
       "vk-map",
@@ -169,6 +172,7 @@ export const DOC_CATEGORIES_META = [
       "vk-radar",
       "vk-sparkline",
       "vk-mermaid",
+      "vk-flow",
       "vk-gauge"
     ]
   },
@@ -193,7 +197,8 @@ export const DOC_CATEGORIES_META = [
       "vk-reactions",
       "vk-comment-thread",
       "vk-comment",
-      "vk-comment-form"
+      "vk-comment-form",
+      "vk-question"
     ]
   },
   {

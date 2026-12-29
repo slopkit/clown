@@ -22,3 +22,4 @@ import '@slopkit/data-display/vk-metric-grid.js';
 import '@slopkit/data-display/vk-metric-cell.js';
 import '@slopkit/data-display/vk-metric-stack.js';
 import '@slopkit/data-display/vk-metric-capacity.js';
+import '@slopkit/data-display/vk-time-bar.js';

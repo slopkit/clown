@@ -6,6 +6,7 @@ Icons, images, avatars, and maps.
 
 - vk-icon.md
 - vk-image.md
+- vk-preview-frame.md
 - vk-avatar.md
 - vk-system-logo.md
 - vk-map.md

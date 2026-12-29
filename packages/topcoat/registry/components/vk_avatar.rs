@@ -61,7 +61,7 @@ impl VkAvatarStatus {
     }
 }
 
-/// User avatar with initials, image, or status.
+/// Avatar of a person or an agent, from an image, initials or a generated face, with an optional status.
 ///
 /// Renders `<vk-avatar>`. Typed props cover enum and boolean attributes; pass every
 /// other attribute (`name`, `value`, `href`, `aria-*`, `data-*`, …) through `attrs`
@@ -75,7 +75,7 @@ impl VkAvatarStatus {
 ///
 /// # Attributes (through `attrs`)
 ///
-/// `src`, `initials`, `alt`
+/// `src`, `initials`, `face`, `alt`
 ///
 /// # Slots
 ///

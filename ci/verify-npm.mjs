@@ -89,7 +89,13 @@ try {
   styled.delete('vk-site-header'); // the docs site's header, not in the package
   for (const tag of styled) if (!known.has(tag)) problems.push(`slopkit-ui.css styles <${tag}>, which no module defines`);
 
-  for (const file of ['README.md', 'LICENSE', 'fonts.css', 'vendor/dompurify/LICENSE']) {
+  for (const sheet of ['fonts.css', ...globSync('fonts/*.css', { cwd: pkg })]) {
+    const urls = [...read(sheet).matchAll(/url\('([^']+)'\)/g)].map((m) => join(dirname(sheet), m[1]));
+    if (!urls.length) problems.push(`${sheet}: names no font`);
+    for (const url of urls) if (!existsSync(join(pkg, url))) problems.push(`${sheet}: ${url} does not exist`);
+  }
+
+  for (const file of ['README.md', 'LICENSE', 'fonts.css', 'fonts/jetbrains-mono.css', 'vendor/dompurify/LICENSE']) {
     if (!existsSync(join(pkg, file))) problems.push(`missing: ${file}`);
   }
 

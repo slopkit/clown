@@ -244,6 +244,9 @@ source = "components/vk_file_input.rs"
 [components.vk_filter_bar]
 source = "components/vk_filter_bar.rs"
 
+[components.vk_flow]
+source = "components/vk_flow.rs"
+
 [components.vk_form]
 source = "components/vk_form.rs"
 
@@ -331,6 +334,9 @@ source = "components/vk_navbar.rs"
 [components.vk_otp]
 source = "components/vk_otp.rs"
 
+[components.vk_output]
+source = "components/vk_output.rs"
+
 [components.vk_page_header]
 source = "components/vk_page_header.rs"
 
@@ -346,8 +352,14 @@ source = "components/vk_pinboard.rs"
 [components.vk_popover]
 source = "components/vk_popover.rs"
 
+[components.vk_preview_frame]
+source = "components/vk_preview_frame.rs"
+
 [components.vk_progress]
 source = "components/vk_progress.rs"
+
+[components.vk_question]
+source = "components/vk_question.rs"
 
 [components.vk_radar]
 source = "components/vk_radar.rs"
@@ -441,6 +453,9 @@ source = "components/vk_text.rs"
 
 [components.vk_textarea]
 source = "components/vk_textarea.rs"
+
+[components.vk_time_bar]
+source = "components/vk_time_bar.rs"
 
 [components.vk_timeline]
 source = "components/vk_timeline.rs"
