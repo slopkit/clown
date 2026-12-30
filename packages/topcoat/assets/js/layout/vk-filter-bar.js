@@ -25,7 +25,6 @@ const styles = `
  */
 export class VkFilterBar extends VkBase {
   static tag = 'vk-filter-bar';
-  static observedAttributes = [];
 
   render() {
     this._shadow.innerHTML = `

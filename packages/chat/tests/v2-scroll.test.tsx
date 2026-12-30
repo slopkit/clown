@@ -3,11 +3,7 @@ import { fireEvent, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import "../src/elements/chat.tsx";
 
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT =
-  true;
-
 type ChatElement = HTMLElement & {
-  setItems: (items: unknown[]) => void;
   appendUpdate: (update: unknown) => void;
   setAutoscroll: (on: boolean) => void;
   autoscroll: boolean;
@@ -200,16 +196,15 @@ describe("slopkit-chat v2 minimap scrub + autoscroll lock", () => {
     seed(el);
     const node = stream(el);
     defineScroll(node, 1000, 100);
-    const scrollTo = (node.scrollTo = ((opts: { top: number }) => {
+    node.scrollTo = ((opts: { top: number }) => {
       node.scrollTop = opts.top;
-    }) as unknown as HTMLElement["scrollTo"]);
+    }) as unknown as HTMLElement["scrollTo"];
     const dot = el.shadowRoot!.querySelector<HTMLButtonElement>(".mm-dot")!;
     dot.getBoundingClientRect = () => rect(0, 0);
 
     await act(async () => {
       fireEvent.click(dot);
     });
-    expect(scrollTo).toBeDefined();
     // The jump (smooth scrollTo) ran; the track scrub did not overwrite scrollTop.
     expect(node.scrollTop).toBe(0);
     unmount(el);

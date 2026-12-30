@@ -6,9 +6,6 @@ import { ChatPromptNav } from "../src/react/ChatPromptNav.tsx";
 import "../src/elements/chat-composer.tsx";
 import "../src/elements/chat-prompt-nav.tsx";
 
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT =
-  true;
-
 describe("composer", () => {
   it("submits on button and clears", () => {
     const onSubmit = vi.fn();

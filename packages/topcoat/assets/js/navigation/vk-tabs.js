@@ -298,7 +298,6 @@ export class VkTabs extends VkBase {
       const tab = e.target.closest('.tab');
       if (!tab) return;
       const count = this._count;
-      if (!count) return;
       const cur = parseInt(tab.dataset.index) || 0;
       let next = null;
       switch (e.key) {

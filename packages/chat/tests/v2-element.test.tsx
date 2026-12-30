@@ -52,10 +52,6 @@ vi.mock("../src/v2/CodeBlock.tsx", () => ({
   ),
 }));
 
-(
-  globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
-).IS_REACT_ACT_ENVIRONMENT = true;
-
 const PREFS_KEY = "slopkit.chat.prefs";
 
 type PrefsRecord = {
@@ -88,11 +84,7 @@ type ChatElement = HTMLElement & {
 };
 
 function mount(): ChatElement {
-  const el = document.createElement("slopkit-chat") as ChatElement;
-  act(() => {
-    document.body.appendChild(el);
-  });
-  return el;
+  return append(create());
 }
 
 function jsonResponse(body: unknown): Response {

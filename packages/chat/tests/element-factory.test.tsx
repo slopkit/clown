@@ -6,9 +6,6 @@ import {
 } from "../src/elements/define-element.tsx";
 import "../src/elements/chat.tsx";
 
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT =
-  true;
-
 type TestElement = HTMLElement & {
   text?: string;
   value?: string;

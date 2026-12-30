@@ -599,7 +599,6 @@ export class VkCombobox extends FormAssociated(VkBase) {
 
   _selectOption(option) {
     if (!option || this.hasAttribute('disabled')) return;
-    this._selectedCache = option;
     this.value = String(option.value);
     this._selectedCache = option;
     if (this.inline) {

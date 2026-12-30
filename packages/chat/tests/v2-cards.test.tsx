@@ -7,9 +7,6 @@ type ChatElement = HTMLElement & {
   setSession: (patch: Record<string, unknown>) => void;
 };
 
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT =
-  true;
-
 function mount(session?: Record<string, unknown>): ChatElement {
   const el = document.createElement("slopkit-chat") as ChatElement;
   act(() => {

@@ -136,10 +136,6 @@ const styles = `
     padding: 0 var(--vk-spacing-lg) var(--vk-spacing-md);
   }
 
-  form {
-    display: block;
-  }
-
   ::slotted(*) {
     margin-bottom: var(--vk-spacing-md);
   }
@@ -182,8 +178,7 @@ const styles = `
     width: 100%;
   }
 
-  .footer-default[hidden],
-  slot[name="actions"][hidden] {
+  .footer-default[hidden] {
     display: none;
   }
 

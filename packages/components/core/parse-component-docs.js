@@ -55,7 +55,7 @@ export function parseVkComponentDocs(source) {
       doc.slots.push(parseSlotLine(line.slice(6)));
     } else if (line.startsWith('@event ')) {
       inExample = false;
-      doc.events.push(parseEventLine(line.slice(7)));
+      doc.events.push(parseSlotLine(line.slice(7)));
     } else if (line.startsWith('@example')) {
       inExample = true;
       const rest = line.slice(9).trim();
@@ -107,13 +107,6 @@ function parseAttrLine(line) {
 
 /** @param {string} line */
 function parseSlotLine(line) {
-  const dash = line.indexOf(' - ');
-  if (dash === -1) return { name: line.trim(), description: '' };
-  return { name: line.slice(0, dash).trim(), description: line.slice(dash + 3).trim() };
-}
-
-/** @param {string} line */
-function parseEventLine(line) {
   const dash = line.indexOf(' - ');
   if (dash === -1) return { name: line.trim(), description: '' };
   return { name: line.slice(0, dash).trim(), description: line.slice(dash + 3).trim() };
@@ -189,10 +182,9 @@ export function renderComponentSkillMd(tag, doc, ctx) {
   }
 
   if (doc.slots.length) {
-    lines.push('## slots', ...doc.slots.map((s) => {
-      const name = s.name === 'default' ? 'default' : s.name;
-      return s.description ? `${name} — ${s.description}` : name;
-    }), '');
+    lines.push('## slots', ...doc.slots.map((s) =>
+      s.description ? `${s.name} — ${s.description}` : s.name,
+    ), '');
   }
 
   if (doc.events.length) {

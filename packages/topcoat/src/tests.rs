@@ -49,10 +49,6 @@ async fn render(cx: &Cx, view: impl View) -> String {
     view.first().await.unwrap().render(cx)
 }
 
-fn module(specifier: &str) -> &'static generated::Module {
-    &generated::MODULES[module_index(specifier).unwrap_or_else(|| panic!("{specifier} is bundled"))]
-}
-
 #[test]
 fn modules_are_sorted_for_lookup() {
     assert!(
@@ -85,7 +81,7 @@ fn import_map_covers_only_what_an_entry_imports() {
 
 #[test]
 fn dompurify_is_vendored() {
-    let url_safe = module("@slopkit/core/vk-url-safe.js");
+    let url_safe = &generated::MODULES[module_index("@slopkit/core/vk-url-safe.js").unwrap()];
     assert!(
         url_safe
             .deps

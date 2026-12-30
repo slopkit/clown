@@ -3,9 +3,6 @@ import { fireEvent, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import "../src/elements/chat.tsx";
 
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT =
-  true;
-
 type ChatElement = HTMLElement & {
   setLayout: (side: string) => void;
   appendUpdate: (update: unknown) => void;

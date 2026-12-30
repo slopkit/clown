@@ -424,7 +424,7 @@ function MrCommentCard({ tool }: ToolSingleProps) {
             const caption = str(rec?.caption);
             return (
               <li key={index} title={path}>
-                <IconFile />
+                <IconNote />
                 <span>{caption ?? path.split("/").pop()}</span>
               </li>
             );
@@ -447,10 +447,6 @@ function MrCommentCard({ tool }: ToolSingleProps) {
       )}
     </Card>
   );
-}
-
-function IconFile() {
-  return <IconNote />;
 }
 
 const SECTIONS = ["plan", "execution", "body"];
@@ -806,8 +802,7 @@ function MemoryWriteCard({ tool }: ToolSingleProps) {
 function MemoryReadCard({ tool }: ToolSingleProps) {
   const input = inputOf(tool);
   const result = resultOf(tool);
-  const content =
-    str(result.content) ?? (Object.keys(result).length === 0 ? (tool.output ?? "") : "");
+  const content = str(result.content) ?? memText(tool, result);
   const paths = strings(result.paths);
   return (
     <Card

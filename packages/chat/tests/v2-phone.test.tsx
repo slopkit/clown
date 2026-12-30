@@ -3,9 +3,6 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import "../src/elements/chat.tsx";
 import css from "../src/v2/styles.css?inline";
 
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT =
-  true;
-
 /**
  * jsdom has neither layout (every rect is 0) nor ResizeObserver. Report a
  * settable width for the rect the element measures, and hand the observer a
@@ -110,13 +107,9 @@ afterEach(() => {
   document.documentElement.style.removeProperty("--vk-breakpoint-sm");
 });
 
-type ChatElement = HTMLElement & {
-  setLayout: (side: string) => void;
-};
-
-function mount(width: number): ChatElement {
+function mount(width: number): HTMLElement {
   observed.width = width;
-  const el = document.createElement("slopkit-chat") as ChatElement;
+  const el = document.createElement("slopkit-chat");
   act(() => {
     document.body.appendChild(el);
   });

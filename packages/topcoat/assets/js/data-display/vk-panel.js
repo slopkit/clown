@@ -180,8 +180,7 @@ export class VkPanel extends VkBase {
   }
 
   _syncTabs() {
-    const slot = this._shadow.querySelector('.body slot:not([name])')
-      || this._shadow.querySelector('slot:not([name])');
+    const slot = this._shadow.querySelector('.body slot:not([name])');
     const assigned = slot?.assignedElements?.() || [];
     const tabs = assigned.find((el) => el.tagName === 'VK-TABS');
     this.toggleAttribute('data-has-tabs', Boolean(tabs));

@@ -71,11 +71,6 @@ const styles = `
   }
   :host([variant="card"]) .skeleton-img {
     height: 140px;
-    background: linear-gradient(90deg,
-      var(--vk-color-surface-sunken) 25%,
-      var(--vk-color-surface-hover) 50%,
-      var(--vk-color-surface-sunken) 75%);
-    background-size: 200% 100%;
     animation: shimmer 1.4s var(--vk-ease) infinite;
     border-radius: var(--vk-radius-md);
     margin-bottom: var(--vk-spacing-md);

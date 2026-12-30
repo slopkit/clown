@@ -78,10 +78,6 @@ const styles = `
   .status.delivered { color: var(--vk-color-text-muted); }
   .status.read { color: var(--vk-color-primary); }
 
-  .tail {
-    position: relative;
-  }
-
   .sr-only {
     position: absolute;
     width: 1px;

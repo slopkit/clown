@@ -3,9 +3,6 @@ import { fireEvent, render, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ChatV2 } from "../src/v2/ChatV2.tsx";
 
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT =
-  true;
-
 const originalFetch = globalThis.fetch;
 
 afterEach(() => {

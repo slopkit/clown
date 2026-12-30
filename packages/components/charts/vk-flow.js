@@ -59,7 +59,6 @@ const styles = `
   .controls button { display: inline-grid; place-items: center; width: 32px; height: 32px; color: var(--vk-color-text-secondary); }
   .controls button:hover:not(:disabled) { background: var(--vk-color-surface-hover); color: var(--vk-color-text); }
   .controls button:disabled { cursor: default; opacity: 0.5; }
-  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   [hidden] { display: none !important; }
   @media (pointer: coarse) { .controls button { width: 40px; height: 40px; } }
 `;

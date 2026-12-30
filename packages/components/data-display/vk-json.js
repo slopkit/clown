@@ -54,29 +54,26 @@ function renderValue(value, key = null) {
     return `<div class="line">${label}<span class="${cls}">${escapeHtml(String(value))}</span></div>`;
   }
   if (Array.isArray(value)) {
-    const id = `n${Math.random().toString(36).slice(2, 9)}`;
     const label = key != null ? `<span class="key">${escapeHtml(key)}</span>: ` : '';
     const inner = value.length
       ? value.map((v, i) => renderValue(v, String(i))).join('')
       : '';
-    return `<div class="branch" data-id="${id}">
+    return `<div class="branch">
       <div class="line">${label}<button type="button" class="toggle" aria-expanded="true">▾</button><span class="bracket">[${value.length}]</span></div>
       <div class="node">${inner}</div>
     </div>`;
   }
   if (t === 'object') {
     const keys = Object.keys(value);
-    const id = `n${Math.random().toString(36).slice(2, 9)}`;
     const label = key != null ? `<span class="key">${escapeHtml(key)}</span>: ` : '';
     const inner = keys.length
       ? keys.map((k) => renderValue(value[k], k)).join('')
       : '';
-    return `<div class="branch" data-id="${id}">
+    return `<div class="branch">
       <div class="line">${label}<button type="button" class="toggle" aria-expanded="true">▾</button><span class="bracket">{${keys.length}}</span></div>
       <div class="node">${inner}</div>
     </div>`;
   }
-  return '';
 }
 
 /**

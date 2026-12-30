@@ -29,10 +29,6 @@ const styles = `
     display: block; font-family: var(--vk-font-family); font-size: var(--vk-font-size-sm); color: var(--vk-color-text);
     --_font: var(--vk-markdown-editor-font, var(--vk-font-mono));
   }
-  .sr-only {
-    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
-    overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
-  }
   ::slotted([slot="label"]) { display: block; margin-bottom: var(--vk-spacing-xs); font-weight: var(--vk-font-weight-semibold, 600); color: var(--vk-color-text); }
   ::slotted([slot="hint"]) { display: block; margin-top: var(--vk-spacing-xs); font-size: var(--vk-font-size-xs); color: var(--vk-color-text-muted); }
   :host([error]) ::slotted([slot="hint"]) { color: var(--vk-color-danger-text); }

@@ -43,6 +43,10 @@ Object.defineProperty(globalThis, "localStorage", {
   value: new MemoryStorage(),
 });
 
+// React checks that tests wrap their updates in act().
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT =
+  true;
+
 // The chat window writes its layout record on every mount, so a test that
 // changes the window would otherwise hand its record to the next test.
 beforeEach(() => {

@@ -60,7 +60,6 @@ export type LayoutPrefs = {
   setPaneW: (width: number) => void;
   setInspW: (width: number) => void;
   setTheme: (theme: Theme) => void;
-  setTab: (tab: Tab) => void;
   setInspect: (tab: Tab) => void;
   /** Layout changes the host hears about: the display menu and the handle. */
   setSideAndEmit: (side: Side) => void;
@@ -138,7 +137,6 @@ export function useLayoutPrefs({
     setPaneW,
     setInspW,
     setTheme,
-    setTab,
     setInspect,
     setSideAndEmit,
     setTabAndEmit,

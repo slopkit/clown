@@ -45,7 +45,6 @@ const styles = `
     font-weight: var(--vk-font-weight-semibold); font-size: var(--vk-font-size-sm);
     margin-bottom: var(--vk-spacing-xs); color: var(--vk-color-text);
   }
-  .title:empty { display: none; }
   .body { color: var(--vk-color-text-secondary); }
   ::slotted(p) { margin: 0; }
   ::slotted(p:not(:last-child)) { margin-bottom: var(--vk-spacing-xs); }

@@ -94,10 +94,6 @@ export class VkAgentChat extends VkBase {
     else this.removeAttribute('density');
   }
 
-  connectedCallback() {
-    super.connectedCallback();
-  }
-
   attributeChangedCallback(name, oldValue, newValue) {
     if (oldValue === newValue) return;
     this._sync();

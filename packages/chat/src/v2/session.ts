@@ -315,11 +315,6 @@ function toolStatus(status: unknown): ToolStatus {
     case "failed":
     case "error":
       return "error";
-    case "in_progress":
-    case "in-progress":
-    case "pending":
-    case "running":
-      return "running";
     default:
       return "running";
   }
@@ -837,7 +832,6 @@ export function normalizeGitStatus(code: unknown): GitEntry["status"] {
   if (ch === "A" || ch === "C") return "added";
   if (ch === "D") return "deleted";
   if (ch === "R") return "renamed";
-  if (ch === "M") return "modified";
   return "modified";
 }
 

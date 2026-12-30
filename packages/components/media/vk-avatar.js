@@ -78,7 +78,6 @@ const styles = `
     box-shadow: var(--vk-shadow-xs);
   }
 
-  :host([status="online"]) .badge { background: var(--vk-color-success); }
   :host([status="away"]) .badge { background: var(--vk-color-warning); }
   :host([status="busy"]) .badge { background: var(--vk-color-danger); }
   :host([status="offline"]) .badge { background: var(--vk-color-text-muted); }

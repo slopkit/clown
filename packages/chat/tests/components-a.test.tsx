@@ -6,9 +6,6 @@ import { ChatCode } from "../src/react/ChatCode.tsx";
 import "../src/elements/chat-message.tsx";
 import "../src/elements/chat-code.tsx";
 
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT =
-  true;
-
 describe("message + code", () => {
   it("renders a role class and fires copy", () => {
     const onCopy = vi.fn();

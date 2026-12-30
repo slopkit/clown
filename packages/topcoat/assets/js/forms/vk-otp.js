@@ -137,8 +137,6 @@ export class VkOtp extends FormAssociated(VkBase) {
   }
   get mode() { return this.getAttribute('mode') === 'alphanumeric' ? 'alphanumeric' : 'numeric'; }
 
-  get _input() { return this._native || this.$('input'); }
-
   get value() {
     if (this._native) return this._native.value;
     return this._value ?? this._clean(this.getAttribute('value') || '');

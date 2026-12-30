@@ -7,9 +7,6 @@ import "../src/elements/chat-reasoning.tsx";
 import "../src/elements/chat-tool.tsx";
 import "../src/elements/chat-status.tsx";
 
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT =
-  true;
-
 describe("reasoning + tool", () => {
   it("shows tool state and fires toggle", () => {
     const onToggle = vi.fn();

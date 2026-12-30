@@ -102,10 +102,6 @@ const styles = `
     margin-top: 0;
   }
 
-  :host([flat]) .timeline::before {
-    top: calc(var(--vk-timeline-node-primary) / 2 + 0.125rem);
-  }
-
   .gutter {
     position: relative;
     display: flex;
@@ -236,23 +232,9 @@ const styles = `
     color: var(--vk-color-text-secondary);
   }
 
-  .sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
-  }
-
   slot:not([name]) {
     display: none;
   }
-
-  /* ── Horizontal orientation ── */
 
   :host([orientation="horizontal"]) .timeline::before {
     top: calc(var(--vk-timeline-node-primary) / 2);
@@ -489,14 +471,6 @@ export class VkTimeline extends VkBase {
     }
   }
 
-  _parseStagesAttr() {
-    return this._parseJsonAttr('stages');
-  }
-
-  _parseItemsAttr() {
-    return this._parseJsonAttr('items');
-  }
-
   _normalizeItem(raw = {}, el = null) {
     return {
       step: raw.step ?? el?.getAttribute('step') ?? '',
@@ -510,11 +484,9 @@ export class VkTimeline extends VkBase {
 
   _normalizeStage(raw = {}, el = null) {
     const childEls = el ? Array.from(el.children) : [];
-    const itemsFromRaw = Array.isArray(raw.items)
+    const items = Array.isArray(raw.items)
       ? raw.items.map((item) => this._normalizeItem(item))
-      : null;
-    const items = itemsFromRaw
-      ?? childEls.map((child) => this._normalizeItem({}, child));
+      : childEls.map((child) => this._normalizeItem({}, child));
 
     return {
       step: raw.step ?? el?.getAttribute('step') ?? '',
@@ -525,39 +497,31 @@ export class VkTimeline extends VkBase {
     };
   }
 
-  _stagesFromChildren() {
-    return Array.from(this.children).map((child) => this._normalizeStage({}, child));
-  }
-
-  _itemsFromChildren() {
-    return Array.from(this.children).map((child) => this._normalizeItem({}, child));
-  }
-
   _isFlatMode() {
-    if (this._parseItemsAttr()) return true;
-    if (this._parseStagesAttr()) return false;
+    if (this._parseJsonAttr('items')) return true;
+    if (this._parseJsonAttr('stages')) return false;
     const children = Array.from(this.children);
     return children.length > 0 && children.every((child) => child.children.length === 0);
   }
 
   _getItems() {
-    const fromAttr = this._parseItemsAttr();
+    const fromAttr = this._parseJsonAttr('items');
     if (fromAttr) {
       return fromAttr.map((item) => this._normalizeItem(item));
     }
     if (this._isFlatMode()) {
-      return this._itemsFromChildren();
+      return Array.from(this.children).map((child) => this._normalizeItem({}, child));
     }
     return null;
   }
 
   _getStages() {
     if (this._isFlatMode()) return [];
-    const fromAttr = this._parseStagesAttr();
+    const fromAttr = this._parseJsonAttr('stages');
     if (fromAttr) {
       return fromAttr.map((stage) => this._normalizeStage(stage));
     }
-    return this._stagesFromChildren();
+    return Array.from(this.children).map((child) => this._normalizeStage({}, child));
   }
 
   _stageId(stage, index) {

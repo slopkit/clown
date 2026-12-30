@@ -69,12 +69,6 @@ function toolName(rec: AcpRec): string {
   return "tool";
 }
 
-function asRecord(update: unknown): Record<string, unknown> | null {
-  return update && typeof update === "object"
-    ? (update as Record<string, unknown>)
-    : null;
-}
-
 export function sessionPartFromAcp(update: unknown): ChatPart {
   if (!update || typeof update !== "object") {
     return { kind: "other", text: String(update ?? "") };
@@ -98,7 +92,7 @@ export function sessionPartFromAcp(update: unknown): ChatPart {
     return { kind: "thought", text: text ?? JSON.stringify(update) };
   }
   if (kind === "tool_call" || kind === "tool_call_update") {
-    const raw = asRecord(update) ?? {};
+    const raw = update as Record<string, unknown>;
     const status = rec.status;
     const state = toolState(status);
     const name = toolName(rec);
