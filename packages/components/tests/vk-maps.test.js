@@ -1,10 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import '../charts/vk-chart-map.js';
+import '../media/vk-map.js';
 
 /**
- * The map elements against stubbed libraries: jsdom has no layout, no
- * observers and loads no scripts, so the elements get a size and the
- * libraries record what they are asked to draw.
+ * The two map elements against stubbed ECharts and Leaflet: jsdom has no
+ * layout, no observers and loads no scripts, so the elements get a size and
+ * the libraries record what they are asked to draw.
  */
 
 class NoopObserver {
@@ -94,5 +95,39 @@ describe('vk-chart-map', () => {
     arrive('Italy');
     await settle();
     expect(drawn()).toEqual(['Poland map']);
+  });
+});
+
+describe('vk-map', () => {
+  it('shows its markers again after it was taken out of the page and put back', async () => {
+    let shown;
+    const layer = () => {
+      const self = {
+        markers: [],
+        addTo(map) { map.layers.push(self); return self; },
+        addLayer(marker) { self.markers.push(marker); },
+        clearLayers() { self.markers = []; },
+      };
+      return self;
+    };
+    window.L = {
+      map: () => {
+        shown = { layers: [], on() {}, invalidateSize() {}, remove() {} };
+        return shown;
+      },
+      tileLayer: layer,
+      layerGroup: layer,
+      circleMarker: (position) => ({ position, bindPopup() {} }),
+    };
+    const positions = () => shown.layers.flatMap((l) => l.markers).map((m) => m.position);
+
+    const el = mount('vk-map', { markers: '[{"lat":48.8,"lng":2.3}]' });
+    await settle();
+    expect(positions()).toEqual([[48.8, 2.3]]);
+
+    el.remove();
+    document.body.append(el);
+    await settle();
+    expect(positions()).toEqual([[48.8, 2.3]]);
   });
 });

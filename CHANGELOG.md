@@ -11,6 +11,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - The site header marks the link of the current page, for the eye and for assistive technology.
 - `vk-panel` shows a label from `slot="label"`, also when it is added after a `label` attribute.
 - `vk-chart-map` draws the new country when `region` changes, and the last one when it changes again before the first has loaded.
+- `vk-map` keeps its markers when it is taken out of the page and put back.
 
 ## [0.2.0] - 2026-12-29
 
