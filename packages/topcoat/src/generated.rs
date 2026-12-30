@@ -828,7 +828,7 @@ pub(crate) static MODULES: &[Module] = &[
     Module {
         specifier: "@slopkit/navigation/vk-menu.js",
         asset: asset!("assets/js/navigation/vk-menu.js"),
-        deps: &[22],
+        deps: &[22, 31],
     },
     Module {
         specifier: "@slopkit/navigation/vk-navbar.js",

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Menu demo</title>
+  <link rel="stylesheet" href="/packages/components/slopkit-ui.css">
+  <script type="importmap">
+  { "imports": { "@slopkit/": "/packages/components/" } }
+  </script>
+  <style>
+    body {
+      margin: 0;
+      padding: var(--vk-spacing-lg, 2rem);
+      background: var(--vk-color-surface-sunken);
+      color: var(--vk-color-text);
+      font-family: var(--vk-font-family);
+    }
+    main { display: flex; gap: 16rem; min-height: 16rem; }
+    .page-item { color: rgb(1, 2, 3); }
+  </style>
+</head>
+<body>
+  <main>
+    <vk-menu id="wrapped" placement="bottom-start" open>
+      <vk-button slot="trigger">Wrapped</vk-button>
+      <div slot="items">
+        <div class="item"><vk-icon name="edit" size="16" class="icon"></vk-icon> Edit <span class="shortcut">Ctrl+E</span></div>
+        <div class="item page-item">Duplicate</div>
+        <div class="divider"></div>
+        <div class="item danger">Delete</div>
+      </div>
+    </vk-menu>
+    <vk-menu id="direct" placement="bottom-start" open>
+      <vk-button slot="trigger">Direct</vk-button>
+      <div slot="items" class="item">Edit <span class="shortcut">Ctrl+E</span></div>
+      <div slot="items" class="divider"></div>
+      <div slot="items" class="item danger">Delete</div>
+    </vk-menu>
+  </main>
+  <script type="module">
+    import '@slopkit/navigation/vk-menu.js';
+    import '@slopkit/forms/vk-button.js';
+    import '@slopkit/media/vk-icon.js';
+  </script>
+</body>
+</html>

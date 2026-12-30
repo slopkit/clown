@@ -1,4 +1,5 @@
 import { VkBase } from '../core/vk-base.js';
+import { adoptLightStyles } from '../core/vk-light-styles.js';
 
 const styles = `
   :host {
@@ -29,7 +30,24 @@ const styles = `
   :host([placement="bottom"])       .menu { top: 100%; left: 50%; transform: translateX(-50%); margin-top: 4px; }
   :host([placement="bottom-end"])   .menu { top: 100%; right: 0; margin-top: 4px; }
 
-  .item {
+  .submenu {
+    position: relative;
+  }
+  .submenu .menu {
+    left: 100%;
+    top: 0;
+    margin-left: 4px;
+  }
+
+  @keyframes menuIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+`;
+
+/** The items are the page's own markup, out of reach of the shadow styles. */
+const lightStyles = `
+  :where(vk-menu .item) {
     display: flex;
     align-items: center;
     gap: var(--vk-spacing-sm);
@@ -42,36 +60,22 @@ const styles = `
     text-decoration: none;
     font-weight: var(--vk-font-weight-medium);
   }
-  .item:hover { background: var(--vk-color-surface-hover); }
-  .item.danger { color: var(--vk-color-danger-text); }
-  .item.danger:hover { background: var(--vk-color-danger-light); }
+  :where(vk-menu .item:hover) { background: var(--vk-color-surface-hover); }
+  :where(vk-menu .item.danger) { color: var(--vk-color-danger-text); }
+  :where(vk-menu .item.danger:hover) { background: var(--vk-color-danger-light); }
 
-  .item .icon { width: 18px; height: 18px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+  :where(vk-menu .item .icon) { width: 18px; height: 18px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
 
-  .divider {
+  :where(vk-menu .divider) {
     height: 1px;
     background: var(--vk-color-border);
     margin: var(--vk-spacing-xs) 0;
   }
 
-  .submenu {
-    position: relative;
-  }
-  .submenu .menu {
-    left: 100%;
-    top: 0;
-    margin-left: 4px;
-  }
-
-  .shortcut {
+  :where(vk-menu .shortcut) {
     margin-left: auto;
     color: var(--vk-color-text-muted);
     font-size: var(--vk-font-size-xs);
-  }
-
-  @keyframes menuIn {
-    from { opacity: 0; transform: translateY(-4px); }
-    to   { opacity: 1; transform: translateY(0); }
   }
 `;
 
@@ -106,6 +110,7 @@ export class VkMenu extends VkBase {
   }
 
   connectedCallback() {
+    adoptLightStyles(this, 'vk-menu', lightStyles);
     super.connectedCallback();
     this.addEventListener('click', this._onTrigger);
     this.addEventListener('keydown', this._onKeydown);
