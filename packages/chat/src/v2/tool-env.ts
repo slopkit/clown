@@ -2,9 +2,8 @@ import { createContext, useContext } from "react";
 import type { SessionInfo, ToolCall } from "./types.ts";
 
 /**
- * The session a tool row renders in. Cards read the repository link to build
- * merge-request links, and the git status and diffs to say what a file list
- * changed.
+ * The session a tool row renders in. Cards read the repository and the context
+ * to build links, and the git status and diffs to say what a file list changed.
  */
 export const ToolEnvContext = createContext<SessionInfo | undefined>(undefined);
 
@@ -13,26 +12,20 @@ export function useToolEnv(): SessionInfo | undefined {
 }
 
 /**
- * The bare tool name a card is registered under.
+ * The names a card may be registered under for this tool, most specific first.
  *
- * OpenCode registers plugin tools by file name (`mr-comment`), Claude Code
- * prefixes MCP tools (`mcp__agency__mr_comment`), and some harnesses keep a
- * server prefix with a dot or slash. All of them fold to `mr_comment`.
- *
- * rig's memory layer serves slopkit/mem over MCP as the `memory` server, whose
- * tools are bare verbs (`mcp__memory__read`). Those fold to `memory_read`, the
- * name Agency's own memory tools use, so both get the memory cards rather than
- * the file-read row.
+ * OpenCode registers plugin tools by file name (`web-search`), Claude Code
+ * prefixes MCP tools (`mcp__acme__deploy`), and some harnesses keep a server
+ * prefix with a dot or slash. A name with a server gives the server and the
+ * tool together (`acme_deploy`), for servers whose tools are bare verbs such as
+ * `read`, and then the tool alone (`deploy`).
  */
-export function bareToolName(name: string | undefined): string {
-  const value = (name ?? "").trim().toLowerCase();
+export function toolNames(name: string | undefined): string[] {
+  const value = (name ?? "").trim().toLowerCase().replace(/-/g, "_");
   const parts = value.split("__").flatMap((part) => part.split(/[./]/));
-  const last = (parts.pop() ?? value).replace(/-/g, "_");
+  const tool = parts.pop() || value;
   const server = parts.pop();
-  if ((server === "memory" || server === "mem") && last && !last.startsWith("memory_")) {
-    return `memory_${last}`;
-  }
-  return last;
+  return server ? [`${server}_${tool}`, tool] : [tool];
 }
 
 export function asRecord(value: unknown): Record<string, unknown> | null {
@@ -61,7 +54,7 @@ export function inputOf(tool: ToolCall): Record<string, unknown> {
 /**
  * The tool's structured result: the JSON its text output carries, else the
  * harness's `rawOutput` object. Flue and the OpenCode adapters both return
- * the agency tools' result as a JSON string, sometimes under `output`.
+ * a tool's result as a JSON string, sometimes under `output`.
  */
 export function resultOf(tool: ToolCall): Record<string, unknown> {
   const parsed = asRecord(parseJson(tool.output));
@@ -79,39 +72,6 @@ export function num(value: unknown): number | undefined {
   if (typeof value === "number" && Number.isFinite(value)) return value;
   if (typeof value === "string" && /^\d+$/.test(value.trim())) return Number(value);
   return undefined;
-}
-
-function contextValue(session: SessionInfo | undefined, key: string): string | undefined {
-  const pair = session?.context?.find(([name]) => name === key);
-  return pair ? str(pair[1]) : undefined;
-}
-
-/** The repository's web URL, from the session or its CI context. */
-export function projectUrl(session: SessionInfo | undefined): string | undefined {
-  const href = str(session?.repoHref);
-  if (href) return href.replace(/\/+$/, "");
-  const ci = contextValue(session, "CI_PROJECT_URL");
-  if (ci) return ci.replace(/\/+$/, "");
-  const server = contextValue(session, "CI_SERVER_URL");
-  const path = contextValue(session, "CI_PROJECT_PATH") ?? str(session?.repo);
-  if (server && path && !/^https?:/.test(path)) {
-    return `${server.replace(/\/+$/, "")}/${path.replace(/^\/+/, "")}`;
-  }
-  if (path && /^https?:\/\//.test(path)) return path.replace(/\/+$/, "");
-  return undefined;
-}
-
-/** The merge request this session works on, when its context names one. */
-export function sessionMrIid(session: SessionInfo | undefined): number | undefined {
-  return num(contextValue(session, "CI_MERGE_REQUEST_IID"));
-}
-
-export function mrUrl(
-  session: SessionInfo | undefined,
-  iid: number | undefined,
-): string | undefined {
-  const base = projectUrl(session);
-  return base && iid ? `${base}/-/merge_requests/${iid}` : undefined;
 }
 
 export function lineCount(text: string): number {

@@ -8,9 +8,11 @@ elements, a generic transport layer, and an ACP model port.
   `@slopkit/chat/elements/<name>`
 - Pure model: `@slopkit/chat/model`
 - Transport factories: `@slopkit/chat/transport`
+- Parts for tool cards: `@slopkit/chat/cards`
 
 The package has no product knowledge. The host supplies a `ChatSource` and,
-only if its wire format is not raw ACP, a `decode` function.
+only if its wire format is not raw ACP, a `decode` function. A product brings
+the cards of its own tools, and the host says how to read a session's files.
 
 ## Install
 
@@ -47,6 +49,7 @@ inside:
     "@slopkit/chat/react": "https://ui.slopkit.dev/chat/react.js",
     "@slopkit/chat/model": "https://ui.slopkit.dev/chat/model.js",
     "@slopkit/chat/transport": "https://ui.slopkit.dev/chat/transport.js",
+    "@slopkit/chat/cards": "https://ui.slopkit.dev/chat/cards.js",
     "@slopkit/chat/elements/": "https://ui.slopkit.dev/chat/elements/"
   }
 }
@@ -202,6 +205,7 @@ chat.setLayout("none");  // back to the dock
 
 ```js
 import { registerTool } from "@slopkit/chat";
+import { acpChat } from "@slopkit/chat/transport";
 
 const chat = document.querySelector("slopkit-chat");
 chat.setSession({ agent: "deepwriter", repo: "acme/site", branch: "main" });
@@ -218,6 +222,39 @@ registerTool("my-tool", { single: MyTool, multi: MyMulti });
 // Equivalent global from a plain <script>:
 SlopKitChat.registerTool("my-tool", { single: MyTool, multi: MyMulti });
 ```
+
+### Cards for your own tools
+
+`@slopkit/chat/cards` has what the built-in cards are made of, so a product can
+ship the card of its tool as one small module:
+
+```jsx
+import {
+  Card, Chip, createElement, IconMerge, inputOf, MarkdownBody, registerTool,
+  resultOf, str,
+} from "@slopkit/chat/cards";
+
+function DeployCard({ tool }) {
+  const input = inputOf(tool);
+  const result = resultOf(tool);
+  return (
+    <Card tool={tool} target={str(input.app)} icon={IconMerge}
+      chips={result.live === true ? <Chip tone="ok">live</Chip> : null}>
+      <MarkdownBody text={str(input.notes) ?? ""} />
+    </Card>
+  );
+}
+
+registerTool("acme_deploy", { single: DeployCard });
+```
+
+`createElement` and `Fragment` are exported too, so the module needs no React of
+its own. `useToolEnv()` gives the session the call belongs to.
+
+Register the name as `<server>_<tool>` when the tool comes from an MCP server.
+`mcp__acme__deploy`, `acme.deploy`, `acme-deploy` and `acme_deploy` all find
+`acme_deploy`. A prefixed name without such a card finds the card of the tool
+alone, `deploy`.
 
 The tool registry is a shared array exposed as `chat.toolRenderers`. Built-ins
 render `edit`/`write`/`multiedit`/`patch` as a `@pierre/diffs` view, `read`/
@@ -243,39 +280,33 @@ announces the failure. Any truthy marker works (`true` or a string such as
 `setItems` with `kind: "error"` renders the same block. The turn-level `error`
 state from `stopReason` is separate and still marks the turn.
 
-Once a session has a `baseUrl`, the panes read the runtime over HTTP. Each
-request carries `Authorization: Bearer <token>` when the session has a `token`:
+The host fills the panes: the element asks no server about a session. Whatever
+`setSession(patch)` gets is shown, and each call replaces only the fields it
+names: `agent`, `branch`, `repo`, `workdir` and `context` pairs for the Context
+pane, `git` (`{ path, status }`) for the Git pane, `diffs` (`{ name, old, new }`)
+for the Diff pane.
 
-| Request | Drives |
-|---|---|
-| `GET /v1/sessions/{id}/context` | agent, branch, repo, workdir, and context pairs |
-| `GET /v1/sessions/{id}/git/status` | the changed files the Git pane lists |
-| `GET /v1/sessions/{id}/git/diff` | the Diff pane |
-| `GET /v1/sessions/{id}/files` | the workdir tree, as `{ "files": ["src/a.ts"] }` |
-| `GET /v1/sessions/{id}/files?root=1` | the Files pane's tree, from the agent's home |
-| `GET /v1/sessions/{id}/file?path=` | the selected file's preview, as `{ "content": "…" }` |
+A file tree can be large, so it is read when it is needed, through `files`:
 
-The context, status, and diff reads run once the session has an id and a base
-URL. The file tree waits until the Files or Git pane is opened, and again after
-`sessionId` changes, so a large workdir never rides along with the session
-payload. The tree is not a session field. `_rig/git_status` frames and the `git`
-payload carry only the changed subset and never seed it, and `session.paths` no
-longer feeds the Files pane. While the read is in flight the pane shows
-`Loading files…`; without a `baseUrl` and `sessionId` it never fires, so the
-pane stays on that message, and a failed request retries the next time the pane
-is shown. A response that lands after the pane has switched sessions is dropped,
-so the tree never shows the previous session's paths.
+```js
+chat.setSession({
+  sessionId: "s1",
+  files: {
+    // The repository's paths, or with `root` everything around the agent.
+    list: async ({ root }) => ["src/a.ts"],
+    read: async (path) => ({ content: "…" }), // or { binary: true }
+  },
+});
+```
 
-The context, status and diff reads, the two trees and the single-file read go
-through `requestSessionJson` in `src/v2/files.ts`. It owns the guard, the bearer
-header, the query encoding, and the rule that a non-ok status, a thrown request,
-and an unparsable body are all nothing at all; each caller decides whether the
-body it gets is usable. A tree needs a `files` array (`{ "files": [] }` is a real
-answer; a body without one is a failure that retries), while a file read and the
-session hydration merge whatever parsed. The read
-resolves the session at call time, so one made after a switch goes to the new
-id, and `sessionFileReader` keeps one identity so a session update does not
-re-read the file already open in the preview.
+`list` runs once the Files pane (`root: true`) or the Git pane is opened, and
+again after `sessionId` changes. An empty list is an answer; `null` or a
+rejected promise is a failure, which keeps `Loading files…` and is tried again
+the next time the pane is shown. A list that arrives after the pane has switched
+sessions is dropped.
+
+When the host learns that the agent is idle although no `session/prompt` answer
+came, `finishTurn()` without an id ends whatever still runs.
 
 Pick and screenshot are host hooks: the element emits `pick-request` /
 `shot-request`, and the host calls `chat.addAttachment(payload)`, which emits
@@ -313,7 +344,7 @@ Events bubble and are composed so they cross the shadow boundary.
 ### Replayed prompts and live echoes
 
 The session model keeps one turn per prompt and renders `turn.text` as the user
-bubble. Rig replays a transcript as one `user_message_chunk` per prompt, each
+bubble. An agent may replay a transcript as one `user_message_chunk` per prompt, each
 stamped with `_meta.turnId`; the live path also receives a chunk for the same
 prompt while the local echo still carries its internal id.
 
@@ -376,6 +407,10 @@ Factories in `@slopkit/chat/transport`:
 - `sseSource({ url, decode?, fetch? })`
 - `iterableSource(asyncIterable, decode?)`
 - `pollingSource({ fetch, intervalMs, decode? })`
+- `acpChat({ url, sessionId?, cwd?, meta?, clientName?, clientVersion?, WebSocketImpl? })`:
+  the Agent Client Protocol over a WebSocket. It returns `source`, `prompt` and
+  `cancel`, so pass the whole object to `connect`. Anything with those three is
+  a client the element can drive.
 
 ### `webSocketSource` options
 
@@ -437,7 +472,7 @@ resets the counter. This keeps an expired token or bad URL from hot-looping.
     const chat = document.querySelector("slopkit-chat");
 
     chat.connect(
-      webSocketSource({ url: `wss://roast.slopkit.dev/sessions/${sessionId}/events` }),
+      webSocketSource({ url: `wss://agents.example.com/sessions/${sessionId}/events` }),
     );
 
     chat.addEventListener("prompt", (event) => {
@@ -469,5 +504,5 @@ npm run build
 
 `node ci/build-npm-chat.mjs` in the root of the repository builds the npm
 package. `npm run build` is the build for ui.slopkit.dev: it writes `dist/elements.js`, `dist/react.js`, `dist/chat.css`,
-`dist/model.js`, `dist/transport.js`, one file per element under
+`dist/model.js`, `dist/transport.js`, `dist/cards.js`, one file per element under
 `dist/elements/`, and type declarations under `dist/types/`.

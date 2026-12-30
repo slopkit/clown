@@ -110,13 +110,23 @@ export type SessionInfo = {
   paths?: string[];
   git?: GitEntry[];
   diffs?: FileDiff[];
-  baseUrl?: string;
-  token?: string;
+  /** How the Files and Git panes read the session's files. */
+  files?: SessionFiles;
+};
+
+/** Reads the host answers. Each gives null when it fails, and is asked again later. */
+export type SessionFiles = {
+  /**
+   * The paths of the repository, or with `root` of everything the agent has
+   * around it. Asked once a pane needs it; an empty list is an answer.
+   */
+  list: (query: { root: boolean }) => Promise<string[] | null>;
+  read: (path: string) => Promise<FilePreview | null>;
 };
 
 export type Tab = "chat" | "context" | "files" | "git" | "diff";
 
-/** The body of a `/file?path=` read: one file's text, or a marker that it is not. */
+/** One file's text, or a marker that it is not text. */
 export type FilePreview = {
   content?: string;
   binary?: boolean;

@@ -5,6 +5,7 @@ import { join } from "node:path";
 const root = process.cwd();
 const required = [
   "public/chat/elements.js",
+  "public/chat/cards.js",
   "public/chat/chat.css",
   "public/chat/model.js",
   "public/chat/transport.js",

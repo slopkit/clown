@@ -19,6 +19,8 @@ const elementNames = [
 
 const elementEntries: Record<string, string> = {
   elements: resolve(root, "src/index.ts"),
+  // In the same build as the elements: both must share one tool registry.
+  cards: resolve(root, "src/cards.ts"),
   ...Object.fromEntries(
     elementNames.map((name) => [
       `elements/${name}`,

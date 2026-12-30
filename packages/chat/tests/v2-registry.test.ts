@@ -35,6 +35,22 @@ describe("tool registry", () => {
     expect(byKind?.name).toBe("bash");
   });
 
+  it("finds a server's tool by server and tool, then by the tool alone", () => {
+    const Single = () => null;
+    const nameOf = (name: string) =>
+      resolveRenderer({ id: "z", name, status: "done" })?.name;
+    registerTool("notes_read", { single: Single });
+    registerTool("notes_find", { single: Single });
+    expect(nameOf("mcp__notes__read")).toBe("notes_read");
+    expect(nameOf("notes.read")).toBe("notes_read");
+    expect(nameOf("notes-read")).toBe("notes_read");
+    expect(nameOf("mcp__team-notes__notes_find")).toBe("notes_find");
+    // Another server's `read` is not this one's.
+    expect(nameOf("mcp__disk__read")).toBe("read");
+    unregisterTool("notes_read");
+    unregisterTool("notes_find");
+  });
+
   it("supports custom renderers through registerTool", () => {
     const Single = () => null;
     registerTool("custom-tool", { single: Single });
