@@ -111,7 +111,7 @@ function drawSeries(ctx, points, height, fillTop, fillBottom) {
   ctx.fill();
 }
 
-function seriesPeak(values, incomingValue) {
+export function seriesPeak(values, incomingValue) {
   return Math.max(...values, incomingValue, PEAK_FLOOR);
 }
 
