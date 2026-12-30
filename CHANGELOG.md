@@ -4,6 +4,10 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Fixed
+
+- `@slopkit/chat`: when the connection closes, a prompt that waits for its answer fails instead of waiting forever, and so does one sent afterwards. `acpChat().prompt()` rejects with "ACP socket closed".
+
 ## [0.2.0] - 2026-12-29
 
 ### Added

@@ -10,6 +10,7 @@ class FakeSocket {
   onerror: (() => void) | null = null;
   onmessage: ((ev: { data: string }) => void) | null = null;
   closed = false;
+  readyState = 1;
   constructor(url: string) {
     this.url = url;
     FakeSocket.instances.push(this);
@@ -22,6 +23,11 @@ class FakeSocket {
   }
   open() {
     this.onopen?.();
+  }
+  /** The other side went away. */
+  drop() {
+    this.readyState = 3;
+    this.onclose?.();
   }
   message(data: unknown) {
     this.onmessage?.({ data: JSON.stringify(data) });
@@ -125,6 +131,66 @@ describe("acpChat", () => {
       stopReason: "end_turn",
       turnId: "t1",
     });
+  });
+
+  it("rejects a waiting prompt when the socket closes, and later ones at once", async () => {
+    FakeSocket.instances = [];
+    const chat = acpChat({
+      url: "ws://runtime/v1/acp",
+      sessionId: "s1",
+      WebSocketImpl: FakeSocket as unknown as typeof WebSocket,
+    });
+    const statuses: string[] = [];
+    chat.source({ onUpdate: () => {}, onStatus: (s) => statuses.push(s) });
+    const socket = FakeSocket.instances[0]!;
+    socket.open();
+    await tick();
+    socket.message({ jsonrpc: "2.0", id: 1, result: { protocolVersion: 1 } });
+    await tick();
+    socket.message({ jsonrpc: "2.0", id: 2, result: {} });
+    await tick();
+
+    const outcome = (prompt: Promise<unknown>) =>
+      Promise.race([
+        prompt.then(
+          () => "resolved",
+          (error: Error) => error.message,
+        ),
+        tick().then(tick).then(() => "still waiting"),
+      ]);
+
+    const prompt = chat.prompt("hello");
+    await tick();
+    expect(sent(socket).at(-1)!.method).toBe("session/prompt");
+    const waiting = outcome(prompt);
+    socket.drop();
+    expect(await waiting).toBe("ACP socket closed");
+    expect(statuses.at(-1)).toBe("closed");
+
+    expect(await outcome(chat.prompt("again"))).toBe("ACP socket closed");
+  });
+
+  it("rejects a prompt when the socket closes during the handshake", async () => {
+    FakeSocket.instances = [];
+    const chat = acpChat({
+      url: "ws://runtime/v1/acp",
+      sessionId: "s1",
+      WebSocketImpl: FakeSocket as unknown as typeof WebSocket,
+    });
+    const statuses: string[] = [];
+    chat.source({ onUpdate: () => {}, onStatus: (s) => statuses.push(s) });
+    const socket = FakeSocket.instances[0]!;
+    socket.open();
+    await tick();
+
+    let result = "still waiting";
+    chat.prompt("hello").catch((error: Error) => {
+      result = error.message;
+    });
+    socket.drop();
+    await tick();
+    expect(result).toBe("ACP socket closed");
+    expect(statuses).toEqual(["connecting", "closed"]);
   });
 
   it("auto-answers permission requests", async () => {

@@ -62,7 +62,12 @@ export function acpChat(options: AcpChatOptions): AcpChat {
   let disposed = false;
   let nextId = 1;
   let sessionId = options.sessionId;
-  const pending = new Map<number, { resolve: (message: Rpc) => void; reject: (error: unknown) => void }>();
+  type Waiter = {
+    socket: WebSocket;
+    resolve: (message: Rpc) => void;
+    reject: (error: unknown) => void;
+  };
+  const pending = new Map<number, Waiter>();
 
   let ready: Promise<string> = Promise.resolve("");
 
@@ -71,11 +76,23 @@ export function acpChat(options: AcpChatOptions): AcpChat {
   };
 
   const request = (method: string, params: unknown): Promise<Rpc> => {
+    const current = socket;
+    // CLOSING or CLOSED: `send` would drop the message without an error.
+    if (!current || current.readyState >= 2) return Promise.reject(new Error("ACP socket closed"));
     const id = nextId++;
     return new Promise<Rpc>((resolve, reject) => {
-      pending.set(id, { resolve, reject });
+      pending.set(id, { socket: current, resolve, reject });
       send({ jsonrpc: "2.0", id, method, params });
     });
+  };
+
+  /** No answer can arrive on a closed socket, so settle what still waits for one. */
+  const rejectPending = (closed: WebSocket): void => {
+    for (const [id, waiter] of pending) {
+      if (waiter.socket !== closed) continue;
+      pending.delete(id);
+      waiter.reject(new Error("ACP socket closed"));
+    }
   };
 
   const dispatch = (message: Rpc): void => {
@@ -114,6 +131,7 @@ export function acpChat(options: AcpChatOptions): AcpChat {
     new Promise<string>((resolve, reject) => {
       handlers?.onStatus("connecting");
       const current = new Impl(options.url);
+      let closed = false;
       socket = current;
       current.onopen = () => {
         void (async () => {
@@ -151,8 +169,12 @@ export function acpChat(options: AcpChatOptions): AcpChat {
             handlers?.onStatus("open");
             resolve(id);
           } catch (error) {
-            handlers?.onError?.(error);
-            handlers?.onStatus("error");
+            // `onclose` already reported a closed socket, and one the host
+            // closed itself is no error.
+            if (!closed && socket === current) {
+              handlers?.onError?.(error);
+              handlers?.onStatus("error");
+            }
             reject(error);
           }
         })();
@@ -171,6 +193,9 @@ export function acpChat(options: AcpChatOptions): AcpChat {
         reject(new Error("ACP socket error"));
       };
       current.onclose = () => {
+        closed = true;
+        rejectPending(current);
+        reject(new Error("ACP socket closed"));
         if (!disposed) handlers?.onStatus("closed");
       };
     });
