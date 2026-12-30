@@ -388,7 +388,7 @@ pub(crate) static MODULES: &[Module] = &[
     Module {
         specifier: "@slopkit/data-display/vk-sortable.js",
         asset: asset!("assets/js/data-display/vk-sortable.js"),
-        deps: &[22, 27, 31, 150],
+        deps: &[22, 27, 31, 45, 150],
     },
     Module {
         specifier: "@slopkit/data-display/vk-stat.js",
@@ -618,7 +618,7 @@ pub(crate) static MODULES: &[Module] = &[
     Module {
         specifier: "@slopkit/forms/vk-score.js",
         asset: asset!("assets/js/forms/vk-score.js"),
-        deps: &[22],
+        deps: &[22, 45],
     },
     Module {
         specifier: "@slopkit/forms/vk-search.js",

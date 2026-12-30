@@ -111,6 +111,10 @@ function drawSeries(ctx, points, height, fillTop, fillBottom) {
   ctx.fill();
 }
 
+export function seriesPeak(values, incomingValue) {
+  return Math.max(...values, incomingValue, PEAK_FLOOR);
+}
+
 export function createDualSeriesHistory(primaryRaw, secondaryRaw, scale) {
   const history = { primary: [], secondary: [] };
   const primary = scaleSample(primaryRaw, scale);

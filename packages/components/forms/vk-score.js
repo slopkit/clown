@@ -1,4 +1,5 @@
 import { VkBase } from '../core/vk-base.js';
+import { announce } from '../core/vk-utils.js';
 
 const ICONS = {
   up: '<path d="M18 15l-6-6-6 6"/>',
@@ -218,22 +219,15 @@ export class VkScore extends VkBase {
     e.preventDefault();
     this.value = value;
     this.score = score;
-    this._announce();
+    announce(this.$('.live'), () => {
+      const v = this.value;
+      const state = v === 'up' ? 'voted up' : v === 'down' ? 'voted down' : 'vote removed';
+      return `${this._scoreText()}, ${state}`;
+    });
   };
 
   _scoreText(n = this.score) {
     return `score ${n < 0 ? '−' : ''}${Math.abs(n)}`;
-  }
-
-  _announce() {
-    const live = this.$('.live');
-    if (!live) return;
-    live.textContent = '';
-    requestAnimationFrame(() => {
-      const v = this.value;
-      const state = v === 'up' ? 'voted up' : v === 'down' ? 'voted down' : 'vote removed';
-      live.textContent = `${this._scoreText()}, ${state}`;
-    });
   }
 
   _sync() {

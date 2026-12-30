@@ -1,5 +1,5 @@
 import { VkBase } from '@slopkit/core/vk-base.js';
-import { debounce, escapeHtml } from '@slopkit/core/vk-utils.js';
+import { announce, debounce, escapeHtml } from '@slopkit/core/vk-utils.js';
 import { groupFieldStyles, groupHostStyles, groupLabeledFieldStyles } from '@slopkit/core/vk-group-item-styles.js';
 import { FormAssociated, implicitSubmit } from '@slopkit/core/vk-form-control.js';
 import '@slopkit/media/vk-avatar.js';
@@ -604,19 +604,12 @@ export class VkCombobox extends FormAssociated(VkBase) {
     if (this.inline) {
       this._highlight = this._filteredOptions().findIndex((o) => String(o.value) === this.value);
       this._refreshList();
-      this._announce(`Selected ${option.meta ? `${option.meta} ` : ''}${option.label || option.value}`);
+      announce(this.$('.live'), `Selected ${option.meta ? `${option.meta} ` : ''}${option.label || option.value}`);
     } else {
       this._closeDropdown();
     }
     this.emit('vk-change', { value: this.value, option });
     this._syncClear();
-  }
-
-  _announce(text) {
-    const live = this.$('.live');
-    if (!live) return;
-    live.textContent = '';
-    requestAnimationFrame(() => { live.textContent = text; });
   }
 
   _syncInputDisplay() {

@@ -7,6 +7,7 @@ import {
   createDualSeriesHistory,
   drawDualSeriesSparkline,
   scaleSample,
+  seriesPeak,
 } from '@slopkit/charts/sparkline-engine.js';
 
 const VARIANT_COLORS = {
@@ -38,10 +39,6 @@ const styles = `
     height: 100%;
   }
 `;
-
-function seriesPeak(values, incomingValue) {
-  return Math.max(...values, incomingValue, PEAK_FLOOR);
-}
 
 function seriesPeakPair(history, incoming) {
   return Math.max(

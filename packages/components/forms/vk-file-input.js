@@ -1,5 +1,5 @@
 import { VkBase } from '../core/vk-base.js';
-import { escapeHtml } from '../core/vk-utils.js';
+import { announce, escapeHtml } from '../core/vk-utils.js';
 import { nativeChild } from '../core/vk-form-control.js';
 import { formatBytes, requestUpload } from '../core/vk-upload.js';
 import '../media/vk-icon.js';
@@ -247,8 +247,8 @@ export class VkFileInput extends VkBase {
     entry.error = state === 'error' ? (message || 'Upload failed') : '';
     if (state === 'done') entry.progress = 100;
     this._renderRows();
-    if (state === 'done') this._announce(`${entry.file.name} uploaded`);
-    if (state === 'error') this._announce(`${entry.file.name}: ${entry.error}`);
+    if (state === 'done') announce(this.$('.live'), `${entry.file.name} uploaded`);
+    if (state === 'error') announce(this.$('.live'), `${entry.file.name}: ${entry.error}`);
   }
 
   /** Remove a row (aborts its upload when this component started it). */
@@ -383,13 +383,6 @@ export class VkFileInput extends VkBase {
       [...native.files].filter((f) => f !== file).forEach((f) => dt.items.add(f));
       native.files = dt.files;
     } catch { /* ignore */ }
-  }
-
-  _announce(text) {
-    const live = this.$('.live');
-    if (!live) return;
-    live.textContent = '';
-    requestAnimationFrame(() => { live.textContent = text; });
   }
 
   _iconName() {
