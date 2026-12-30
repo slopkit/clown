@@ -1,5 +1,6 @@
 import { VkBase } from '../core/vk-base.js';
 import { escapeHtml } from '../core/vk-utils.js';
+import { faceSvg } from '../core/vk-face.js';
 
 // The `user` icon of vk-icon, inline: importing vk-icon for it would add the
 // whole icon set to every component that shows an avatar.
@@ -53,6 +54,8 @@ const styles = `
     user-select: none;
   }
 
+  .face { display: block; width: 100%; height: 100%; }
+
   .fallback svg {
     width: calc(var(--vk-avatar-size, 40px) * 0.55);
     height: calc(var(--vk-avatar-size, 40px) * 0.55);
@@ -83,10 +86,11 @@ const styles = `
 
 /**
  * @vk-component
- * User avatar with initials, image, or status.
+ * Avatar of a person or an agent, from an image, initials or a generated face, with an optional status.
  * @category media
  * @attr src string
  * @attr initials string
+ * @attr face string - Seed for a generated face, such as the name of an agent: the same seed always gives the same face. Goes well with `square`
  * @attr size string|number values=sm|md|lg
  * @attr square boolean
  * @attr status string values=online|away|offline|busy
@@ -96,13 +100,19 @@ const styles = `
  */
 export class VkAvatar extends VkBase {
   static tag = 'vk-avatar';
-  static observedAttributes = ['src', 'alt', 'size', 'square', 'status'];
+  static observedAttributes = ['src', 'alt', 'initials', 'face', 'size', 'square', 'status'];
 
   get src() { return this.getAttribute('src') || ''; }
   set src(v) { this.setAttribute('src', v); }
 
   get alt() { return this.getAttribute('alt') || 'avatar'; }
   set alt(v) { this.setAttribute('alt', v); }
+
+  get initials() { return this.getAttribute('initials') || ''; }
+  set initials(v) { this.setAttribute('initials', v); }
+
+  get face() { return this.getAttribute('face') || ''; }
+  set face(v) { this.setAttribute('face', v); }
 
   get size() { return this.getAttribute('size') || 'md'; }
   set size(v) { this.setAttribute('size', v); }
@@ -123,7 +133,7 @@ export class VkAvatar extends VkBase {
   render() {
     const src = this.src;
     const alt = this.alt;
-    const initials = (this.getAttribute('initials') || '').slice(0, 2);
+    const initials = this.initials.slice(0, 2);
     const status = this.status;
     const statusBadge = status
       ? `<div class="badge" part="badge" aria-hidden="true"></div>`
@@ -138,6 +148,8 @@ export class VkAvatar extends VkBase {
     let content;
     if (src) {
       content = `<img src="${escapeHtml(src)}" alt="">`;
+    } else if (this.face) {
+      content = faceSvg(this.face, '100%');
     } else if (initials) {
       content = `<div class="fallback" aria-hidden="true">${escapeHtml(initials)}</div>`;
     } else {

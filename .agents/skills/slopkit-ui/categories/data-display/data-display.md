@@ -12,6 +12,7 @@ Cards, tables, stats, and structured content.
 - vk-list.md
 - vk-carousel.md
 - vk-timeline.md
+- vk-time-bar.md
 - vk-kanban.md
 - vk-sortable.md
 - vk-board.md

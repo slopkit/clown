@@ -98,6 +98,11 @@ version in `CHANGELOG.md`, merge, and start the manual `publish:npm` job on that
 `main` pipeline. It skips a version npmjs.org already has. Every merge to `main`
 also publishes a `-dev` build to the GitLab registry.
 
+`ci/build-npm-chat.mjs` does the same for `@slopkit/chat` in `npm-chat/`, and
+checks it. It is another build than the one on ui.slopkit.dev: React, Shiki and
+Pierre's packages stay imports instead of being bundled. Its version is in
+`packages/chat/package.json`, and its release job is `publish:npm-chat`.
+
 ## Quick start
 
 ```html

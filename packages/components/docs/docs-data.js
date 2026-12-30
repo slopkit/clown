@@ -2601,7 +2601,7 @@ export const DOC_CATEGORIES = [
         "id": "copy",
         "tag": "vk-copy",
         "title": "Copy",
-        "description": "Copy-to-clipboard button with icon; switches to a checkmark when copied.",
+        "description": "Copy-to-clipboard button with icon; switches to a checkmark when copied. With `block` it also shows the text, for a command, an address or a token, and selects it where the browser does not let the page copy.",
         "attributes": [
           {
             "name": "text",
@@ -2620,12 +2620,21 @@ export const DOC_CATEGORIES = [
             "name": "icon-only",
             "type": "boolean",
             "description": "Icon button without visible label"
+          },
+          {
+            "name": "block",
+            "type": "boolean",
+            "description": "The text in a box, with the button in its corner"
           }
         ],
         "events": [
           {
             "name": "vk-copy",
             "detail": "{ text: string }"
+          },
+          {
+            "name": "vk-copy-error",
+            "detail": "{ text: string } the browser refused, as it does without a secure connection"
           }
         ],
         "slots": [
@@ -2634,7 +2643,7 @@ export const DOC_CATEGORIES = [
             "description": "Main content"
           }
         ],
-        "example": "<vk-copy text=\"npm run dev\" label=\"Copy command\"></vk-copy>",
+        "example": "<vk-copy text=\"npm run dev\" label=\"Copy command\"></vk-copy> <vk-copy block text=\"npm run dev\" label=\"Copy the command\"></vk-copy>",
         "modulePath": "forms/vk-copy.js",
         "moduleDir": "forms",
         "demo": "<vk-copy text=\"hello@slopkit-ui\" label=\"Copy\"></vk-copy>",
@@ -2646,6 +2655,10 @@ export const DOC_CATEGORIES = [
           {
             "label": "icon only",
             "html": "<vk-copy icon-only text=\"hello@slopkit-ui\"></vk-copy>"
+          },
+          {
+            "label": "block",
+            "html": "<vk-copy block text=\"npm install @slopkit/ui\" label=\"Copy the command\" style=\"max-width:420px\"></vk-copy>"
           }
         ]
       },
@@ -3358,6 +3371,102 @@ export const DOC_CATEGORIES = [
           {
             "label": "markup · slots",
             "html": "<vk-timeline style=\"max-width:640px\"><div step=\"1\" title=\"Kickoff\" desc=\"Align on goals and scope.\"><div step=\"1.1\" icon=\"edit\" title=\"Brief\" desc=\"Share context in plain language.\"></div><div step=\"1.2\" icon=\"message\" title=\"Q&amp;A\" desc=\"Async follow-up questions.\"></div></div><div step=\"2\" title=\"Delivery\" desc=\"Build and ship in iterations.\"><div step=\"2.1\" icon=\"wrench\" title=\"Build\" desc=\"Daily progress on priority work.\"></div></div></vk-timeline>"
+          }
+        ]
+      },
+      {
+        "id": "time-bar",
+        "tag": "vk-time-bar",
+        "title": "Time Bar",
+        "description": "What happened over time, with a playhead: one thin strip, or a lane for each worker or step when it is dragged taller. The reader moves the playhead to look at an earlier moment, zooms with ctrl or cmd and the wheel or a pinch, and moves sideways with shift and the wheel. `lanes`, `spans`, `marks`, `start`, `end` and `at` are also properties that take arrays and milliseconds; set `formatClock(ms, seconds)` and `formatDay(ms)` to write times your own way.",
+        "attributes": [
+          {
+            "name": "lanes",
+            "type": "string",
+            "description": "JSON [{ id, name }], top to bottom; a lane without spans is left out"
+          },
+          {
+            "name": "spans",
+            "type": "string",
+            "description": "JSON [{ lane, from, to, state: active|queued|waiting, label, laneLabel, info, who: { name, face, picture } }]. No `to` means it still goes on. `label` can be a list from long to short, and the first that fits is drawn; `laneLabel` replaces it in the lanes. `info` is the sentence for the pointer and for screen readers. `face` is a seed for a generated agent face"
+          },
+          {
+            "name": "marks",
+            "type": "string",
+            "description": "JSON [{ at, label, icon: branch|file|image|list|message|terminal|video }]"
+          },
+          {
+            "name": "start",
+            "type": "string",
+            "description": "Beginning, as milliseconds or an ISO date; by default the first span"
+          },
+          {
+            "name": "end",
+            "type": "string",
+            "description": "End, by default the end of the last span; move it on for something that still runs"
+          },
+          {
+            "name": "at",
+            "type": "string",
+            "description": "Where the playhead is; without it, at the end"
+          },
+          {
+            "name": "step",
+            "type": "number",
+            "default": "60000",
+            "description": "Milliseconds that an arrow key moves; ten steps are the closest zoom"
+          },
+          {
+            "name": "height",
+            "type": "number",
+            "default": "36",
+            "description": "From 110 there are lanes"
+          },
+          {
+            "name": "max-height",
+            "type": "number",
+            "default": "420"
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "default": "Time",
+            "description": "Accessible name"
+          },
+          {
+            "name": "now-label",
+            "type": "string",
+            "default": "Now",
+            "description": "What the end is called"
+          }
+        ],
+        "events": [
+          {
+            "name": "vk-seek",
+            "detail": "{ at: number|null } null means the end"
+          },
+          {
+            "name": "vk-resize",
+            "detail": "{ height: number }"
+          }
+        ],
+        "slots": [],
+        "example": "<vk-time-bar start=\"2026-01-05T09:00Z\" end=\"2026-01-05T10:00Z\" lanes='[{\"id\":\"build\",\"name\":\"Build\"}]' spans='[{\"lane\":\"build\",\"from\":\"2026-01-05T09:05Z\",\"to\":\"2026-01-05T09:40Z\",\"state\":\"active\",\"label\":\"Build\",\"info\":\"Build ran 35 min\"}]'></vk-time-bar>",
+        "modulePath": "data-display/vk-time-bar.js",
+        "moduleDir": "data-display",
+        "demo": "<vk-time-bar height=\"180\" label=\"Time\" start=\"2026-01-05T09:00:00.000Z\" end=\"2026-01-05T11:00:00.000Z\" lanes='[{\"id\":\"plan\",\"name\":\"Plan\"},{\"id\":\"build\",\"name\":\"Build\"},{\"id\":\"test\",\"name\":\"Test\"}]' spans='[{\"lane\":\"plan\",\"from\":\"2026-01-05T09:00:00.000Z\",\"to\":\"2026-01-05T09:14:00.000Z\",\"state\":\"active\",\"label\":\"Plan\",\"laneLabel\":\"Round 1\",\"info\":\"Plan: Planner worked 14 min\",\"who\":{\"name\":\"Planner\",\"face\":\"planner\"}},{\"lane\":\"plan\",\"from\":\"2026-01-05T09:14:00.000Z\",\"to\":\"2026-01-05T09:32:00.000Z\",\"state\":\"waiting\",\"label\":[\"Plan, 18 min\",\"Plan\"],\"laneLabel\":\"18 min\",\"info\":\"Plan: waited for a person 18 min\"},{\"lane\":\"build\",\"from\":\"2026-01-05T09:32:00.000Z\",\"to\":\"2026-01-05T10:10:00.000Z\",\"state\":\"active\",\"label\":\"Build\",\"laneLabel\":\"Round 1\",\"info\":\"Build: Builder worked 38 min\",\"who\":{\"name\":\"Builder\",\"face\":\"builder\"}},{\"lane\":\"test\",\"from\":\"2026-01-05T10:10:00.000Z\",\"to\":\"2026-01-05T10:24:00.000Z\",\"state\":\"queued\",\"label\":[\"Test, 14 min\",\"Test\"],\"laneLabel\":\"14 min\",\"info\":\"Test: in a queue 14 min\"},{\"lane\":\"test\",\"from\":\"2026-01-05T10:24:00.000Z\",\"to\":\"2026-01-05T10:40:00.000Z\",\"state\":\"active\",\"label\":\"Test\",\"laneLabel\":\"Round 1\",\"info\":\"Test: Tester worked 16 min\",\"who\":{\"name\":\"Tester\",\"face\":\"tester\"}},{\"lane\":\"build\",\"from\":\"2026-01-05T10:40:00.000Z\",\"state\":\"active\",\"label\":\"Build 2\",\"laneLabel\":\"Round 2\",\"info\":\"Build 2: Builder works on it\",\"who\":{\"name\":\"Builder\",\"face\":\"builder\"}}]' marks='[{\"at\":\"2026-01-05T09:13:00.000Z\",\"label\":\"Plan\",\"icon\":\"file\"},{\"at\":\"2026-01-05T09:32:00.000Z\",\"label\":\"Marta wrote a message\",\"icon\":\"message\"},{\"at\":\"2026-01-05T10:38:00.000Z\",\"label\":\"Recording\",\"icon\":\"video\"}]'></vk-time-bar>",
+        "variantDemos": [
+          {
+            "label": "thin strip",
+            "html": "<vk-time-bar  label=\"Time\" start=\"2026-01-05T09:00:00.000Z\" end=\"2026-01-05T11:00:00.000Z\" lanes='[{\"id\":\"plan\",\"name\":\"Plan\"},{\"id\":\"build\",\"name\":\"Build\"},{\"id\":\"test\",\"name\":\"Test\"}]' spans='[{\"lane\":\"plan\",\"from\":\"2026-01-05T09:00:00.000Z\",\"to\":\"2026-01-05T09:14:00.000Z\",\"state\":\"active\",\"label\":\"Plan\",\"laneLabel\":\"Round 1\",\"info\":\"Plan: Planner worked 14 min\",\"who\":{\"name\":\"Planner\",\"face\":\"planner\"}},{\"lane\":\"plan\",\"from\":\"2026-01-05T09:14:00.000Z\",\"to\":\"2026-01-05T09:32:00.000Z\",\"state\":\"waiting\",\"label\":[\"Plan, 18 min\",\"Plan\"],\"laneLabel\":\"18 min\",\"info\":\"Plan: waited for a person 18 min\"},{\"lane\":\"build\",\"from\":\"2026-01-05T09:32:00.000Z\",\"to\":\"2026-01-05T10:10:00.000Z\",\"state\":\"active\",\"label\":\"Build\",\"laneLabel\":\"Round 1\",\"info\":\"Build: Builder worked 38 min\",\"who\":{\"name\":\"Builder\",\"face\":\"builder\"}},{\"lane\":\"test\",\"from\":\"2026-01-05T10:10:00.000Z\",\"to\":\"2026-01-05T10:24:00.000Z\",\"state\":\"queued\",\"label\":[\"Test, 14 min\",\"Test\"],\"laneLabel\":\"14 min\",\"info\":\"Test: in a queue 14 min\"},{\"lane\":\"test\",\"from\":\"2026-01-05T10:24:00.000Z\",\"to\":\"2026-01-05T10:40:00.000Z\",\"state\":\"active\",\"label\":\"Test\",\"laneLabel\":\"Round 1\",\"info\":\"Test: Tester worked 16 min\",\"who\":{\"name\":\"Tester\",\"face\":\"tester\"}},{\"lane\":\"build\",\"from\":\"2026-01-05T10:40:00.000Z\",\"state\":\"active\",\"label\":\"Build 2\",\"laneLabel\":\"Round 2\",\"info\":\"Build 2: Builder works on it\",\"who\":{\"name\":\"Builder\",\"face\":\"builder\"}}]' marks='[{\"at\":\"2026-01-05T09:13:00.000Z\",\"label\":\"Plan\",\"icon\":\"file\"},{\"at\":\"2026-01-05T09:32:00.000Z\",\"label\":\"Marta wrote a message\",\"icon\":\"message\"},{\"at\":\"2026-01-05T10:38:00.000Z\",\"label\":\"Recording\",\"icon\":\"video\"}]'></vk-time-bar>"
+          },
+          {
+            "label": "lanes",
+            "html": "<vk-time-bar height=\"180\" label=\"Time\" start=\"2026-01-05T09:00:00.000Z\" end=\"2026-01-05T11:00:00.000Z\" lanes='[{\"id\":\"plan\",\"name\":\"Plan\"},{\"id\":\"build\",\"name\":\"Build\"},{\"id\":\"test\",\"name\":\"Test\"}]' spans='[{\"lane\":\"plan\",\"from\":\"2026-01-05T09:00:00.000Z\",\"to\":\"2026-01-05T09:14:00.000Z\",\"state\":\"active\",\"label\":\"Plan\",\"laneLabel\":\"Round 1\",\"info\":\"Plan: Planner worked 14 min\",\"who\":{\"name\":\"Planner\",\"face\":\"planner\"}},{\"lane\":\"plan\",\"from\":\"2026-01-05T09:14:00.000Z\",\"to\":\"2026-01-05T09:32:00.000Z\",\"state\":\"waiting\",\"label\":[\"Plan, 18 min\",\"Plan\"],\"laneLabel\":\"18 min\",\"info\":\"Plan: waited for a person 18 min\"},{\"lane\":\"build\",\"from\":\"2026-01-05T09:32:00.000Z\",\"to\":\"2026-01-05T10:10:00.000Z\",\"state\":\"active\",\"label\":\"Build\",\"laneLabel\":\"Round 1\",\"info\":\"Build: Builder worked 38 min\",\"who\":{\"name\":\"Builder\",\"face\":\"builder\"}},{\"lane\":\"test\",\"from\":\"2026-01-05T10:10:00.000Z\",\"to\":\"2026-01-05T10:24:00.000Z\",\"state\":\"queued\",\"label\":[\"Test, 14 min\",\"Test\"],\"laneLabel\":\"14 min\",\"info\":\"Test: in a queue 14 min\"},{\"lane\":\"test\",\"from\":\"2026-01-05T10:24:00.000Z\",\"to\":\"2026-01-05T10:40:00.000Z\",\"state\":\"active\",\"label\":\"Test\",\"laneLabel\":\"Round 1\",\"info\":\"Test: Tester worked 16 min\",\"who\":{\"name\":\"Tester\",\"face\":\"tester\"}},{\"lane\":\"build\",\"from\":\"2026-01-05T10:40:00.000Z\",\"state\":\"active\",\"label\":\"Build 2\",\"laneLabel\":\"Round 2\",\"info\":\"Build 2: Builder works on it\",\"who\":{\"name\":\"Builder\",\"face\":\"builder\"}}]' marks='[{\"at\":\"2026-01-05T09:13:00.000Z\",\"label\":\"Plan\",\"icon\":\"file\"},{\"at\":\"2026-01-05T09:32:00.000Z\",\"label\":\"Marta wrote a message\",\"icon\":\"message\"},{\"at\":\"2026-01-05T10:38:00.000Z\",\"label\":\"Recording\",\"icon\":\"video\"}]'></vk-time-bar>"
+          },
+          {
+            "label": "looking back",
+            "html": "<vk-time-bar height=\"180\" at=\"2026-01-05T09:50:00.000Z\" label=\"Time\" start=\"2026-01-05T09:00:00.000Z\" end=\"2026-01-05T11:00:00.000Z\" lanes='[{\"id\":\"plan\",\"name\":\"Plan\"},{\"id\":\"build\",\"name\":\"Build\"},{\"id\":\"test\",\"name\":\"Test\"}]' spans='[{\"lane\":\"plan\",\"from\":\"2026-01-05T09:00:00.000Z\",\"to\":\"2026-01-05T09:14:00.000Z\",\"state\":\"active\",\"label\":\"Plan\",\"laneLabel\":\"Round 1\",\"info\":\"Plan: Planner worked 14 min\",\"who\":{\"name\":\"Planner\",\"face\":\"planner\"}},{\"lane\":\"plan\",\"from\":\"2026-01-05T09:14:00.000Z\",\"to\":\"2026-01-05T09:32:00.000Z\",\"state\":\"waiting\",\"label\":[\"Plan, 18 min\",\"Plan\"],\"laneLabel\":\"18 min\",\"info\":\"Plan: waited for a person 18 min\"},{\"lane\":\"build\",\"from\":\"2026-01-05T09:32:00.000Z\",\"to\":\"2026-01-05T10:10:00.000Z\",\"state\":\"active\",\"label\":\"Build\",\"laneLabel\":\"Round 1\",\"info\":\"Build: Builder worked 38 min\",\"who\":{\"name\":\"Builder\",\"face\":\"builder\"}},{\"lane\":\"test\",\"from\":\"2026-01-05T10:10:00.000Z\",\"to\":\"2026-01-05T10:24:00.000Z\",\"state\":\"queued\",\"label\":[\"Test, 14 min\",\"Test\"],\"laneLabel\":\"14 min\",\"info\":\"Test: in a queue 14 min\"},{\"lane\":\"test\",\"from\":\"2026-01-05T10:24:00.000Z\",\"to\":\"2026-01-05T10:40:00.000Z\",\"state\":\"active\",\"label\":\"Test\",\"laneLabel\":\"Round 1\",\"info\":\"Test: Tester worked 16 min\",\"who\":{\"name\":\"Tester\",\"face\":\"tester\"}},{\"lane\":\"build\",\"from\":\"2026-01-05T10:40:00.000Z\",\"state\":\"active\",\"label\":\"Build 2\",\"laneLabel\":\"Round 2\",\"info\":\"Build 2: Builder works on it\",\"who\":{\"name\":\"Builder\",\"face\":\"builder\"}}]' marks='[{\"at\":\"2026-01-05T09:13:00.000Z\",\"label\":\"Plan\",\"icon\":\"file\"},{\"at\":\"2026-01-05T09:32:00.000Z\",\"label\":\"Marta wrote a message\",\"icon\":\"message\"},{\"at\":\"2026-01-05T10:38:00.000Z\",\"label\":\"Recording\",\"icon\":\"video\"}]'></vk-time-bar>"
           }
         ]
       },
@@ -4638,6 +4747,56 @@ export const DOC_CATEGORIES = [
         "modulePath": "feedback/vk-log.js",
         "moduleDir": "feedback",
         "demo": "<vk-log lines='[{\"level\":\"info\",\"message\":\"Server started\"},{\"level\":\"warn\",\"message\":\"Deprecated API\"},{\"level\":\"error\",\"message\":\"Request failed\"}]' style=\"max-width:480px\"></vk-log>"
+      },
+      {
+        "id": "output",
+        "tag": "vk-output",
+        "title": "Output",
+        "description": "What a program writes, as it writes it: ANSI colours, progress bars that redraw their line, and a view that stays at the end until the reader scrolls up. Give it pieces with `write(string | Uint8Array)`; `clear()` starts again and `scrollToEnd()` goes back to the end.",
+        "attributes": [
+          {
+            "name": "label",
+            "type": "string",
+            "default": "Output",
+            "description": "Accessible name"
+          },
+          {
+            "name": "max-lines",
+            "type": "number",
+            "default": "5000",
+            "description": "Lines to keep; older ones are dropped"
+          },
+          {
+            "name": "empty",
+            "type": "string",
+            "description": "What to say while there is no output"
+          }
+        ],
+        "events": [
+          {
+            "name": "vk-follow",
+            "detail": "{ following: boolean } the reader left the end, or came back to it"
+          }
+        ],
+        "slots": [
+          {
+            "name": "(default)",
+            "description": "Text to start with, for output that is already there"
+          },
+          {
+            "name": "note",
+            "description": "A line under the output, such as the state of the connection"
+          },
+          {
+            "name": "actions",
+            "description": "Links or buttons at the end of that line"
+          }
+        ],
+        "example": "<vk-output label=\"Build\" empty=\"It has written nothing yet.\"></vk-output>",
+        "modulePath": "feedback/vk-output.js",
+        "moduleDir": "feedback",
+        "init": "output",
+        "demo": "<vk-output label=\"Build\" empty=\"It has written nothing yet.\" style=\"--vk-output-max-height:14rem\"><span slot=\"note\">Connected</span></vk-output>"
       }
     ]
   },
@@ -5711,10 +5870,55 @@ export const DOC_CATEGORIES = [
         "demo": "<vk-image ratio=\"1.6\" src=\"https://picsum.photos/seed/vk1/640/400\" alt=\"Mountain vista\" style=\"max-width:280px\"></vk-image>"
       },
       {
+        "id": "preview-frame",
+        "tag": "vk-preview-frame",
+        "title": "Preview Frame",
+        "description": "A running website inside the page, with an address bar, load again, and the width of a tablet or a phone, for previews of a change. It opens only web addresses, and never a page of its own origin, which would run with the reader's session.",
+        "attributes": [
+          {
+            "name": "src",
+            "type": "string",
+            "description": "Address to open"
+          },
+          {
+            "name": "size",
+            "type": "string",
+            "default": "full",
+            "values": [
+              "full",
+              "tablet",
+              "phone"
+            ]
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "default": "Preview",
+            "description": "Accessible name of the frame"
+          }
+        ],
+        "events": [
+          {
+            "name": "vk-navigate",
+            "detail": "{ url: string } the reader opened another address"
+          }
+        ],
+        "slots": [
+          {
+            "name": "start",
+            "description": "Between load again and the address, such as a choice of previews"
+          }
+        ],
+        "example": "<vk-preview-frame src=\"https://example.com/\" label=\"Example\"></vk-preview-frame>",
+        "modulePath": "media/vk-preview-frame.js",
+        "moduleDir": "media",
+        "demo": "<vk-preview-frame src=\"https://example.com/\" label=\"Example\" size=\"phone\"></vk-preview-frame>"
+      },
+      {
         "id": "avatar",
         "tag": "vk-avatar",
         "title": "Avatar",
-        "description": "User avatar with initials, image, or status.",
+        "description": "Avatar of a person or an agent, from an image, initials or a generated face, with an optional status.",
         "attributes": [
           {
             "name": "src",
@@ -5723,6 +5927,11 @@ export const DOC_CATEGORIES = [
           {
             "name": "initials",
             "type": "string"
+          },
+          {
+            "name": "face",
+            "type": "string",
+            "description": "Seed for a generated face, such as the name of an agent: the same seed always gives the same face. Goes well with `square`"
           },
           {
             "name": "size",
@@ -5769,6 +5978,10 @@ export const DOC_CATEGORIES = [
           {
             "label": "initials",
             "html": "<div style=\"display:flex;gap:0.5rem\"><vk-avatar initials=\"AB\"></vk-avatar><vk-avatar initials=\"CD\" square></vk-avatar></div>"
+          },
+          {
+            "label": "generated face",
+            "html": "<div style=\"display:flex;gap:0.5rem\"><vk-avatar face=\"planner\" alt=\"Planner\" square></vk-avatar><vk-avatar face=\"builder\" alt=\"Builder\" square></vk-avatar><vk-avatar face=\"reviewer\" alt=\"Reviewer\" square status=\"online\"></vk-avatar></div>"
           },
           {
             "label": "online",
@@ -6329,6 +6542,75 @@ export const DOC_CATEGORIES = [
           {
             "label": "ascii · plain",
             "html": "<vk-mermaid mode=\"ascii\" plain style=\"max-width:520px\" content=\"graph LR\\n  A --> B --> C\"></vk-mermaid>"
+          }
+        ]
+      },
+      {
+        "id": "flow",
+        "tag": "vk-flow",
+        "title": "Flow",
+        "description": "The steps of a process as a graph with the state of each one, for pipelines and workflows. It lays the steps out itself, left to right or top to bottom, whichever keeps the text readable. Drag to move, ctrl or cmd with the wheel or a pinch to zoom. `nodes` and `edges` are also properties that take arrays.",
+        "attributes": [
+          {
+            "name": "nodes",
+            "type": "string",
+            "description": "JSON [{ id, name, state: done|active|waiting|queued|todo|skipped, detail, short, who: { name, face, picture } }]. `detail` is the second line, by default the state in words; `short` replaces it where there is little room. `face` is a seed for a generated agent face. A node without a state is drawn plain"
+          },
+          {
+            "name": "edges",
+            "type": "string",
+            "description": "JSON [{ from, to, label, short, back }]. `back` returns to an earlier step and is drawn dashed around the outside; `short` replaces the label where there is little room"
+          },
+          {
+            "name": "controls",
+            "type": "boolean",
+            "description": "Buttons to zoom and to fit"
+          },
+          {
+            "name": "selectable",
+            "type": "boolean",
+            "description": "Nodes are buttons"
+          },
+          {
+            "name": "selected",
+            "type": "string",
+            "description": "Id of the selected node"
+          },
+          {
+            "name": "grow",
+            "type": "boolean",
+            "description": "Take the height the steps need instead of filling a box"
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "default": "Steps",
+            "description": "Accessible name"
+          }
+        ],
+        "events": [
+          {
+            "name": "vk-select",
+            "detail": "{ id: string }"
+          }
+        ],
+        "slots": [],
+        "example": "<vk-flow grow nodes='[{\"id\":\"build\",\"name\":\"Build\",\"state\":\"done\"},{\"id\":\"test\",\"name\":\"Test\",\"state\":\"active\"},{\"id\":\"land\",\"name\":\"Land\",\"state\":\"todo\"}]' edges='[{\"from\":\"build\",\"to\":\"test\"},{\"from\":\"test\",\"to\":\"build\",\"back\":true,\"label\":\"again\"},{\"from\":\"test\",\"to\":\"land\"}]'></vk-flow>",
+        "modulePath": "charts/vk-flow.js",
+        "moduleDir": "charts",
+        "demo": "<vk-flow controls grow nodes='[{\"id\":\"plan\",\"name\":\"Plan\",\"state\":\"done\",\"detail\":\"Done in 2 rounds\",\"short\":\"2 rounds\"},{\"id\":\"build\",\"name\":\"Build\",\"state\":\"done\"},{\"id\":\"review\",\"name\":\"Review\",\"state\":\"active\",\"detail\":\"Reviewer works\",\"short\":\"Reviewer\",\"who\":{\"name\":\"Reviewer\",\"face\":\"reviewer\"}},{\"id\":\"test\",\"name\":\"Test\",\"state\":\"queued\"},{\"id\":\"land\",\"name\":\"Land\",\"state\":\"todo\"}]' edges='[{\"from\":\"plan\",\"to\":\"build\"},{\"from\":\"build\",\"to\":\"review\"},{\"from\":\"build\",\"to\":\"test\"},{\"from\":\"review\",\"to\":\"build\",\"back\":true,\"label\":\"Round 1 of 3\",\"short\":\"1 of 3\"},{\"from\":\"review\",\"to\":\"land\"},{\"from\":\"test\",\"to\":\"land\"}]'></vk-flow>",
+        "variantDemos": [
+          {
+            "label": "states",
+            "html": "<vk-flow controls grow nodes='[{\"id\":\"plan\",\"name\":\"Plan\",\"state\":\"done\",\"detail\":\"Done in 2 rounds\",\"short\":\"2 rounds\"},{\"id\":\"build\",\"name\":\"Build\",\"state\":\"done\"},{\"id\":\"review\",\"name\":\"Review\",\"state\":\"active\",\"detail\":\"Reviewer works\",\"short\":\"Reviewer\",\"who\":{\"name\":\"Reviewer\",\"face\":\"reviewer\"}},{\"id\":\"test\",\"name\":\"Test\",\"state\":\"queued\"},{\"id\":\"land\",\"name\":\"Land\",\"state\":\"todo\"}]' edges='[{\"from\":\"plan\",\"to\":\"build\"},{\"from\":\"build\",\"to\":\"review\"},{\"from\":\"build\",\"to\":\"test\"},{\"from\":\"review\",\"to\":\"build\",\"back\":true,\"label\":\"Round 1 of 3\",\"short\":\"1 of 3\"},{\"from\":\"review\",\"to\":\"land\"},{\"from\":\"test\",\"to\":\"land\"}]'></vk-flow>"
+          },
+          {
+            "label": "narrow",
+            "html": "<div style=\"max-width:320px\"><vk-flow controls style=\"height:26rem\" nodes='[{\"id\":\"plan\",\"name\":\"Plan\",\"state\":\"done\",\"detail\":\"Done in 2 rounds\",\"short\":\"2 rounds\"},{\"id\":\"build\",\"name\":\"Build\",\"state\":\"done\"},{\"id\":\"review\",\"name\":\"Review\",\"state\":\"active\",\"detail\":\"Reviewer works\",\"short\":\"Reviewer\",\"who\":{\"name\":\"Reviewer\",\"face\":\"reviewer\"}},{\"id\":\"test\",\"name\":\"Test\",\"state\":\"queued\"},{\"id\":\"land\",\"name\":\"Land\",\"state\":\"todo\"}]' edges='[{\"from\":\"plan\",\"to\":\"build\"},{\"from\":\"build\",\"to\":\"review\"},{\"from\":\"build\",\"to\":\"test\"},{\"from\":\"review\",\"to\":\"build\",\"back\":true,\"label\":\"Round 1 of 3\",\"short\":\"1 of 3\"},{\"from\":\"review\",\"to\":\"land\"},{\"from\":\"test\",\"to\":\"land\"}]'></vk-flow></div>"
+          },
+          {
+            "label": "selectable",
+            "html": "<vk-flow grow selectable selected=\"build\" nodes='[{\"id\":\"plan\",\"name\":\"Plan\",\"detail\":\"Planner\",\"who\":{\"name\":\"Planner\",\"face\":\"plan\"}},{\"id\":\"build\",\"name\":\"Build\",\"detail\":\"Builder\",\"who\":{\"name\":\"Builder\",\"face\":\"build\"}},{\"id\":\"review\",\"name\":\"Review\",\"detail\":\"Reviewer\",\"who\":{\"name\":\"Reviewer\",\"face\":\"review\"}},{\"id\":\"test\",\"name\":\"Test\",\"detail\":\"Tester\",\"who\":{\"name\":\"Tester\",\"face\":\"test\"}},{\"id\":\"land\",\"name\":\"Land\",\"detail\":\"Lander\",\"who\":{\"name\":\"Lander\",\"face\":\"land\"}}]' edges='[{\"from\":\"plan\",\"to\":\"build\"},{\"from\":\"build\",\"to\":\"review\"},{\"from\":\"build\",\"to\":\"test\"},{\"from\":\"review\",\"to\":\"build\",\"back\":true,\"label\":\"Round 1 of 3\",\"short\":\"1 of 3\"},{\"from\":\"review\",\"to\":\"land\"},{\"from\":\"test\",\"to\":\"land\"}]'></vk-flow>"
           }
         ]
       },
@@ -7089,6 +7371,106 @@ export const DOC_CATEGORIES = [
             "html": "<vk-comment-form step=\"code\" sent-to=\"marta@example.com\" style=\"max-width:704px\"></vk-comment-form>"
           }
         ]
+      },
+      {
+        "id": "question",
+        "tag": "vk-question",
+        "title": "Question",
+        "description": "One question that waits for a person: what an agent or a process wants to know, the answers to choose from, and room for a note. The arrow keys move through the answers and Enter in the note sends. It only emits events; set `pending` while the answer is on its way. `options` is also a property that takes an array, and `reset()` forgets the choice and the note.",
+        "attributes": [
+          {
+            "name": "heading",
+            "type": "string",
+            "description": "The question"
+          },
+          {
+            "name": "options",
+            "type": "string",
+            "description": "JSON [{ value, label, detail, hint }]. `hint` follows the label in brackets, such as \"recommended\""
+          },
+          {
+            "name": "value",
+            "type": "string",
+            "description": "The chosen option. Set it to propose one"
+          },
+          {
+            "name": "free",
+            "type": "boolean",
+            "description": "A note alone is an answer too, and a choice can be taken back. Without options it always is"
+          },
+          {
+            "name": "note-label",
+            "type": "string",
+            "description": "Name of the text field, by default \"Add a note (optional)\", or \"Your answer\" without options"
+          },
+          {
+            "name": "submit-label",
+            "type": "string",
+            "default": "Answer"
+          },
+          {
+            "name": "pending",
+            "type": "boolean",
+            "description": "The answer is on its way"
+          },
+          {
+            "name": "readonly",
+            "type": "boolean",
+            "description": "The reader may see the question, but not answer it"
+          },
+          {
+            "name": "quiet",
+            "type": "boolean",
+            "description": "Waits for somebody else, so it does not stand out"
+          },
+          {
+            "name": "label",
+            "type": "string",
+            "description": "Accessible name, by default the heading"
+          }
+        ],
+        "events": [
+          {
+            "name": "vk-answer",
+            "detail": "{ value: string, note: string } value is empty when the note is the answer"
+          },
+          {
+            "name": "vk-change",
+            "detail": "{ value: string }"
+          }
+        ],
+        "slots": [
+          {
+            "name": "lead",
+            "description": "The coloured line at the top: who asks whom"
+          },
+          {
+            "name": "(default)",
+            "description": "What one has to know to answer"
+          },
+          {
+            "name": "foot",
+            "description": "Replaces the text field and the button when `readonly`"
+          }
+        ],
+        "example": "<vk-question heading=\"Which database?\" value=\"postgres\" options='[{\"value\":\"postgres\",\"label\":\"PostgreSQL\",\"detail\":\"Runs here already.\",\"hint\":\"recommended\"},{\"value\":\"sqlite\",\"label\":\"SQLite\"}]'><span slot=\"lead\">The planner asks you</span></vk-question>",
+        "modulePath": "communication/vk-question.js",
+        "moduleDir": "communication",
+        "demo": "<vk-question heading=\"Which price counts for free delivery?\" value=\"after\" submit-label=\"Decide\" options='[{\"value\":\"after\",\"label\":\"After the discount\",\"detail\":\"What the old shop did.\",\"hint\":\"the planner would do this\"},{\"value\":\"before\",\"label\":\"Before the discount\"}]' style=\"max-width:560px\"><span slot=\"lead\">The planner asks you</span><vk-text size=\"sm\">Baskets between 45 and 50 euros change with this.</vk-text></vk-question>",
+        "variantDemos": [
+          {
+            "label": "choice",
+            "html": "<vk-question heading=\"Which price counts for free delivery?\" value=\"after\" options='[{\"value\":\"after\",\"label\":\"After the discount\",\"detail\":\"What the old shop did.\",\"hint\":\"the planner would do this\"},{\"value\":\"before\",\"label\":\"Before the discount\"}]' style=\"max-width:560px\"><span slot=\"lead\">The planner asks you</span></vk-question>"
+          },
+          {
+            "label": "in your own words",
+            "html": "<vk-question heading=\"What should the page be called?\" style=\"max-width:560px\"><span slot=\"lead\">The writer asks you</span></vk-question>"
+          },
+          {
+            "label": "waits for somebody else",
+            "html": "<vk-question quiet readonly heading=\"Which price counts for free delivery?\" options='[{\"value\":\"after\",\"label\":\"After the discount\",\"detail\":\"What the old shop did.\",\"hint\":\"the planner would do this\"},{\"value\":\"before\",\"label\":\"Before the discount\"}]' style=\"max-width:560px\"><span slot=\"lead\">The planner asks Marta</span><span slot=\"foot\">Only Marta can answer.</span></vk-question>"
+          }
+        ]
       }
     ]
   },
@@ -7445,5 +7827,5 @@ export function getAllComponents() {
 }
 
 export function getComponentCount() {
-  return 124;
+  return 129;
 }

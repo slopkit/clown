@@ -18,7 +18,7 @@ const elementNames = [
 ];
 
 const elementEntries: Record<string, string> = {
-  elements: resolve(root, "src/elements/index.ts"),
+  elements: resolve(root, "src/index.ts"),
   ...Object.fromEntries(
     elementNames.map((name) => [
       `elements/${name}`,
@@ -64,6 +64,32 @@ export default defineConfig(({ mode }) => {
             "react/jsx-runtime",
           ],
         },
+      },
+    };
+  }
+
+  // For npm (ci/build-npm-chat.mjs). A project that installs it has a bundler
+  // and may have React, Shiki and Pierre's packages already, so they stay
+  // imports, and it ships one copy of each.
+  if (mode === "npm") {
+    return {
+      plugins: [react(), tailwind()],
+      build: {
+        minify: true,
+        emptyOutDir: true,
+        lib: {
+          entry: {
+            ...elementEntries,
+            react: resolve(root, "src/react/index.ts"),
+            "chat-styles": resolve(root, "src/styles/index.ts"),
+            model: resolve(root, "src/model/index.ts"),
+            transport: resolve(root, "src/transport/index.ts"),
+          },
+          formats: ["es"],
+          fileName: esmFileNames,
+          cssFileName: "chat",
+        },
+        rolldownOptions: { output, external: /^(react|react-dom|markdown-it|@pierre\/(diffs|trees))(\/|$)/ },
       },
     };
   }

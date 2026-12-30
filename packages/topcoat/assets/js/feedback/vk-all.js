@@ -9,3 +9,4 @@ import '@slopkit/feedback/vk-callout.js';
 import '@slopkit/feedback/vk-tag.js';
 import '@slopkit/feedback/vk-log.js';
 import '@slopkit/feedback/vk-meter.js';
+import '@slopkit/feedback/vk-output.js';

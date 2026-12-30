@@ -10,6 +10,7 @@
  *
  *   tokens.css               design tokens, light and dark, without fonts
  *   fonts.css                @font-face rules for fonts/
+ *   fonts/<family>.css       the same for one family, since a bundler copies every file a rule names
  *   <category>/vk-*.css      the rules of slopkit-ui.css for that one tag
  *   **\/*.d.ts                types, from the JSDoc in source
  *
@@ -55,13 +56,18 @@ function selectorsFor(rule, tag) {
   });
 }
 
+/** Rules of slopkit-ui.css that a split stylesheet has. */
+const claimed = new Set();
+
 /** A copy of `container` with only the rules that `pick` maps to selectors. */
 function filterCss(container, pick) {
   const copy = container.clone({ nodes: [] });
   for (const node of container.nodes) {
     if (node.type === 'rule') {
       const selectors = pick(node);
-      if (selectors.length) copy.append(node.clone({ selectors }));
+      if (!selectors.length) continue;
+      claimed.add(node);
+      copy.append(node.clone({ selectors }));
     } else if (node.type === 'atrule' && node.name === 'media') {
       const inner = filterCss(node, pick);
       if (inner.nodes.length) copy.append(inner);
@@ -78,9 +84,17 @@ function splitStylesheet(tagFiles) {
   const files = new Map();
   const fonts = css.clone({ nodes: css.nodes.filter((n) => n.name === 'font-face').map((n) => n.clone()) });
   files.set('fonts.css', fonts);
-  // :root in every colour scheme and motion setting, and html.vk-preload,
+  for (const face of fonts.nodes) {
+    const family = face.nodes.find((d) => d.prop === 'font-family').value.replace(/['"]/g, '');
+    const file = `fonts/${family.toLowerCase().replaceAll(' ', '-')}.css`;
+    if (!files.has(file)) files.set(file, css.clone({ nodes: [] }));
+    const own = face.clone();
+    own.walkDecls('src', (d) => { d.value = d.value.replaceAll("url('fonts/", "url('"); });
+    files.get(file).append(own);
+  }
+  // The tokens in every colour scheme and motion setting, and html.vk-preload,
   // which core/vk-theme-boot.js sets while the page first renders.
-  files.set('tokens.css', filterCss(css, (rule) => rule.selectors.filter((s) => /^(:root|html\.vk-preload)/.test(s))));
+  files.set('tokens.css', filterCss(css, (rule) => rule.selectors.filter((s) => /^(:root|\[data-vk-theme|html\.vk-preload)/.test(s))));
 
   for (const [tag, file] of tagFiles) {
     files.set(file.replace(/\.js$/, '.css'), filterCss(css, (rule) => [
@@ -89,6 +103,15 @@ function splitStylesheet(tagFiles) {
       ...(tag === 'vk-dock' ? rule.selectors.filter((s) => s.includes('.vk-dock-push')) : []),
     ]));
   }
+
+  // Every rule must have landed somewhere, apart from what only the whole
+  // stylesheet has: the plain .vk-* classes, page transitions, the docs header.
+  const left = [];
+  css.walkRules((rule) => {
+    if (!claimed.has(rule) && !/^(\.vk-(text|heading|btn|card|badge|alert|stack|row|col)(?![a-z])|::view-transition|vk-site-header)/.test(rule.selector)) left.push(rule.selector);
+  });
+  if (left.length) throw new Error(`slopkit-ui.css rules that no split stylesheet has:\n${left.join('\n')}`);
+
   return new Map([...files].map(([file, sheet]) => [file, `${sheet.toString().trim()}\n`]));
 }
 

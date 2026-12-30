@@ -6,3 +6,4 @@ import '@slopkit/communication/vk-comment-thread.js';
 import '@slopkit/communication/vk-comment-form.js';
 import '@slopkit/communication/vk-reactions.js';
 import '@slopkit/communication/vk-room-message.js';
+import '@slopkit/communication/vk-question.js';

@@ -12,7 +12,7 @@ use topcoat::{
     view::{Attributes, Child, View, component, view},
 };
 
-/// Copy-to-clipboard button with icon; switches to a checkmark when copied.
+/// Copy-to-clipboard button with icon; switches to a checkmark when copied. With `block` it also shows the text, for a command, an address or a token, and selects it where the browser does not let the page copy.
 ///
 /// Renders `<vk-copy>`. Typed props cover enum and boolean attributes; pass every
 /// other attribute (`name`, `value`, `href`, `aria-*`, `data-*`, …) through `attrs`
@@ -21,6 +21,7 @@ use topcoat::{
 /// # Props
 ///
 /// - `icon_only: bool` → `icon-only` — Icon button without visible label
+/// - `block: bool` → `block` — The text in a box, with the button in its corner
 ///
 /// # Attributes (through `attrs`)
 ///
@@ -33,20 +34,22 @@ use topcoat::{
 /// # Events
 ///
 /// - `vk-copy` — { text: string }
+/// - `vk-copy-error` — { text: string } the browser refused, as it does without a secure connection
 ///
 /// # Markup
 ///
 /// ```html
-/// <vk-copy text="npm run dev" label="Copy command"></vk-copy>
+/// <vk-copy text="npm run dev" label="Copy command"></vk-copy> <vk-copy block text="npm run dev" label="Copy the command"></vk-copy>
 /// ```
 #[component]
 pub async fn vk_copy(
     cx: &Cx,
     #[default] icon_only: bool,
+    #[default] block: bool,
     #[default] attrs: Attributes,
     #[default] child: Child<'_>,
 ) -> Result<impl View> {
     Ok(view! {
-        <vk-copy icon-only=(icon_only) (attrs)>(child)</vk-copy>
+        <vk-copy icon-only=(icon_only) block=(block) (attrs)>(child)</vk-copy>
     })
 }
