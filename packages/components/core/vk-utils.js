@@ -44,6 +44,21 @@ export function escapeHtml(value) {
     .replace(/'/g, '&#39;');
 }
 
+/**
+ * Announce `text` in a live region on the next frame, clearing it first so the
+ * same message is spoken again. Pass a function when the text has to be read
+ * at frame time, from state the call just changed.
+ * @param {Element | null} live
+ * @param {string | (() => string)} text
+ */
+export function announce(live, text) {
+  if (!live) return;
+  live.textContent = '';
+  requestAnimationFrame(() => {
+    live.textContent = typeof text === 'function' ? text() : text;
+  });
+}
+
 /** @template POC — parse HTML into a cached <template> (once per key). */
 export function cachedTemplate(key, html) {
   cachedTemplate._cache ??= new Map();

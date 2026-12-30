@@ -1,5 +1,5 @@
 import { VkBase } from '@slopkit/core/vk-base.js';
-import { escapeHtml } from '@slopkit/core/vk-utils.js';
+import { announce, escapeHtml } from '@slopkit/core/vk-utils.js';
 import { nativeChild } from '@slopkit/core/vk-form-control.js';
 
 const ICONS = {
@@ -243,18 +243,11 @@ export class VkVote extends VkBase {
     e.preventDefault();
     this.voted = voted;
     this.count = count;
-    this._announce();
+    announce(this.$('.live'), () => this._countText());
   };
 
   _countText(n = this.count) {
     return `${n} ${n === 1 ? 'vote' : 'votes'}`;
-  }
-
-  _announce() {
-    const live = this.$('.live');
-    if (!live) return;
-    live.textContent = '';
-    requestAnimationFrame(() => { live.textContent = this._countText(); });
   }
 
   _sync() {

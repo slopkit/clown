@@ -1,0 +1,17 @@
+// Hunt Snapshot v1
+
+exports[`A chip picker announces the same limit message again › screen Live announcements · chip picker limit repeated`] = `
+image sha256:8d9a9af220e5a9ee0a90c907589486deb4e3cab1f4cb3abac0827d304efd2d53
+`;
+
+exports[`A chip picker announces the same limit message again › screen Live announcements · page`] = `
+image sha256:541db755b3780a4aa15264926e39520d0d02250e92ff490067a5d66ff43071e1
+`;
+
+exports[`A sortable list announces a keyboard move and drop › screen Live announcements · page`] = `
+image sha256:541db755b3780a4aa15264926e39520d0d02250e92ff490067a5d66ff43071e1
+`;
+
+exports[`A vote and a score announce the result of the change › screen Live announcements · page`] = `
+image sha256:541db755b3780a4aa15264926e39520d0d02250e92ff490067a5d66ff43071e1
+`;

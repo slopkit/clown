@@ -3,7 +3,7 @@ import type { FileTreeOptions, GitStatus, GitStatusEntry } from "@pierre/trees";
 import { useLazyModule } from "./lazy-module.ts";
 import type { FileDiff, FilePreview, GitEntry } from "./types.ts";
 import { CodeBlock } from "./CodeBlock.tsx";
-import { DiffView } from "./Diff.tsx";
+import { diffStat, DiffView } from "./Diff.tsx";
 import { IconChevron, IconExternal, IconTree } from "./icons.tsx";
 
 type TreesModule = typeof import("@pierre/trees/react");
@@ -314,25 +314,6 @@ export function GitPane({
       </section>
     </div>
   );
-}
-
-function diffStat(
-  oldText: string,
-  newText: string,
-): { adds: number; dels: number } {
-  const counts = new Map<string, number>();
-  for (const line of oldText.split("\n")) {
-    counts.set(line, (counts.get(line) ?? 0) + 1);
-  }
-  let adds = 0;
-  for (const line of newText.split("\n")) {
-    const count = counts.get(line) ?? 0;
-    if (count > 0) counts.set(line, count - 1);
-    else adds += 1;
-  }
-  let dels = 0;
-  for (const count of counts.values()) dels += count;
-  return { adds, dels };
 }
 
 export function Ext({

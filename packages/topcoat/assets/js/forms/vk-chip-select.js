@@ -1,5 +1,5 @@
 import { VkBase } from '@slopkit/core/vk-base.js';
-import { escapeHtml } from '@slopkit/core/vk-utils.js';
+import { announce, escapeHtml } from '@slopkit/core/vk-utils.js';
 import { nextId } from '@slopkit/core/vk-form-control.js';
 import { adoptLightStyles } from '@slopkit/core/vk-light-styles.js';
 
@@ -231,23 +231,16 @@ export class VkChipSelect extends VkBase {
       // Block turning on one more chip than `max` allows.
       if (input.checked && this.max && this.values.length > this.max) {
         e.preventDefault();
-        this._announce(`You can pick up to ${this.max}.`);
+        announce(this.$('.live'), `You can pick up to ${this.max}.`);
       }
       return;
     }
     if (e.type === 'change') {
       this._sync();
       const label = input.closest('label')?.textContent.trim() || input.value;
-      this._announce(`${label} ${input.checked ? 'selected' : 'removed'}. ${this.values.length} selected.`);
+      announce(this.$('.live'), `${label} ${input.checked ? 'selected' : 'removed'}. ${this.values.length} selected.`);
       this.emit('vk-change', { values: this.values, value: input.value, checked: input.checked });
     }
-  }
-
-  _announce(text) {
-    const live = this.$('.live');
-    if (!live) return;
-    live.textContent = '';
-    requestAnimationFrame(() => { live.textContent = text; });
   }
 
   _sync() {

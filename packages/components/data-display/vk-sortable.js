@@ -1,4 +1,5 @@
 import { VkBase } from '../core/vk-base.js';
+import { announce } from '../core/vk-utils.js';
 import { adoptLightStyles } from '../core/vk-light-styles.js';
 import { nextId } from '../core/vk-form-control.js';
 import '../media/vk-icon.js';
@@ -355,7 +356,7 @@ export class VkSortable extends VkBase {
         handle.setAttribute('aria-pressed', 'true');
         item.setAttribute('data-sort-lifted', '');
         const items = this.items;
-        this._announce(`${this._labelOf(item)} picked up, position ${items.indexOf(item) + 1} of ${items.length}. Use the arrow keys to move, Space to drop, Escape to cancel.`);
+        announce(this.$('.live'), `${this._labelOf(item)} picked up, position ${items.indexOf(item) + 1} of ${items.length}. Use the arrow keys to move, Space to drop, Escape to cancel.`);
       } else if (e.altKey && (key === 'ArrowUp' || key === 'ArrowDown')) {
         e.preventDefault();
         const from = this.items.indexOf(item);
@@ -371,7 +372,7 @@ export class VkSortable extends VkBase {
         e.preventDefault();
         if (this._step(item, key === 'ArrowUp' ? -1 : 1, handle)) {
           const items = this.items;
-          this._announce(`${this._labelOf(item)}, position ${items.indexOf(item) + 1} of ${items.length}.`);
+          announce(this.$('.live'), `${this._labelOf(item)}, position ${items.indexOf(item) + 1} of ${items.length}.`);
         }
         break;
       }
@@ -384,7 +385,7 @@ export class VkSortable extends VkBase {
         if (moved) {
           handle.focus({ preventScroll: true });
           const items = this.items;
-          this._announce(`${this._labelOf(item)}, position ${items.indexOf(item) + 1} of ${items.length}.`);
+          announce(this.$('.live'), `${this._labelOf(item)}, position ${items.indexOf(item) + 1} of ${items.length}.`);
         }
         break;
       }
@@ -424,7 +425,7 @@ export class VkSortable extends VkBase {
       this._moving = false;
       g.handle.focus({ preventScroll: true });
       const items = this.items;
-      this._announce(`Move cancelled. ${this._labelOf(g.item)} is back at position ${items.indexOf(g.item) + 1} of ${items.length}.`);
+      announce(this.$('.live'), `Move cancelled. ${this._labelOf(g.item)} is back at position ${items.indexOf(g.item) + 1} of ${items.length}.`);
       return;
     }
     this._commit(g.item, g.from);
@@ -470,19 +471,12 @@ export class VkSortable extends VkBase {
     const items = this.items;
     const to = items.indexOf(item);
     if (to === from) {
-      this._announce(`${this._labelOf(item)} dropped, position ${to + 1} of ${items.length}. Order unchanged.`);
+      announce(this.$('.live'), `${this._labelOf(item)} dropped, position ${to + 1} of ${items.length}. Order unchanged.`);
       return;
     }
-    this._announce(`Moved ${this._labelOf(item)} to position ${to + 1} of ${items.length}.`);
+    announce(this.$('.live'), `Moved ${this._labelOf(item)} to position ${to + 1} of ${items.length}.`);
     this.emit('vk-reorder', { order: this.order, id: this._idOf(item), from, to });
     if (this.hasAttribute('auto-submit')) this.closest('form')?.requestSubmit?.();
-  }
-
-  _announce(text) {
-    const live = this.$('.live');
-    if (!live) return;
-    live.textContent = '';
-    requestAnimationFrame(() => { live.textContent = text; });
   }
 
   render() {

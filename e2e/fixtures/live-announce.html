@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Live announcements demo</title>
+  <link rel="stylesheet" href="/packages/components/slopkit-ui.css">
+  <script type="importmap">
+  { "imports": { "@slopkit/": "/packages/components/" } }
+  </script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: var(--vk-spacing-lg, 2rem);
+      background: var(--vk-color-surface-sunken);
+      color: var(--vk-color-text);
+      font-family: var(--vk-font-family);
+    }
+    main {
+      max-width: 42rem;
+      margin: 0 auto;
+      display: grid;
+      gap: var(--vk-spacing-lg, 1.5rem);
+    }
+    h1 {
+      margin: 0;
+      font-size: var(--vk-font-size-2xl, 1.75rem);
+    }
+    .card {
+      padding: var(--vk-spacing-lg, 1.5rem);
+      background: var(--vk-color-surface);
+      border: 1px solid var(--vk-color-border);
+      border-radius: var(--vk-radius-lg, 12px);
+      display: grid;
+      gap: var(--vk-spacing-md, 1rem);
+      justify-items: start;
+    }
+    .card h2 {
+      margin: 0;
+      font-size: var(--vk-font-size-lg, 1.125rem);
+      color: var(--vk-color-text-secondary);
+    }
+    .card button,
+    .card label {
+      font: inherit;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Live announcements demo</h1>
+    <section class="card">
+      <h2>Suggestion vote</h2>
+      <vk-vote id="vote" count="0" label="Helpful">
+        <button id="voteButton" type="button">Helpful</button>
+      </vk-vote>
+    </section>
+    <section class="card">
+      <h2>Comment score</h2>
+      <vk-score id="score" label="Comment score">
+        <button id="scoreUp" slot="up" type="button">Up</button>
+        <button id="scoreDown" slot="down" type="button">Down</button>
+      </vk-score>
+    </section>
+    <section class="card">
+      <h2>Projects</h2>
+      <vk-chip-select id="chips" label="Projects" max="1">
+        <label id="chipClown"><input type="checkbox" name="project" value="clown"> Clown</label>
+        <label id="chipPot"><input type="checkbox" name="project" value="pot"> Pot</label>
+      </vk-chip-select>
+    </section>
+    <section class="card">
+      <h2>Project order</h2>
+      <vk-sortable id="sortable" label="project">
+        <ul>
+          <li data-id="clown" data-label="Clown">
+            <button id="sortClown" type="button" data-sort-handle>Clown grip</button>
+            Clown
+          </li>
+          <li data-id="pot" data-label="Pot">
+            <button id="sortPot" type="button" data-sort-handle>Pot grip</button>
+            Pot
+          </li>
+        </ul>
+      </vk-sortable>
+    </section>
+  </main>
+
+  <script type="module">
+    import '/packages/components/forms.js';
+    import '/packages/components/data-display.js';
+
+    // Record every text change in each component's live region so a Scenario
+    // can see it clear before writing the same message again.
+    window.__live = [];
+    const pending = new Set(['vote', 'score', 'chips', 'sortable']);
+    const tick = () => {
+      for (const id of [...pending]) {
+        const live = document.getElementById(id)?.shadowRoot?.querySelector('.live');
+        if (!live) continue;
+        new MutationObserver(() => window.__live.push({ id, text: live.textContent }))
+          .observe(live, { childList: true, characterData: true, subtree: true });
+        pending.delete(id);
+      }
+      if (pending.size) requestAnimationFrame(tick);
+      else document.documentElement.setAttribute('data-live-watched', '');
+    };
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>
