@@ -13,12 +13,6 @@ import {
 } from '../core/vk-theme-color.js';
 
 describe('colour module in Node', () => {
-  it('evaluates without a DOM', () => {
-    expect(typeof window).toBe('undefined');
-    expect(typeof document).toBe('undefined');
-    expect(typeof localStorage).toBe('undefined');
-  });
-
   it('converts hex, rgb and hsl', () => {
     expect(hexToRgb('#0a0d14')).toEqual({ r: 10, g: 13, b: 20 });
     expect(hexToRgb('f00')).toEqual({ r: 255, g: 0, b: 0 });

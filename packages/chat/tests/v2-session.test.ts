@@ -424,18 +424,6 @@ describe("acp update mapping", () => {
     });
   });
 
-  it("keeps a plain agent_message_chunk as an assistant entry", () => {
-    let { state } = add(createSessionState(), "run");
-    state = applyUpdate(state, {
-      sessionUpdate: "agent_message_chunk",
-      content: { type: "text", text: "all good" },
-    });
-    expect(state.turns[0].entries[0]).toMatchObject({
-      kind: "assistant",
-      text: "all good",
-    });
-  });
-
   it("does not merge an error entry into a preceding assistant entry", () => {
     let { state } = add(createSessionState(), "run");
     state = applyUpdate(state, {

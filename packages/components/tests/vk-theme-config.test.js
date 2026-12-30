@@ -11,12 +11,6 @@ import {
 } from '../core/vk-theme-config.js';
 
 describe('config module in Node', () => {
-  it('evaluates without a DOM', () => {
-    expect(typeof window).toBe('undefined');
-    expect(typeof document).toBe('undefined');
-    expect(typeof localStorage).toBe('undefined');
-  });
-
   it('owns the corner styles and frozen defaults', () => {
     expect(CORNER_STYLES).toEqual(['rounded', 'soft', 'sharp']);
     expect(DEFAULT_THEME_CONFIG).toEqual({

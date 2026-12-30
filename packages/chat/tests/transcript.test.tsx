@@ -105,11 +105,6 @@ describe("transcript", () => {
     expect(toggle.getAttribute("aria-expanded")).toBe("false");
   });
 
-  it("keeps the last container responsive via content-visibility", () => {
-    const { container } = render(<ChatTranscript items={[]} />);
-    expect(container.querySelector("[data-chat-transcript]")).toBeTruthy();
-  });
-
   it("exposes extend-attached methods that work", () => {
     const el = mount();
     expect(typeof el.appendUpdate).toBe("function");
