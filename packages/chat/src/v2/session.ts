@@ -778,7 +778,9 @@ export function applyUpdate(
   }
   const ensured = ensureTurn(state, turnIdOf(rec));
   const entry = entryFrom(rec, `e${ensured.state.counter}`);
-  if (!entry) return ensured.state;
+  // Nothing to show (`available_commands_update`, a kind this chat does not
+  // know): it must not open a turn, or the next prompt would queue behind it.
+  if (!entry) return state;
   return updateTurn(ensured.state, ensured.index, (turn) =>
     appendEntry(turn, entry),
   );

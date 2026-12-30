@@ -4,6 +4,16 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Fixed
+
+- `@slopkit/chat`: when the connection closes, a prompt that waits for its answer fails instead of waiting forever, and so does one sent afterwards. `acpChat().prompt()` rejects with "ACP socket closed".
+- `@slopkit/chat`: an update the chat has nothing to show for, such as `available_commands_update`, no longer opens an empty running turn, so the next prompt is sent instead of queued.
+- The site header marks the link of the current page, for the eye and for assistive technology.
+- `vk-panel` shows a label from `slot="label"`, also when it is added after a `label` attribute.
+- `vk-chart-map` draws the new country when `region` changes, and the last one when it changes again before the first has loaded.
+- `vk-map` keeps its markers when it is taken out of the page and put back.
+- `vk-menu` items have their padding, hover and danger colour, and `.divider` and `.shortcut` their look, whether each has `slot="items"` or one wrapper holds them. The page's own styles win.
+
 ## [0.2.0] - 2026-12-29
 
 ### Added

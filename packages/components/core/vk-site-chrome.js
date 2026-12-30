@@ -209,7 +209,8 @@ export class VkSiteHeader extends VkBase {
     this.$$('.vk-sc-nav-link').forEach((a) => {
       const id = a.dataset.page;
       if (paths[id]) a.href = this.base + paths[id];
-      a.toggleAttribute('aria-current', this.current === id ? 'page' : false);
+      if (this.current === id) a.setAttribute('aria-current', 'page');
+      else a.removeAttribute('aria-current');
     });
   }
 

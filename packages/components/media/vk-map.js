@@ -95,6 +95,9 @@ export class VkMap extends VkBase {
   /** @type {import('leaflet').TileLayer|null} */
   _tileLayer = null;
 
+  /** @type {import('leaflet').LayerGroup|null} */
+  _markerLayer = null;
+
   /** @type {ResizeObserver|null} */
   _ro = null;
 
@@ -188,6 +191,7 @@ export class VkMap extends VkBase {
       this._map = null;
     }
     this._tileLayer = null;
+    this._markerLayer = null;
     this._ready = false;
     this._initJob = null;
   }

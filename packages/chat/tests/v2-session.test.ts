@@ -199,6 +199,14 @@ describe("acp update mapping", () => {
     expect(afterRig.turns[0].text).toBe("hi");
   });
 
+  it("keeps an idle session idle for an update it has nothing to show for", () => {
+    const idle = createSessionState();
+    for (const sessionUpdate of ["available_commands_update", "current_mode_update"]) {
+      expect(applyUpdate(idle, { sessionUpdate }).turns).toEqual([]);
+      expect(applyUpdate(idle, { sessionUpdate, _meta: { turnId: "t1" } }).turns).toEqual([]);
+    }
+  });
+
   it("drops a user chunk that carries no text", () => {
     // `turnIdOf` reads `_meta.turnId`; a producer that does not stamp replayed
     // chunks, or a stray partial chunk, must not leave an empty user bubble.

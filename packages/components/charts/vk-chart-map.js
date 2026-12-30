@@ -143,7 +143,7 @@ export class VkChartMap extends VkBase {
       this.style.setProperty('--vk-chart-map-height', `${newVal}px`);
     }
     if (name === 'region') {
-      this._mapName = null;
+      this._teardown();
       if (this.isConnected) this._init();
       return;
     }
@@ -165,6 +165,11 @@ export class VkChartMap extends VkBase {
   disconnectedCallback() {
     this._unwatchVisible?.();
     this._unwatchVisible = null;
+    this._teardown();
+  }
+
+  /** Drop the drawn map, so `_init` starts over. */
+  _teardown() {
     if (this._ro) {
       this._ro.disconnect();
       this._ro = null;
@@ -192,10 +197,11 @@ export class VkChartMap extends VkBase {
 
   _init() {
     if (this._ready || this._initJob) return this._initJob;
-    this._initJob = this._doInit().finally(() => {
-      this._initJob = null;
+    const job = this._doInit().finally(() => {
+      if (this._initJob === job) this._initJob = null;
     });
-    return this._initJob;
+    this._initJob = job;
+    return job;
   }
 
   async _doInit() {
@@ -204,9 +210,13 @@ export class VkChartMap extends VkBase {
 
     container.innerHTML = '<div class="loading" role="status">Loading map\u2026</div>';
 
+    const region = this.region;
+    // While the bundle loads, `region` can change or a newer job can draw.
+    const stale = () => this._ready || region !== this.region;
+
     try {
-      const mapName = await loadCountryMap(this.region);
-      if (!this.isConnected || !hasVisibleSize(this)) return;
+      const mapName = await loadCountryMap(region);
+      if (stale() || !this.isConnected || !hasVisibleSize(this)) return;
 
       this._mapName = mapName;
       this._ready = true;
@@ -232,7 +242,7 @@ export class VkChartMap extends VkBase {
       });
       this._ro.observe(this);
     } catch {
-      this._showError();
+      if (region === this.region) this._showError();
     }
   }
 

@@ -18,7 +18,7 @@ const styles = `
 
   .header[hidden] { display: none; }
 
-  .label:empty { display: none; }
+  .label[hidden] { display: none; }
 
   .actions {
     display: flex;
@@ -197,19 +197,15 @@ export class VkPanel extends VkBase {
 
     const labelSlot = this._shadow.querySelector('slot[name="label"]');
     const actionsSlot = this._shadow.querySelector('slot[name="actions"]');
-    const hasLabelSlot = slotHasContent(labelSlot);
+    // The slot's own text shows only while nothing is slotted. Writing it fires
+    // `slotchange`, which comes back here, so write only a changed text.
+    const text = this.label.trim();
+    if (labelSlot.textContent !== text) labelSlot.textContent = text;
+    const hasLabel = slotHasContent(labelSlot);
     const hasActions = slotHasContent(actionsSlot);
-    const hasLabelAttr = Boolean(this.label.trim());
 
-    if (!hasLabelSlot && hasLabelAttr) {
-      labelEl.textContent = this.label;
-    } else if (!hasLabelSlot && !hasLabelAttr) {
-      labelEl.textContent = '';
-    } else if (hasLabelSlot) {
-      labelEl.textContent = '';
-    }
-
-    header.hidden = !(hasLabelSlot || hasLabelAttr || hasActions);
+    labelEl.hidden = !hasLabel;
+    header.hidden = !(hasLabel || hasActions);
   }
 
   render() {
