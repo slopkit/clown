@@ -156,6 +156,14 @@ const server = http.createServer((req, res) => {
 
   const filePath = path.join(base, url);
 
+  // Only files under the served directory are public.
+  const rel = path.relative(base, filePath);
+  if (rel === '..' || rel.startsWith(`..${path.sep}`) || path.isAbsolute(rel)) {
+    res.writeHead(404, { 'Content-Type': 'text/plain' });
+    res.end('404 Not Found');
+    return;
+  }
+
   const serve = () => {
     fs.readFile(filePath, (err, data) => {
       if (err) {
