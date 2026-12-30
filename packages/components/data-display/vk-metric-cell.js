@@ -75,11 +75,6 @@ const styles = `
     background: color-mix(in srgb, var(--vk-color-primary) 14%, transparent);
   }
 
-  :host([variant="primary"]) .icon {
-    color: var(--vk-color-primary);
-    background: color-mix(in srgb, var(--vk-color-primary) 14%, transparent);
-  }
-
   :host([variant="success"]) .icon {
     color: var(--vk-color-success-text, var(--vk-color-success));
     background: color-mix(in srgb, var(--vk-color-success) 14%, transparent);

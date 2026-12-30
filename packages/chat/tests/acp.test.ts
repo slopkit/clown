@@ -9,7 +9,6 @@ class FakeSocket {
   onclose: (() => void) | null = null;
   onerror: (() => void) | null = null;
   onmessage: ((ev: { data: string }) => void) | null = null;
-  closed = false;
   readyState = 1;
   constructor(url: string) {
     this.url = url;
@@ -18,9 +17,7 @@ class FakeSocket {
   send(data: string) {
     this.sent.push(data);
   }
-  close() {
-    this.closed = true;
-  }
+  close() {}
   open() {
     this.onopen?.();
   }

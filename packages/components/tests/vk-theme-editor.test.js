@@ -312,7 +312,6 @@ describe('storage', () => {
       getItem: (key) => (data.has(key) ? data.get(key) : null),
       setItem: (key, value) => { data.set(key, String(value)); },
       removeItem: (key) => { data.delete(key); },
-      clear: () => { data.clear(); },
     };
   };
   beforeEach(() => {
@@ -364,6 +363,10 @@ describe('storage', () => {
 });
 
 describe('preview bridge', () => {
+  const origin = window.location.origin && window.location.origin !== 'null'
+    ? window.location.origin
+    : '*';
+
   beforeEach(() => {
     document.head.innerHTML = '';
     document.body.innerHTML = '';
@@ -372,9 +375,6 @@ describe('preview bridge', () => {
 
   it('broadcasts the theme to a target window or the current window', () => {
     const theme_ = { light: { a: '1' } };
-    const origin = window.location.origin && window.location.origin !== 'null'
-      ? window.location.origin
-      : '*';
     const target = { postMessage: vi.fn() };
     theme.broadcastThemePreview(theme_, target);
     expect(target.postMessage).toHaveBeenCalledWith(
@@ -395,9 +395,6 @@ describe('preview bridge', () => {
     chart._loaded = true;
     chart._renderChart = vi.fn();
     document.body.appendChild(chart);
-    const origin = window.location.origin && window.location.origin !== 'null'
-      ? window.location.origin
-      : '*';
     const spy = vi.spyOn(window.parent, 'postMessage').mockImplementation(() => {});
 
     theme.subscribeThemePreview();

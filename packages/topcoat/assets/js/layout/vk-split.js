@@ -292,13 +292,12 @@ export class VkSplit extends VkBase {
     if (!this._mounted) {
       const vertical = this._isVertical();
       const dividerOrientation = vertical ? 'horizontal' : 'vertical';
-      const sepOrientation = vertical ? 'horizontal' : 'vertical';
       const gripIcon = this._gripIconName();
 
       this._shadow.innerHTML = `
         <style>${styles}</style>
         <div class="pane start" part="start"><slot name="start"></slot></div>
-        <div class="handle" part="handle" role="separator" aria-orientation="${sepOrientation}" aria-label="Resize panels">
+        <div class="handle" part="handle" role="separator" aria-orientation="${dividerOrientation}" aria-label="Resize panels">
           <vk-divider class="handle-line" orientation="${dividerOrientation}"></vk-divider>
           <span class="grip" part="grip">
             <vk-icon name="${gripIcon}" size="14" aria-hidden="true"></vk-icon>

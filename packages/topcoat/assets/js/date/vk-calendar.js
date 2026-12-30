@@ -256,15 +256,13 @@ export class VkCalendar extends VkBase {
     if (e.target.closest('.prev')) {
       this._prevMonth();
       this.render();
-      const btn = this._shadow.querySelector('.prev');
-      if (btn) btn.focus();
+      this._shadow.querySelector('.prev').focus();
       return;
     }
     if (e.target.closest('.next')) {
       this._nextMonth();
       this.render();
-      const btn = this._shadow.querySelector('.next');
-      if (btn) btn.focus();
+      this._shadow.querySelector('.next').focus();
       return;
     }
 
@@ -370,14 +368,13 @@ export class VkCalendar extends VkBase {
     const rangeEnd = vals[1] || null;
     const min = this.min;
     const max = this.max;
-    const focusISO = this._focusDate ? toISO(this._focusDate) : null;
     const isRange = this.range;
 
     // Determine which in-month day should be the single tab stop. Prefer the
     // tracked focus date, otherwise today, otherwise the first of the month.
     const todayLocal = new Date();
     let tabStop = 1;
-    if (focusISO && this._focusDate.getMonth() === month && this._focusDate.getFullYear() === year) {
+    if (this._focusDate && this._focusDate.getMonth() === month && this._focusDate.getFullYear() === year) {
       tabStop = this._focusDate.getDate();
     } else if (todayLocal.getFullYear() === year && todayLocal.getMonth() === month) {
       tabStop = todayLocal.getDate();

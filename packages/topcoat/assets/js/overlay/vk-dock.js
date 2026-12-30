@@ -291,9 +291,6 @@ export class VkDock extends VkBase {
   /** @type {(() => void)|null} */
   _reposition = null;
 
-  /** @type {Element|null} */
-  _overlayBoundsEl = null;
-
   /** @type {MediaQueryList|null} */
   _mq = null;
 
@@ -534,7 +531,6 @@ export class VkDock extends VkBase {
   }
 
   _resetHostPosition() {
-    this._overlayBoundsEl = null;
     this.toggleAttribute('data-contained', false);
     this.toggleAttribute('data-push-contained', false);
     this.style.removeProperty('top');
@@ -555,7 +551,6 @@ export class VkDock extends VkBase {
       return;
     }
 
-    this._overlayBoundsEl = el;
     this.toggleAttribute('data-contained', true);
     this.toggleAttribute('data-push-contained', false);
     this._applyContainedHostBounds(el);
@@ -577,7 +572,6 @@ export class VkDock extends VkBase {
 
     this.toggleAttribute('data-push-contained', true);
     this.toggleAttribute('data-contained', false);
-    this._overlayBoundsEl = null;
     this._applyContainedHostBounds(el);
   }
 
@@ -591,7 +585,6 @@ export class VkDock extends VkBase {
 
   _syncMode() {
     const mode = this._effectiveMode();
-    this.dataset.mode = mode;
     this.setAttribute('data-mode', mode);
     this.setAttribute('placement', this.placement);
     this.toggleAttribute('resizable', this.resizable);
@@ -713,7 +706,6 @@ export class VkDock extends VkBase {
     this._saveStorage();
   }
 
-  /** @param {KeyboardEvent} e */
   _syncPinToggle() {
     const toggle = this.$('vk-toggle-button[data-action="toggle-pin"]');
     if (!toggle) return;

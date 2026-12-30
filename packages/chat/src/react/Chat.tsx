@@ -216,8 +216,6 @@ export const Chat = forwardRef<ChatHandle, ChatProps>(function Chat(
     onReadyRef.current?.(handle);
   }, [handle]);
 
-  const retry = useCallback(() => connect(), [connect]);
-
   return (
     <div
       ref={containerRef}
@@ -227,7 +225,7 @@ export const Chat = forwardRef<ChatHandle, ChatProps>(function Chat(
     >
       <div data-chat-status className="shrink-0">
         <slot name="status">
-          <ChatStatusView state={status} label={statusLabel} onRetry={retry} />
+          <ChatStatusView state={status} label={statusLabel} onRetry={connect} />
         </slot>
       </div>
       <slot>

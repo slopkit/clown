@@ -15,10 +15,6 @@ function loadTrees(): Promise<TreesModule> {
   return treesPromise;
 }
 
-function useTreesModule(): TreesModule | null {
-  return useLazyModule(loadTrees);
-}
-
 function TreeInner({
   mod,
   options,
@@ -61,7 +57,7 @@ export function FileTreeView({
   gitStatus?: GitEntry[];
   onSelectionChange?: (paths: string[]) => void;
 }) {
-  const mod = useTreesModule();
+  const mod = useLazyModule(loadTrees);
   if (!mod) return <div className="tree-loading" />;
   const status: GitStatusEntry[] | undefined = gitStatus?.map((entry) => ({
     path: entry.path,

@@ -160,12 +160,8 @@ function highlightMarkup(code) {
       const close = rest.indexOf('>');
       if (close === -1) {
         const partial = rest.match(/^<\/?([\w-]+)([\s\S]*)$/);
-        if (partial && !rest.startsWith('</')) {
-          out += span('hl-punct', '<');
-          out += span('hl-tag', partial[1]);
-          out += highlightAttributes(partial[2]);
-        } else if (partial && rest.startsWith('</')) {
-          out += span('hl-punct', '</');
+        if (partial) {
+          out += span('hl-punct', rest.startsWith('</') ? '</' : '<');
           out += span('hl-tag', partial[1]);
           out += highlightAttributes(partial[2]);
         } else {

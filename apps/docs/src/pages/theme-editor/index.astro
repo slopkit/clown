@@ -210,7 +210,6 @@ import breakpointsInit from '../../../../../packages/components/core/vk-breakpoi
 
   function applyTokenFilter() {
     const q = (tokenSearch.value || '').trim().toLowerCase();
-    let total = 0;
     tokenEditor.querySelectorAll('.token-group').forEach((group) => {
       let any = false;
       group.querySelectorAll('.token-row').forEach((row) => {
@@ -223,7 +222,7 @@ import breakpointsInit from '../../../../../packages/components/core/vk-breakpoi
       group.hidden = !any;
       if (q && any) group.open = true;
     });
-    total = tokenEditor.querySelectorAll('.token-row:not([hidden])').length;
+    const total = tokenEditor.querySelectorAll('.token-row:not([hidden])').length;
     const empty = tokenEditor.querySelector('.token-empty');
     if (empty) empty.hidden = total > 0;
   }
@@ -921,15 +920,6 @@ import breakpointsInit from '../../../../../packages/components/core/vk-breakpoi
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-.token-row input[type="color"] {
-  width: 2.25rem;
-  height: 1.75rem;
-  padding: 0;
-  border: 1px solid var(--vk-color-border);
-  border-radius: var(--vk-radius-sm);
-  cursor: pointer;
-  background: transparent;
 }
 .token-row input[type="text"] {
   width: 100%;

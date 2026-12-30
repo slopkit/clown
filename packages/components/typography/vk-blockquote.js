@@ -47,7 +47,6 @@ const styles = `
  */
 export class VkBlockquote extends VkBase {
   static tag = 'vk-blockquote';
-  static observedAttributes = [];
 
   render() {
     const hasCite = this.querySelector('[slot="cite"]') !== null;

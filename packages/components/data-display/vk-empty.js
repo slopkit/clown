@@ -13,7 +13,6 @@ const styles = `
     border-radius: var(--vk-radius-full); background: var(--vk-color-surface-sunken);
     color: var(--vk-color-text-muted);
   }
-  .icon:empty { display: none; }
   .title {
     font-family: var(--vk-font-display); font-size: var(--vk-font-size-lg);
     font-weight: var(--vk-font-weight-semibold); color: var(--vk-color-text);

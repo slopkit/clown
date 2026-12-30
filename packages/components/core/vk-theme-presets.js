@@ -582,11 +582,6 @@ export function generateRandomTheme() {
       glass: Math.random() > 0.25,
       corners,
     },
-    status: {
-      danger: status.danger,
-      success: status.success,
-      warning: status.warning,
-      info: status.info,
-    },
+    status,
   });
 }

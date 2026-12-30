@@ -71,8 +71,7 @@ type HandleEntry<K extends HandleName = HandleName> = {
   readonly keep?: (el: BridgeElement, args: HandleArgs<K>) => void;
   /**
    * The arguments the handle sees, when the element resolves one from state it
-   * keeps: a bare `connect()` reuses the source the element already holds, the
-   * way it did before the delegate was generated.
+   * keeps: a bare `connect()` reuses the source the element already holds.
    */
   readonly args?: (el: BridgeElement, args: HandleArgs<K>) => HandleArgs<K>;
   /**

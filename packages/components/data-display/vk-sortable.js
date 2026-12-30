@@ -161,10 +161,6 @@ export class VkSortable extends VkBase {
     return text.length > 40 ? `${text.slice(0, 40)}…` : (text || this._idOf(item));
   }
 
-  _handleOf(item) {
-    return item.querySelector('[data-sort-handle]');
-  }
-
   /** Add grips where missing and label them. Idempotent (runs on every mutation). */
   _enhance() {
     if (!this._instructions) {
@@ -179,7 +175,7 @@ export class VkSortable extends VkBase {
     const disabled = this.hasAttribute('disabled');
     for (const item of this.items) {
       const locked = item.hasAttribute('data-sort-locked');
-      let handle = this._handleOf(item);
+      let handle = item.querySelector('[data-sort-handle]');
       if (!handle && !locked) {
         handle = document.createElement('button');
         handle.type = 'button';

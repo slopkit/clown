@@ -140,10 +140,6 @@ export class VkToggleButton extends VkBase {
   get disabled() { return this.hasAttribute('disabled'); }
   set disabled(v) { this.toggleAttribute('disabled', v); }
 
-  connectedCallback() {
-    super.connectedCallback();
-  }
-
   disconnectedCallback() {
     this._unwireButton();
     super.disconnectedCallback();

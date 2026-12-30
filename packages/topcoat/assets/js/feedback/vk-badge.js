@@ -25,7 +25,6 @@ const styles = `
   }
 
   /* Soft tinted variants (default) — a faint rule in the tone keeps them legible on any surface */
-  :host([variant="primary"])   { background: var(--vk-color-primary-light); color: var(--vk-color-primary); }
   :host([variant="success"])   { background: var(--vk-color-success-light); color: var(--vk-color-success-text); }
   :host([variant="warning"])   { background: var(--vk-color-warning-light); color: var(--vk-color-warning-text); }
   :host([variant="danger"])    { background: var(--vk-color-danger-light); color: var(--vk-color-danger-text); }

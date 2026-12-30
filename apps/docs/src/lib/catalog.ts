@@ -56,8 +56,6 @@ export const themeCount = Object.keys(import.meta.glob('../../../../packages/com
 /** slopkit/ui origin, the same rule the brand layout uses for its stylesheet and importmap. */
 import { UI_ORIGIN } from '@slopkit/brand/site';
 
-export { UI_ORIGIN };
-
 export const categoryHref = (cat: DocCategory) => `/docs/${cat.id}/`;
 export const componentHref = (cat: DocCategory, comp: DocComponent) => `/docs/${cat.id}/${comp.id}/`;
 

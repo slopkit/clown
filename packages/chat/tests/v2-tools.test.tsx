@@ -6,9 +6,6 @@ type ChatElement = HTMLElement & {
   appendUpdate: (update: unknown) => void;
 };
 
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT =
-  true;
-
 function mount(): ChatElement {
   const el = document.createElement("slopkit-chat") as ChatElement;
   act(() => {

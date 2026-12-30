@@ -5,6 +5,5 @@ import {
 import { defineReactElement } from "./define-element.tsx";
 
 defineReactElement<ChatReasoningProps>("slopkit-chat-reasoning", ChatReasoning, {
-  observed: [],
   props: ["text", "streaming", "open"],
 });

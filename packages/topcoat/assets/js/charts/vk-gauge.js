@@ -1,13 +1,6 @@
 import { VkBase } from '@slopkit/core/vk-base.js';
-import { escapeHtml } from '@slopkit/core/vk-utils.js';
 
-const VARIANT_COLORS = {
-  primary: 'var(--vk-color-primary)',
-  accent: 'var(--vk-color-accent)',
-  success: 'var(--vk-color-success)',
-  warning: 'var(--vk-color-warning)',
-  danger: 'var(--vk-color-danger)',
-};
+const VARIANTS = new Set(['primary', 'accent', 'success', 'warning', 'danger']);
 
 const RADIUS = 42;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
@@ -223,7 +216,7 @@ export class VkGauge extends VkBase {
 
     if (customColor) {
       this.style.setProperty('--vk-gauge-color', customColor);
-    } else if (VARIANT_COLORS[variant]) {
+    } else if (VARIANTS.has(variant)) {
       this.style.removeProperty('--vk-gauge-color');
     }
 

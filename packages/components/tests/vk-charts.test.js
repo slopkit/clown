@@ -11,13 +11,48 @@ import '../charts/vk-radar.js';
 
 class NoopObserver {
   observe() {}
-  unobserve() {}
   disconnect() {}
 }
 
 let echarts;
 let chart;
 let registered;
+
+/** What the chart and the radar theme share. */
+const baseTheme = {
+  color: ['#5b5bd6', '#16a34a', '#d97706', '#e5484d', '#0a8acb', '#5151c9'],
+  backgroundColor: 'transparent',
+  textStyle: {
+    fontFamily: 'system-ui, sans-serif',
+    color: '#111827',
+    textBorderWidth: 0,
+    textBorderColor: 'transparent',
+    textShadowBlur: 0,
+    textShadowColor: 'transparent',
+  },
+  legend: {
+    textStyle: {
+      color: '#111827',
+      textBorderWidth: 0,
+      textBorderColor: 'transparent',
+      textShadowBlur: 0,
+      textShadowColor: 'transparent',
+    },
+  },
+  tooltip: {
+    backgroundColor: '#ffffff',
+    borderColor: '#e2e8f0',
+    borderWidth: 1,
+    textStyle: {
+      color: '#111827',
+      textBorderWidth: 0,
+      textBorderColor: 'transparent',
+      textShadowBlur: 0,
+      textShadowColor: 'transparent',
+    },
+    extraCssText: 'border-radius:8px;box-shadow:0 4px 12px rgba(15,23,42,0.12);',
+  },
+};
 
 function mount(tag, attrs = {}) {
   const el = document.createElement(tag);
@@ -69,16 +104,7 @@ describe('vk-chart', () => {
     const [name, theme] = registered[0];
     expect(name).toBe('vk');
     expect(theme).toEqual({
-      color: ['#5b5bd6', '#16a34a', '#d97706', '#e5484d', '#0a8acb', '#5151c9'],
-      backgroundColor: 'transparent',
-      textStyle: {
-        fontFamily: 'system-ui, sans-serif',
-        color: '#111827',
-        textBorderWidth: 0,
-        textBorderColor: 'transparent',
-        textShadowBlur: 0,
-        textShadowColor: 'transparent',
-      },
+      ...baseTheme,
       title: {
         textStyle: {
           color: '#111827',
@@ -87,28 +113,6 @@ describe('vk-chart', () => {
           textShadowBlur: 0,
           textShadowColor: 'transparent',
         },
-      },
-      legend: {
-        textStyle: {
-          color: '#111827',
-          textBorderWidth: 0,
-          textBorderColor: 'transparent',
-          textShadowBlur: 0,
-          textShadowColor: 'transparent',
-        },
-      },
-      tooltip: {
-        backgroundColor: '#ffffff',
-        borderColor: '#e2e8f0',
-        borderWidth: 1,
-        textStyle: {
-          color: '#111827',
-          textBorderWidth: 0,
-          textBorderColor: 'transparent',
-          textShadowBlur: 0,
-          textShadowColor: 'transparent',
-        },
-        extraCssText: 'border-radius:8px;box-shadow:0 4px 12px rgba(15,23,42,0.12);',
       },
       categoryAxis: {
         axisLine: { lineStyle: { color: '#e2e8f0' } },
@@ -201,38 +205,7 @@ describe('vk-radar', () => {
     const [name, theme] = registered[0];
     expect(name).toBe('vk');
     expect(theme).toEqual({
-      color: ['#5b5bd6', '#16a34a', '#d97706', '#e5484d', '#0a8acb', '#5151c9'],
-      backgroundColor: 'transparent',
-      textStyle: {
-        fontFamily: 'system-ui, sans-serif',
-        color: '#111827',
-        textBorderWidth: 0,
-        textBorderColor: 'transparent',
-        textShadowBlur: 0,
-        textShadowColor: 'transparent',
-      },
-      legend: {
-        textStyle: {
-          color: '#111827',
-          textBorderWidth: 0,
-          textBorderColor: 'transparent',
-          textShadowBlur: 0,
-          textShadowColor: 'transparent',
-        },
-      },
-      tooltip: {
-        backgroundColor: '#ffffff',
-        borderColor: '#e2e8f0',
-        borderWidth: 1,
-        textStyle: {
-          color: '#111827',
-          textBorderWidth: 0,
-          textBorderColor: 'transparent',
-          textShadowBlur: 0,
-          textShadowColor: 'transparent',
-        },
-        extraCssText: 'border-radius:8px;box-shadow:0 4px 12px rgba(15,23,42,0.12);',
-      },
+      ...baseTheme,
       radar: {
         axisName: {
           color: '#475569',

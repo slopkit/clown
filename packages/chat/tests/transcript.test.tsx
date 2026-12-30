@@ -5,9 +5,6 @@ import { ChatTranscript } from "../src/react/ChatTranscript.tsx";
 import { appendPart, mergeParts, sessionPartFromAcp } from "../src/model/index.ts";
 import "../src/elements/chat-transcript.tsx";
 
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT =
-  true;
-
 type TranscriptElement = HTMLElement & {
   setItems: (items: ReturnType<typeof mergeParts>) => void;
   appendUpdate: (update: unknown) => void;
@@ -48,10 +45,6 @@ class MockIntersectionObserver {
 
   disconnect(): void {
     this.targets.clear();
-  }
-
-  takeRecords(): IntersectionObserverEntry[] {
-    return [];
   }
 
   setIntersecting(value: boolean): void {

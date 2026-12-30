@@ -77,7 +77,6 @@ const ALIASES = {
 
   pop: 'pop',
   popos: 'pop',
-  pop_os: 'pop',
 
   centos: 'centos',
   centosstream: 'centos',
@@ -120,7 +119,6 @@ const ALIASES = {
 
   linux: 'linux',
   gnu: 'linux',
-  gnu_linux: 'linux',
 };
 
 /** Brand SVG paths sourced from Simple Icons (https://simpleicons.org). */
@@ -206,9 +204,6 @@ export function normalizeSystemKey(system) {
 /** Resolve a free-form system name to a supported logo id. */
 export function resolveSystemId(system) {
   const key = normalizeSystemKey(system);
-  if (!key) {
-    return 'linux';
-  }
 
   if (ALIASES[key]) {
     return ALIASES[key];

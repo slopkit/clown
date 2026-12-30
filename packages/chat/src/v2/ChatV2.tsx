@@ -836,7 +836,6 @@ export function ChatV2({
           paths={rootFiles ?? []}
           loading={rootFiles === null}
           readFile={readFile}
-          rootLabel="/"
           dark={dark}
         />
       );

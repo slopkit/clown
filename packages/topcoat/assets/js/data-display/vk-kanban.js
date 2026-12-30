@@ -66,11 +66,6 @@ const styles = `
     letter-spacing: var(--vk-tracking-snug);
     margin-bottom: var(--vk-spacing-xs);
   }
-  .card .card-desc {
-    color: var(--vk-color-text-secondary);
-    font-size: var(--vk-font-size-xs);
-    line-height: 1.5;
-  }
 
   .add-btn {
     padding: var(--vk-spacing-sm);

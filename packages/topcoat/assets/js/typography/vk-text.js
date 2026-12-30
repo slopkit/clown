@@ -10,13 +10,11 @@ const styles = `
   }
 
   :host([as="p"]) { display: block; margin-bottom: var(--vk-spacing-md); }
-  :host([as="span"]) { display: inline; }
   :host([as="div"]) { display: block; }
   :host([as="label"]) { display: inline; font-weight: var(--vk-font-weight-medium); }
 
   :host([size="xs"])  { font-size: var(--vk-font-size-xs); }
   :host([size="sm"])  { font-size: var(--vk-font-size-sm); }
-  :host([size="base"]){ font-size: var(--vk-font-size-base); }
   :host([size="lg"])  { font-size: var(--vk-font-size-lg); }
   :host([size="xl"])  { font-size: var(--vk-font-size-xl); }
 

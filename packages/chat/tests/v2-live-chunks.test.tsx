@@ -10,9 +10,6 @@ import {
   type SessionState,
 } from "../src/v2/session.ts";
 
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT =
-  true;
-
 function runningTurn(text: string): {
   base: SessionState;
   turnId: string;

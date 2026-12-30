@@ -74,7 +74,6 @@ class FakeSocket {
   onclose: (() => void) | null = null;
   onerror: (() => void) | null = null;
   onmessage: ((ev: { data: string }) => void) | null = null;
-  closed = false;
   addEventListener(type: string, fn: () => void) {
     if (type === "open") this.onopen = fn;
     if (type === "close") this.onclose = fn;
@@ -82,7 +81,7 @@ class FakeSocket {
   }
   constructor(url: string) { this.url = url; FakeSocket.instances.push(this); }
   send(data: string) { this.sent.push(data); }
-  close() { this.closed = true; }
+  close() {}
   open() { this.onopen?.(); }
   message(data: unknown) { this.onmessage?.({ data: JSON.stringify(data) }); }
 }

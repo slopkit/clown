@@ -9,9 +9,6 @@ import { ChatStatus } from "../src/react/ChatStatus.tsx";
 import { ChatTool } from "../src/react/ChatTool.tsx";
 import { ChatTranscript } from "../src/react/ChatTranscript.tsx";
 
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT =
-  true;
-
 const items: ChatItem[] = [
   { key: "text-0", kind: "user", text: "hello" },
   { key: "text-1", kind: "assistant", text: "hi" },

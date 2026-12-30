@@ -95,10 +95,6 @@ export class VkResizeHandle extends VkBase {
     this.setAttribute('direction', v === 'vertical' ? 'vertical' : 'horizontal');
   }
 
-  connectedCallback() {
-    super.connectedCallback();
-  }
-
   disconnectedCallback() {
     super.disconnectedCallback();
     this._stopDrag();

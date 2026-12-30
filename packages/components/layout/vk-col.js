@@ -49,10 +49,6 @@ export class VkCol extends VkBase {
     this.render();
   }
 
-  connectedCallback() {
-    super.connectedCallback();
-  }
-
   _syncRatio() {
     this.style.setProperty('--vk-col-ratio', String(parseRatio(this.ratio)));
     if (this.hasAttribute('ratio-sm')) {

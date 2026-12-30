@@ -15,6 +15,8 @@ async function waitUntil(ctx: Context, js: string, timeoutMs = 10000): Promise<v
   }
 }
 
+const format = (rows: Array<{ label: string; href: string }>) => rows.map((r) => `${r.label}|${r.href}`);
+
 const header = `
   document.querySelector('vk-site-header').shadowRoot
 `;
@@ -164,8 +166,6 @@ Then("the site header links to the site sections", async (ctx: Context) => {
     { label: 'editor', href: '/theme-editor.html' },
     { label: 'GitHub', href: 'https://github.com/slopkit/clown' },
   ];
-  const format = (rows: Array<{ label: string; href: string }>) =>
-    rows.map((r) => `${r.label}|${r.href}`);
   if (JSON.stringify(format(links)) !== JSON.stringify(format(expected))) {
     throw new Error(`expected header links ${JSON.stringify(expected)}, got ${JSON.stringify(links)}`);
   }
@@ -190,8 +190,6 @@ Then("the footer links to the site sections", async (ctx: Context) => {
     { label: 'Theme Editor', href: '/theme-editor.html' },
     { label: 'GitHub', href: 'https://github.com/slopkit/clown' },
   ];
-  const format = (rows: Array<{ label: string; href: string }>) =>
-    rows.map((r) => `${r.label}|${r.href}`);
   if (JSON.stringify(format(links)) !== JSON.stringify(format(expected))) {
     throw new Error(`expected footer links ${JSON.stringify(expected)}, got ${JSON.stringify(links)}`);
   }

@@ -9,9 +9,6 @@ import { ChatTranscript } from "../src/react/ChatTranscript.tsx";
 import css from "../src/styles/chat.css?inline";
 import "../src/elements/chat.tsx";
 
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT =
-  true;
-
 class MockResizeObserver {
   observe(): void {}
   unobserve(): void {}

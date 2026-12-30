@@ -95,11 +95,6 @@ const styles = `
   }
   .step.pending .label { color: var(--vk-color-text-muted); }
 
-  .desc {
-    font-size: var(--vk-font-size-xs);
-    color: var(--vk-color-text-secondary);
-  }
-
   .connector {
     flex: 1;
     min-height: 2px;

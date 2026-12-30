@@ -204,11 +204,6 @@ export class VkFileInput extends VkBase {
     this._entries.forEach((e) => e.controller?.abort());
   }
 
-  attributeChangedCallback(name, oldVal, newVal) {
-    if (oldVal === newVal) return;
-    super.attributeChangedCallback(name, oldVal, newVal);
-  }
-
   /** Open the file picker. */
   browse() {
     if (this.hasAttribute('disabled')) return;

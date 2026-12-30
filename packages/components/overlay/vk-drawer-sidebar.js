@@ -39,9 +39,6 @@ function getStyles() {
     border-left: 1px solid var(--vk-color-border);
   }
 
-  :host([mode="overlay"]) .sidebar {
-    position: fixed;
-  }
   :host([mode="overlay"]) .sidebar.visible {
     transform: translateX(0);
   }
@@ -76,9 +73,6 @@ function getStyles() {
     padding-right: var(--vk-sidebar-width, 280px);
   }
 
-  :host([mode="push"]) .sidebar {
-    position: fixed;
-  }
   :host([mode="push"]:not([side="right"])) .sidebar { left: 0; }
   :host([mode="push"][side="right"]) .sidebar { right: 0; left: auto; }
 

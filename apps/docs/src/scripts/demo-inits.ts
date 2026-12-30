@@ -109,7 +109,6 @@ export const demoInits: Record<string, Init> = {
   },
   commandPalette(container: any) {
     [
-      { open: '#docsPaletteOpen', palette: '#docsPalette', status: '#docsPaletteStatus' },
       { open: '#docsCmdOpen', palette: '#docsCmdPalette', status: '#docsCmdStatus' },
     ].forEach(({ open, palette, status }) => {
       const openBtn = container.querySelector(open);

@@ -9,9 +9,6 @@ import type {
 } from "../src/transport/index.ts";
 import "../src/elements/chat.tsx";
 
-(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT =
-  true;
-
 describe("chat orchestrator", () => {
   it("renders a composer by default", () => {
     const { getByText } = render(<Chat source={undefined as never} />);

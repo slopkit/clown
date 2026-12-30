@@ -1166,10 +1166,6 @@ export const DOC_DEMOS = {
   "pagination": {
     "demo": "<vk-pagination total=\"8\" current=\"2\"></vk-pagination>"
   },
-  "command-palette": {
-    "demo": "<vk-button id=\"docsPaletteOpen\" size=\"sm\">Open command palette</vk-button><span id=\"docsPaletteStatus\" style=\"margin-left:0.5rem;font-size:var(--vk-font-size-sm);color:var(--vk-color-text-muted)\"></span><vk-command-palette id=\"docsPalette\" placeholder=\"Search commands…\" options='[{\"group\":\"Navigation\",\"items\":[{\"value\":\"home\",\"label\":\"Go home\",\"hint\":\"Dashboard\",\"icon\":\"home\"},{\"value\":\"people\",\"label\":\"People\",\"hint\":\"Contacts\",\"icon\":\"user\"}]},{\"group\":\"Actions\",\"items\":[{\"value\":\"sync\",\"label\":\"Run sync\",\"hint\":\"Background job\",\"icon\":\"refresh\"}]}]' recents='[{\"value\":\"notes\",\"label\":\"Notes\",\"hint\":\"Recent\",\"icon\":\"file\"}]'></vk-command-palette>",
-    "init": "commandPalette"
-  },
   "steps": {
     "demo": "<vk-steps labels=\"Cart,Pay,Ship\" current=\"1\"></vk-steps>"
   },

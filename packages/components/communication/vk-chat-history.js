@@ -251,7 +251,6 @@ export class VkChatHistory extends VkBase {
   }
 
   _send(input) {
-    if (!input) return;
     const text = input.value.trim();
     if (!text) return;
     this.emit('vk-send', { text });

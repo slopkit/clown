@@ -49,7 +49,6 @@ const styles = `
     overflow: hidden;
     color: var(--vk-color-warning);
   }
-  .star .overlay svg { width: 1em; height: 1em; }
 
   :host(:not([readonly])) .star:hover {
     transform: scale(1.18);
