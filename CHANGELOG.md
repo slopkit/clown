@@ -10,6 +10,7 @@ All notable changes to this project are documented here. The format follows [Kee
 - `@slopkit/chat`: an update the chat has nothing to show for, such as `available_commands_update`, no longer opens an empty running turn, so the next prompt is sent instead of queued.
 - The site header marks the link of the current page, for the eye and for assistive technology.
 - `vk-panel` shows a label from `slot="label"`, also when it is added after a `label` attribute.
+- `vk-chart-map` draws the new country when `region` changes, and the last one when it changes again before the first has loaded.
 
 ## [0.2.0] - 2026-12-29
 
