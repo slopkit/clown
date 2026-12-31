@@ -366,6 +366,7 @@ const PRODUCT_ACCENTS = [
   ['analytics', 'Analytics', '#f59e0b', 'SlopKit Analytics: amber'],
   ['clown', 'Clown', '#6366f1', 'SlopKit Clown: indigo'],
   ['cram', 'Cram', '#a78bfa', 'SlopKit Cram: violet'],
+  ['crank', 'Crank', '#3b5bfd', 'SlopKit Crank: ultramarine'],
   ['decoy', 'Decoy', '#fb7185', 'SlopKit Decoy: coral'],
   ['gawk', 'Gawk', '#14b8a6', 'SlopKit Gawk: teal'],
   ['hoard', 'Hoard', '#ca8a04', 'SlopKit Hoard: gold'],

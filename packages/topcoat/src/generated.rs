@@ -1089,6 +1089,8 @@ pub enum Theme {
     Community,
     /// Cram: SlopKit Cram: violet
     Cram,
+    /// Crank: SlopKit Crank: ultramarine
+    Crank,
     /// Decoy: SlopKit Decoy: coral
     Decoy,
     /// Forest: Calm teal-green with earthy neutrals
@@ -1139,7 +1141,7 @@ pub enum Theme {
 
 impl Theme {
     /// Every bundled palette.
-    pub const ALL: &[Self] = &[Self::Agency, Self::Amber, Self::Analytics, Self::Clown, Self::Community, Self::Cram, Self::Decoy, Self::Forest, Self::Gawk, Self::Hoard, Self::Hunt, Self::Hurl, Self::Indigo, Self::Jetlag, Self::Mem, Self::Narc, Self::Ocean, Self::Pillow, Self::Pot, Self::Quickpage, Self::Reftag, Self::Rig, Self::Roast, Self::Rose, Self::Skills, Self::Slate, Self::Slopkit, Self::Stalker, Self::White];
+    pub const ALL: &[Self] = &[Self::Agency, Self::Amber, Self::Analytics, Self::Clown, Self::Community, Self::Cram, Self::Crank, Self::Decoy, Self::Forest, Self::Gawk, Self::Hoard, Self::Hunt, Self::Hurl, Self::Indigo, Self::Jetlag, Self::Mem, Self::Narc, Self::Ocean, Self::Pillow, Self::Pot, Self::Quickpage, Self::Reftag, Self::Rig, Self::Roast, Self::Rose, Self::Skills, Self::Slate, Self::Slopkit, Self::Stalker, Self::White];
 
     /// The palette id, which is also its `topcoat ui` theme name.
     #[must_use]
@@ -1151,6 +1153,7 @@ impl Theme {
             Self::Clown => "clown",
             Self::Community => "community",
             Self::Cram => "cram",
+            Self::Crank => "crank",
             Self::Decoy => "decoy",
             Self::Forest => "forest",
             Self::Gawk => "gawk",
@@ -1187,6 +1190,7 @@ impl Theme {
             Self::Clown => asset!("registry/themes/clown.css"),
             Self::Community => asset!("registry/themes/community.css"),
             Self::Cram => asset!("registry/themes/cram.css"),
+            Self::Crank => asset!("registry/themes/crank.css"),
             Self::Decoy => asset!("registry/themes/decoy.css"),
             Self::Forest => asset!("registry/themes/forest.css"),
             Self::Gawk => asset!("registry/themes/gawk.css"),

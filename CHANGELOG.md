@@ -15,6 +15,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
+- The theme `crank` (`/themes/crank.css`), ultramarine, for the site of Crank.
 - `@slopkit/chat/cards` (`/chat/cards.js` on ui.slopkit.dev): `registerTool` and the parts the built-in cards are made of, for products that bring the cards of their own tools.
 
 ### Fixed
