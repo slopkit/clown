@@ -878,7 +878,7 @@ pub(crate) static MODULES: &[Module] = &[
     Module {
         specifier: "@slopkit/overlay/vk-confirm.js",
         asset: asset!("assets/js/overlay/vk-confirm.js"),
-        deps: &[22, 34, 36, 46],
+        deps: &[22, 35, 46],
     },
     Module {
         specifier: "@slopkit/overlay/vk-dock.js",
@@ -898,7 +898,7 @@ pub(crate) static MODULES: &[Module] = &[
     Module {
         specifier: "@slopkit/overlay/vk-form-dialog.js",
         asset: asset!("assets/js/overlay/vk-form-dialog.js"),
-        deps: &[22, 34, 36, 46],
+        deps: &[22, 35, 36, 46],
     },
     Module {
         specifier: "@slopkit/overlay/vk-modal.js",

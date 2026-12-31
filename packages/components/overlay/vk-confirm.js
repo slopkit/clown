@@ -1,7 +1,36 @@
 import { VkBase } from '../core/vk-base.js';
-import { animateOverlayClose, CLOSING_ATTR, resolveOpenAttributeChange } from '../core/vk-overlay-motion.js';
-import { focusableIn, lockScroll, trapTab, unlockScroll } from '../core/vk-overlay-focus.js';
+import { createOverlayLifecycle } from '../core/vk-overlay-lifecycle.js';
 import { escapeHtml } from '../core/vk-utils.js';
+
+const CONFIRM_EVENTS = ['vk-confirm'];
+const CANCEL_EVENTS = ['vk-cancel'];
+
+// The overlay lifecycle shared with the other modal elements. vk-confirm keeps
+// shadow-only focus and Tab trap, focuses its last shadow button, and emits
+// vk-confirm or vk-cancel with no vk-open or vk-close.
+const lifecycle = createOverlayLifecycle({
+  focusTarget: 'last',
+  focusScope: { light: false },
+  panelSelector: '.panel',
+  trapTab: { light: false },
+  restoreFocus: true,
+  animated: true,
+  animationSelectors: ['.backdrop', '.panel'],
+  dismissOnEscape: true,
+  dismissOnBackdrop: true,
+  closeSelectors: [],
+  clickTargets: [
+    { selector: '.btn-cancel', handler: (host) => host.cancel() },
+    { selector: '.btn-confirm', handler: (host) => host.confirm() },
+  ],
+  dismiss: (host) => host.cancel(),
+  events: {
+    connect: [],
+    attribute: [],
+    show: [],
+    close: CANCEL_EVENTS,
+  },
+});
 
 const styles = `
   :host {
@@ -206,92 +235,25 @@ export class VkConfirm extends VkBase {
       this.render();
       this._rendered = true;
     }
-    this._shadow.addEventListener('click', this);
-    document.addEventListener('keydown', this);
-    if (this.open) this._onOpen();
+    lifecycle.connect(this);
   }
 
   disconnectedCallback() {
-    this._shadow.removeEventListener('click', this);
-    document.removeEventListener('keydown', this);
-    unlockScroll(this);
+    lifecycle.disconnect(this);
   }
 
   attributeChangedCallback(name, oldVal, newVal) {
+    if (lifecycle.attributeChanged(this, name, oldVal, newVal)) return;
     if (oldVal === newVal) return;
-    if (name === 'open') {
-      const action = resolveOpenAttributeChange(this, name, oldVal, newVal, () => this.cancel());
-      if (action === 'open' && this.isConnected) this._onOpen();
-      return;
-    }
-    if (this.isConnected && this._rendered) {
-      this.render();
-    }
-  }
-
-  handleEvent(e) {
-    if (this.hasAttribute(CLOSING_ATTR)) return;
-    if (e.type === 'keydown') {
-      if (!this.open) return;
-      if (e.key === 'Escape') {
-        e.stopPropagation();
-        this.cancel();
-      } else if (e.key === 'Tab') {
-        trapTab(this, e, { light: false });
-      }
-      return;
-    }
-    if (e.target.closest('.backdrop')) {
-      this.cancel();
-      return;
-    }
-    if (e.target.closest('.btn-cancel')) {
-      this.cancel();
-      return;
-    }
-    if (e.target.closest('.btn-confirm')) {
-      this.confirm();
-    }
+    if (this.isConnected && this._rendered) this.render();
   }
 
   confirm() {
-    if (!this.open || this.hasAttribute(CLOSING_ATTR)) return;
-    animateOverlayClose(this, {
-      selectors: ['.backdrop', '.panel'],
-      fallbackMs: 400,
-      onComplete: () => {
-        this._onClose();
-        this.emit('vk-confirm');
-      },
-    });
+    lifecycle.close(this, { events: CONFIRM_EVENTS });
   }
 
   cancel() {
-    if (!this.open || this.hasAttribute(CLOSING_ATTR)) return;
-    animateOverlayClose(this, {
-      selectors: ['.backdrop', '.panel'],
-      fallbackMs: 400,
-      onComplete: () => {
-        this._onClose();
-        this.emit('vk-cancel');
-      },
-    });
-  }
-
-  _onOpen() {
-    this._previouslyFocused = document.activeElement;
-    lockScroll(this);
-    requestAnimationFrame(() => {
-      const focusables = focusableIn(this, { light: false });
-      (focusables[focusables.length - 1] || this.$('.panel'))?.focus();
-    });
-  }
-
-  _onClose() {
-    unlockScroll(this);
-    const target = this._previouslyFocused;
-    this._previouslyFocused = null;
-    if (target && typeof target.focus === 'function') target.focus();
+    lifecycle.close(this, { events: CANCEL_EVENTS });
   }
 
   render() {
