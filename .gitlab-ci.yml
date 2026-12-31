@@ -87,7 +87,7 @@ topcoat:test:
   stage: test
   # A NixOS shell runner, not the Kubernetes runner: omega's four cores also
   # serve GitLab, and compiling there took 10-22 min. The toolchain is the
-  # rev-pinned Rust 1.99.1 that slopkit/roast, rig and mob use, so the runners
+  # rev-pinned Rust 1.101.0 that slopkit/roast, rig and mob use, so the runners
   # already hold it (see ci/topcoat-test.sh).
   tags: [nix]
   needs: []
