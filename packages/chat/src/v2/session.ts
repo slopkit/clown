@@ -1,11 +1,8 @@
 import type {
   Attachment,
   ChatEntry,
-  FileDiff,
-  GitEntry,
   PlanStep,
   QueuedPrompt,
-  SessionInfo,
   SessionUsage,
   ToolCall,
   ToolDiff,
@@ -262,11 +259,9 @@ export function finishPromptTurn(
 /**
  * Mark every running turn done.
  *
- * The runtime reports `status: "idle"` when a turn has settled. When that
- * notification arrives without a matching `session/prompt` response (a dropped
- * response, a replayed transcript, a reload), the local turn would stay
- * `running` forever and every later message would queue. Idle is the
- * authoritative end-of-turn signal, so use it.
+ * A host can learn that the agent is idle without a matching `session/prompt`
+ * response (a dropped response, a replayed transcript, a reload). The local turn
+ * would stay `running` forever then, and every later message would queue.
  */
 export function finishRunning(state: SessionState): SessionState {
   if (!state.turns.some((turn) => turn.state === "running")) return state;
@@ -793,126 +788,11 @@ export function applyUpdates(
 
 /* -------------------------------------------------------- session payload */
 
-/** Normalize a context payload (pair array or object map) to key/value pairs. */
-export function contextPairs(value: unknown): [string, string][] | undefined {
-  if (Array.isArray(value)) {
-    const pairs = value
-      .map((item) => {
-        if (Array.isArray(item) && item.length >= 2) {
-          return [String(item[0]), String(item[1])] as [string, string];
-        }
-        const rec = asRecord(item);
-        if (rec && typeof rec.key === "string") {
-          return [rec.key, String(rec.value ?? "")] as [string, string];
-        }
-        return null;
-      })
-      .filter((pair): pair is [string, string] => pair !== null);
-    return pairs;
-  }
-  const rec = asRecord(value);
-  if (rec) {
-    return Object.entries(rec).map(
-      ([key, entry]) =>
-        [key, typeof entry === "string" ? entry : JSON.stringify(entry)] as [
-          string,
-          string,
-        ],
-    );
-  }
-  return undefined;
-}
-
-/** Map a `git status --porcelain` XY code to the element's GitStatus. */
-export function normalizeGitStatus(code: unknown): GitEntry["status"] {
-  const value = String(code ?? "");
-  if (value.includes("?")) return "untracked";
-  if (value.includes("!")) return "ignored";
-  const ch = value.trim()[0] ?? "";
-  if (ch === "A" || ch === "C") return "added";
-  if (ch === "D") return "deleted";
-  if (ch === "R") return "renamed";
-  return "modified";
-}
-
-/** Accept a route/extension git payload (`{entries}` / `{git}` / array). */
-export function gitEntriesFrom(
-  value: unknown,
-): { git: GitEntry[]; paths: string[] } | null {
-  const rec = asRecord(value);
-  let raw: unknown[] | undefined;
-  if (Array.isArray(value)) raw = value;
-  else if (rec) {
-    if (Array.isArray(rec.entries)) raw = rec.entries;
-    else if (Array.isArray(rec.git)) raw = rec.git;
-  }
-  if (!raw) return null;
-  const git: GitEntry[] = [];
-  for (const item of raw) {
-    const entry = asRecord(item);
-    if (!entry) continue;
-    const path = typeof entry.path === "string" ? entry.path : undefined;
-    if (!path) continue;
-    git.push({ path, status: normalizeGitStatus(entry.status) });
-  }
-  return { git, paths: git.map((entry) => entry.path) };
-}
-
-/**
- * Reconstruct per-file old/new text from a unified diff. The runtime returns a
- * single `git diff` string; the Diff/Git panes render `{name, old, new}`.
- */
-export function parseUnifiedDiff(text: unknown): FileDiff[] {
-  if (typeof text !== "string" || !text.trim()) return [];
-  const files: FileDiff[] = [];
-  let current: { name: string; old: string[]; new: string[] } | null = null;
-  const finalize = () => {
-    if (current) {
-      files.push({
-        name: current.name,
-        old: current.old.join("\n"),
-        new: current.new.join("\n"),
-      });
-    }
-  };
-  for (const line of text.split("\n")) {
-    if (line.startsWith("diff --git ")) {
-      finalize();
-      const match = line.match(/ b\/(.+)$/);
-      current = { name: match ? match[1] : line.slice(11), old: [], new: [] };
-      continue;
-    }
-    if (!current) continue;
-    if (line.startsWith("@@")) continue;
-    if (line.startsWith("--- ") || line.startsWith("+++ ")) continue;
-    if (
-      /^(index |new file|deleted file|similarity |rename |copy |old mode|new mode)/.test(
-        line,
-      )
-    ) {
-      continue;
-    }
-    if (line.startsWith("\\ No newline")) continue;
-    if (line.startsWith("+")) current.new.push(line.slice(1));
-    else if (line.startsWith("-")) current.old.push(line.slice(1));
-    else if (line.startsWith(" ")) {
-      current.old.push(line.slice(1));
-      current.new.push(line.slice(1));
-    } else if (line.length > 0) {
-      current.old.push(line);
-      current.new.push(line);
-    }
-  }
-  finalize();
-  return files;
-}
-
 /**
  * A context-window reading, or undefined when the value is not one.
  *
- * Accepts the ACP `usage_update` shape (`{used, size}`), which is also what a
- * `usage` field in the session context carries. Token counts that are not
- * finite, a negative `used`, or a zero `size` are rejected rather than drawn as
+ * Accepts the ACP `usage_update` shape (`{used, size}`). Token counts that
+ * are not finite, a negative `used`, or a zero `size` are rejected rather than drawn as
  * an empty or overflowing meter.
  */
 export function usageFrom(value: unknown): SessionUsage | undefined {
@@ -941,122 +821,3 @@ export function transcriptStats(turns: Turn[]): { turns: number; tools: number }
   }
   return { turns: count, tools };
 }
-
-/** Fields the runtime may send as plain strings, in merge order. */
-const CONTEXT_STRINGS = [
-  "agent",
-  "status",
-  "backend",
-  "workdir",
-  "base",
-  "branch",
-  "repo",
-] as const;
-
-/**
- * Copy a session-context payload onto a session.
- *
- * The runtime sends the same payload as `_rig/session_context` updates and as
- * the REST `/v1/sessions/:id/context` body, so both paths merge through here
- * and a field added to `SessionInfo` is read once. Fields the payload omits
- * keep their value, and `context` is accepted as a pair array or object map.
- */
-export function mergeSessionContext(
-  session: SessionInfo,
-  value: unknown,
-): SessionInfo {
-  const rec = asRecord(value);
-  if (!rec) return session;
-  const patch: Partial<SessionInfo> = {};
-  const pairs = contextPairs(rec.context);
-  if (pairs) patch.context = pairs;
-  if (Array.isArray(rec.paths)) patch.paths = rec.paths as string[];
-  const usage = usageFrom(rec.usage);
-  if (usage) patch.usage = usage;
-  for (const key of CONTEXT_STRINGS) {
-    const next = rec[key];
-    if (typeof next === "string") patch[key] = next;
-  }
-  return Object.keys(patch).length > 0 ? { ...session, ...patch } : session;
-}
-
-export function mergeRigUpdate(
-  session: SessionInfo,
-  update: unknown,
-): SessionInfo {
-  if (!update || typeof update !== "object") return session;
-  const rec = update as Record<string, unknown>;
-  const kind = rec.sessionUpdate;
-  if (kind === "_rig/session_context") {
-    return mergeSessionContext(session, rec);
-  }
-  if (kind === "_rig/git_status") {
-    const parsed = gitEntriesFrom(rec.status ?? rec.git ?? rec);
-    if (!parsed) return session;
-    // git status is the changed-file subset; it must not clobber the file tree,
-    // which the Files pane fetches separately.
-    return { ...session, git: parsed.git };
-  }
-  if (kind === "_rig/file_diff") {
-    const diffRec = asRecord(rec.diff) ?? rec;
-    const diffs = parseUnifiedDiff(diffRec.diff);
-    const untracked = Array.isArray(diffRec.untracked)
-      ? (diffRec.untracked as string[])
-      : [];
-    for (const name of untracked) diffs.push({ name, old: "", new: "" });
-    if (diffs.length === 0) return session;
-    return { ...session, diffs };
-  }
-  return session;
-}
-
-export function mergeRemote(
-  session: SessionInfo,
-  context: unknown,
-  git: unknown,
-  diff: unknown,
-): SessionInfo {
-  let next = mergeSessionContext(session, context);
-  const parsedGit = gitEntriesFrom(git);
-  // `git` is the changed-file subset; the file tree is fetched separately.
-  if (parsedGit) next = { ...next, git: parsedGit.git };
-
-  const diffRec = asRecord(diff);
-  const diffs = parseUnifiedDiff(diffRec?.diff);
-  // Structured `{files|diffs:[{path,oldText,newText}]}` payloads also accepted.
-  const files = Array.isArray(diff)
-    ? diff
-    : Array.isArray(diffRec?.files)
-      ? diffRec.files
-      : Array.isArray(diffRec?.diffs)
-        ? diffRec.diffs
-        : [];
-  for (const item of files as unknown[]) {
-    const rec = asRecord(item);
-    if (!rec) continue;
-    const name =
-      typeof rec.path === "string"
-        ? rec.path
-        : typeof rec.name === "string"
-          ? rec.name
-          : undefined;
-    const oldText =
-      typeof rec.oldText === "string"
-        ? rec.oldText
-        : typeof rec.old === "string"
-          ? rec.old
-          : undefined;
-    const newText =
-      typeof rec.newText === "string"
-        ? rec.newText
-        : typeof rec.new === "string"
-          ? rec.new
-          : undefined;
-    if (name && oldText !== undefined && newText !== undefined) {
-      diffs.push({ name, old: oldText, new: newText });
-    }
-  }
-  if (diffs.length > 0) next = { ...next, diffs };
-  return next;
-}
-

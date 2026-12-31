@@ -37,11 +37,5 @@ export {
   selectorOf,
   type Rect,
 } from "./attachments.ts";
-export {
-  requestSessionJson,
-  sessionFileReader,
-  type FileQuery,
-  type FileSession,
-} from "./files.ts";
 export { clamp, computeMarks, computeWindow, percent } from "./minimap.ts";
 export type * from "./types.ts";

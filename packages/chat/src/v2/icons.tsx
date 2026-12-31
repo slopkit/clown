@@ -261,13 +261,6 @@ export const IconComment = (p: P) => (
     <path d="M4 5h16v11H9l-5 4z" />
   </svg>
 );
-export const IconMemoryWrite = (p: P) => (
-  <svg {...base} className={p.class}>
-    <path d="M6 3h10l3 3v15H6z" />
-    <path d="M9.5 12h6M9.5 16h4" />
-    <path d="M9.5 3v5h5V3" />
-  </svg>
-);
 export const IconNote = (p: P) => (
   <svg {...base} className={p.class}>
     <path d="M6 3h10l3 3v15H6z" />
@@ -292,11 +285,6 @@ export const IconQuestion = (p: P) => (
   <svg {...base} className={p.class}>
     <circle cx="12" cy="12" r="8.5" />
     <path d="M9.6 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.4M12 16.8h.01" />
-  </svg>
-);
-export const IconSplitPlans = (p: P) => (
-  <svg {...base} className={p.class}>
-    <path d="M5 5h5v14H5zM14 5h5v5h-5zM14 14h5v5h-5z" />
   </svg>
 );
 export const IconGlobe = (p: P) => (

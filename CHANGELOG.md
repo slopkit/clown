@@ -4,6 +4,19 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking, `@slopkit/chat` 0.2.0:** the chat knows no other product any more. Cards for the tools of one product come from that product, and the host reads the session.
+  - The cards for `mr_*`, `git_push_branch`, `spec_split_to_plans` and `memory_*` are gone; those tools show as plain rows until their product registers its cards. The cards for web search, web fetch, plans and subagents stay.
+  - `setSession({ baseUrl, token })` no longer makes the element fetch `/v1/sessions/…`. Give it `context`, `git` and `diffs` as you have them, and `files: { list, read }` for the Files and Git panes. `requestSessionJson` and `sessionFileReader` are gone, and so are the `_rig/*` updates.
+  - `acpChat({ agent })` is `acpChat({ meta: { agent } })`, and `cwd` is an option that defaults to `/`.
+  - `finishTurn()` without an id ends every running turn.
+- `@slopkit/chat`: any `mcp__<server>__<tool>` finds the card registered as `<server>_<tool>`, then the one registered as `<tool>`.
+
+### Added
+
+- `@slopkit/chat/cards` (`/chat/cards.js` on ui.slopkit.dev): `registerTool` and the parts the built-in cards are made of, for products that bring the cards of their own tools.
+
 ### Fixed
 
 - `@slopkit/chat`: when the connection closes, a prompt that waits for its answer fails instead of waiting forever, and so does one sent afterwards. `acpChat().prompt()` rejects with "ACP socket closed".

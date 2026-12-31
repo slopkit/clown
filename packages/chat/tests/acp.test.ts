@@ -72,6 +72,26 @@ describe("acpChat", () => {
     expect(updates[0]).toMatchObject({ sessionUpdate: "agent_message_chunk" });
   });
 
+  it("creates a session with the host's working directory and meta", async () => {
+    FakeSocket.instances = [];
+    const chat = acpChat({
+      url: "ws://runtime/v1/acp",
+      cwd: "/work",
+      meta: { agent: "writer" },
+      WebSocketImpl: FakeSocket as unknown as typeof WebSocket,
+    });
+    chat.source({ onUpdate: () => {}, onStatus: () => {} });
+    const socket = FakeSocket.instances[0]!;
+    socket.open();
+    await tick();
+    socket.message({ jsonrpc: "2.0", id: 1, result: { protocolVersion: 1 } });
+    await tick();
+    expect(sent(socket)[1]).toMatchObject({
+      method: "session/new",
+      params: { cwd: "/work", mcpServers: [], _meta: { agent: "writer" } },
+    });
+  });
+
   it("sends prompts and cancels", async () => {
     FakeSocket.instances = [];
     const chat = acpChat({

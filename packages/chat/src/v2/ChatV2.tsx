@@ -18,11 +18,6 @@ import { Composer } from "./Composer.tsx";
 import { DiffPane } from "./Diff.tsx";
 import { FilesPane, GitPane } from "./Tree.tsx";
 import { useMinimap } from "./Transcript.tsx";
-import {
-  requestSessionJson,
-  sessionFileReader,
-  type FileQuery,
-} from "./files.ts";
 import { useSessionFeed } from "./session-feed.ts";
 import { clamp } from "./minimap.ts";
 import { useLayoutPrefs } from "./prefs.ts";
@@ -207,24 +202,6 @@ function turnsFromItems(items: ChatItem[]): Turn[] {  const turns: Turn[] = [];
   return turns;
 }
 
-/**
- * The paths in a `/files` body, or null when the body cannot be trusted.
- *
- * A 200 without a `files` array is a failure like any other: the pane keeps its
- * loading copy and retries on the next open. `{files: []}` is a real answer —
- * the session has no files — and must not retry.
- */
-function pathsFrom(body: unknown): string[] | null {
-  const files =
-    body !== null && typeof body === "object"
-      ? (body as { files?: unknown }).files
-      : undefined;
-  if (!Array.isArray(files)) return null;
-  const paths = files.filter((path): path is string => typeof path === "string");
-  // A tree with a non-string entry is broken, not partly usable.
-  return paths.length === files.length ? paths : null;
-}
-
 export function ChatV2({
   session: sessionProp,
   density = "comfortable",
@@ -266,15 +243,8 @@ export function ChatV2({
     onTheme,
   });
   const [state, setState] = useState<SessionState>(createSessionState);
-  // The runtime reports a settled turn through an idle `_rig/session_context`;
-  // the feed owns the session and calls back here, so turn state stays local.
-  const settledTurn = useCallback(() => {
-    setState((prev) => finishRunning(prev));
-  }, []);
-  const { session, setSession, getSession, applyRigUpdate } = useSessionFeed({
-    session: sessionProp,
-    onSettledTurn: settledTurn,
-  });
+  const { session, setSession, getSession, applyUsageUpdate } =
+    useSessionFeed(sessionProp);
   const [status, setStatus] = useState<ChatStatus>("idle");
   const [draft, setDraft] = useState("");
   const [attachments, setAttachments] = useState<Attachment[]>([]);
@@ -412,18 +382,18 @@ export function ChatV2({
   const rootVisible = side === "right" ? inspect === "files" : tab === "files";
   const requestFiles = useCallback(
     (
-      query: FileQuery,
+      root: boolean,
       requested: { current: boolean },
       set: (next: string[] | null) => void,
     ) => {
       if (requested.current) return;
-      requested.current = true;
       const current = getSession();
-      void requestSessionJson(current, "/files", query).then((body) => {
+      if (!current.files) return;
+      requested.current = true;
+      void current.files.list({ root }).catch(() => null).then((paths) => {
         // A response for a session the pane has left must not paint over the
         // tree the switch already re-requested, so it leaves every value alone.
         if (getSession().sessionId !== current.sessionId) return;
-        const paths = pathsFrom(body);
         if (paths !== null) set(paths);
         else requested.current = false;
       });
@@ -431,28 +401,27 @@ export function ChatV2({
     [getSession],
   );
   useEffect(() => {
-    if (filesVisible) requestFiles({}, filesRequestedRef, setFiles);
-  }, [filesVisible, requestFiles, session.sessionId]);
+    if (filesVisible) requestFiles(false, filesRequestedRef, setFiles);
+  }, [filesVisible, requestFiles, session.sessionId, session.files]);
   useEffect(() => {
     if (rootVisible)
-      requestFiles({ root: 1 }, rootFilesRequestedRef, setRootFiles);
-  }, [rootVisible, requestFiles, session.sessionId]);
+      requestFiles(true, rootFilesRequestedRef, setRootFiles);
+  }, [rootVisible, requestFiles, session.sessionId, session.files]);
 
   // Built once so a session update does not re-read the open file, while a read
   // made after a switch still goes to the new session's id.
-  const readFile = useMemo(
-    () => sessionFileReader(() => getSession()),
+  const readFile = useCallback(
+    async (path: string) =>
+      (await getSession().files?.read(path).catch(() => null)) ?? null,
     [getSession],
   );
 
   const handleUpdate = useCallback(
     (update: unknown) => {
-      // A `_rig/*` route belongs to the session feed; everything else is
-      // transcript content.
-      if (applyRigUpdate(update)) return;
+      if (applyUsageUpdate(update)) return;
       setState((prev) => applyUpdates(prev, update));
     },
-    [applyRigUpdate],
+    [applyUsageUpdate],
   );
 
   /**
@@ -773,7 +742,11 @@ export function ChatV2({
         onAttachmentRef.current?.(attachment);
       },
       finishTurn: (turnId) => {
-        setState((prev) => finishPromptTurn(prev, turnId, "end_turn"));
+        setState((prev) =>
+          turnId === undefined
+            ? finishRunning(prev)
+            : finishPromptTurn(prev, turnId, "end_turn"),
+        );
       },
       getAutoscroll: () => autoscrollRef.current,
       setAutoscroll: applyAutoscroll,

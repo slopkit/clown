@@ -1,6 +1,6 @@
 {
   "name": "@slopkit/chat",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "The transcript of an agent session, live: messages, reasoning, tool calls, diffs and a composer, as custom elements or React components.",
   "license": "EUPL-1.2",
   "type": "module",
@@ -37,6 +37,10 @@
     "./transport": {
       "types": "./dist/types/transport/index.d.ts",
       "default": "./dist/transport.js"
+    },
+    "./cards": {
+      "types": "./dist/types/cards.d.ts",
+      "default": "./dist/cards.js"
     },
     "./chat.css": "./dist/chat.css",
     "./elements/chat": {

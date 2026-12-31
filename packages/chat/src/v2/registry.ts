@@ -1,5 +1,5 @@
 import type { ComponentType } from "react";
-import { bareToolName } from "./tool-env.ts";
+import { toolNames } from "./tool-env.ts";
 import type { ChatEntry, ToolCall } from "./types.ts";
 
 export type ToolSingleProps = { tool: ToolCall; dark: boolean };
@@ -32,11 +32,25 @@ export function unregisterTool(name: string): void {
   if (index !== -1) registry.splice(index, 1);
 }
 
+function entryNamed(names: string[]): ToolRendererEntry | undefined {
+  for (const name of names) {
+    const entry = registry.find((item) => item.name === name);
+    if (entry) return entry;
+  }
+  return undefined;
+}
+
+/** What a card calls its tool: the registered name instead of `mcp__server__tool`. */
+export function toolCardName(name: string): string {
+  if (!name.includes("__")) return name;
+  const names = toolNames(name);
+  return entryNamed(names)?.name ?? names[names.length - 1];
+}
+
 export function resolveRenderer(tool: ToolCall): ToolRendererEntry | undefined {
-  const bare = bareToolName(tool.name);
   return (
     registry.find((entry) => entry.name === tool.name) ??
-    registry.find((entry) => entry.name === bare) ??
+    entryNamed(toolNames(tool.name)) ??
     (tool.kind ? registry.find((entry) => entry.name === tool.kind) : undefined)
   );
 }

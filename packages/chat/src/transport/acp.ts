@@ -1,12 +1,14 @@
 import type { ChatSource, ChatSourceHandlers } from "./source.ts";
 
 export type AcpChatOptions = {
-  /** WebSocket URL of the runtime ACP endpoint (`/v1/acp`). */
+  /** WebSocket URL of the ACP endpoint. */
   url: string;
-  /** Runtime session id to `session/load`; omit to `session/new`. */
+  /** Session id to `session/load`; omit to `session/new`. */
   sessionId?: string;
-  /** Agent ref used by `session/new` when no session id is given. */
-  agent?: string;
+  /** The absolute working directory ACP asks for; defaults to `/`. */
+  cwd?: string;
+  /** Sent as `_meta` with `session/new`, for what a server adds to ACP. */
+  meta?: Record<string, unknown>;
   WebSocketImpl?: typeof WebSocket;
   clientName?: string;
   clientVersion?: string;
@@ -47,13 +49,12 @@ function selectPermissionOption(
 }
 
 /**
- * ACP-over-WebSocket chat source for a runtime session.
+ * Agent Client Protocol over a WebSocket, as a chat source.
  *
- * Speaks the same JSON-RPC the runtime's `/v1/acp` endpoint expects: on connect
- * it runs `initialize`, then `session/load` (or `session/new`), forwards
+ * On connect it runs `initialize`, then `session/load` (or `session/new`), forwards
  * `session/update` notifications, auto-answers `session/request_permission`,
- * and exposes `prompt`/`cancel` for the host to drive the turn. Browser auth is
- * the same-origin `rig-runtime-token` cookie.
+ * and exposes `prompt`/`cancel` for the host to drive the turn. A browser can
+ * only authenticate the socket with a same-origin cookie or in the URL.
  */
 export function acpChat(options: AcpChatOptions): AcpChat {
   const Impl = options.WebSocketImpl ?? WebSocket;
@@ -150,15 +151,15 @@ export function acpChat(options: AcpChatOptions): AcpChat {
             if (id) {
               const loaded = await request("session/load", {
                 sessionId: id,
-                cwd: "/home/agent/workdir",
+                cwd: options.cwd ?? "/",
                 mcpServers: [],
               });
               if (loaded.error) throw new Error(loaded.error.message);
             } else {
               const created = await request("session/new", {
-                cwd: "/home/agent/workdir",
+                cwd: options.cwd ?? "/",
                 mcpServers: [],
-                ...(options.agent ? { _meta: { agent: options.agent } } : {}),
+                ...(options.meta ? { _meta: options.meta } : {}),
               });
               if (created.error || typeof created.result?.sessionId !== "string") {
                 throw new Error(created.error?.message ?? "ACP session/new failed");

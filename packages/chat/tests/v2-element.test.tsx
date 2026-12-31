@@ -1,9 +1,10 @@
 import { act } from "react";
 import { fireEvent, waitFor } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import "../src/elements/chat.tsx";
 import type { AcpChatLike, ChatV2Handle } from "../src/v2/ChatV2.tsx";
 import type { ChatSource } from "../src/transport/source.ts";
+import type { SessionFiles } from "../src/v2/types.ts";
 
 // The real tree renders inside its own shadow root and cannot be selected from
 // a test, so the preview read runs against a stub that paints one button per
@@ -87,10 +88,6 @@ function mount(): ChatElement {
   return append(create());
 }
 
-function jsonResponse(body: unknown): Response {
-  return { ok: true, json: async () => body } as Response;
-}
-
 function unmount(el: ChatElement): void {
   act(() => {
     el.remove();
@@ -144,28 +141,26 @@ function append(el: ChatElement): ChatElement {
   return el;
 }
 
-/** Answer runtime requests by URL, and record each one with its init. */
-function stubRuntime(answer: (url: string) => unknown) {
-  const calls: string[] = [];
-  const requests: { url: string; init?: RequestInit }[] = [];
-  globalThis.fetch = (async (url: RequestInfo | URL, init?: RequestInit) => {
-    const href = String(url);
-    calls.push(href);
-    requests.push({ url: href, init });
-    return answer(href);
-  }) as unknown as typeof fetch;
-  return { calls, requests };
-}
-
-const realFetch = globalThis.fetch;
-
-// One failed assertion must not leave a stubbed runtime behind for later tests.
-afterEach(() => {
-  globalThis.fetch = realFetch;
-});
-
-function countOf(calls: string[], suffix: string): number {
-  return calls.filter((url) => url.endsWith(suffix)).length;
+/** A host's file reads: `list` answers the trees, and every call is noted. */
+function stubFiles(
+  list: (id: string, root: boolean) => string[] | null | Promise<string[] | null>,
+) {
+  const lists: string[] = [];
+  const reads: string[] = [];
+  return {
+    lists,
+    reads,
+    of: (id: string): SessionFiles => ({
+      list: async ({ root }) => {
+        lists.push(root ? `${id} root` : id);
+        return list(id, root);
+      },
+      read: async (path) => {
+        reads.push(`${id} ${path}`);
+        return { content: `${id}'s contents of ${path}` };
+      },
+    }),
+  };
 }
 
 /** The text of the pane the layout shows; the chat chrome is not part of it. */
@@ -559,58 +554,6 @@ describe("slopkit-chat v2 element", () => {
     unmount(el);
   });
 
-  it("merges session context from the REST refresh and from rig updates", async () => {
-    const el = mount();
-    act(() => {
-      el.setLayout("none");
-    });
-    const original = globalThis.fetch;
-    const fetchMock = vi.fn(async (url: RequestInfo | URL) => {
-      if (String(url).endsWith("/context")) {
-        return {
-          ok: true,
-          json: async () => ({
-            agent: "remote-agent",
-            repo: "acme/remote",
-            branch: "main",
-            context: [["model", "opus"]],
-          }),
-        } as Response;
-      }
-      return { ok: true, json: async () => null } as Response;
-    });
-    globalThis.fetch = fetchMock as typeof fetch;
-
-    act(() => {
-      el.setSession({
-        baseUrl: "http://runtime.test",
-        sessionId: "s2",
-        agent: "local-agent",
-      });
-    });
-    // The REST context body keeps the fields it carries and the ones it omits.
-    await waitFor(() =>
-      expect(el.shadowRoot!.textContent).toContain("remote-agent"),
-    );
-    expect(el.shadowRoot!.textContent).toContain("acme/remote");
-
-    // A rig update merges on top of the same session.
-    act(() => {
-      el.appendUpdate({
-        sessionUpdate: "_rig/session_context",
-        agent: "rig-agent",
-        branch: "feature/x",
-      });
-    });
-    await waitFor(() =>
-      expect(el.shadowRoot!.textContent).toContain("rig-agent"),
-    );
-    expect(el.shadowRoot!.textContent).toContain("feature/x");
-
-    globalThis.fetch = original;
-    unmount(el);
-  });
-
   it("settles calls made before mount once, after mount", async () => {
     const el = create();
     const layouts: unknown[] = [];
@@ -910,51 +853,6 @@ describe("slopkit-chat v2 element", () => {
     unmount(el);
   });
 
-  it("lazily fetches the file tree only when the Files pane opens", async () => {
-    const el = mount();
-    act(() => {
-      el.setLayout("none");
-    });
-    const original = globalThis.fetch;
-    const fetchMock = vi.fn(async (url: RequestInfo | URL) => {
-      if (String(url).includes("/files")) {
-        return {
-          ok: true,
-          json: async () => ({ files: ["home/agent/src/only.ts"] }),
-        } as Response;
-      }
-      return { ok: true, json: async () => null } as Response;
-    });
-    globalThis.fetch = fetchMock as typeof fetch;
-    act(() => {
-      el.setSession({
-        baseUrl: "http://runtime.test",
-        sessionId: "s1",
-        token: "t",
-      });
-    });
-    // Not fetched while the Chat pane is active.
-    expect(
-      fetchMock.mock.calls.some(([url]) => String(url).includes("/files")),
-    ).toBe(false);
-
-    const filesTab = Array.from(
-      el.shadowRoot!.querySelectorAll(".nav-item"),
-    ).find((button) => button.textContent?.includes("Files"));
-    expect(filesTab).toBeTruthy();
-    await act(async () => {
-      fireEvent.click(filesTab!);
-    });
-    await waitFor(() =>
-      expect(fetchMock).toHaveBeenCalledWith(
-        "http://runtime.test/v1/sessions/s1/files?root=1",
-        expect.anything(),
-      ),
-    );
-    globalThis.fetch = original;
-    unmount(el);
-  });
-
   it("restores the window across a remount", async () => {
     const first = mount();
     act(() => {
@@ -1220,147 +1118,6 @@ describe("slopkit-chat v2 element", () => {
 });
 
 describe("slopkit-chat session feed", () => {
-  it("carries the bearer token on the three session reads", async () => {
-    const el = mount();
-    const original = globalThis.fetch;
-    const fetchMock = vi.fn(
-      async (_url: RequestInfo | URL, _init?: RequestInit) => jsonResponse(null),
-    );
-    globalThis.fetch = fetchMock as unknown as typeof fetch;
-
-    act(() => {
-      el.setSession({
-        baseUrl: "http://runtime.test",
-        sessionId: "s1",
-        token: "t",
-      });
-    });
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(3));
-    const calls = fetchMock.mock.calls.map(
-      ([url, init]) => [String(url), init] as const,
-    );
-    expect(calls.map(([url]) => url)).toEqual([
-      "http://runtime.test/v1/sessions/s1/context",
-      "http://runtime.test/v1/sessions/s1/git/status",
-      "http://runtime.test/v1/sessions/s1/git/diff",
-    ]);
-    for (const [, init] of calls) {
-      expect(init?.headers).toEqual({ authorization: "Bearer t" });
-    }
-
-    globalThis.fetch = original;
-    unmount(el);
-  });
-
-  it("sends no authorization header when the host sets no token", async () => {
-    const el = mount();
-    const original = globalThis.fetch;
-    const fetchMock = vi.fn(
-      async (_url: RequestInfo | URL, _init?: RequestInit) => jsonResponse(null),
-    );
-    globalThis.fetch = fetchMock as unknown as typeof fetch;
-
-    act(() => {
-      el.setSession({ baseUrl: "http://runtime.test", sessionId: "s1" });
-    });
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(3));
-    for (const [, init] of fetchMock.mock.calls) {
-      expect(init?.headers).toEqual({});
-    }
-
-    globalThis.fetch = original;
-    unmount(el);
-  });
-
-  it("reads nothing without a base URL or a session id", async () => {
-    const el = mount();
-    const original = globalThis.fetch;
-    const fetchMock = vi.fn(
-      async (_url: RequestInfo | URL, _init?: RequestInit) => jsonResponse(null),
-    );
-    globalThis.fetch = fetchMock as unknown as typeof fetch;
-
-    act(() => {
-      el.setSession({ sessionId: "s1" });
-    });
-    act(() => {
-      el.setSession({ baseUrl: "http://runtime.test", sessionId: "" });
-    });
-    await act(async () => {});
-    expect(fetchMock).not.toHaveBeenCalled();
-
-    globalThis.fetch = original;
-    unmount(el);
-  });
-
-  it("ignores a hydration that lands after the session changed", async () => {
-    const el = mount();
-    const original = globalThis.fetch;
-    const pending: Array<(response: Response) => void> = [];
-    globalThis.fetch = vi.fn(
-      () => new Promise<Response>((resolve) => pending.push(resolve)),
-    ) as unknown as typeof fetch;
-
-    act(() => {
-      el.setSession({ baseUrl: "http://runtime.test", sessionId: "old" });
-    });
-    expect(pending).toHaveLength(3);
-    act(() => {
-      el.setSession({ sessionId: "new" });
-    });
-    expect(pending).toHaveLength(6);
-
-    // The old read settles late, after its session is gone.
-    await act(async () => {
-      pending[0]?.(jsonResponse({ agent: "stale-agent" }));
-      pending[1]?.(jsonResponse(null));
-      pending[2]?.(jsonResponse(null));
-      await new Promise((resolve) => setTimeout(resolve, 0));
-    });
-    expect(el.shadowRoot!.textContent).not.toContain("stale-agent");
-
-    await act(async () => {
-      pending[3]?.(jsonResponse({ agent: "new-agent" }));
-      pending[4]?.(jsonResponse(null));
-      pending[5]?.(jsonResponse(null));
-      await new Promise((resolve) => setTimeout(resolve, 0));
-    });
-    await waitFor(() =>
-      expect(el.shadowRoot!.textContent).toContain("new-agent"),
-    );
-
-    globalThis.fetch = original;
-    unmount(el);
-  });
-
-  it("does not re-read the session after a rig merge", async () => {
-    const el = mount();
-    const original = globalThis.fetch;
-    const fetchMock = vi.fn(
-      async (_url: RequestInfo | URL, _init?: RequestInit) => jsonResponse(null),
-    );
-    globalThis.fetch = fetchMock as unknown as typeof fetch;
-
-    act(() => {
-      el.setSession({ baseUrl: "http://runtime.test", sessionId: "s1" });
-    });
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(3));
-    act(() => {
-      el.appendUpdate({
-        sessionUpdate: "_rig/session_context",
-        agent: "rig-agent",
-        backend: "rig-backend",
-      });
-    });
-    await waitFor(() =>
-      expect(el.shadowRoot!.textContent).toContain("rig-agent"),
-    );
-    expect(fetchMock).toHaveBeenCalledTimes(3);
-
-    globalThis.fetch = original;
-    unmount(el);
-  });
-
   it("reads the newest session through getSession", async () => {
     const el = mount();
     act(() => {
@@ -1377,27 +1134,13 @@ describe("slopkit-chat session feed", () => {
       repo: "acme/site",
       branch: "main",
     });
-
-    act(() => {
-      el.appendUpdate({
-        sessionUpdate: "_rig/session_context",
-        backend: "rig-backend",
-      });
-    });
-    expect(el.handle!.getSession().backend).toBe("rig-backend");
     unmount(el);
   });
 
-  it("settles a running turn on an idle session context", async () => {
+  it("settles a turn whose prompt response was lost through finishTurn", async () => {
     const el = mount();
-    const resolvers: Array<
-      (value: { stopReason: string; turnId?: string }) => void
-    > = [];
     const prompt = vi.fn(
-      () =>
-        new Promise<{ stopReason: string; turnId?: string }>((resolve) => {
-          resolvers.push(resolve);
-        }),
+      () => new Promise<{ stopReason: string; turnId?: string }>(() => {}),
     );
     const acp: AcpChatLike = {
       source: (handlers) => {
@@ -1423,67 +1166,53 @@ describe("slopkit-chat session feed", () => {
       ),
     );
 
-    // A working context is not a settle.
-    act(() => {
-      el.appendUpdate({
-        sessionUpdate: "_rig/session_context",
-        status: "working",
-        agent: "busy-agent",
-      });
-    });
-    expect(prompt).toHaveBeenCalledTimes(1);
-    expect(el.shadowRoot!.querySelector(".queue")).not.toBeNull();
-
-    // The prompt response is lost; only the idle context reports the settle.
-    act(() => {
-      el.appendUpdate({
-        sessionUpdate: "_rig/session_context",
-        status: "idle",
-        agent: "idle-agent",
-      });
-    });
+    act(() => el.finishTurn());
     await waitFor(() => expect(prompt).toHaveBeenCalledWith("second"));
     expect(prompt).toHaveBeenCalledTimes(2);
     unmount(el);
   });
 
-  it("fetches each tree once per session and keeps it across pane visits", async () => {
+  it("asks for each tree once per session, only when its pane opens", async () => {
     const el = mount();
     act(() => {
       el.setLayout("none");
     });
-    const runtime = stubRuntime((url) => {
-      if (url.endsWith("/files?root=1"))
-        return jsonResponse({ files: ["home/a.ts"] });
-      if (url.endsWith("/files"))
-        return jsonResponse({ files: ["src/a.ts"] });
-      return jsonResponse(null);
-    });
+    const files = stubFiles((_id, root) => (root ? ["home/a.ts"] : ["src/a.ts"]));
     act(() => {
-      el.setSession({
-        baseUrl: "http://runtime.test",
-        sessionId: "s1",
-        token: "t",
-      });
+      el.setSession({ sessionId: "s1", files: files.of("s1") });
     });
+    expect(files.lists).toEqual([]);
 
     await openPane(el, "Git");
-    await waitFor(
-      () => expect(countOf(runtime.calls, "/s1/files")).toBe(1),
-      { timeout: 3000 },
-    );
+    await waitFor(() => expect(files.lists).toEqual(["s1"]), { timeout: 3000 });
     await openPane(el, "Files");
-    await waitFor(
-      () => expect(countOf(runtime.calls, "/s1/files?root=1")).toBe(1),
-      { timeout: 3000 },
-    );
+    await waitFor(() => expect(files.lists).toEqual(["s1", "s1 root"]), {
+      timeout: 3000,
+    });
 
     await openPane(el, "Chat");
     await openPane(el, "Git");
     await openPane(el, "Files");
-    expect(countOf(runtime.calls, "/s1/files")).toBe(1);
-    expect(countOf(runtime.calls, "/s1/files?root=1")).toBe(1);
+    expect(files.lists).toHaveLength(2);
 
+    unmount(el);
+  });
+
+  it("reads the tree when the host brings its files after the pane opened", async () => {
+    const el = mount();
+    act(() => {
+      el.setLayout("none");
+      el.setSession({ sessionId: "s1" });
+    });
+    await openPane(el, "Files");
+    expect(paneText(el)).toContain("Loading files…");
+    const files = stubFiles(() => ["home/a.ts"]);
+    act(() => {
+      el.setSession({ files: files.of("s1") });
+    });
+    await waitFor(() => expect(paneText(el)).toContain("1 files"), {
+      timeout: 3000,
+    });
     unmount(el);
   });
 
@@ -1492,71 +1221,30 @@ describe("slopkit-chat session feed", () => {
     act(() => {
       el.setLayout("none");
     });
-    let attempts = 0;
-    stubRuntime((url) => {
-      if (!url.endsWith("/files?root=1")) return jsonResponse(null);
-      attempts += 1;
-      // A non-ok status and a thrown request are both a failed read.
-      if (attempts === 1)
-        return Promise.resolve({ ok: false, json: async () => null });
-      if (attempts === 2) return Promise.reject(new Error("offline"));
-      return jsonResponse({ files: ["home/a.ts"] });
+    const files = stubFiles(() => {
+      // Null and a rejected promise are both a failed read.
+      if (files.lists.length === 1) return null;
+      if (files.lists.length === 2) return Promise.reject(new Error("offline"));
+      return ["home/a.ts"];
     });
     act(() => {
-      el.setSession({
-        baseUrl: "http://runtime.test",
-        sessionId: "s1",
-        token: "t",
-      });
+      el.setSession({ sessionId: "s1", files: files.of("s1") });
     });
 
     await openPane(el, "Files");
-    await waitFor(() => expect(attempts).toBe(1), { timeout: 3000 });
+    await waitFor(() => expect(files.lists).toHaveLength(1), { timeout: 3000 });
     // A failed read keeps the loading copy: no error, nothing stale.
     expect(paneText(el)).toContain("Loading files…");
     expect(paneText(el)).not.toMatch(/error|failed|could not/i);
 
     await openPane(el, "Chat");
     await openPane(el, "Files");
-    await waitFor(() => expect(attempts).toBe(2), { timeout: 3000 });
+    await waitFor(() => expect(files.lists).toHaveLength(2), { timeout: 3000 });
     expect(paneText(el)).toContain("Loading files…");
 
     await openPane(el, "Chat");
     await openPane(el, "Files");
-    await waitFor(() => expect(attempts).toBe(3), { timeout: 3000 });
-    await waitFor(() => expect(paneText(el)).toContain("1 files"), {
-      timeout: 3000,
-    });
-
-    unmount(el);
-  });
-
-  it("retries a tree body that carries no files array", async () => {
-    const el = mount();
-    act(() => {
-      el.setLayout("none");
-    });
-    let attempts = 0;
-    stubRuntime((url) => {
-      if (!url.endsWith("/files?root=1")) return jsonResponse(null);
-      attempts += 1;
-      return jsonResponse(attempts === 1 ? {} : { files: ["home/a.ts"] });
-    });
-    act(() => {
-      el.setSession({
-        baseUrl: "http://runtime.test",
-        sessionId: "s1",
-        token: "t",
-      });
-    });
-
-    await openPane(el, "Files");
-    await waitFor(() => expect(attempts).toBe(1), { timeout: 3000 });
-    expect(paneText(el)).toContain("Loading files…");
-
-    await openPane(el, "Chat");
-    await openPane(el, "Files");
-    await waitFor(() => expect(attempts).toBe(2), { timeout: 3000 });
+    await waitFor(() => expect(files.lists).toHaveLength(3), { timeout: 3000 });
     await waitFor(() => expect(paneText(el)).toContain("1 files"), {
       timeout: 3000,
     });
@@ -1569,17 +1257,9 @@ describe("slopkit-chat session feed", () => {
     act(() => {
       el.setLayout("none");
     });
-    const runtime = stubRuntime((url) =>
-      url.endsWith("/files?root=1")
-        ? jsonResponse({ files: [] })
-        : jsonResponse(null),
-    );
+    const files = stubFiles(() => []);
     act(() => {
-      el.setSession({
-        baseUrl: "http://runtime.test",
-        sessionId: "s1",
-        token: "t",
-      });
+      el.setSession({ sessionId: "s1", files: files.of("s1") });
     });
 
     await openPane(el, "Files");
@@ -1590,7 +1270,7 @@ describe("slopkit-chat session feed", () => {
 
     await openPane(el, "Chat");
     await openPane(el, "Files");
-    expect(countOf(runtime.calls, "/s1/files?root=1")).toBe(1);
+    expect(files.lists).toHaveLength(1);
     expect(paneText(el)).toContain("No files in this session.");
 
     unmount(el);
@@ -1601,18 +1281,11 @@ describe("slopkit-chat session feed", () => {
     act(() => {
       el.setLayout("none");
     });
-    const runtime = stubRuntime((url) => {
-      if (!url.endsWith("/files?root=1")) return jsonResponse(null);
-      return url.includes("/s2/")
-        ? jsonResponse({ files: ["s2/a.ts"] })
-        : jsonResponse({ files: ["s1/a.ts", "s1/b.ts"] });
-    });
+    const files = stubFiles((id) =>
+      id === "s2" ? ["s2/a.ts"] : ["s1/a.ts", "s1/b.ts"],
+    );
     act(() => {
-      el.setSession({
-        baseUrl: "http://runtime.test",
-        sessionId: "s1",
-        token: "t",
-      });
+      el.setSession({ sessionId: "s1", files: files.of("s1") });
     });
     await openPane(el, "Files");
     await waitFor(() => expect(paneText(el)).toContain("2 files"), {
@@ -1620,16 +1293,13 @@ describe("slopkit-chat session feed", () => {
     });
 
     act(() => {
-      el.setSession({ sessionId: "s2" });
+      el.setSession({ sessionId: "s2", files: files.of("s2") });
     });
-    await waitFor(
-      () => expect(countOf(runtime.calls, "/s2/files?root=1")).toBe(1),
-      { timeout: 3000 },
-    );
     // The new tree replaces the old one instead of merging with it.
     await waitFor(() => expect(paneText(el)).toContain("1 files"), {
       timeout: 3000,
     });
+    expect(files.lists).toEqual(["s1 root", "s2 root"]);
     expect(paneText(el)).not.toContain("2 files");
 
     unmount(el);
@@ -1640,27 +1310,22 @@ describe("slopkit-chat session feed", () => {
     act(() => {
       el.setLayout("none");
     });
-    let release: ((response: unknown) => void) | null = null;
-    stubRuntime((url) => {
-      if (url.endsWith("/s1/files?root=1"))
-        return new Promise((resolve) => {
-          release = resolve;
-        });
-      if (url.endsWith("/s2/files?root=1")) return jsonResponse({ files: [] });
-      return jsonResponse(null);
-    });
+    let release: ((paths: string[]) => void) | null = null;
+    const files = stubFiles((id) =>
+      id === "s2"
+        ? []
+        : new Promise<string[]>((resolve) => {
+            release = resolve;
+          }),
+    );
     act(() => {
-      el.setSession({
-        baseUrl: "http://runtime.test",
-        sessionId: "s1",
-        token: "t",
-      });
+      el.setSession({ sessionId: "s1", files: files.of("s1") });
     });
     await openPane(el, "Files");
     await waitFor(() => expect(release).not.toBeNull(), { timeout: 3000 });
 
     act(() => {
-      el.setSession({ sessionId: "s2" });
+      el.setSession({ sessionId: "s2", files: files.of("s2") });
     });
     await waitFor(
       () => expect(paneText(el)).toContain("No files in this session."),
@@ -1669,10 +1334,7 @@ describe("slopkit-chat session feed", () => {
 
     // The old session's tree arrives late and must not paint over the new one.
     await act(async () => {
-      release!({
-        ok: true,
-        json: async () => ({ files: ["s1/stale.ts", "s1/more.ts"] }),
-      });
+      release!(["s1/stale.ts", "s1/more.ts"]);
     });
     expect(paneText(el)).toContain("No files in this session.");
     expect(paneText(el)).not.toContain("2 files");
@@ -1685,49 +1347,26 @@ describe("slopkit-chat session feed", () => {
     act(() => {
       el.setLayout("none");
     });
-    const runtime = stubRuntime((url) => {
-      if (url.endsWith("/files?root=1"))
-        return jsonResponse({ files: ["home/a.ts"] });
-      if (url.includes("/file?path="))
-        return jsonResponse({ content: "contents of a" });
-      return jsonResponse(null);
-    });
+    const files = stubFiles(() => ["home/a.ts"]);
     act(() => {
-      el.setSession({
-        baseUrl: "http://runtime.test",
-        sessionId: "s1",
-        token: "t",
-      });
+      el.setSession({ sessionId: "s1", files: files.of("s1") });
     });
 
     await openPane(el, "Files");
     await clickFile(el, "home/a.ts");
-
-    // The body renders, and the request carries the encoded path and the token
-    // in the header only.
-    await waitFor(() => expect(paneText(el)).toContain("contents of a"), {
-      timeout: 3000,
-    });
-    const reads = runtime.requests.filter((request) =>
-      request.url.includes("/file?path="),
+    await waitFor(
+      () => expect(paneText(el)).toContain("s1's contents of home/a.ts"),
+      { timeout: 3000 },
     );
-    expect(reads).toEqual([
-      {
-        url: "http://runtime.test/v1/sessions/s1/file?path=home%2Fa.ts",
-        init: { headers: { authorization: "Bearer t" } },
-      },
-    ]);
 
     // A session update must not disturb the open preview: the reader keeps one
     // identity, so the preview effect has no reason to run again.
     act(() => {
-      el.appendUpdate({ sessionUpdate: "_rig/session_context", status: "idle" });
+      el.setSession({ status: "idle" });
     });
     await act(async () => undefined);
-    expect(
-      runtime.requests.filter((request) => request.url.includes("/file?path=")),
-    ).toHaveLength(1);
-    expect(paneText(el)).toContain("contents of a");
+    expect(files.reads).toEqual(["s1 home/a.ts"]);
+    expect(paneText(el)).toContain("s1's contents of home/a.ts");
 
     unmount(el);
   });
@@ -1737,38 +1376,26 @@ describe("slopkit-chat session feed", () => {
     act(() => {
       el.setLayout("none");
     });
-    const runtime = stubRuntime((url) => {
-      if (url.endsWith("/files?root=1"))
-        return jsonResponse({ files: ["home/a.ts"] });
-      if (url.includes("/file?path="))
-        return jsonResponse({ content: "contents of a" });
-      return jsonResponse(null);
-    });
+    const files = stubFiles(() => ["home/a.ts"]);
     act(() => {
-      el.setSession({
-        baseUrl: "http://runtime.test",
-        sessionId: "s1",
-        token: "t",
-      });
+      el.setSession({ sessionId: "s1", files: files.of("s1") });
     });
 
     await openPane(el, "Files");
     // A preview is open in s1 before the switch.
     await clickFile(el, "home/a.ts");
-    const readTo = (sid: string) =>
-      runtime.requests.some(
-        (request) =>
-          request.url ===
-          `http://runtime.test/v1/sessions/${sid}/file?path=home%2Fa.ts`,
-      );
-    await waitFor(() => expect(readTo("s1")).toBe(true), { timeout: 3000 });
+    await waitFor(() => expect(files.reads).toEqual(["s1 home/a.ts"]), {
+      timeout: 3000,
+    });
 
     // The switch re-reads the tree, and the still-open preview follows it to
-    // the new session's id without another click.
+    // the new session without another click.
     act(() => {
-      el.setSession({ sessionId: "s2" });
+      el.setSession({ sessionId: "s2", files: files.of("s2") });
     });
-    await waitFor(() => expect(readTo("s2")).toBe(true), { timeout: 3000 });
+    await waitFor(() => expect(files.reads).toContain("s2 home/a.ts"), {
+      timeout: 3000,
+    });
 
     unmount(el);
   });
