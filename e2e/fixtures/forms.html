@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Form demo</title>
+  <link rel="stylesheet" href="/packages/components/slopkit-ui.css">
+  <script type="importmap">
+  { "imports": { "@slopkit/": "/packages/components/" } }
+  </script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: var(--vk-spacing-lg, 2rem);
+      background: var(--vk-color-surface-sunken);
+      color: var(--vk-color-text);
+      font-family: var(--vk-font-family);
+    }
+    main {
+      max-width: 32rem;
+      margin: 0 auto;
+      display: grid;
+      gap: var(--vk-spacing-lg, 1.5rem);
+    }
+    h1 {
+      margin: 0;
+      font-size: var(--vk-font-size-2xl, 1.75rem);
+    }
+    .card {
+      padding: var(--vk-spacing-lg, 1.5rem);
+      background: var(--vk-color-surface);
+      border: 1px solid var(--vk-color-border);
+      border-radius: var(--vk-radius-lg, 12px);
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Form demo</h1>
+    <section class="card">
+      <vk-form id="profile">
+        <vk-input label="Name" name="name" required></vk-input>
+        <vk-button type="submit">Submit</vk-button>
+      </vk-form>
+    </section>
+  </main>
+
+  <script type="module" src="/packages/components/forms.js"></script>
+  <script>
+    window.__formEvents = [];
+    for (const name of ['vk-error', 'vk-submit']) {
+      document.addEventListener(name, (event) => {
+        window.__formEvents.push({
+          id: event.target.id,
+          name,
+          detail: event.detail,
+        });
+      });
+    }
+  </script>
+</body>
+</html>

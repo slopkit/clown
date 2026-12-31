@@ -1,3 +1,5 @@
+import { loadScript } from '@slopkit/core/vk-utils.js';
+
 const ECHARTS_SRC = 'https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js';
 
 /** @type {Promise<typeof import('echarts')>|null} */
@@ -8,17 +10,12 @@ export function loadECharts() {
   if (window.echarts) return Promise.resolve(window.echarts);
   if (echartsPromise) return echartsPromise;
 
-  echartsPromise = new Promise((resolve, reject) => {
-    const script = document.createElement('script');
-    script.src = ECHARTS_SRC;
-    script.async = true;
-    script.onload = () => resolve(window.echarts);
-    script.onerror = () => {
+  echartsPromise = loadScript(ECHARTS_SRC, 'Failed to load ECharts')
+    .then(() => window.echarts)
+    .catch((err) => {
       echartsPromise = null;
-      reject(new Error('Failed to load ECharts'));
-    };
-    document.head.append(script);
-  });
+      throw err;
+    });
 
   return echartsPromise;
 }

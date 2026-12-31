@@ -1,6 +1,11 @@
 import { VkBase } from '../core/vk-base.js';
 import { createOverlayLifecycle } from '../core/vk-overlay-lifecycle.js';
 import { CLOSING_ATTR } from '../core/vk-overlay-motion.js';
+import {
+  clearFormErrors,
+  formSummaryStyles,
+  showFormErrors,
+} from '../core/vk-form-summary.js';
 import { escapeHtml } from '../core/vk-utils.js';
 
 const BOOL_TAGS = new Set(['VK-CHECKBOX', 'VK-SWITCH']);
@@ -189,22 +194,7 @@ const styles = `
     margin-bottom: 0;
   }
 
-  .summary {
-    padding: var(--vk-spacing-md);
-    margin-bottom: var(--vk-spacing-md);
-    background: var(--vk-color-danger-light);
-    border: 1px solid color-mix(in srgb, var(--vk-color-danger) 30%, transparent);
-    border-radius: var(--vk-radius-md);
-    box-shadow: inset 3px 0 0 0 var(--vk-color-danger);
-    color: var(--vk-color-danger-text);
-    font-size: var(--vk-font-size-sm);
-    line-height: 1.5;
-  }
-
-  .summary ul {
-    margin: var(--vk-spacing-xs) 0 0;
-    padding-left: var(--vk-spacing-lg);
-  }
+  ${formSummaryStyles}
 
   .footer {
     display: flex;
@@ -459,21 +449,11 @@ export class VkFormDialog extends VkBase {
   }
 
   _showErrors(errors) {
-    let summary = this._shadow.querySelector('.summary');
-    if (!summary) {
-      summary = document.createElement('div');
-      summary.className = 'summary';
-      summary.setAttribute('role', 'alert');
-      summary.setAttribute('aria-live', 'assertive');
-      summary.tabIndex = -1;
-      this.$('form')?.prepend(summary);
-    }
-    summary.innerHTML = `<strong>${errors.length} error(s):</strong><ul>${errors.map((err) => `<li>${escapeHtml(err)}</li>`).join('')}</ul>`;
-    summary.focus();
+    showFormErrors(this._shadow, errors);
   }
 
   _clearErrors() {
-    this._shadow.querySelector('.summary')?.remove();
+    clearFormErrors(this._shadow);
   }
 
   _getData() {

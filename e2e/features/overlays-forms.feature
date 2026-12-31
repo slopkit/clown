@@ -36,3 +36,15 @@ Feature: Confirmation and form dialogs
     When I press the "Escape" key
     Then the Escape key reached the page
     And the non-dismissible form dialog is still open
+
+  Scenario: A form dialog shows its required-field summary and submits once the field is filled
+    Given I open the form dialog demo
+    When I open the form dialog
+    And I click the form dialog Save button
+    Then the dialog error summary reads "1 error(s): input is required"
+    And the dialog error summary has focus
+    And the form dialog emitted "vk-open, vk-error"
+    When I fill the form dialog Name field with "Ada"
+    And I click the form dialog Save button
+    Then the dialog has no error summary
+    And the form dialog emitted "vk-open, vk-error, vk-submit"
