@@ -22,6 +22,9 @@ source = "themes/community.css"
 [themes.cram]
 source = "themes/cram.css"
 
+[themes.crank]
+source = "themes/crank.css"
+
 [themes.decoy]
 source = "themes/decoy.css"
 

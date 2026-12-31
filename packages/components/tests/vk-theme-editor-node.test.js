@@ -18,14 +18,14 @@ describe('theme modules in a plain Node process', () => {
       const presets = await import(new URL('vk-theme-presets.js', ${JSON.stringify(`file://${coreDir}/`)}).href);
       const entry = await import(new URL('vk-theme-editor.js', ${JSON.stringify(`file://${coreDir}/`)}).href);
       const { THEME_PRESETS, exportThemeCss } = entry;
-      if (THEME_PRESETS.length !== 29) throw new Error('bad preset count');
+      if (THEME_PRESETS.length !== 30) throw new Error('bad preset count');
       if (!exportThemeCss(THEME_PRESETS[0].theme, THEME_PRESETS[0].name).includes(':root {')) throw new Error('bad css');
       console.log(JSON.stringify({ count: THEME_PRESETS.length, presets: presets.THEME_PRESETS.length }));
     `;
     const out = execFileSync(process.execPath, ['--input-type=module', '-e', script], {
       encoding: 'utf8',
     });
-    expect(JSON.parse(out.trim())).toEqual({ count: 29, presets: 29 });
+    expect(JSON.parse(out.trim())).toEqual({ count: 30, presets: 30 });
   });
 
   it('keeps the pure modules free of entry, DOM, and storage references', () => {

@@ -1,7 +1,27 @@
 import { VkBase } from '@slopkit/core/vk-base.js';
-import { animateOverlayClose, CLOSING_ATTR, resolveOpenAttributeChange } from '@slopkit/core/vk-overlay-motion.js';
-import { focusableIn, lockScroll, trapTab, unlockScroll } from '@slopkit/core/vk-overlay-focus.js';
+import { createOverlayLifecycle } from '@slopkit/core/vk-overlay-lifecycle.js';
 import { escapeHtml } from '@slopkit/core/vk-utils.js';
+
+// The overlay lifecycle shared with the other modal elements. Stated here so
+// the differences from the common behaviour read next to the markup.
+const lifecycle = createOverlayLifecycle({
+  focusTarget: 'first',
+  focusScope: { light: true },
+  trapTab: true,
+  restoreFocus: true,
+  lockScroll: true,
+  animated: true,
+  animationSelectors: ['.backdrop', '.panel'],
+  dismissOnEscape: true,
+  dismissOnBackdrop: true,
+  closeSelectors: ['.close'],
+  events: {
+    connect: [],
+    attribute: [],
+    show: ['vk-open'],
+    close: ['vk-close'],
+  },
+});
 
 const styles = `
   :host {
@@ -154,76 +174,25 @@ export class VkModal extends VkBase {
 
   connectedCallback() {
     super.connectedCallback();
-    this._shadow.addEventListener('click', this);
-    document.addEventListener('keydown', this);
-    if (this.open) this._onOpen();
+    lifecycle.connect(this);
   }
 
   disconnectedCallback() {
     super.disconnectedCallback();
-    this._shadow.removeEventListener('click', this);
-    document.removeEventListener('keydown', this);
-    unlockScroll(this);
+    lifecycle.disconnect(this);
   }
 
   attributeChangedCallback(name, oldVal, newVal) {
-    if (name === 'open') {
-      const action = resolveOpenAttributeChange(this, name, oldVal, newVal, () => this.close());
-      if (action === 'open' && this.isConnected) this._onOpen();
-      return;
-    }
+    if (lifecycle.attributeChanged(this, name, oldVal, newVal)) return;
     super.attributeChangedCallback(name, oldVal, newVal);
   }
 
-  handleEvent(e) {
-    if (this.hasAttribute(CLOSING_ATTR)) return;
-    if (e.type === 'keydown') {
-      if (!this.open) return;
-      if (e.key === 'Escape') {
-        e.stopPropagation();
-        this.close();
-      } else if (e.key === 'Tab') {
-        trapTab(this, e);
-      }
-      return;
-    }
-    if (e.target.closest('.backdrop') || e.target.closest('.close')) {
-      this.close();
-    }
-  }
-
   show() {
-    if (this.open) return;
-    this.open = true;
-    this.emit('vk-open');
+    lifecycle.show(this);
   }
 
   close() {
-    if (!this.open || this.hasAttribute(CLOSING_ATTR)) return;
-    animateOverlayClose(this, {
-      selectors: ['.backdrop', '.panel'],
-      fallbackMs: 400,
-      onComplete: () => {
-        this._onClose();
-        this.emit('vk-close');
-      },
-    });
-  }
-
-  _onOpen() {
-    this._previouslyFocused = document.activeElement;
-    lockScroll(this);
-    requestAnimationFrame(() => {
-      const focusables = focusableIn(this);
-      (focusables[0] || this.$('.panel'))?.focus();
-    });
-  }
-
-  _onClose() {
-    unlockScroll(this);
-    const target = this._previouslyFocused;
-    this._previouslyFocused = null;
-    if (target && typeof target.focus === 'function') target.focus();
+    lifecycle.close(this);
   }
 
   render() {

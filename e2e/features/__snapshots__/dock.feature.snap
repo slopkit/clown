@@ -1,0 +1,53 @@
+// Hunt Snapshot v1
+
+exports[`A dock contained by the content column leaves page scroll unlocked › screen Dock · contained dock`] = `
+image sha256:35292f295dfd368d11235bb7fb4a116a1ac0b769ef555483a387ab2ad7667e6f
+`;
+
+exports[`A dock contained by the content column leaves page scroll unlocked › screen Dock · contained dock 2`] = `
+image sha256:5c0b6983c30acc7eb658f1afddbd43477ebd0be994705c768302714ca065cfb7
+`;
+
+exports[`A dock contained by the content column leaves page scroll unlocked › screen Dock · contained dock open`] = `
+image sha256:35292f295dfd368d11235bb7fb4a116a1ac0b769ef555483a387ab2ad7667e6f
+`;
+
+exports[`A dock contained by the content column leaves page scroll unlocked › screen Dock · contained dock pinned`] = `
+image sha256:5c0b6983c30acc7eb658f1afddbd43477ebd0be994705c768302714ca065cfb7
+`;
+
+exports[`A dock contained by the content column leaves page scroll unlocked › screen Dock · page`] = `
+image sha256:5a5e0c8a9049e6e37ca5acc2b915e95d99d728a1dd252ce61b59bc015af936fd
+`;
+
+exports[`A non-dismissible dock stays open on Escape and backdrop clicks › screen Dock · non-dismissible dock open`] = `
+image sha256:f03b6013fe7821b4bdb7ba219a53aa7de56eafad0257721a18dc1c3e60f403f0
+`;
+
+exports[`A non-dismissible dock stays open on Escape and backdrop clicks › screen Dock · page`] = `
+image sha256:5a5e0c8a9049e6e37ca5acc2b915e95d99d728a1dd252ce61b59bc015af936fd
+`;
+
+exports[`An overlay dock locks page scroll and closes on Escape › screen Dock · overlay dock open`] = `
+image sha256:f9cec622f29ff456997d790fbe45336f5de1d00bf741212d7f9d095b6ebecad8
+`;
+
+exports[`An overlay dock locks page scroll and closes on Escape › screen Dock · page`] = `
+image sha256:5a5e0c8a9049e6e37ca5acc2b915e95d99d728a1dd252ce61b59bc015af936fd
+`;
+
+exports[`Pinning an open overlay dock unlocks page scroll and unpinning locks it again › screen Dock · overlay dock open`] = `
+image sha256:f9cec622f29ff456997d790fbe45336f5de1d00bf741212d7f9d095b6ebecad8
+`;
+
+exports[`Pinning an open overlay dock unlocks page scroll and unpinning locks it again › screen Dock · overlay dock pinned`] = `
+image sha256:60d28230aa74cf0a3b56b98936d2f2ec65827a8c43146428e39395e1681e6102
+`;
+
+exports[`Pinning an open overlay dock unlocks page scroll and unpinning locks it again › screen Dock · overlay dock unpinned`] = `
+image sha256:f9cec622f29ff456997d790fbe45336f5de1d00bf741212d7f9d095b6ebecad8
+`;
+
+exports[`Pinning an open overlay dock unlocks page scroll and unpinning locks it again › screen Dock · page`] = `
+image sha256:5a5e0c8a9049e6e37ca5acc2b915e95d99d728a1dd252ce61b59bc015af936fd
+`;

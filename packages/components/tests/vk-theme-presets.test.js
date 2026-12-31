@@ -13,10 +13,10 @@ import { CORNER_STYLES } from '../core/vk-theme-config.js';
 import { contrastRatio } from '../core/vk-theme-color.js';
 
 describe('presets module in Node', () => {
-  it('holds 29 presets with unique ids in their established order', () => {
-    expect(THEME_PRESETS).toHaveLength(29);
+  it('holds 30 presets with unique ids in their established order', () => {
+    expect(THEME_PRESETS).toHaveLength(30);
     const ids = THEME_PRESETS.map((p) => p.id);
-    expect(new Set(ids).size).toBe(29);
+    expect(new Set(ids).size).toBe(30);
     expect(ids.slice(0, 9)).toEqual([
       'indigo', 'ocean', 'forest', 'rose', 'slate', 'amber', 'white', 'pillow', 'community',
     ]);

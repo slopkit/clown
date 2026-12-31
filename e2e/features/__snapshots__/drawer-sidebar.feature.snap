@@ -1,0 +1,29 @@
+// Hunt Snapshot v1
+
+exports[`A push sidebar leaves page scroll unlocked and Escape still closes it › screen Sidebar · page`] = `
+image sha256:43f6d8db1bf11bdd484860764dae258c4e7e6f096f51e4384789f61c34aa2fa0
+`;
+
+exports[`A push sidebar leaves page scroll unlocked and Escape still closes it › screen Sidebar · push sidebar open`] = `
+image sha256:b8cfab62d5882c64b684abe58293f59b1863c78fccde528451e4ab9dbab8904f
+`;
+
+exports[`An overlay sidebar closes from its backdrop and its close button › screen Sidebar · overlay sidebar open`] = `
+image sha256:0104a11df7e6b4bd8c62f76f3e5b603e76596a0750a5f34414d26a84d782fe14
+`;
+
+exports[`An overlay sidebar closes from its backdrop and its close button › screen Sidebar · overlay sidebar open 2`] = `
+image sha256:0104a11df7e6b4bd8c62f76f3e5b603e76596a0750a5f34414d26a84d782fe14
+`;
+
+exports[`An overlay sidebar closes from its backdrop and its close button › screen Sidebar · page`] = `
+image sha256:43f6d8db1bf11bdd484860764dae258c4e7e6f096f51e4384789f61c34aa2fa0
+`;
+
+exports[`An overlay sidebar traps Tab, locks page scroll, and closes on Escape › screen Sidebar · overlay sidebar open`] = `
+image sha256:0104a11df7e6b4bd8c62f76f3e5b603e76596a0750a5f34414d26a84d782fe14
+`;
+
+exports[`An overlay sidebar traps Tab, locks page scroll, and closes on Escape › screen Sidebar · page`] = `
+image sha256:43f6d8db1bf11bdd484860764dae258c4e7e6f096f51e4384789f61c34aa2fa0
+`;
