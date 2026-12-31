@@ -6,6 +6,7 @@ parent: janitor-overlay-lifecycle
 spec: janitor-overlay-lifecycle
 source_mr_iid: 76
 split_from_mr_iid: 76
+mr_iid: 90
 ---
 **Outcome:** `vk-lightbox` opens and closes through the shared lifecycle, still navigates on ArrowLeft and ArrowRight, updates its slide on open, and still emits `vk-close` with no `vk-open`.
 **Spec:** [janitor-overlay-lifecycle](../../../specs/janitor-overlay-lifecycle/SPEC.md), implementation decision 4.
