@@ -1,7 +1,46 @@
 import { VkBase } from '../core/vk-base.js';
-import { animateOverlayClose, CLOSING_ATTR, resolveOpenAttributeChange } from '../core/vk-overlay-motion.js';
-import { focusableIn, lockScroll, trapTab, unlockScroll } from '../core/vk-overlay-focus.js';
+import { createOverlayLifecycle } from '../core/vk-overlay-lifecycle.js';
 import { escapeHtml } from '../core/vk-utils.js';
+
+// The overlay lifecycle shared with the other modal elements. vk-lightbox
+// keeps arrow-key navigation, nav-button click targets, a slide refresh on
+// open, a .stage focus fallback, vk-close with no vk-open, and Escape stopping
+// propagation.
+const lifecycle = createOverlayLifecycle({
+  focusTarget: 'first',
+  focusScope: { light: true },
+  panelSelector: '.stage',
+  trapTab: true,
+  restoreFocus: true,
+  lockScroll: true,
+  animated: true,
+  animationSelectors: ['.backdrop', '.stage'],
+  fallbackMs: 400,
+  dismissOnEscape: true,
+  dismissOnBackdrop: true,
+  closeSelectors: ['.close'],
+  clickTargets: [
+    { selector: '.nav-prev', handler: (host) => host.prev() },
+    { selector: '.nav-next', handler: (host) => host.next() },
+  ],
+  keyHandlers: {
+    ArrowLeft: (host, event) => {
+      event.preventDefault();
+      host.prev();
+    },
+    ArrowRight: (host, event) => {
+      event.preventDefault();
+      host.next();
+    },
+  },
+  onOpen: (host) => host._updateSlide(),
+  events: {
+    connect: [],
+    attribute: [],
+    show: [],
+    close: ['vk-close'],
+  },
+});
 
 const chevronLeft = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>`;
 const chevronRight = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>`;
@@ -225,24 +264,16 @@ export class VkLightbox extends VkBase {
       this.render();
       this._rendered = true;
     }
-    this._shadow.addEventListener('click', this);
-    document.addEventListener('keydown', this);
-    if (this.open) this._onOpen();
+    lifecycle.connect(this);
   }
 
   disconnectedCallback() {
-    this._shadow.removeEventListener('click', this);
-    document.removeEventListener('keydown', this);
-    unlockScroll(this);
+    lifecycle.disconnect(this);
   }
 
   attributeChangedCallback(name, oldVal, newVal) {
+    if (lifecycle.attributeChanged(this, name, oldVal, newVal)) return;
     if (oldVal === newVal) return;
-    if (name === 'open') {
-      const action = resolveOpenAttributeChange(this, name, oldVal, newVal, () => this.close());
-      if (action === 'open' && this.isConnected) this._onOpen();
-      return;
-    }
     if (name === 'index') {
       if (this.isConnected && this._rendered) {
         this._updateSlide();
@@ -258,52 +289,12 @@ export class VkLightbox extends VkBase {
     }
   }
 
-  handleEvent(e) {
-    if (this.hasAttribute(CLOSING_ATTR)) return;
-    if (e.type === 'keydown') {
-      if (!this.open) return;
-      if (e.key === 'Escape') {
-        e.stopPropagation();
-        this.close();
-      } else if (e.key === 'ArrowLeft') {
-        e.preventDefault();
-        this.prev();
-      } else if (e.key === 'ArrowRight') {
-        e.preventDefault();
-        this.next();
-      } else if (e.key === 'Tab') {
-        trapTab(this, e);
-      }
-      return;
-    }
-    if (e.target.closest('.backdrop') || e.target.closest('.close')) {
-      this.close();
-      return;
-    }
-    if (e.target.closest('.nav-prev')) {
-      this.prev();
-      return;
-    }
-    if (e.target.closest('.nav-next')) {
-      this.next();
-    }
-  }
-
   show() {
-    if (this.open) return;
-    this.open = true;
+    lifecycle.show(this);
   }
 
   close() {
-    if (!this.open || this.hasAttribute(CLOSING_ATTR)) return;
-    animateOverlayClose(this, {
-      selectors: ['.backdrop', '.stage'],
-      fallbackMs: 400,
-      onComplete: () => {
-        this._onClose();
-        this.emit('vk-close');
-      },
-    });
+    lifecycle.close(this);
   }
 
   prev() {
@@ -334,23 +325,6 @@ export class VkLightbox extends VkBase {
 
   _emitChange() {
     this.emit('vk-change', { index: this.index, item: this._currentItem() });
-  }
-
-  _onOpen() {
-    this._previouslyFocused = document.activeElement;
-    lockScroll(this);
-    this._updateSlide();
-    requestAnimationFrame(() => {
-      const focusables = focusableIn(this);
-      (focusables[0] || this.$('.stage'))?.focus();
-    });
-  }
-
-  _onClose() {
-    unlockScroll(this);
-    const target = this._previouslyFocused;
-    this._previouslyFocused = null;
-    if (target && typeof target.focus === 'function') target.focus();
   }
 
   _updateSlide() {

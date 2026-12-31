@@ -1,4 +1,4 @@
-import { Given, Then, type Context } from "@slopkit/hunt";
+import { Given, Then, When, type Context } from "@slopkit/hunt";
 
 const baseUrl = () => process.env.HUNT_BASE_URL || "http://localhost:8080";
 
@@ -80,4 +80,16 @@ Then("the {word} menu has a line between its items", async (ctx: Context, menu: 
 Then("the page's own colour is on the item it styles", async (ctx: Context) => {
   const item = await look(ctx, "#wrapped .page-item");
   expectEqual("the item's colour", item.color, "rgb(1, 2, 3)");
+});
+
+When("I click the trigger of the {word} menu", async (ctx: Context, menu: string) => {
+  await ctx.browser.click(`#${menu} [slot="trigger"]`);
+});
+
+When("I click the Delete item of the {word} menu", async (ctx: Context, menu: string) => {
+  await ctx.browser.click(`#${menu} .danger`);
+});
+
+Then("the {word} menu is {word}", async (ctx: Context, menu: string, state: string) => {
+  await waitUntil(ctx, `document.querySelector('#${menu}').hasAttribute('open') === ${state === "open"}`);
 });

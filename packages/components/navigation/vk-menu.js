@@ -156,7 +156,9 @@ export class VkMenu extends VkBase {
   }
 
   _onTrigger = (e) => {
-    if (e.target.closest('.menu')) {
+    // From out here `e.target` is the page's element, never one of the shadow tree.
+    const path = e.composedPath();
+    if (path.includes(this.$('.menu'))) {
       const item = e.target.closest('.item');
       if (item && !item.closest('.submenu')) {
         this.emit('vk-select', { text: item.textContent.trim() });
@@ -164,7 +166,7 @@ export class VkMenu extends VkBase {
       }
       return;
     }
-    if (e.target.closest('.trigger')) {
+    if (path.includes(this.$('.trigger'))) {
       this.open = !this.open;
     }
   };

@@ -1,0 +1,33 @@
+// Hunt Snapshot v1
+
+exports[`A form dialog focuses its first field and closes on Escape › screen Form dialog · form dialog open`] = `
+image sha256:d52f08d934b6fdd874f2acbeeb66769931b3ca991edc860cd32f5522263082f1
+`;
+
+exports[`A form dialog focuses its first field and closes on Escape › screen Form dialog · page`] = `
+image sha256:ee5a084f1125d3eaa36a3d8609de171431a09c7ca9c92af1170036ec82c3c85b
+`;
+
+exports[`A form dialog that is not dismissible stays open on Escape › screen Form dialog · non-dismissible form dialog open`] = `
+image sha256:1c4983a900ecfe81e52ee3afd3ea229ccdfef36fbceb1bbeca1e45ebff0416b6
+`;
+
+exports[`A form dialog that is not dismissible stays open on Escape › screen Form dialog · page`] = `
+image sha256:ee5a084f1125d3eaa36a3d8609de171431a09c7ca9c92af1170036ec82c3c85b
+`;
+
+exports[`The confirmation dialog cancels with its cancel button › screen Overlays · confirmation dialog open`] = `
+image sha256:d9a8505ac2700a0952d778754f9b2b1365b4586046ef979dcf9d8395cce5089d
+`;
+
+exports[`The confirmation dialog cancels with its cancel button › screen Overlays · page`] = `
+image sha256:7ee631feca6281071d4db17fe0006670e6f6abc47782551df6ed781dc7559238
+`;
+
+exports[`The confirmation dialog confirms with its confirm button › screen Overlays · confirmation dialog open`] = `
+image sha256:d9a8505ac2700a0952d778754f9b2b1365b4586046ef979dcf9d8395cce5089d
+`;
+
+exports[`The confirmation dialog confirms with its confirm button › screen Overlays · page`] = `
+image sha256:7ee631feca6281071d4db17fe0006670e6f6abc47782551df6ed781dc7559238
+`;

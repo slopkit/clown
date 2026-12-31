@@ -19,6 +19,7 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Fixed
 
+- `vk-menu` opens and closes on a click on its trigger, and a click on an item sends `vk-select` and closes it. Before, only the keyboard and the `open` attribute worked.
 - `@slopkit/chat`: when the connection closes, a prompt that waits for its answer fails instead of waiting forever, and so does one sent afterwards. `acpChat().prompt()` rejects with "ACP socket closed".
 - `@slopkit/chat`: an update the chat has nothing to show for, such as `available_commands_update`, no longer opens an empty running turn, so the next prompt is sent instead of queued.
 - The site header marks the link of the current page, for the eye and for assistive technology.

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Form dialog demo</title>
+  <link rel="stylesheet" href="/packages/components/slopkit-ui.css">
+  <script type="importmap">
+  { "imports": { "@slopkit/": "/packages/components/" } }
+  </script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: var(--vk-spacing-lg, 2rem);
+      background: var(--vk-color-surface-sunken);
+      color: var(--vk-color-text);
+      font-family: var(--vk-font-family);
+    }
+    main {
+      max-width: 42rem;
+      margin: 0 auto;
+      display: grid;
+      gap: var(--vk-spacing-lg, 1.5rem);
+    }
+    h1 {
+      margin: 0;
+      font-size: var(--vk-font-size-2xl, 1.75rem);
+    }
+    .card {
+      padding: var(--vk-spacing-lg, 1.5rem);
+      background: var(--vk-color-surface);
+      border: 1px solid var(--vk-color-border);
+      border-radius: var(--vk-radius-lg, 12px);
+      display: flex;
+      gap: var(--vk-spacing-md, 1rem);
+      flex-wrap: wrap;
+    }
+    .card p {
+      margin: 0;
+      color: var(--vk-color-text-secondary);
+      font-size: var(--vk-font-size-sm);
+      line-height: var(--vk-line-height);
+      flex-basis: 100%;
+    }
+    .card button {
+      font: inherit;
+      padding: 0.5rem 0.95rem;
+      border-radius: var(--vk-radius-md);
+      border: 1px solid var(--vk-color-border);
+      background: var(--vk-color-surface);
+      color: var(--vk-color-text);
+      cursor: pointer;
+    }
+    .field {
+      display: grid;
+      gap: 0.35rem;
+      font-family: var(--vk-font-family);
+      font-size: var(--vk-font-size-sm);
+      color: var(--vk-color-text-secondary);
+    }
+    .field input {
+      font: inherit;
+      padding: 0.5rem 0.65rem;
+      border: 1px solid var(--vk-color-border-strong);
+      border-radius: var(--vk-radius-md);
+      background: var(--vk-color-surface);
+      color: var(--vk-color-text);
+      caret-color: transparent;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Form dialog demo</h1>
+    <section class="card">
+      <p>The page is tall enough to scroll. Opening a form dialog locks the page and focuses its first field.</p>
+      <button id="openForm" type="button">Open form dialog</button>
+      <button id="openLockedForm" type="button">Open non-dismissible form</button>
+    </section>
+    <section class="card" style="min-height: 160vh">
+      <p>Scroll room below the controls.</p>
+    </section>
+  </main>
+
+  <vk-form-dialog id="form" title="Edit profile">
+    <label class="field">Name <input id="nameField" name="name" required aria-label="Name"></label>
+    <label class="field">Email <input id="emailField" name="email" type="email" aria-label="Email"></label>
+  </vk-form-dialog>
+
+  <vk-form-dialog id="lockedForm" title="Save draft" dismissible="false">
+    <label class="field">Title <input id="titleField" name="title" aria-label="Title"></label>
+  </vk-form-dialog>
+
+  <script type="module" src="/packages/components/overlay.js"></script>
+  <script>
+    window.__dialogEvents = [];
+    for (const name of ['vk-open', 'vk-close', 'vk-cancel', 'vk-confirm']) {
+      document.addEventListener(name, (event) => {
+        window.__dialogEvents.push(`${event.target.id}:${name}`);
+      });
+    }
+    window.__escapeKeydowns = 0;
+    window.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') window.__escapeKeydowns += 1;
+    });
+    document.getElementById('openForm').addEventListener('click', () => {
+      document.getElementById('form').show();
+    });
+    document.getElementById('openLockedForm').addEventListener('click', () => {
+      document.getElementById('lockedForm').show();
+    });
+  </script>
+</body>
+</html>
