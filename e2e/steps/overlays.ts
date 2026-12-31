@@ -40,7 +40,7 @@ const focusedControl = `
     while (el && el.shadowRoot && el.shadowRoot.activeElement) el = el.shadowRoot.activeElement;
     if (!el) return { dialog: '', name: '' };
     const root = el.getRootNode();
-    const hostEl = root && root.host ? root.host : el.closest('vk-modal, vk-confirm');
+    const hostEl = root && root.host ? root.host : el.closest('vk-modal, vk-drawer, vk-confirm');
     const host = hostEl ? hostEl.tagName.toLowerCase() : '';
     const name = el.getAttribute('aria-label') || (el.textContent || '').trim();
     return { dialog: host, name };
@@ -59,6 +59,9 @@ const FOCUS_TARGETS: Record<string, { dialog: string; name: string }> = {
   "the modal close button": { dialog: "vk-modal", name: "Close" },
   "the modal Cancel button": { dialog: "vk-modal", name: "Cancel" },
   "the modal Save button": { dialog: "vk-modal", name: "Save" },
+  "the drawer close button": { dialog: "vk-drawer", name: "Close" },
+  "the drawer Cancel button": { dialog: "vk-drawer", name: "Cancel" },
+  "the drawer Apply button": { dialog: "vk-drawer", name: "Apply" },
   "the confirmation dialog Delete button": { dialog: "vk-confirm", name: "Delete" },
   "the confirmation dialog Keep button": { dialog: "vk-confirm", name: "Keep" },
 };
@@ -75,6 +78,32 @@ Given("I open the overlays demo", async (ctx: Context) => {
   `);
   await waitUntil(ctx, animationsSettled);
   await ctx.screen("Overlays", "page");
+});
+
+Given("I open the drawer demo", async (ctx: Context) => {
+  await ctx.browser.open(`${baseUrl()}/e2e/fixtures/overlays-drawer.html`);
+  await waitUntil(ctx, `
+    (() => {
+      const drawer = document.getElementById('drawer');
+      return !!(drawer && drawer.shadowRoot)
+        && document.documentElement.scrollHeight > window.innerHeight;
+    })()
+  `);
+  await waitUntil(ctx, animationsSettled);
+  await ctx.screen("Drawer", "page");
+});
+
+When("I open the drawer", async (ctx: Context) => {
+  await ctx.browser.click("#openDrawer");
+  await waitUntil(ctx, dialogOpen("drawer"));
+  await waitUntil(ctx, `
+    (() => {
+      const drawer = document.getElementById('drawer');
+      return !!drawer.shadowRoot.activeElement || drawer.contains(document.activeElement);
+    })()
+  `);
+  await waitUntil(ctx, animationsSettled);
+  await ctx.screen("Drawer", "drawer open");
 });
 
 When("I open the modal", async (ctx: Context) => {
@@ -120,6 +149,11 @@ Then(/^focus is on (.+)$/, async (ctx: Context, label: string) => {
 
 Then("the modal is closed", async (ctx: Context) => {
   await waitUntil(ctx, dialogClosed("modal"));
+  await waitUntil(ctx, animationsSettled);
+});
+
+Then("the drawer is closed", async (ctx: Context) => {
+  await waitUntil(ctx, dialogClosed("drawer"));
   await waitUntil(ctx, animationsSettled);
 });
 
