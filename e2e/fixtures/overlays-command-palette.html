@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Command palette demo</title>
+  <link rel="stylesheet" href="/packages/components/slopkit-ui.css">
+  <script type="importmap">
+  { "imports": { "@slopkit/": "/packages/components/" } }
+  </script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: var(--vk-spacing-lg, 2rem);
+      background: var(--vk-color-surface-sunken);
+      color: var(--vk-color-text);
+      font-family: var(--vk-font-family);
+    }
+    main {
+      max-width: 42rem;
+      margin: 0 auto;
+      display: grid;
+      gap: var(--vk-spacing-lg, 1.5rem);
+    }
+    h1 {
+      margin: 0;
+      font-size: var(--vk-font-size-2xl, 1.75rem);
+    }
+    .card {
+      padding: var(--vk-spacing-lg, 1.5rem);
+      background: var(--vk-color-surface);
+      border: 1px solid var(--vk-color-border);
+      border-radius: var(--vk-radius-lg, 12px);
+      display: flex;
+      gap: var(--vk-spacing-md, 1rem);
+      flex-wrap: wrap;
+    }
+    .card p {
+      margin: 0;
+      color: var(--vk-color-text-secondary);
+      font-size: var(--vk-font-size-sm);
+      line-height: var(--vk-line-height);
+      flex-basis: 100%;
+    }
+    .card button {
+      font: inherit;
+      padding: 0.5rem 0.95rem;
+      border-radius: var(--vk-radius-md);
+      border: 1px solid var(--vk-color-border);
+      background: var(--vk-color-surface);
+      color: var(--vk-color-text);
+      cursor: pointer;
+    }
+    /* Keep the blinking caret out of the Screen Snapshots. */
+    vk-command-palette::part(input) {
+      caret-color: transparent;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Command palette demo</h1>
+    <section class="card">
+      <p>The page is tall enough to scroll. The palette focuses its search field and locks page scroll while open.</p>
+      <button id="openPalette" type="button">Open palette</button>
+      <button id="outsideControl" type="button">Outside control</button>
+    </section>
+    <section class="card" style="min-height: 160vh">
+      <p>Scroll room below the controls.</p>
+    </section>
+  </main>
+
+  <vk-command-palette
+    id="palette"
+    placeholder="Search commands…"
+    options='[{"group":"Nav","items":[{"value":"home","label":"Go home","hint":"start page","icon":"home"},{"value":"settings","label":"Open settings","hint":"preferences"}]},{"items":[{"value":"help","label":"Help"}]}]'
+    recents='[{"value":"recent","label":"Recent command"}]'
+  ></vk-command-palette>
+
+  <script type="module" src="/packages/components/navigation/vk-command-palette.js"></script>
+  <script>
+    window.__paletteEvents = [];
+    window.__escapeKeydowns = 0;
+    window.__tabKeydowns = [];
+    for (const name of ['vk-open', 'vk-close', 'vk-select', 'vk-search']) {
+      document.addEventListener(name, (event) => {
+        const active = document.activeElement;
+        window.__paletteEvents.push({
+          id: event.target && event.target.id || '',
+          type: name,
+          detail: event.detail || {},
+          at: performance.now(),
+          active: active ? (active.id || active.tagName.toLowerCase()) : '',
+          overflow: getComputedStyle(document.body).overflowY,
+        });
+      });
+    }
+    window.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') window.__escapeKeydowns += 1;
+      if (event.key === 'Tab') window.__tabKeydowns.push({ defaultPrevented: event.defaultPrevented });
+    });
+    document.getElementById('openPalette').addEventListener('click', () => {
+      document.getElementById('palette').open = true;
+    });
+  </script>
+</body>
+</html>

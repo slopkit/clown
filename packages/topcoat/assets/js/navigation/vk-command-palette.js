@@ -1,8 +1,61 @@
 import { VkBase } from '@slopkit/core/vk-base.js';
-import { animateOverlayClose, CLOSING_ATTR, resolveOpenAttributeChange } from '@slopkit/core/vk-overlay-motion.js';
-import { lockScroll, unlockScroll } from '@slopkit/core/vk-overlay-focus.js';
+import { createOverlayLifecycle } from '@slopkit/core/vk-overlay-lifecycle.js';
+import { CLOSING_ATTR } from '@slopkit/core/vk-overlay-motion.js';
 import { debounce, escapeHtml, readBreakpoint } from '@slopkit/core/vk-utils.js';
 import '@slopkit/media/vk-icon.js';
+
+// The overlay lifecycle shared with the other modal elements. vk-command-palette
+// has no Tab trap and restores no focus, clears and focuses its search input on
+// the next frame, emits vk-open on connect and attribute opens, stops Escape
+// propagation, closes from an outside mousedown as well as the backdrop, and
+// keeps its search, selection and result refresh in element hooks.
+const lifecycle = createOverlayLifecycle({
+  focusTarget: (host) => {
+    const input = host.$('input');
+    if (input) input.value = '';
+    return input;
+  },
+  trapTab: false,
+  restoreFocus: false,
+  lockScroll: true,
+  animated: true,
+  animationSelectors: ['.backdrop', '.panel'],
+  fallbackMs: 400,
+  dismissOnEscape: true,
+  dismissOnBackdrop: true,
+  closeSelectors: [],
+  clickTargets: [
+    {
+      selector: '.item',
+      handler: (host, event) => {
+        const item = event.target.closest('.item');
+        if (!item) return;
+        host._selectItem(host._flatItems[Number(item.dataset.index)]);
+      },
+    },
+  ],
+  listeners: [
+    { target: 'shadow', type: 'input', handler: (host, event) => host._onInput(event) },
+    { target: 'shadow', type: 'keydown', handler: (host, event) => host._onKeydown(event) },
+    { target: 'document', type: 'mousedown', handler: (host, event) => host._onDocClick(event) },
+  ],
+  events: {
+    connect: ['vk-open'],
+    attribute: ['vk-open'],
+    show: [],
+    close: ['vk-close'],
+  },
+  onBeforeOpen: (host) => {
+    host._query = '';
+    host._highlight = -1;
+  },
+  onOpen: (host) => host._refreshResults(),
+  onClose: (host) => {
+    host._query = '';
+    host._highlight = -1;
+    host._refreshResults();
+  },
+});
 
 const SEARCH_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>';
 
@@ -235,36 +288,21 @@ export class VkCommandPalette extends VkBase {
     this._flatItems = [];
     this._debounceMs = 200;
     this._emitSearch = debounce((value) => this.emit('vk-search', { value }), 200);
-    this._onDocClick = this._onDocClick.bind(this);
-    this._onDocKeydown = this._onDocKeydown.bind(this);
   }
 
   connectedCallback() {
     super.connectedCallback();
-    this._shadow.addEventListener('input', this);
-    this._shadow.addEventListener('click', this);
-    this._shadow.addEventListener('keydown', this);
-    document.addEventListener('mousedown', this._onDocClick);
-    document.addEventListener('keydown', this._onDocKeydown);
-    if (this.open) this._onOpen();
+    lifecycle.connect(this);
   }
 
   disconnectedCallback() {
-    this._shadow.removeEventListener('input', this);
-    this._shadow.removeEventListener('click', this);
-    this._shadow.removeEventListener('keydown', this);
-    document.removeEventListener('mousedown', this._onDocClick);
-    document.removeEventListener('keydown', this._onDocKeydown);
-    unlockScroll(this);
+    super.disconnectedCallback();
+    lifecycle.disconnect(this);
   }
 
   attributeChangedCallback(name, oldVal, newVal) {
+    if (lifecycle.attributeChanged(this, name, oldVal, newVal)) return;
     if (oldVal === newVal) return;
-    if (name === 'open') {
-      const action = resolveOpenAttributeChange(this, name, oldVal, newVal, () => this.close());
-      if (action === 'open' && this.isConnected) this._onOpen();
-      return;
-    }
     if (name === 'options' || name === 'recents') {
       this._refreshResults();
       return;
@@ -275,24 +313,6 @@ export class VkCommandPalette extends VkBase {
       return;
     }
     super.attributeChangedCallback(name, oldVal, newVal);
-  }
-
-  handleEvent(e) {
-    if (e.type === 'mousedown') {
-      this._onDocClick(e);
-      return;
-    }
-    if (e.type === 'keydown') {
-      this._onKeydown(e);
-      return;
-    }
-    if (e.type === 'click') {
-      this._onClick(e);
-      return;
-    }
-    if (e.type === 'input') {
-      this._onInput(e);
-    }
   }
 
   _parseOptions() {
@@ -404,37 +424,7 @@ export class VkCommandPalette extends VkBase {
   }
 
   close() {
-    if (!this.open || this.hasAttribute(CLOSING_ATTR)) return;
-    animateOverlayClose(this, {
-      selectors: ['.backdrop', '.panel'],
-      fallbackMs: 400,
-      onComplete: () => {
-        this._onClose();
-        this.emit('vk-close');
-      },
-    });
-  }
-
-  _onOpen() {
-    this._query = '';
-    this._highlight = -1;
-    this.emit('vk-open');
-    lockScroll(this);
-    this._refreshResults();
-    requestAnimationFrame(() => {
-      const input = this.$('input');
-      if (input) {
-        input.value = '';
-        input.focus();
-      }
-    });
-  }
-
-  _onClose() {
-    this._query = '';
-    this._highlight = -1;
-    unlockScroll(this);
-    this._refreshResults();
+    lifecycle.close(this);
   }
 
   _onInput(e) {
@@ -449,18 +439,6 @@ export class VkCommandPalette extends VkBase {
       this._emitSearch = debounce((value) => this.emit('vk-search', { value }), ms);
     }
     this._emitSearch(this._query);
-  }
-
-  _onClick(e) {
-    if (this.hasAttribute(CLOSING_ATTR)) return;
-    if (e.target.closest('.backdrop')) {
-      this.close();
-      return;
-    }
-    const item = e.target.closest('.item');
-    if (!item) return;
-    const index = Number(item.dataset.index);
-    this._selectItem(this._flatItems[index]);
   }
 
   _onKeydown(e) {
@@ -492,14 +470,6 @@ export class VkCommandPalette extends VkBase {
         break;
       default:
         break;
-    }
-  }
-
-  _onDocKeydown(e) {
-    if (!this.open || this.hasAttribute(CLOSING_ATTR)) return;
-    if (e.key === 'Escape') {
-      e.stopPropagation();
-      this.close();
     }
   }
 

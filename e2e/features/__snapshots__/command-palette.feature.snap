@@ -1,0 +1,89 @@
+// Hunt Snapshot v1
+
+exports[`A mousedown outside the palette closes it › screen Command palette · page`] = `
+image sha256:a704ca889ad7abbf1d10bb1cedaee9ef6af903c3cc6681867a5d8296992aee9d
+`;
+
+exports[`A mousedown outside the palette closes it › screen Command palette · palette open`] = `
+image sha256:b48fa348d11078b19dc1fff298e5be718433de882e8a7fce47545f8ed9bfd8c2
+`;
+
+exports[`A palette connected with open set opens on its search field › screen Command palette · connected open`] = `
+image sha256:ff29b4c3c6974e0da1b2f032cf5446ce16bf5f59cbe8be7c79b3905f35bd00f4
+`;
+
+exports[`A palette connected with open set opens on its search field › screen Command palette · page`] = `
+image sha256:a704ca889ad7abbf1d10bb1cedaee9ef6af903c3cc6681867a5d8296992aee9d
+`;
+
+exports[`Escape closes the palette without reaching the page or restoring focus › screen Command palette · closed`] = `
+image sha256:a704ca889ad7abbf1d10bb1cedaee9ef6af903c3cc6681867a5d8296992aee9d
+`;
+
+exports[`Escape closes the palette without reaching the page or restoring focus › screen Command palette · page`] = `
+image sha256:a704ca889ad7abbf1d10bb1cedaee9ef6af903c3cc6681867a5d8296992aee9d
+`;
+
+exports[`Escape closes the palette without reaching the page or restoring focus › screen Command palette · palette open`] = `
+image sha256:b48fa348d11078b19dc1fff298e5be718433de882e8a7fce47545f8ed9bfd8c2
+`;
+
+exports[`The command palette opens on its search field, locks page scroll, and lets Tab leave › screen Command palette · page`] = `
+image sha256:a704ca889ad7abbf1d10bb1cedaee9ef6af903c3cc6681867a5d8296992aee9d
+`;
+
+exports[`The command palette opens on its search field, locks page scroll, and lets Tab leave › screen Command palette · palette open`] = `
+image sha256:b48fa348d11078b19dc1fff298e5be718433de882e8a7fce47545f8ed9bfd8c2
+`;
+
+exports[`The palette reports a debounced search and selects a clicked item › screen Command palette · closed after selecting help`] = `
+image sha256:a704ca889ad7abbf1d10bb1cedaee9ef6af903c3cc6681867a5d8296992aee9d
+`;
+
+exports[`The palette reports a debounced search and selects a clicked item › screen Command palette · page`] = `
+image sha256:a704ca889ad7abbf1d10bb1cedaee9ef6af903c3cc6681867a5d8296992aee9d
+`;
+
+exports[`The palette reports a debounced search and selects a clicked item › screen Command palette · palette open`] = `
+image sha256:b48fa348d11078b19dc1fff298e5be718433de882e8a7fce47545f8ed9bfd8c2
+`;
+
+exports[`The palette reports a debounced search and selects a clicked item › screen Command palette · results Help`] = `
+image sha256:b7672496e30ba0a29db3fe06e5078def082760fe7b035f0b17975c154f4bcc75
+`;
+
+exports[`The palette stays open on an inside mousedown and closes on its backdrop › screen Command palette · page`] = `
+image sha256:a704ca889ad7abbf1d10bb1cedaee9ef6af903c3cc6681867a5d8296992aee9d
+`;
+
+exports[`The palette stays open on an inside mousedown and closes on its backdrop › screen Command palette · palette open`] = `
+image sha256:b48fa348d11078b19dc1fff298e5be718433de882e8a7fce47545f8ed9bfd8c2
+`;
+
+exports[`The palette stays open on an inside mousedown and closes on its backdrop › screen Command palette · still open after inside mousedown`] = `
+image sha256:b48fa348d11078b19dc1fff298e5be718433de882e8a7fce47545f8ed9bfd8c2
+`;
+
+exports[`Typing filters the palette and the arrow keys wrap the highlight › screen Command palette · active Go home`] = `
+image sha256:8e48298b78e94b9cc0847e32219d8995cc7b2dd20cdb1a786eacda1c113f846e
+`;
+
+exports[`Typing filters the palette and the arrow keys wrap the highlight › screen Command palette · active Open settings`] = `
+image sha256:a0c9eb1d920b3053d937ac9c9c131e38867345844cfdd41fee3f302472550c1d
+`;
+
+exports[`Typing filters the palette and the arrow keys wrap the highlight › screen Command palette · closed after selecting home`] = `
+image sha256:a704ca889ad7abbf1d10bb1cedaee9ef6af903c3cc6681867a5d8296992aee9d
+`;
+
+exports[`Typing filters the palette and the arrow keys wrap the highlight › screen Command palette · page`] = `
+image sha256:a704ca889ad7abbf1d10bb1cedaee9ef6af903c3cc6681867a5d8296992aee9d
+`;
+
+exports[`Typing filters the palette and the arrow keys wrap the highlight › screen Command palette · palette open`] = `
+image sha256:b48fa348d11078b19dc1fff298e5be718433de882e8a7fce47545f8ed9bfd8c2
+`;
+
+exports[`Typing filters the palette and the arrow keys wrap the highlight › screen Command palette · results Go home, Open settings`] = `
+image sha256:8e48298b78e94b9cc0847e32219d8995cc7b2dd20cdb1a786eacda1c113f846e
+`;
