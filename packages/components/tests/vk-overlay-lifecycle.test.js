@@ -190,6 +190,23 @@ describe('listener wiring', () => {
     expect(log.map((e) => e.name)).toEqual(['vk-open']);
   });
 
+  it('resolves a listener target from a function and removes it on disconnect', () => {
+    const target = new EventTarget();
+    const seen = [];
+    const { lifecycle, host } = setup({
+      listeners: [
+        { target: () => target, type: 'ping', handler: () => seen.push('ping') },
+      ],
+    });
+    lifecycle.connect(host);
+    target.dispatchEvent(new Event('ping'));
+    expect(seen).toEqual(['ping']);
+
+    lifecycle.disconnect(host);
+    target.dispatchEvent(new Event('ping'));
+    expect(seen).toEqual(['ping']);
+  });
+
   it('removes configured extra listeners on disconnect', () => {
     const seen = [];
     const { lifecycle, host } = setup({

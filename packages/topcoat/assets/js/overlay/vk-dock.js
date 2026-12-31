@@ -1,9 +1,58 @@
 import { VkBase } from '@slopkit/core/vk-base.js';
-import { focusableIn, isScrollLocked, lockScroll, trapTab, unlockScroll } from '@slopkit/core/vk-overlay-focus.js';
+import { createOverlayLifecycle } from '@slopkit/core/vk-overlay-lifecycle.js';
+import { isScrollLocked, lockScroll, unlockScroll } from '@slopkit/core/vk-overlay-focus.js';
 import '@slopkit/layout/vk-resize-handle.js';
 import '@slopkit/forms/vk-toggle-button.js';
 import '@slopkit/forms/vk-button.js';
 import '@slopkit/media/vk-icon.js';
+
+// The overlay lifecycle shared with the other modal elements. vk-dock keeps
+// non-animated close, an open attribute set directly, overlay-only Escape,
+// focus save and Tab trap with dismissible gating on Escape and backdrop
+// clicks, its own _syncMode scroll lock and unlock on pin or mode changes, and
+// its pin, media-query, resize, scroll, storage, bounds and data-intro work.
+const lifecycle = createOverlayLifecycle({
+  lockScroll: false,
+  guard: (host) => host._effectiveMode() === 'overlay',
+  openAttribute: 'direct',
+  animated: false,
+  dismissOnEscape: (host) => host.dismissible && host._effectiveMode() === 'overlay',
+  dismissOnBackdrop: (host) => host.dismissible,
+  closeSelectors: [],
+  onClick: (host, event) => {
+    const close = event.composedPath().find((el) => el instanceof Element
+      && host._shadow.contains(el)
+      && (el.getAttribute('data-action')
+        ?? el.closest('[data-action]')?.getAttribute('data-action')) === 'close');
+    if (close) host.close();
+  },
+  listeners: [
+    { target: 'host', type: 'vk-change', handler: (host, event) => host._handlePinChange(event) },
+    { target: (host) => host._mq, type: 'change', handler: (host) => host._syncMode() },
+    { target: 'window', type: 'resize', handler: (host) => host._syncMode() },
+    { target: 'window', type: 'scroll', handler: (host) => host._syncContainedBounds(), options: true },
+    { target: 'window', type: 'resize', handler: (host) => host._syncContainedBounds() },
+  ],
+  onBeforeOpen: (host) => {
+    host.setAttribute('data-intro', '');
+    host._syncMode();
+    setTimeout(() => host.removeAttribute('data-intro'), 400);
+  },
+  onClose: (host) => {
+    host._clearPush();
+    unlockScroll(host);
+  },
+  onClosed: (host) => {
+    host._saveStorage();
+    host._syncMode();
+  },
+  onDisconnect: (host) => {
+    host._resetHostPosition();
+    host._clearPush();
+    unlockScroll(host);
+    host._mounted = false;
+  },
+});
 
 const styles = `
   :host {
@@ -279,23 +328,8 @@ export class VkDock extends VkBase {
   /** @type {number} */
   _widthPx = 400;
 
-  /** @type {Element|null} */
-  _pushEl = null;
-
   /** @type {Element[]} */
   _pushEls = [];
-
-  /** @type {Element|null} */
-  _previouslyFocused = null;
-
-  /** @type {(() => void)|null} */
-  _reposition = null;
-
-  /** @type {MediaQueryList|null} */
-  _mq = null;
-
-  /** @type {(() => void)|null} */
-  _mqHandler = null;
 
   get open() { return this.hasAttribute('open'); }
   set open(v) { this.toggleAttribute('open', v); }
@@ -363,66 +397,30 @@ export class VkDock extends VkBase {
     return !this.hasAttribute('resizable') || this.getAttribute('resizable') !== 'false';
   }
 
-  /** @type {((e: Event) => void)|null} */
-  _onPinChange = null;
-
   connectedCallback() {
     this._restoreStorage();
     super.connectedCallback();
-    this._shadow.addEventListener('click', this);
-    this._onPinChange = (e) => {
-      const toggle = e.composedPath().find(
-        (el) => el instanceof Element && el.getAttribute?.('data-action') === 'toggle-pin',
-      );
-      if (!toggle || !this._shadow.contains(toggle)) return;
-      this._setPinned(Boolean(e.detail?.pressed));
-    };
-    this.addEventListener('vk-change', this._onPinChange);
-    document.addEventListener('keydown', this);
     this._mq = window.matchMedia(`(max-width: ${this.breakpoint - 1}px)`);
-    this._mqHandler = () => this._syncMode();
-    this._mq.addEventListener('change', this._mqHandler);
-    window.addEventListener('resize', this._mqHandler);
-    this._reposition = () => {
-      if (!this.open) return;
-      const mode = this._effectiveMode();
-      if (mode === 'overlay') this._syncOverlayBounds();
-      else if (mode === 'push') this._syncPushBounds();
-    };
-    window.addEventListener('scroll', this._reposition, true);
-    window.addEventListener('resize', this._reposition);
+    lifecycle.connect(this);
     this._syncMode();
-    if (this.open) this._onOpen();
   }
 
   disconnectedCallback() {
-    super.disconnectedCallback();
-    this._shadow.removeEventListener('click', this);
-    if (this._onPinChange) {
-      this.removeEventListener('vk-change', this._onPinChange);
-      this._onPinChange = null;
-    }
-    document.removeEventListener('keydown', this);
-    this._mq?.removeEventListener('change', this._mqHandler);
-    window.removeEventListener('resize', this._mqHandler);
-    if (this._reposition) {
-      window.removeEventListener('scroll', this._reposition, true);
-      window.removeEventListener('resize', this._reposition);
-    }
-    this._resetHostPosition();
-    this._clearPush();
-    unlockScroll(this);
-    this._mounted = false;
+    lifecycle.disconnect(this);
   }
 
   attributeChangedCallback(name, oldVal, newVal) {
     if (oldVal === newVal) return;
-    if (name === 'open' && this.isConnected) {
-      this.open ? this._onOpen() : this._onClose();
+    if (name === 'open') {
+      lifecycle.attributeChanged(this, name, oldVal, newVal);
+      if (newVal !== null || !this.isConnected) {
+        this._syncMode();
+        if (this._mounted) this._syncMode();
+      }
+      if (!this._mounted) super.attributeChangedCallback(name, oldVal, newVal);
+      return;
     }
-    if (['pinned', 'unpinned', 'placement', 'width', 'mode', 'breakpoint', 'push-target', 'open'].includes(name)) {
-      this._syncMode();
-    }
+    if (VkDock.observedAttributes.includes(name)) this._syncMode();
     if (name === 'width' && newVal) {
       this._widthPx = this._clampWidth(parseInt(newVal, 10) || 400);
     }
@@ -434,48 +432,20 @@ export class VkDock extends VkBase {
     }
   }
 
-  handleEvent(e) {
-    if (e.type === 'keydown') {
-      if (!this.open) return;
-      if (e.key === 'Escape' && this.dismissible && this._effectiveMode() === 'overlay') {
-        e.stopPropagation();
-        this.close();
-      } else if (e.key === 'Tab' && this._effectiveMode() === 'overlay') {
-        trapTab(this, e);
-      }
-      return;
-    }
-
-    if (e.type !== 'click') return;
-
-    if (e.target.closest?.('.backdrop') && this.dismissible) {
-      this.close();
-      return;
-    }
-
-    for (const el of e.composedPath()) {
-      if (!(el instanceof Element) || !this._shadow.contains(el)) continue;
-      const action = el.getAttribute('data-action')
-        ?? el.closest('[data-action]')?.getAttribute('data-action');
-      if (!action) continue;
-      if (action === 'close') {
-        this.close();
-        return;
-      }
-    }
-  }
-
   show() {
-    if (this.open) return;
-    this.open = true;
-    this.emit('vk-open');
+    lifecycle.show(this);
   }
 
   close() {
-    if (!this.open) return;
-    this.open = false;
-    this.emit('vk-close');
-    this._saveStorage();
+    lifecycle.close(this);
+  }
+
+  _handlePinChange(e) {
+    const toggle = e.composedPath().find(
+      (el) => el.getAttribute?.('data-action') === 'toggle-pin',
+    );
+    if (!toggle || !this._shadow.contains(toggle)) return;
+    this._setPinned(!!e.detail?.pressed);
   }
 
   _setPinned(v) {
@@ -490,19 +460,17 @@ export class VkDock extends VkBase {
   _effectiveMode() {
     if (!this._canPin()) return 'overlay';
     const mode = this.getAttribute('mode');
-    if (mode === 'push' || mode === 'overlay') return mode;
-    return this.pinned ? 'push' : 'overlay';
+    return mode === 'push' || mode === 'overlay' ? mode : this.pinned ? 'push' : 'overlay';
   }
 
   _clampWidth(px) {
-    const min = parseInt(this.getAttribute('min-width') || '280', 10);
-    const maxAttr = parseInt(this.getAttribute('max-width') || '640', 10);
     // `full-width` lifts the default half-viewport cap so a panel can be
     // dragged out to the whole viewport.
-    const ratio = this.hasAttribute('full-width') ? 1 : 0.5;
-    const maxVw = Math.floor(window.innerWidth * ratio);
-    const max = Math.min(maxAttr, maxVw);
-    return Math.min(max, Math.max(min, px));
+    const max = Math.min(
+      parseInt(this.getAttribute('max-width') || '640', 10),
+      Math.floor(window.innerWidth * (this.hasAttribute('full-width') ? 1 : 0.5)),
+    );
+    return Math.min(max, Math.max(parseInt(this.getAttribute('min-width') || '280', 10), px));
   }
 
   _resolvePushTarget() {
@@ -533,54 +501,19 @@ export class VkDock extends VkBase {
   _resetHostPosition() {
     this.toggleAttribute('data-contained', false);
     this.toggleAttribute('data-push-contained', false);
-    this.style.removeProperty('top');
-    this.style.removeProperty('left');
-    this.style.removeProperty('right');
-    this.style.removeProperty('bottom');
-    this.style.removeProperty('width');
-    this.style.removeProperty('height');
+    for (const prop of ['top', 'left', 'right', 'bottom', 'width', 'height']) {
+      this.style.removeProperty(prop);
+    }
   }
 
-  _syncOverlayBounds() {
-    if (!this.open || this._effectiveMode() !== 'overlay' || !this._hasCustomPushTarget()) {
-      return;
-    }
-
+  _syncContainedBounds() {
+    if (!this.open || !this._hasCustomPushTarget()) return;
     const el = this._resolvePushTarget();
-    if (!el || el === document.documentElement) {
-      return;
-    }
-
-    this.toggleAttribute('data-contained', true);
-    this.toggleAttribute('data-push-contained', false);
+    if (!el || el === document.documentElement) return;
+    const overlay = this._effectiveMode() === 'overlay';
+    this.toggleAttribute('data-contained', overlay);
+    this.toggleAttribute('data-push-contained', !overlay);
     this._applyContainedHostBounds(el);
-  }
-
-  _clearOverlayBounds() {
-    this._resetHostPosition();
-  }
-
-  _syncPushBounds() {
-    if (!this.open || this._effectiveMode() !== 'push' || !this._hasCustomPushTarget()) {
-      return;
-    }
-
-    const el = this._resolvePushTarget();
-    if (!el || el === document.documentElement) {
-      return;
-    }
-
-    this.toggleAttribute('data-push-contained', true);
-    this.toggleAttribute('data-contained', false);
-    this._applyContainedHostBounds(el);
-  }
-
-  _pushTargets() {
-    const el = this._resolvePushTarget();
-    if (el === document.documentElement) {
-      return [document.body];
-    }
-    return el ? [el] : [];
   }
 
   _syncMode() {
@@ -596,31 +529,24 @@ export class VkDock extends VkBase {
       unlockScroll(this);
     } else {
       this._clearPush();
-      if (this.open && mode === 'overlay') {
-        if (!wasOverlay && !this._hasCustomPushTarget()) lockScroll(this);
-      } else {
-        unlockScroll(this);
-      }
+      if (!(this.open && mode === 'overlay')) unlockScroll(this);
+      else if (!wasOverlay && !this._hasCustomPushTarget()) lockScroll(this);
     }
 
     this._applyWidth();
     this._syncPinToggle();
     this._resetHostPosition();
-    if (this.open && mode === 'overlay' && this._hasCustomPushTarget()) {
-      this._syncOverlayBounds();
-    } else if (this.open && mode === 'push' && this._hasCustomPushTarget()) {
-      this._syncPushBounds();
-    }
+    if (this.open && this._hasCustomPushTarget()) this._syncContainedBounds();
   }
 
   _applyPush(active) {
     this._clearPush();
     if (!active) return;
 
-    this._pushEls = this._pushTargets();
+    const target = this._resolvePushTarget();
+    this._pushEls = target === document.documentElement ? [document.body] : target ? [target] : [];
     if (!this._pushEls.length) return;
 
-    this._pushEl = this._pushEls[0];
     for (const el of this._pushEls) {
       el.classList.add('vk-dock-push');
       el.dataset.vkDockPlacement = this.placement;
@@ -630,13 +556,9 @@ export class VkDock extends VkBase {
   }
 
   _clearPush() {
-    if (!this._pushEls.length && !this._pushEl) return;
+    if (!this._pushEls.length) return;
 
-    const targets = this._pushEls.length
-      ? this._pushEls
-      : (this._pushEl ? [this._pushEl] : []);
-
-    for (const el of targets) {
+    for (const el of this._pushEls) {
       el.style.setProperty('transition', 'none');
       el.classList.remove('vk-dock-push');
       delete el.dataset.vkDockPlacement;
@@ -644,11 +566,8 @@ export class VkDock extends VkBase {
       requestAnimationFrame(() => el.style.removeProperty('transition'));
     }
 
-    if (targets.length) {
-      this.emit('vk-push-change', { active: false, width: this._widthPx });
-    }
+    this.emit('vk-push-change', { active: false, width: this._widthPx });
     this._pushEls = [];
-    this._pushEl = null;
   }
 
   _applyWidth() {
@@ -672,11 +591,7 @@ export class VkDock extends VkBase {
     this._widthPx = this._clampWidth(this._widthPx + sign * delta);
     this.setAttribute('width', String(this._widthPx));
     this._applyWidth();
-    if (this._effectiveMode() === 'overlay' && this._hasCustomPushTarget()) {
-      this._syncOverlayBounds();
-    } else if (this._effectiveMode() === 'push' && this._hasCustomPushTarget()) {
-      this._syncPushBounds();
-    }
+    this._syncContainedBounds();
   };
 
   _onHandleResizeEnd = () => {
@@ -684,35 +599,12 @@ export class VkDock extends VkBase {
     this._saveStorage();
   };
 
-  _onOpen() {
-    this.setAttribute('data-intro', '');
-    this._syncMode();
-    window.setTimeout(() => this.removeAttribute('data-intro'), 400);
-    if (this._effectiveMode() === 'overlay') {
-      this._previouslyFocused = document.activeElement;
-      requestAnimationFrame(() => {
-        const focusables = focusableIn(this);
-        (focusables[0] || this.$('.panel'))?.focus?.();
-      });
-    }
-  }
-
-  _onClose() {
-    this._clearPush();
-    unlockScroll(this);
-    const target = this._previouslyFocused;
-    this._previouslyFocused = null;
-    if (target && typeof target.focus === 'function') target.focus();
-    this._saveStorage();
-  }
-
   _syncPinToggle() {
     const toggle = this.$('vk-toggle-button[data-action="toggle-pin"]');
     if (!toggle) return;
     const canPin = this._canPin();
     const pinned = this.pinned;
-    toggle.hidden = !canPin && !pinned;
-    toggle.disabled = !canPin && !pinned;
+    toggle.hidden = toggle.disabled = !canPin && !pinned;
     if (toggle.pressed !== pinned) toggle.pressed = pinned;
   }
 
@@ -720,9 +612,7 @@ export class VkDock extends VkBase {
     const key = this.getAttribute('storage-key');
     if (!key) return;
     try {
-      const raw = sessionStorage.getItem(key);
-      if (!raw) return;
-      const data = JSON.parse(raw);
+      const data = JSON.parse(sessionStorage.getItem(key));
       if (typeof data.width === 'number') this._widthPx = data.width;
       if (
         typeof data.pinned === 'boolean'
