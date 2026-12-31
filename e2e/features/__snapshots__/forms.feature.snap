@@ -1,0 +1,13 @@
+// Hunt Snapshot v1
+
+exports[`A form shows its required-field summary and submits once the field is filled › screen Form · page`] = `
+image sha256:13ff81d80b697a05c4dfbdab3cac4541907460310f2a009b2569a1ad838437ce
+`;
+
+exports[`A form shows its required-field summary and submits once the field is filled › screen Form · required-field summary`] = `
+image sha256:cd72df8deb2474bdb17b1b4e3cc2a6a4a12ca50ddfb67e305a134d7dc5745a2e
+`;
+
+exports[`A form shows its required-field summary and submits once the field is filled › screen Form · submitted`] = `
+image sha256:c9c5cbeb79878102c12abc1b0abbeebf81910e9e9392a80bd2194ff35576feb0
+`;

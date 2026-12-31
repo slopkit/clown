@@ -14,7 +14,7 @@ import {
   type ToolSingleProps,
 } from "./registry.ts";
 import { KvTable, RawView } from "./Json.tsx";
-import { sameLabel, stripVerb, toolFailed } from "./tool-label.ts";
+import { sameLabel, stripVerb, toolFailed, toolState } from "./tool-label.ts";
 import type { ToolCall } from "./types.ts";
 import {
   IconBraces,
@@ -278,28 +278,61 @@ function TargetText({ text, wrap }: { text: string; wrap: boolean }) {
   );
 }
 
-export function CompactTool({ tool }: ToolSingleProps) {
+/**
+ * The frame of the built-in cards: the open and raw toggles, the head row and
+ * the body shown while the row is open. `body` gets whether the raw view is on.
+ */
+function ToolFrame({
+  tool,
+  icon,
+  target,
+  expandable,
+  shell,
+  stat,
+  body,
+}: {
+  tool: ToolCall;
+  icon: ReactNode;
+  target?: string;
+  expandable: boolean;
+  shell?: boolean;
+  stat?: { adds: number; dels: number };
+  body: (raw: boolean) => ReactNode;
+}) {
   const [open, setOpen] = useState(false);
   const [raw, setRaw] = useState(false);
-  const expandable = Boolean(tool.output) || hasInput(tool);
-  const Icon = TOOL_ICON[tool.name] ?? IconFile;
-  const state = toolFailed(tool) ? "error" : tool.status;
+  const state = toolState(tool);
   return (
     <div className="tool" data-state={state}>
       <ToolHead
-        icon={<Icon />}
+        icon={icon}
         name={tool.name}
-        target={targetOf(tool)}
+        target={target}
         state={state}
         badge={errorBadge(tool)}
         running={state === "running"}
         expandable={expandable}
         open={open}
         onClick={() => setOpen((value) => !value)}
+        shell={shell}
+        stat={stat}
         raw={raw}
         onRaw={() => setRaw((value) => !value)}
       />
-      {open ? (
+      {open ? body(raw) : null}
+    </div>
+  );
+}
+
+export function CompactTool({ tool }: ToolSingleProps) {
+  const Icon = TOOL_ICON[tool.name] ?? IconFile;
+  return (
+    <ToolFrame
+      tool={tool}
+      icon={<Icon />}
+      target={targetOf(tool)}
+      expandable={Boolean(tool.output) || hasInput(tool)}
+      body={(raw) =>
         raw ? (
           <RawSheet tool={tool} />
         ) : tool.output ? (
@@ -307,114 +340,81 @@ export function CompactTool({ tool }: ToolSingleProps) {
         ) : (
           <InputSheet tool={tool} />
         )
-      ) : null}
-    </div>
+      }
+    />
   );
 }
 
 export function TerminalTool({ tool }: ToolSingleProps) {
-  const [open, setOpen] = useState(false);
-  const [raw, setRaw] = useState(false);
-  const command = commandOf(tool);
-  const expandable = Boolean(tool.output) || hasInput(tool);
-  const state = toolFailed(tool) ? "error" : tool.status;
   return (
-    <div className="tool" data-state={state}>
-      <ToolHead
-        icon={<IconTerminal />}
-        name={tool.name}
-        target={command}
-        state={state}
-        badge={errorBadge(tool)}
-        running={state === "running"}
-        expandable={expandable}
-        open={open}
-        onClick={() => setOpen((value) => !value)}
-        shell
-        raw={raw}
-        onRaw={() => setRaw((value) => !value)}
-      />
-      {open ? (
+    <ToolFrame
+      tool={tool}
+      icon={<IconTerminal />}
+      target={commandOf(tool)}
+      expandable={Boolean(tool.output) || hasInput(tool)}
+      shell
+      body={(raw) =>
         raw ? (
           <RawSheet tool={tool} />
         ) : tool.output ? (
           <pre className="out">{tool.output}</pre>
         ) : null
-      ) : null}
-    </div>
+      }
+    />
   );
 }
 
 export function CodeTool({ tool, dark }: ToolSingleProps) {
-  const [open, setOpen] = useState(false);
-  const [raw, setRaw] = useState(false);
-  const expandable = Boolean(tool.output) || hasInput(tool);
   const Icon = TOOL_ICON[tool.name] ?? IconFile;
   const path = pathOf(tool);
-  const state = toolFailed(tool) ? "error" : tool.status;
   return (
-    <div className="tool" data-state={state}>
-      <ToolHead
-        icon={<Icon />}
-        name={tool.name}
-        target={path || targetOf(tool)}
-        state={state}
-        badge={errorBadge(tool)}
-        running={state === "running"}
-        expandable={expandable}
-        open={open}
-        onClick={() => setOpen((value) => !value)}
-        raw={raw}
-        onRaw={() => setRaw((value) => !value)}
-      />
-      {open && raw ? <RawSheet tool={tool} /> : null}
-      {open && !raw && tool.output ? (
-        <div className="tool-code">
-          <CodeBlock code={tool.output} name={path} dark={dark} lineNumbers />
-        </div>
-      ) : null}
-    </div>
+    <ToolFrame
+      tool={tool}
+      icon={<Icon />}
+      target={path || targetOf(tool)}
+      expandable={Boolean(tool.output) || hasInput(tool)}
+      body={(raw) =>
+        raw ? (
+          <RawSheet tool={tool} />
+        ) : tool.output ? (
+          <div className="tool-code">
+            <CodeBlock code={tool.output} name={path} dark={dark} lineNumbers />
+          </div>
+        ) : null
+      }
+    />
   );
 }
 
 export function DiffTool({ tool, dark }: ToolSingleProps) {
-  const [open, setOpen] = useState(false);
-  const [raw, setRaw] = useState(false);
   const Icon = TOOL_ICON[tool.name] ?? IconEdit;
   const target = tool.diff?.path || pathOf(tool) || targetOf(tool);
-  const state = toolFailed(tool) ? "error" : tool.status;
   const stat = tool.diff
     ? diffStat(tool.diff.oldText, tool.diff.newText)
     : undefined;
   return (
-    <div className="tool" data-state={state}>
-      <ToolHead
-        icon={<Icon />}
-        name={tool.name}
-        target={target}
-        state={state}
-        badge={errorBadge(tool)}
-        running={state === "running"}
-        expandable={Boolean(tool.diff)}
-        open={open}
-        onClick={() => setOpen((value) => !value)}
-        stat={stat}
-        raw={raw}
-        onRaw={() => setRaw((value) => !value)}
-      />
-      {open && raw ? <RawSheet tool={tool} /> : null}
-      {open && !raw && tool.diff ? (
-        <div className="tool-diff">
-          <DiffView
-            name={tool.diff.path}
-            oldText={tool.diff.oldText}
-            newText={tool.diff.newText}
-            dark={dark}
-            layout="unified"
-          />
-        </div>
-      ) : null}
-    </div>
+    <ToolFrame
+      tool={tool}
+      icon={<Icon />}
+      target={target}
+      expandable={Boolean(tool.diff)}
+      stat={stat}
+      body={(raw) =>
+        raw ? (
+          <RawSheet tool={tool} />
+        ) : tool.diff ? (
+          <div className="tool-diff">
+            <DiffView
+              name={tool.diff.path}
+              oldText={tool.diff.oldText}
+              newText={tool.diff.newText}
+              dark={dark}
+              layout="unified"
+            />
+          </div>
+        ) : null
+      }
+    />
   );
 }
 
@@ -423,26 +423,13 @@ export function DiffTool({ tool, dark }: ToolSingleProps) {
  * key-value table and its output beside it.
  */
 export function GenericTool({ tool }: ToolSingleProps) {
-  const [open, setOpen] = useState(false);
-  const [raw, setRaw] = useState(false);
-  const expandable = Boolean(tool.output) || hasInput(tool);
-  const state = toolFailed(tool) ? "error" : tool.status;
   return (
-    <div className="tool" data-state={state}>
-      <ToolHead
-        icon={<IconPlan />}
-        name={tool.name}
-        target={targetOf(tool)}
-        state={state}
-        badge={errorBadge(tool)}
-        running={state === "running"}
-        expandable={expandable}
-        open={open}
-        onClick={() => setOpen((value) => !value)}
-        raw={raw}
-        onRaw={() => setRaw((value) => !value)}
-      />
-      {open ? (
+    <ToolFrame
+      tool={tool}
+      icon={<IconPlan />}
+      target={targetOf(tool)}
+      expandable={Boolean(tool.output) || hasInput(tool)}
+      body={(raw) =>
         raw ? (
           <RawSheet tool={tool} />
         ) : (
@@ -451,8 +438,8 @@ export function GenericTool({ tool }: ToolSingleProps) {
             {tool.output ? <pre className="out">{tool.output}</pre> : null}
           </>
         )
-      ) : null}
-    </div>
+      }
+    />
   );
 }
 

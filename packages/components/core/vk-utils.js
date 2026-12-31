@@ -45,6 +45,24 @@ export function escapeHtml(value) {
 }
 
 /**
+ * Load an external script and settle on its load. The caller keeps any memo of
+ * the promise; `errorMessage` is the message a failed load rejects with.
+ * @param {string} src
+ * @param {string} [errorMessage]
+ * @returns {Promise<void>}
+ */
+export function loadScript(src, errorMessage = 'Failed to load script') {
+  return new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = src;
+    script.async = true;
+    script.onload = () => resolve();
+    script.onerror = () => reject(new Error(errorMessage));
+    document.head.append(script);
+  });
+}
+
+/**
  * Announce `text` in a live region on the next frame, clearing it first so the
  * same message is spoken again. Pass a function when the text has to be read
  * at frame time, from state the call just changed.

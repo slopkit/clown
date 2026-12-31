@@ -95,7 +95,7 @@
   <script type="module" src="/packages/components/overlay.js"></script>
   <script>
     window.__dialogEvents = [];
-    for (const name of ['vk-open', 'vk-close', 'vk-cancel', 'vk-confirm']) {
+    for (const name of ['vk-open', 'vk-close', 'vk-cancel', 'vk-confirm', 'vk-error', 'vk-submit']) {
       document.addEventListener(name, (event) => {
         window.__dialogEvents.push(`${event.target.id}:${name}`);
       });
