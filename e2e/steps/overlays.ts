@@ -66,6 +66,8 @@ const FOCUS_TARGETS: Record<string, { dialog: string; name: string }> = {
   "the confirmation dialog Keep button": { dialog: "vk-confirm", name: "Keep" },
   "the form dialog Name field": { dialog: "vk-form-dialog", name: "Name" },
   "the non-dismissible form dialog Title field": { dialog: "vk-form-dialog", name: "Title" },
+  "the lightbox close button": { dialog: "vk-lightbox", name: "Close" },
+  "the lightbox opener": { dialog: "", name: "Open lightbox" },
 };
 
 Given("I open the overlays demo", async (ctx: Context) => {

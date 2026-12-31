@@ -788,7 +788,7 @@ pub(crate) static MODULES: &[Module] = &[
     Module {
         specifier: "@slopkit/media/vk-lightbox.js",
         asset: asset!("assets/js/media/vk-lightbox.js"),
-        deps: &[22, 34, 36, 46],
+        deps: &[22, 35, 46],
     },
     Module {
         specifier: "@slopkit/media/vk-map.js",
