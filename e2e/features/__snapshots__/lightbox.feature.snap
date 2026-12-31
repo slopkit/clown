@@ -1,0 +1,25 @@
+// Hunt Snapshot v1
+
+exports[`Arrow keys move between photos and Escape closes the lightbox › screen Lightbox · Second photo`] = `
+image sha256:1ded847e9f5dc45ce692a060d3babde3b58e3ac82fc217e5e6b536b524297a88
+`;
+
+exports[`Arrow keys move between photos and Escape closes the lightbox › screen Lightbox · lightbox open`] = `
+image sha256:ea17a5c2982799c7ec94ca6d24d5e2808af1d7f3bb52c26ad9d62794c83e5987
+`;
+
+exports[`Arrow keys move between photos and Escape closes the lightbox › screen Lightbox · page`] = `
+image sha256:71eb0b03ebaf05305a239a28da0e8fe22f6cc06bba9d5534a74ac131249fabed
+`;
+
+exports[`The navigation buttons move between photos and the close button closes the lightbox › screen Lightbox · Second photo`] = `
+image sha256:1d6ad3a29e48ac9322885c84c392f192d353231baebb43bcea9defa570db9e72
+`;
+
+exports[`The navigation buttons move between photos and the close button closes the lightbox › screen Lightbox · lightbox open`] = `
+image sha256:ea17a5c2982799c7ec94ca6d24d5e2808af1d7f3bb52c26ad9d62794c83e5987
+`;
+
+exports[`The navigation buttons move between photos and the close button closes the lightbox › screen Lightbox · page`] = `
+image sha256:71eb0b03ebaf05305a239a28da0e8fe22f6cc06bba9d5534a74ac131249fabed
+`;
