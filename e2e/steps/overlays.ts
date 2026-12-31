@@ -42,7 +42,7 @@ const focusedControl = `
     const root = el.getRootNode();
     const hostEl = root && root.host ? root.host : el.closest('vk-modal, vk-drawer, vk-confirm, vk-form-dialog, vk-drawer-sidebar, vk-dock');
     const host = hostEl ? hostEl.tagName.toLowerCase() : '';
-    const name = el.getAttribute('aria-label') || (el.textContent || '').trim();
+    const name = el.getAttribute('aria-label') || (el.textContent || '').trim() || el.getAttribute('placeholder') || '';
     return { dialog: host, name };
   })()
 `;
@@ -74,6 +74,7 @@ const FOCUS_TARGETS: Record<string, { dialog: string; name: string }> = {
   "the push sidebar opener": { dialog: "", name: "Open push sidebar" },
   "the dock action button": { dialog: "vk-dock", name: "Add comment" },
   "the dock opener": { dialog: "", name: "Open dock" },
+  "the palette search field": { dialog: "vk-command-palette", name: "Search commands…" },
 };
 
 Given("I open the overlays demo", async (ctx: Context) => {
