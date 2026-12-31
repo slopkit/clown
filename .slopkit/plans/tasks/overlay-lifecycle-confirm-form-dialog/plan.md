@@ -6,6 +6,7 @@ parent: janitor-overlay-lifecycle
 spec: janitor-overlay-lifecycle
 source_mr_iid: 76
 split_from_mr_iid: 76
+mr_iid: 89
 ---
 **Outcome:** `vk-confirm` and `vk-form-dialog` open and close through the shared lifecycle with their own focus rules, event sets, and guards stated in one configuration each, and nothing observable changes.
 **Spec:** [janitor-overlay-lifecycle](../../../specs/janitor-overlay-lifecycle/SPEC.md), implementation decision 4.
