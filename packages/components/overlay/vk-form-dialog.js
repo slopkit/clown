@@ -1,9 +1,54 @@
 import { VkBase } from '../core/vk-base.js';
-import { animateOverlayClose, CLOSING_ATTR, resolveOpenAttributeChange } from '../core/vk-overlay-motion.js';
-import { focusableIn, lockScroll, trapTab, unlockScroll } from '../core/vk-overlay-focus.js';
+import { createOverlayLifecycle } from '../core/vk-overlay-lifecycle.js';
+import { CLOSING_ATTR } from '../core/vk-overlay-motion.js';
 import { escapeHtml } from '../core/vk-utils.js';
 
 const BOOL_TAGS = new Set(['VK-CHECKBOX', 'VK-SWITCH']);
+
+const CLOSE_EVENTS = ['vk-close'];
+const CANCEL_EVENTS = ['vk-cancel', 'vk-close'];
+
+// The overlay lifecycle shared with the other modal elements. vk-form-dialog
+// keeps first-field focus with a panel fallback, light-DOM-inclusive Tab trap,
+// dismissible Escape and backdrop, the submitting guard on cancel only, and
+// vk-cancel before vk-close on cancel paths.
+const lifecycle = createOverlayLifecycle({
+  focusTarget: (host, focusables) => {
+    const firstField = focusables.find((el) => !el.closest('.footer') && !el.classList?.contains('close'));
+    return firstField || host.shadowRoot.querySelector('.panel');
+  },
+  focusScope: { light: true },
+  panelSelector: '.panel',
+  trapTab: true,
+  restoreFocus: true,
+  animated: true,
+  animationSelectors: ['.backdrop', '.panel'],
+  dismissOnEscape: (host) => host.dismissible,
+  dismissOnBackdrop: (host) => host.dismissible,
+  closeSelectors: ['.close'],
+  clickTargets: [
+    { selector: '.btn-cancel', handler: (host) => host.cancel() },
+  ],
+  listeners: [
+    {
+      target: 'shadow',
+      type: 'submit',
+      handler: (host, event) => {
+        if (host.hasAttribute(CLOSING_ATTR)) return;
+        event.preventDefault();
+        host._handleSubmit();
+      },
+    },
+  ],
+  dismiss: (host) => host.cancel(),
+  onClose: (host) => host._clearErrors(),
+  events: {
+    connect: [],
+    attribute: [],
+    show: ['vk-open'],
+    close: CLOSE_EVENTS,
+  },
+});
 
 const styles = `
   :host {
@@ -315,93 +360,31 @@ export class VkFormDialog extends VkBase {
       this.render();
       this._rendered = true;
     }
-    this._shadow.addEventListener('click', this);
-    this._shadow.addEventListener('submit', this);
-    document.addEventListener('keydown', this);
-    if (this.open) this._onOpen();
+    lifecycle.connect(this);
   }
 
   disconnectedCallback() {
-    this._shadow.removeEventListener('click', this);
-    this._shadow.removeEventListener('submit', this);
-    document.removeEventListener('keydown', this);
-    unlockScroll(this);
+    lifecycle.disconnect(this);
   }
 
   attributeChangedCallback(name, oldVal, newVal) {
+    if (lifecycle.attributeChanged(this, name, oldVal, newVal)) return;
     if (oldVal === newVal) return;
-    if (name === 'open') {
-      const action = resolveOpenAttributeChange(this, name, oldVal, newVal, () => this.cancel());
-      if (action === 'open' && this.isConnected) this._onOpen();
-      return;
-    }
-    if (this.isConnected && this._rendered) {
-      this.render();
-    }
-  }
-
-  handleEvent(e) {
-    if (this.hasAttribute(CLOSING_ATTR)) return;
-
-    if (e.type === 'submit') {
-      e.preventDefault();
-      this._handleSubmit();
-      return;
-    }
-
-    if (e.type === 'keydown') {
-      if (!this.open) return;
-      if (e.key === 'Escape' && this.dismissible) {
-        e.stopPropagation();
-        this.cancel();
-      } else if (e.key === 'Tab') {
-        trapTab(this, e);
-      }
-      return;
-    }
-
-    if (e.target.closest('.backdrop') && this.dismissible) {
-      this.cancel();
-      return;
-    }
-    if (e.target.closest('.close')) {
-      this.cancel();
-      return;
-    }
-    if (e.target.closest('.btn-cancel')) {
-      this.cancel();
-      return;
-    }
+    if (this.isConnected && this._rendered) this.render();
   }
 
   show() {
-    if (this.open) return;
-    this.open = true;
-    this.emit('vk-open');
+    lifecycle.show(this);
   }
 
   close() {
-    if (!this.open || this.hasAttribute(CLOSING_ATTR)) return;
-    animateOverlayClose(this, {
-      selectors: ['.backdrop', '.panel'],
-      fallbackMs: 400,
-      onComplete: () => {
-        this._onClose();
-        this.emit('vk-close');
-      },
-    });
+    lifecycle.close(this, { events: CLOSE_EVENTS });
   }
 
   cancel() {
-    if (!this.open || this.hasAttribute(CLOSING_ATTR) || this.submitting) return;
-    animateOverlayClose(this, {
-      selectors: ['.backdrop', '.panel'],
-      fallbackMs: 400,
-      onComplete: () => {
-        this._onClose();
-        this.emit('vk-cancel');
-        this.emit('vk-close');
-      },
+    lifecycle.close(this, {
+      events: CANCEL_EVENTS,
+      canClose: (host) => !host.hasAttribute('submitting'),
     });
   }
 
@@ -508,24 +491,6 @@ export class VkFormDialog extends VkBase {
       }
     });
     return data;
-  }
-
-  _onOpen() {
-    this._previouslyFocused = document.activeElement;
-    lockScroll(this);
-    requestAnimationFrame(() => {
-      const focusables = focusableIn(this);
-      const firstField = focusables.find((el) => !el.closest('.footer') && !el.classList?.contains('close'));
-      (firstField || this.$('.panel'))?.focus();
-    });
-  }
-
-  _onClose() {
-    unlockScroll(this);
-    this._clearErrors();
-    const target = this._previouslyFocused;
-    this._previouslyFocused = null;
-    if (target && typeof target.focus === 'function') target.focus();
   }
 
   render() {
