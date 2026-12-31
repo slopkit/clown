@@ -39,7 +39,7 @@ export default defineConfig(({ mode }) => {
   // The stack runs the element build in watch mode. Clearing the output on
   // every rebuild would delete the react/core artifacts the same process
   // serves for the importmap.
-  const watching = process.env.RIG_CHAT_WATCH === "1";
+  const watching = process.argv.includes("--watch");
   if (mode === "react") {
     const reactEntries: Record<string, string> = {
       react: resolve(root, "src/react/index.ts"),
