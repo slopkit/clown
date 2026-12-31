@@ -163,6 +163,8 @@ describe('listener wiring', () => {
     expect(document.body.style.overflow).toBe('hidden');
     expect(log).toHaveLength(1);
     expect(log[0].name).toBe('vk-connected');
+    expect(log[0].overflow).toBe('');
+    expect(log[0].active).toBe(outside);
     expect(host.shadowRoot.activeElement).toBeNull();
 
     flushFrame();
@@ -241,6 +243,24 @@ describe('open attribute paths', () => {
 
     host.setAttribute('open', '');
     expect(log.map((e) => e.name)).toEqual(['vk-attribute']);
+    expect(log[0].overflow).toBe('');
+    expect(isScrollLocked(host)).toBe(true);
+  });
+
+  it('closes through the configured dismiss action when the open attribute is removed', () => {
+    const { lifecycle, host } = setup({
+      dismiss: (h, api) => api.close(h, { events: ['vk-cancel', 'vk-close'] }),
+      events: { close: ['vk-close'] },
+    });
+    const log = record(host, ['vk-cancel', 'vk-close']);
+    lifecycle.connect(host);
+    host.setAttribute('open', '');
+    flushFrame();
+
+    host.removeAttribute('open');
+    expect(host.hasAttribute(CLOSING_ATTR)).toBe(true);
+    endClose(host);
+    expect(log.map((e) => e.name)).toEqual(['vk-cancel', 'vk-close']);
   });
 
   it('emits the configured show events in order after scroll lock and before the focus frame', () => {

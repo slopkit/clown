@@ -246,17 +246,21 @@ for (const tag of ['vk-modal', 'vk-drawer']) {
       expect(events[1].name).toBe('vk-close');
     });
 
-    it('ignores further close attempts and show while closing', () => {
-      const { host, close, backdrop } = mount(tag);
+    it('ignores further close attempts, Tab and show while closing', () => {
+      const { host, close, backdrop, lightTwo } = mount(tag);
       const events = recordEvents(host);
       host.show();
       flushFrame();
+      lightTwo.focus();
 
       host.close();
       host.close();
       pressEscape();
       click(backdrop);
       click(close);
+      const tab = pressTab();
+      expect(tab.defaultPrevented).toBe(false);
+      expect(document.activeElement).toBe(lightTwo);
       host.show();
 
       expect(host.hasAttribute('open')).toBe(true);

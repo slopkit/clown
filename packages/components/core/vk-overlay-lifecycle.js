@@ -41,7 +41,7 @@ function ruleAllows(rule, host) {
  * @param {boolean} [config.restoreFocus] `false` leaves focus where it is on close
  * @param {boolean} [config.lockScroll] `false` means the element owns the body scroll lock
  * @param {(host: HTMLElement) => boolean} [config.guard] overlay-mode guard for focus, scroll and Tab
- * @param {'resolved' | 'direct'} [config.openAttribute] `resolved` animates close and skips re-render; `direct` mirrors the attribute
+ * @param {'resolved' | 'direct'} [config.openAttribute='resolved'] `resolved` animates close and skips re-render; `direct` mirrors the attribute and closes without animation
  * @param {boolean} [config.animated] `false` clears `open` without `data-closing`
  * @param {string[]} [config.animationSelectors]
  * @param {number} [config.fallbackMs]
@@ -51,9 +51,10 @@ function ruleAllows(rule, host) {
  * @param {string[]} [config.closeSelectors] click targets calling `dismiss`
  * @param {{ selector: string, handler: (host: HTMLElement, event: Event) => void }[]} [config.clickTargets]
  * @param {Record<string, (host: HTMLElement, event: KeyboardEvent) => void>} [config.keyHandlers]
+ * @param {(host: HTMLElement, event: Event) => void} [config.onClick] click hook after the backdrop, close and extra click targets
  * @param {{ target: string | EventTarget, type: string, handler: (host: HTMLElement, event: Event) => void, options?: object }[]} [config.listeners]
- * @param {(host: HTMLElement, api: object) => void} [config.dismiss] overrides the default close on Escape, backdrop and close targets
- * @param {{ connect?: string[], attribute?: string[], show?: string[], close?: string[] }} [config.events]
+ * @param {(host: HTMLElement, api: object) => void} [config.dismiss] overrides the default close on Escape, backdrop, close targets and an `open` attribute removal
+ * @param {{ connect?: string[], attribute?: string[], show?: string[], close?: string[] }} [config.events] `connect` and `attribute` events fire before focus is saved and scroll is locked; `show` events fire after the open path with focus saved and scroll locked, before the focus frame; `close` events fire after scroll unlock and focus restore
  * @param {(host: HTMLElement, name: string) => void} [config.emit]
  * @param {(host: HTMLElement) => void} [config.onBeforeOpen] runs before the guard and open events
  * @param {(host: HTMLElement) => void} [config.onOpen] runs after scroll lock and before the focus frame
@@ -241,7 +242,7 @@ export function createOverlayLifecycle(config = {}) {
         else completeClose(host);
         return true;
       }
-      const action = resolveOpenAttributeChange(host, name, oldVal, newVal, () => closePath(host));
+      const action = resolveOpenAttributeChange(host, name, oldVal, newVal, () => dismiss(host));
       if (action === 'open' && host.isConnected) openPath(host, 'attribute');
       return true;
     },
@@ -252,6 +253,7 @@ export function createOverlayLifecycle(config = {}) {
       emit(host, events.show);
     },
 
+    /** @param {{ events?: string[], canClose?: (host: HTMLElement) => boolean }} [options] */
     close(host, options = {}) {
       closePath(host, options);
     },
