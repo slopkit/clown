@@ -1,6 +1,6 @@
 {
   "name": "@slopkit/ui",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Web components for plain HTML and any framework: custom elements with design tokens, themes, keyboard navigation and ARIA. Import one component at a time.",
   "license": "EUPL-1.2",

@@ -4,9 +4,32 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-31
+
+`@slopkit/ui` 0.3.0.
+
+### Added
+
+- The theme `crank` (`/themes/crank.css`), ultramarine, for the site of Crank.
+
+### Fixed
+
+- `vk-menu` opens and closes on a click on its trigger, and a click on an item sends `vk-select` and closes it. Before, only the keyboard and the `open` attribute worked.
+- The site header marks the link of the current page, for the eye and for assistive technology.
+- `vk-panel` shows a label from `slot="label"`, also when it is added after a `label` attribute.
+- `vk-chart-map` draws the new country when `region` changes, and the last one when it changes again before the first has loaded.
+- `vk-map` keeps its markers when it is taken out of the page and put back.
+- `vk-menu` items have their padding, hover and danger colour, and `.divider` and `.shortcut` their look, whether each has `slot="items"` or one wrapper holds them. The page's own styles win.
+- `vk-command-palette` sends one `vk-close` when the `open` attribute goes away. Before, an extra `vk-open` came with it.
+- `vk-lightbox` gives the focus back to where it was, also when `show()` runs while it is closing.
+
+## [chat 0.2.0] - 2026-12-31
+
+`@slopkit/chat` 0.2.0.
+
 ### Changed
 
-- **Breaking, `@slopkit/chat` 0.2.0:** the chat knows no other product any more. Cards for the tools of one product come from that product, and the host reads the session.
+- **Breaking:** the chat knows no other product any more. Cards for the tools of one product come from that product, and the host reads the session.
   - The cards for `mr_*`, `git_push_branch`, `spec_split_to_plans` and `memory_*` are gone; those tools show as plain rows until their product registers its cards. The cards for web search, web fetch, plans and subagents stay.
   - `setSession({ baseUrl, token })` no longer makes the element fetch `/v1/sessions/…`. Give it `context`, `git` and `diffs` as you have them, and `files: { list, read }` for the Files and Git panes. `requestSessionJson` and `sessionFileReader` are gone, and so are the `_rig/*` updates.
   - `acpChat({ agent })` is `acpChat({ meta: { agent } })`, and `cwd` is an option that defaults to `/`.
@@ -15,19 +38,12 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ### Added
 
-- The theme `crank` (`/themes/crank.css`), ultramarine, for the site of Crank.
 - `@slopkit/chat/cards` (`/chat/cards.js` on ui.slopkit.dev): `registerTool` and the parts the built-in cards are made of, for products that bring the cards of their own tools.
 
 ### Fixed
 
-- `vk-menu` opens and closes on a click on its trigger, and a click on an item sends `vk-select` and closes it. Before, only the keyboard and the `open` attribute worked.
 - `@slopkit/chat`: when the connection closes, a prompt that waits for its answer fails instead of waiting forever, and so does one sent afterwards. `acpChat().prompt()` rejects with "ACP socket closed".
 - `@slopkit/chat`: an update the chat has nothing to show for, such as `available_commands_update`, no longer opens an empty running turn, so the next prompt is sent instead of queued.
-- The site header marks the link of the current page, for the eye and for assistive technology.
-- `vk-panel` shows a label from `slot="label"`, also when it is added after a `label` attribute.
-- `vk-chart-map` draws the new country when `region` changes, and the last one when it changes again before the first has loaded.
-- `vk-map` keeps its markers when it is taken out of the page and put back.
-- `vk-menu` items have their padding, hover and danger colour, and `.divider` and `.shortcut` their look, whether each has `slot="items"` or one wrapper holds them. The page's own styles win.
 
 ## [0.2.0] - 2026-12-29
 
@@ -141,6 +157,8 @@ The first version on npmjs.org.
 - A page opened again after a day no longer waits while the browser checks `slopkit-ui.css`, the themes and the fonts for changes: for one more day it shows its copy and fetches the new one in the background, so a style change can reach a returning visitor one page later. Modules are still checked first.
 
 [Unreleased]: https://gitlab.techtailors.net/slopkit/ui/-/commits/main
+[0.3.0]: https://www.npmjs.com/package/@slopkit/ui/v/0.3.0
+[chat 0.2.0]: https://www.npmjs.com/package/@slopkit/chat/v/0.2.0
 [0.2.0]: https://www.npmjs.com/package/@slopkit/ui/v/0.2.0
 [0.1.1]: https://www.npmjs.com/package/@slopkit/ui/v/0.1.1
 [0.1.0]: https://www.npmjs.com/package/@slopkit/ui/v/0.1.0
