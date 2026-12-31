@@ -67,6 +67,7 @@ const PRESET_ORDER = [
   ['analytics', 'Analytics', 'SlopKit Analytics: amber'],
   ['clown', 'Clown', 'SlopKit Clown: indigo'],
   ['cram', 'Cram', 'SlopKit Cram: violet'],
+  ['crank', 'Crank', 'SlopKit Crank: ultramarine'],
   ['decoy', 'Decoy', 'SlopKit Decoy: coral'],
   ['gawk', 'Gawk', 'SlopKit Gawk: teal'],
   ['hoard', 'Hoard', 'SlopKit Hoard: gold'],
@@ -104,8 +105,8 @@ describe('public entry exports', () => {
 });
 
 describe('presets', () => {
-  it('lists 29 presets in the established order with their names and descriptions', () => {
-    expect(theme.THEME_PRESETS).toHaveLength(29);
+  it('lists 30 presets in the established order with their names and descriptions', () => {
+    expect(theme.THEME_PRESETS).toHaveLength(30);
     expect(theme.THEME_PRESETS.map((p) => [p.id, p.name, p.description]))
       .toEqual(PRESET_ORDER);
   });
