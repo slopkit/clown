@@ -23,6 +23,19 @@ Feature: Overlays
     Then the modal is closed
     And page scrolling is unlocked
 
+  Scenario: A drawer traps Tab inside it, locks page scroll and closes on Escape
+    Given I open the drawer demo
+    When I open the drawer
+    Then focus is on the drawer close button
+    And page scrolling is locked
+    When I press the "Shift+Tab" key
+    Then focus is on the drawer Apply button
+    When I press the "Tab" key
+    Then focus is on the drawer close button
+    When I press the "Escape" key
+    Then the drawer is closed
+    And page scrolling is unlocked
+
   Scenario: A confirmation dialog traps focus among its own buttons
     Given I open the overlays demo
     When I open the confirmation dialog
