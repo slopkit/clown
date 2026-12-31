@@ -8,6 +8,14 @@ exports[`A confirmation dialog traps focus among its own buttons › screen Over
 image sha256:7ee631feca6281071d4db17fe0006670e6f6abc47782551df6ed781dc7559238
 `;
 
+exports[`A drawer traps Tab inside it, locks page scroll and closes on Escape › screen Drawer · drawer open`] = `
+image sha256:eca6a059a1e9051901d50ddef37ea31f660ee8372793c598d789b5637ca70545
+`;
+
+exports[`A drawer traps Tab inside it, locks page scroll and closes on Escape › screen Drawer · page`] = `
+image sha256:4835cd4b638eaf5cb545356e4e045ffee9a275796438c0dd2cc29d63021fcc32
+`;
+
 exports[`A modal dialog locks page scroll while open and releases it on close › screen Overlays · modal open`] = `
 image sha256:f1a0e6a3967b39f929a1e81fb5b95fa03914e968e5a34fe4232f53a520f772f5
 `;
