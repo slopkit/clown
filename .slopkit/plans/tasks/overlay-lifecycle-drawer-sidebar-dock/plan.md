@@ -6,6 +6,7 @@ parent: janitor-overlay-lifecycle
 spec: janitor-overlay-lifecycle
 source_mr_iid: 76
 split_from_mr_iid: 76
+mr_iid: 91
 ---
 **Outcome:** `vk-drawer-sidebar` and `vk-dock` open and close through the shared lifecycle, clear `open` without animation, and lock scroll and trap Tab only in overlay mode, while dock keeps its `_syncMode` scroll lock and unlock on pin or mode change, push storage, bounds, and pin work.
 **Spec:** [janitor-overlay-lifecycle](../../../specs/janitor-overlay-lifecycle/SPEC.md), implementation decision 4.
