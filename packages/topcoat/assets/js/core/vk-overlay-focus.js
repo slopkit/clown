@@ -1,8 +1,9 @@
 /**
  * Focus trap and body scroll lock shared by the overlay elements
  * (modal, drawer, confirm, form-dialog, drawer-sidebar, dock, lightbox,
- * command-palette). Each overlay keeps its own open/close lifecycle; these
- * helpers own the keyboard and page-scroll side of being modal.
+ * command-palette). `vk-overlay-lifecycle.js` owns their open and close
+ * lifecycle; these helpers own the keyboard and page-scroll side of being
+ * modal.
  */
 
 const FOCUSABLE = [
