@@ -6,6 +6,7 @@ parent: janitor-overlay-lifecycle
 spec: janitor-overlay-lifecycle
 source_mr_iid: 76
 split_from_mr_iid: 76
+mr_iid: 88
 ---
 **Outcome:** `core/vk-overlay-lifecycle.js` owns the modal open and close path once, and `vk-modal` and `vk-drawer` wire their listeners, open attribute, close animation, scroll lock, focus save and restore through it with no visible change.
 **Spec:** [janitor-overlay-lifecycle](../../../specs/janitor-overlay-lifecycle/SPEC.md), implementation decisions 1 to 3 and 5 to 7.
