@@ -18,14 +18,7 @@ const lifecycle = createOverlayLifecycle({
   animated: false,
   dismissOnEscape: (host) => host.dismissible && host._effectiveMode() === 'overlay',
   dismissOnBackdrop: (host) => host.dismissible,
-  closeSelectors: [],
-  onClick: (host, event) => {
-    const close = event.composedPath().find((el) => el instanceof Element
-      && host._shadow.contains(el)
-      && (el.getAttribute('data-action')
-        ?? el.closest('[data-action]')?.getAttribute('data-action')) === 'close');
-    if (close) host.close();
-  },
+  closeSelectors: ['[data-action="close"]'],
   listeners: [
     { target: 'host', type: 'vk-change', handler: (host, event) => host._handlePinChange(event) },
     { target: (host) => host._mq, type: 'change', handler: (host) => host._syncMode() },
@@ -402,7 +395,7 @@ export class VkDock extends VkBase {
     super.connectedCallback();
     this._mq = window.matchMedia(`(max-width: ${this.breakpoint - 1}px)`);
     lifecycle.connect(this);
-    this._syncMode();
+    if (!this.open) this._syncMode();
   }
 
   disconnectedCallback() {
@@ -413,14 +406,9 @@ export class VkDock extends VkBase {
     if (oldVal === newVal) return;
     if (name === 'open') {
       lifecycle.attributeChanged(this, name, oldVal, newVal);
-      if (newVal !== null || !this.isConnected) {
-        this._syncMode();
-        if (this._mounted) this._syncMode();
-      }
       if (!this._mounted) super.attributeChangedCallback(name, oldVal, newVal);
       return;
     }
-    if (VkDock.observedAttributes.includes(name)) this._syncMode();
     if (name === 'width' && newVal) {
       this._widthPx = this._clampWidth(parseInt(newVal, 10) || 400);
     }
@@ -612,7 +600,9 @@ export class VkDock extends VkBase {
     const key = this.getAttribute('storage-key');
     if (!key) return;
     try {
-      const data = JSON.parse(sessionStorage.getItem(key));
+      const raw = sessionStorage.getItem(key);
+      if (!raw) return;
+      const data = JSON.parse(raw);
       if (typeof data.width === 'number') this._widthPx = data.width;
       if (
         typeof data.pinned === 'boolean'

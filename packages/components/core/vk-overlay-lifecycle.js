@@ -21,9 +21,11 @@ function stateFor(host) {
 
 function resolveTarget(host, target) {
   if (typeof target === 'function') return target(host);
+  if (target === 'shadow') return host.shadowRoot;
   if (target === 'document') return document;
   if (target === 'window') return window;
-  return target === 'shadow' ? host.shadowRoot : target === 'host' ? host : target;
+  if (target === 'host') return host;
+  return target;
 }
 
 function ruleAllows(rule, host) {

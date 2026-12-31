@@ -506,6 +506,31 @@ describe('vk-dock', () => {
     expect(events).toEqual([]);
   });
 
+  it('syncs push activation once when opening in push mode', () => {
+    const { host } = mountDock({ mode: 'push' });
+    const events = recordEvents(host, ['vk-open', 'vk-close', 'vk-push-change']);
+    const pushes = () => events
+      .filter((entry) => entry.name === 'vk-push-change')
+      .map((entry) => entry.detail);
+
+    host.show();
+    expect(pushes()).toEqual([{ active: true, width: 400 }]);
+    host.close();
+    expect(pushes()).toEqual([
+      { active: true, width: 400 },
+      { active: false, width: 400 },
+    ]);
+
+    events.length = 0;
+    host.setAttribute('open', '');
+    expect(pushes()).toEqual([{ active: true, width: 400 }]);
+    host.removeAttribute('open');
+    expect(pushes()).toEqual([
+      { active: true, width: 400 },
+      { active: false, width: 400 },
+    ]);
+  });
+
   it('shows with vk-open once, sets and clears data-intro, and locks scroll before focus moves', () => {
     const { host, lightOne, outside } = mountDock({ mode: 'overlay' });
     const events = recordEvents(host, ['vk-open', 'vk-close']);
