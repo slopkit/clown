@@ -1,6 +1,20 @@
 import { VkBase } from '../core/vk-base.js';
-import { focusableIn, lockScroll, trapTab, unlockScroll } from '../core/vk-overlay-focus.js';
+import { createOverlayLifecycle } from '../core/vk-overlay-lifecycle.js';
 import { readBreakpoint } from '../core/vk-utils.js';
+
+// The overlay lifecycle shared with the other modal elements. vk-drawer-sidebar
+// keeps non-animated close, an open attribute set directly, first-focusable
+// focus with a .sidebar fallback, Escape and backdrop dismissal in every mode,
+// and overlay-only scroll lock, focus save and Tab trap.
+const lifecycle = createOverlayLifecycle({
+  panelSelector: '.sidebar',
+  guard: (host) => host.mode === 'overlay',
+  openAttribute: 'direct',
+  animated: false,
+  closeSelectors: ['.close-btn'],
+  onBeforeOpen: (host) => host.render(),
+  onClose: (host) => host.render(),
+});
 
 function getStyles() {
   const bpMd = readBreakpoint('--vk-breakpoint-md', '768px');
@@ -163,71 +177,31 @@ export class VkDrawerSidebar extends VkBase {
 
   connectedCallback() {
     super.connectedCallback();
-    this._shadow.addEventListener('click', this);
-    document.addEventListener('keydown', this);
-    if (this.open) this._onOpen();
+    lifecycle.connect(this);
   }
 
   disconnectedCallback() {
     super.disconnectedCallback();
-    this._shadow.removeEventListener('click', this);
-    document.removeEventListener('keydown', this);
-    unlockScroll(this);
+    lifecycle.disconnect(this);
   }
 
   attributeChangedCallback(name, oldVal, newVal) {
-    super.attributeChangedCallback(name, oldVal, newVal);
-    if (name === 'open' && oldVal !== newVal && this.isConnected) {
-      this.open ? this._onOpen() : this._onClose();
-    }
-  }
-
-  handleEvent(e) {
-    if (e.type === 'keydown') {
-      if (!this.open) return;
-      if (e.key === 'Escape') {
-        e.stopPropagation();
-        this.close();
-      } else if (e.key === 'Tab' && this.mode === 'overlay') {
-        trapTab(this, e);
-      }
+    if (lifecycle.attributeChanged(this, name, oldVal, newVal)) {
+      if (!this.isConnected) super.attributeChangedCallback(name, oldVal, newVal);
       return;
     }
-    if (e.target.closest('.close-btn') || e.target.closest('.backdrop')) {
-      this.close();
-    }
+    super.attributeChangedCallback(name, oldVal, newVal);
   }
 
   show() {
-    if (this.open) return;
-    this.open = true;
-    this.emit('vk-open');
+    lifecycle.show(this);
   }
 
   close() {
-    if (!this.open) return;
-    this.open = false;
-    this.emit('vk-close');
+    lifecycle.close(this);
   }
 
   toggle() { this.open ? this.close() : this.show(); }
-
-  _onOpen() {
-    if (this.mode !== 'overlay') return;
-    this._previouslyFocused = document.activeElement;
-    lockScroll(this);
-    requestAnimationFrame(() => {
-      const focusables = focusableIn(this);
-      (focusables[0] || this.$('.sidebar'))?.focus();
-    });
-  }
-
-  _onClose() {
-    unlockScroll(this);
-    const target = this._previouslyFocused;
-    this._previouslyFocused = null;
-    if (target && typeof target.focus === 'function') target.focus();
-  }
 
   render() {
     this.style.setProperty('--vk-sidebar-width', this.width);

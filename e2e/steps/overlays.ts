@@ -40,7 +40,7 @@ const focusedControl = `
     while (el && el.shadowRoot && el.shadowRoot.activeElement) el = el.shadowRoot.activeElement;
     if (!el) return { dialog: '', name: '' };
     const root = el.getRootNode();
-    const hostEl = root && root.host ? root.host : el.closest('vk-modal, vk-drawer, vk-confirm, vk-form-dialog');
+    const hostEl = root && root.host ? root.host : el.closest('vk-modal, vk-drawer, vk-confirm, vk-form-dialog, vk-drawer-sidebar, vk-dock');
     const host = hostEl ? hostEl.tagName.toLowerCase() : '';
     const name = el.getAttribute('aria-label') || (el.textContent || '').trim();
     return { dialog: host, name };
@@ -68,6 +68,12 @@ const FOCUS_TARGETS: Record<string, { dialog: string; name: string }> = {
   "the non-dismissible form dialog Title field": { dialog: "vk-form-dialog", name: "Title" },
   "the lightbox close button": { dialog: "vk-lightbox", name: "Close" },
   "the lightbox opener": { dialog: "", name: "Open lightbox" },
+  "the sidebar close button": { dialog: "vk-drawer-sidebar", name: "Close" },
+  "the sidebar settings link": { dialog: "vk-drawer-sidebar", name: "Settings" },
+  "the sidebar opener": { dialog: "", name: "Open sidebar" },
+  "the push sidebar opener": { dialog: "", name: "Open push sidebar" },
+  "the dock action button": { dialog: "vk-dock", name: "Add comment" },
+  "the dock opener": { dialog: "", name: "Open dock" },
 };
 
 Given("I open the overlays demo", async (ctx: Context) => {
@@ -263,4 +269,9 @@ Then("the {word} dialog emitted {string}", async (ctx: Context, kind: string, ex
 
 Then("the Escape key reached the page", async (ctx: Context) => {
   await waitUntil(ctx, `Number(window.__escapeKeydowns || 0) > 0`);
+});
+
+Then("the Escape key was kept from the page", async (ctx: Context) => {
+  const reached = await ctx.browser.eval<number>(`Number(window.__escapeKeydowns || 0)`);
+  if (reached !== 0) throw new Error(`expected Escape not to reach the page, got ${reached} keydown(s)`);
 });
