@@ -6,6 +6,7 @@ parent: janitor-overlay-lifecycle
 spec: janitor-overlay-lifecycle
 source_mr_iid: 76
 split_from_mr_iid: 76
+mr_iid: 92
 ---
 **Outcome:** `vk-command-palette` opens and closes through the shared lifecycle with no Tab trap and no focus restore, keeps focusing its own search input and its search keys, still closes on an outside click, and still emits `vk-open` from both `show()` paths and attribute opens.
 **Spec:** [janitor-overlay-lifecycle](../../../specs/janitor-overlay-lifecycle/SPEC.md), implementation decision 4.
