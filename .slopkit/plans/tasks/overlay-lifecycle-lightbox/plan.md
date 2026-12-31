@@ -7,7 +7,6 @@ spec: janitor-overlay-lifecycle
 source_mr_iid: 76
 split_from_mr_iid: 76
 mr_iid: 90
-blocked_by: 89
 ---
 **Outcome:** `vk-lightbox` opens and closes through the shared overlay lifecycle, still navigates on ArrowLeft and ArrowRight, updates its slide on open, and still emits `vk-close` with no `vk-open`.
 **Spec:** [janitor-overlay-lifecycle](../../../specs/janitor-overlay-lifecycle/SPEC.md), implementation decision 4.
@@ -42,8 +41,9 @@ Its differences are intended and stated in the epic:
 
 ## Risks and unknowns
 
-- The shared keydown listener replaces the element's own. If arrow keys are not configured, or the shared handler returns before extra keys when open, navigation silently stops. Check: the tests press ArrowLeft and ArrowRight while open and assert the slide and `vk-change` move, and assert the keydown default was prevented; they also press an arrow while closed and assert no change and no `preventDefault()`. Fallback: extend the shared extra-key configuration in this task rather than adding a second document keydown listener.
-- Escape's `stopPropagation()` and the arrow keys' `preventDefault()` are observable. Check: a bubble listener on `document.body` records whether Escape and arrow events reached it, both while open and while `data-closing`. Fallback: configure propagation in the shared keydown path.
+- The shared module's defaults do not match the lightbox: `show()` emits `vk-open` unless the show event list is empty, and the focus fallback selector is `.panel`, while the lightbox falls back to `.stage`. Check: a `show()` test asserts no `vk-open` fires, and a test with no sized focusable asserts `.stage` receives focus. Fallback: configure both in the element's lifecycle configuration; do not change the shared defaults, which modal and drawer rely on.
+- The shared keydown listener replaces the element's own. Arrow keys go through the configured extra key handlers, which the module invokes only while `open` and not while `data-closing`. Check: the tests press ArrowLeft and ArrowRight while open and assert the slide and `vk-change` move, and assert the keydown default was prevented; they also press an arrow while closed and assert no change and no `preventDefault()`. Fallback: widen the shared key configuration in this task rather than adding a second document keydown listener.
+- Escape's `stopPropagation()` and the arrow keys' `preventDefault()` are observable. Check: a bubble listener on `document.body` records whether Escape and arrow events reached it, both while open and while `data-closing`. Fallback: keep Escape in the shared keydown path and call `preventDefault()` in the arrow key handlers.
 - Extra keys and click targets must keep their order and guards. A `data-closing` overlay must ignore Escape, arrows, Tab, and backdrop, close, and nav clicks; `.nav-prev` / `.nav-next` clicks must not be mistaken for backdrop or close targets. Check: tests dispatch each during close and assert nothing changes and no second `vk-close` fires, and click the nav buttons while open and assert the slide changes and the element stays open. Fallback: route nav clicks through the element's own shadow hook or click-target configuration.
 - The shared lifecycle must not cache shadow nodes at connect. `items` changes call `render()` and replace the shadow tree, including the nav buttons and `.close`. Check: a test changes `items` while open, then closes by clicking the new `.close` and via Escape, asserting the close still happens. Fallback: query targets at event time.
 - Re-entering open must not overwrite the saved focus target. `show()` on an already-open element returns early today; if the open hook runs again it saves the active element (now inside the lightbox) and focus restore lands inside the closed overlay. Check: a test calls `show()` while open, then closes, and asserts focus returns to the outside control; another toggles `open` off and on while closing. Fallback: keep the double-open guard in the shared path.
@@ -55,7 +55,7 @@ Its differences are intended and stated in the epic:
 
 ## Dependencies
 
-Blocked by task 2 (`overlay-lifecycle-confirm-form-dialog`, MR !89), which follows task 1's shared module and edits the same module and generated Topcoat output. This task's elements and tests cannot run against the shared lifecycle until task 2 lands. Task 4 (`overlay-lifecycle-drawer-sidebar-dock`) follows this one.
+Tasks 1 and 2 are merged: `core/vk-overlay-lifecycle.js` on `main` already provides extra key handlers, extra click targets, per-path events, a focus fallback selector, and an active-open guard. Task 4 (`overlay-lifecycle-drawer-sidebar-dock`) follows this one and edits the same module and generated Topcoat output.
 
 ## Approach
 
@@ -65,7 +65,7 @@ Pass the lightbox's differences to the shared lifecycle as one configuration nex
 
 - Given `vk-lightbox` open, when ArrowLeft or ArrowRight is pressed, then the slide and `index` change and `vk-change` fires with the arrow's default prevented; when Escape is pressed, then it closes and the keydown does not bubble past the document; when the backdrop or close button is clicked, then it closes; when a nav button is clicked, then the slide changes and the element stays open.
 - Given `vk-lightbox` closed, when ArrowLeft, ArrowRight, Escape, Tab, or the backdrop is pressed or clicked, then nothing happens and the arrow default is not prevented.
-- Given `vk-lightbox` opening from closed by `show()`, by setting `open`, or by connecting with `open` set, then it reaches the same focus target at the same animation frame, locks body scroll, emits no `vk-open`, and refreshes the slide without emitting `vk-change`.
+- Given `vk-lightbox` opening from closed by `show()`, by setting `open`, or by connecting with `open` set, then it reaches the same focus target at the same animation frame (`.close` when focusables are sized, `.stage` when none is), locks body scroll, emits no `vk-open`, and refreshes the slide without emitting `vk-change`.
 - Given `vk-lightbox` already open, when `show()` is called again, then nothing changes and focus still restores to the outside control after close.
 - Given `vk-lightbox` closing, then `data-closing` is set while `open` stays until both `.backdrop` and `.stage` end their animation or the fallback timer expires, then `open` and `data-closing` clear, scroll unlocks, focus returns to the previously focused element, and `vk-close` fires once after both; a second `close()`, Escape, Tab, arrow, or backdrop during close does nothing.
 - Given `vk-lightbox` open, when `items` is changed and the shadow tree re-renders, then closing by Escape or the new close button still works and still restores focus.
@@ -74,9 +74,9 @@ Pass the lightbox's differences to the shared lifecycle as one configuration nex
 
 ## Proof
 
-- `cd packages/components && npm ci && npm test` passes with the new `vk-lightbox` characterisation tests green on the commit before the switch and on the commit after, unchanged; both runs are recorded in the merge request. The existing `tests/vk-overlay-focus.test.js` stays green.
+- `cd packages/components && npm ci && npm test` passes with the new `vk-lightbox` characterisation tests green on the commit before the switch and on the commit after, unchanged; both runs are recorded in the merge request. The existing overlay tests (`tests/vk-overlay-focus.test.js`, `tests/vk-overlay-lifecycle.test.js`, `tests/vk-overlay-modal-drawer.test.js`, `tests/vk-overlay-confirm-form-dialog.test.js`) stay green.
 - The characterisation tests use the `sized()` pattern on `.close` and at least one other shadow button plus a slotted light-DOM button, and assert the open attribute, events and payloads and order, focused element and Tab wrap including light DOM, restored focus, `document.body.style.overflow`, `data-closing` with fake timers, `animationend` on both selectors, reduced motion with a stubbed `matchMedia`, propagation and `preventDefault`, and the closed-element and during-close no-ops.
-- The `e2e` overlays scenario passes against `node serve.js .` (`npm ci` in `e2e`, then `HUNT_BASE_URL=http://127.0.0.1:8080 hunt run`) with `e2e/features/__snapshots__/overlays.feature.snap` unchanged; it covers modal and confirm only, so the lightbox relies on the tests above.
+- The `e2e` overlays and overlays-forms scenarios pass against `node serve.js .` (`npm ci` in `e2e`, then `HUNT_BASE_URL=http://127.0.0.1:8080 hunt run`) with their snapshots unchanged; they cover modal, drawer, confirm, and form dialog only, so the lightbox relies on the tests above.
 - `node rebuild.js` leaves `git status --porcelain -- packages/topcoat` empty on a second run; the `topcoat:generated` and `topcoat:test` jobs pass, and the `npm:package` job's per-component gzip limit (`node ci/verify-npm.mjs`) passes with the lifecycle module imported by the media category.
 - A grep of `packages/components/media/vk-lightbox.js` for `resolveOpenAttributeChange`, `animateOverlayClose`, `_previouslyFocused`, `lockScroll`, `unlockScroll`, and `document.addEventListener('keydown'` finds only the configured navigation click and slide code; the open attribute, close animation, focus save and restore, scroll lock, and keydown listener live in `core/vk-overlay-lifecycle.js`.
 
