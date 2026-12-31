@@ -883,12 +883,12 @@ pub(crate) static MODULES: &[Module] = &[
     Module {
         specifier: "@slopkit/overlay/vk-dock.js",
         asset: asset!("assets/js/overlay/vk-dock.js"),
-        deps: &[22, 34, 106, 128, 141, 151],
+        deps: &[22, 34, 35, 106, 128, 141, 151],
     },
     Module {
         specifier: "@slopkit/overlay/vk-drawer-sidebar.js",
         asset: asset!("assets/js/overlay/vk-drawer-sidebar.js"),
-        deps: &[22, 34, 46],
+        deps: &[22, 35, 46],
     },
     Module {
         specifier: "@slopkit/overlay/vk-drawer.js",

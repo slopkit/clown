@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dock demo</title>
+  <link rel="stylesheet" href="/packages/components/slopkit-ui.css">
+  <script type="importmap">
+  { "imports": { "@slopkit/": "/packages/components/" } }
+  </script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: var(--vk-spacing-lg, 2rem);
+      background: var(--vk-color-surface-sunken);
+      color: var(--vk-color-text);
+      font-family: var(--vk-font-family);
+    }
+    main {
+      max-width: 42rem;
+      margin: 0 auto;
+      display: grid;
+      gap: var(--vk-spacing-lg, 1.5rem);
+    }
+    h1 {
+      margin: 0;
+      font-size: var(--vk-font-size-2xl, 1.75rem);
+    }
+    .card {
+      padding: var(--vk-spacing-lg, 1.5rem);
+      background: var(--vk-color-surface);
+      border: 1px solid var(--vk-color-border);
+      border-radius: var(--vk-radius-lg, 12px);
+      display: flex;
+      gap: var(--vk-spacing-md, 1rem);
+      flex-wrap: wrap;
+    }
+    .card p {
+      margin: 0;
+      color: var(--vk-color-text-secondary);
+      font-size: var(--vk-font-size-sm);
+      line-height: var(--vk-line-height);
+      flex-basis: 100%;
+    }
+    .card button, .dock-body button {
+      font: inherit;
+      padding: 0.5rem 0.95rem;
+      border-radius: var(--vk-radius-md);
+      border: 1px solid var(--vk-color-border);
+      background: var(--vk-color-surface);
+      color: var(--vk-color-text);
+      cursor: pointer;
+    }
+    .dock-body { padding: 1rem; display: grid; gap: 0.75rem; }
+    #content {
+      padding: var(--vk-spacing-lg, 1.5rem);
+      background: var(--vk-color-surface);
+      border: 1px solid var(--vk-color-border);
+      border-radius: var(--vk-radius-lg, 12px);
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Dock demo</h1>
+    <section class="card">
+      <p>The page is tall enough to scroll. An overlay dock locks page scroll, keeps Tab inside it, and closes on Escape, its backdrop or its close button.</p>
+      <button id="openDock" type="button">Open dock</button>
+      <button id="openLockedDock" type="button">Open non-dismissible dock</button>
+      <button id="openContainedDock" type="button">Open contained dock</button>
+    </section>
+    <section id="content" style="min-height: 140vh">
+      <p>Content column: the contained dock covers this region and pushes it when pinned.</p>
+    </section>
+  </main>
+
+  <vk-dock id="dock" unpinned placement="right" width="360" min-width="280" max-width="480" storage-key="e2e-dock">
+    <span slot="header">Comments</span>
+    <div class="dock-body">
+      <button id="dockAction" type="button">Add comment</button>
+      <p>Body of the dock.</p>
+    </div>
+  </vk-dock>
+
+  <vk-dock id="lockedDock" unpinned placement="right" width="360" min-width="280" max-width="480" dismissible="false">
+    <span slot="header">Unsaved changes</span>
+    <div class="dock-body">
+      <button id="lockedDockAction" type="button">Keep editing</button>
+      <p>Escape and the backdrop do not close this dock.</p>
+    </div>
+  </vk-dock>
+
+  <vk-dock id="containedDock" unpinned placement="right" width="320" min-width="280" max-width="480" push-target="#content">
+    <span slot="header">Contained</span>
+    <div class="dock-body">
+      <button id="containedDockAction" type="button">Inspect</button>
+      <p>This dock stays inside the content column.</p>
+    </div>
+  </vk-dock>
+
+  <script type="module" src="/packages/components/overlay/vk-dock.js"></script>
+  <script>
+    window.__dockEvents = [];
+    for (const name of ['vk-open', 'vk-close', 'vk-push-change', 'vk-pin', 'vk-unpin']) {
+      document.addEventListener(name, (event) => {
+        window.__dockEvents.push(`${event.target.id}:${name}`);
+      });
+    }
+    window.__escapeKeydowns = 0;
+    window.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') window.__escapeKeydowns += 1;
+    });
+    window.__closingSeen = {};
+    for (const id of ['dock', 'lockedDock', 'containedDock']) {
+      const el = document.getElementById(id);
+      window.__closingSeen[id] = false;
+      new MutationObserver(() => {
+        if (el.hasAttribute('data-closing')) window.__closingSeen[id] = true;
+      }).observe(el, { attributes: true, attributeFilter: ['data-closing'] });
+    }
+    document.getElementById('openDock').addEventListener('click', () => {
+      document.getElementById('dock').show();
+    });
+    document.getElementById('openLockedDock').addEventListener('click', () => {
+      document.getElementById('lockedDock').show();
+    });
+    document.getElementById('openContainedDock').addEventListener('click', () => {
+      document.getElementById('containedDock').show();
+    });
+  </script>
+</body>
+</html>

@@ -20,6 +20,7 @@ function stateFor(host) {
 }
 
 function resolveTarget(host, target) {
+  if (typeof target === 'function') return target(host);
   if (target === 'shadow') return host.shadowRoot;
   if (target === 'document') return document;
   if (target === 'window') return window;
@@ -52,7 +53,7 @@ function ruleAllows(rule, host) {
  * @param {{ selector: string, handler: (host: HTMLElement, event: Event) => void }[]} [config.clickTargets]
  * @param {Record<string, (host: HTMLElement, event: KeyboardEvent) => void>} [config.keyHandlers]
  * @param {(host: HTMLElement, event: Event) => void} [config.onClick] click hook after the backdrop, close and extra click targets
- * @param {{ target: string | EventTarget, type: string, handler: (host: HTMLElement, event: Event) => void, options?: object }[]} [config.listeners]
+ * @param {{ target: string | EventTarget | ((host: HTMLElement) => EventTarget), type: string, handler: (host: HTMLElement, event: Event) => void, options?: object }[]} [config.listeners]
  * @param {(host: HTMLElement, api: object) => void} [config.dismiss] overrides the default close on Escape, backdrop, close targets and an `open` attribute removal
  * @param {{ connect?: string[], attribute?: string[], show?: string[], close?: string[] }} [config.events] `connect` and `attribute` events fire before focus is saved and scroll is locked; `show` events fire after the open path with focus saved and scroll locked, before the focus frame; `close` events fire after scroll unlock and focus restore
  * @param {(host: HTMLElement, name: string) => void} [config.emit]
