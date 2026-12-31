@@ -7,7 +7,6 @@ spec: janitor-overlay-lifecycle
 source_mr_iid: 76
 split_from_mr_iid: 76
 mr_iid: 91
-blocked_by: 90
 ---
 **Outcome:** `vk-drawer-sidebar` and `vk-dock` open and close through the shared lifecycle, clear `open` without animation, and lock scroll and trap Tab only in overlay mode, while dock keeps its own scroll lock and unlock on pin or mode change, push storage, bounds, and pin work, and nothing user-visible changes.
 **Spec:** [janitor-overlay-lifecycle](../../../specs/janitor-overlay-lifecycle/SPEC.md), implementation decision 4.
@@ -44,6 +43,7 @@ Their guards differ from each other and from the six elements already migrated:
 
 ## Risks and unknowns
 
+- **The shared module's defaults do not match these two elements.** `createOverlayLifecycle` defaults to animated close with `openAttribute: 'resolved'`, an open-path lock and release on close, `vk-open` on `show()` and `vk-close` on close, and `dismissOnEscape` on. Both elements need `openAttribute: 'direct'` and `animated: false`, dock needs `lockScroll: false`, and drawer-sidebar's Escape guard must be a function so it still fires in push mode. Check: the characterisation tests assert no `data-closing`, no lock or focus save in push mode, dock's lock across a pin change, and drawer-sidebar Escape in push mode. Fallback: configure the differences in each element's lifecycle configuration; do not change the shared defaults, which tasks 1 to 3 rely on.
 - **Module lock state breaks dock.** If the shared lifecycle locks on open and unlocks on close for the whole open interval, dock unlocks on pinning and never re-locks in overlay, or locks while contained on a `push-target`. Check: the dock test opens in overlay, pins (unlocks body scroll), goes back to overlay (locks again), and a second test with a `push-target` selector asserts overlay leaves body scroll unlocked and sets `data-contained`. Fallback: dock owns its lock through hooks and `_syncMode`; the shared lifecycle does not track dock's lock.
 - **A single overlay-mode guard is wrong for Escape and clicks.** Applying the guard to all keyboard and click paths would stop drawer-sidebar closing on Escape in push mode, leak Escape to the page in overlay mode, or block the dock backdrop click when dismissible. Check: both tests press Escape and click the backdrop in push and overlay mode, with a body-level keydown listener observing propagation and with dock `dismissible="false"`. Fallback: keep the mode guard separate per path, Tab and lock only, and configure Escape and click guards per element.
 - **The guard governs the open path, not close release.** Opening in overlay mode and switching mode to push before closing must still unlock the scroll locked on open and restore the saved focus. Check: a test opens in overlay, sets `mode="push"` (or `unpinned`), closes, and asserts `document.body.style.overflow` restored and focus back on the outside control. Fallback: the close hook releases without a mode check.
@@ -56,7 +56,7 @@ Their guards differ from each other and from the six elements already migrated:
 
 ## Dependencies
 
-Blocked by task 3 (`overlay-lifecycle-lightbox`, MR !90), which follows task 2 (!89) and task 1 (!88). All of them edit `core/vk-overlay-lifecycle.js` and the generated Topcoat output, so this task builds on the lifecycle and configuration API that tasks 1 to 3 leave behind. It cannot be tested before !90 merges; task 5 (`overlay-lifecycle-command-palette`) follows this one.
+Tasks 1 to 3 are merged: `core/vk-overlay-lifecycle.js` on `main` already provides `createOverlayLifecycle` with a per-element overlay mode guard, element-owned scroll lock (`lockScroll: false`), direct attribute close without animation (`openAttribute: 'direct'`, `animated: false`), per-path events, and extra listeners, click targets, and key handlers. Task 5 (`overlay-lifecycle-command-palette`, MR !92) follows this one and edits the same module and generated Topcoat output.
 
 ## Approach
 
@@ -76,9 +76,9 @@ Configure both elements beside their markup, with non-animated close and the mod
 
 ## Proof
 
-- `cd packages/components && npm ci && npm test` passes with the new characterisation tests for both elements green on the commit before the switch and on the commit after it, with no changed assertion; both runs are recorded in this MR by commit and job. `tests/vk-overlay-focus.test.js` stays green.
+- `cd packages/components && npm ci && npm test` passes with the new characterisation tests for both elements green on the commit before the switch and on the commit after it, with no changed assertion; both runs are recorded in this MR by commit and job. The existing overlay tests (`tests/vk-overlay-focus.test.js`, `tests/vk-overlay-lifecycle.test.js`, `tests/vk-overlay-modal-drawer.test.js`, `tests/vk-overlay-confirm-form-dialog.test.js`) stay green.
 - The characterisation tests cover both modes, both `dismissible` values on dock, the attribute and `show()`/`close()` paths, pin and mode switches while open with and without a `push-target`, and disconnect while open. They size at least two focusables with `sized()`, stub `matchMedia`, set dock's mode explicitly, stub `requestAnimationFrame`, use fake timers for the 400 ms `data-intro`, pair `addEventListener`/`removeEventListener` spies on `window` and `document`, and place a body-level keydown listener to observe Escape propagation.
-- The `e2e` overlays scenario passes with its snapshot unchanged. It exercises only `vk-modal` and `vk-confirm`, so the dock and drawer-sidebar rest on the tests above.
+- The `e2e` overlays and overlays-forms scenarios pass against `node serve.js .` with their snapshots unchanged. They cover modal, drawer, confirm, and form dialog only, so the dock and drawer-sidebar rest on the tests above.
 - `node rebuild.js` leaves `git status --porcelain -- packages/topcoat` empty on a second run, and `topcoat:generated` (`bash ci/topcoat-generated.sh`) passes. `topcoat:test` needs cargo and nix, which this session lacks, so the pipeline is its run.
 - `npm:package` passes `node ci/verify-npm.mjs`: every component that imports the shared module stays under its gzipped limit, including `vk-dock` at 15,500 and `vk-drawer-sidebar` at 11,000.
 - In the two element files, a grep for `resolveOpenAttributeChange`, `animateOverlayClose`, `_previouslyFocused`, `trapTab`, `focusableIn`, and `document.addEventListener('keydown'` finds none. `lockScroll`, `unlockScroll`, and `isScrollLocked` remain only in dock's `_syncMode`, close hook, and disconnect hook, and dock's pin, media-query, resize, and scroll listeners and storage stay in the element.
