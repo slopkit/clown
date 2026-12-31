@@ -1,3 +1,5 @@
+import { loadScript } from './vk-utils.js';
+
 const LEAFLET_CSS = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
 const LEAFLET_JS = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
 
@@ -20,17 +22,12 @@ export function loadLeaflet(shadowRoot) {
   if (window.L) return Promise.resolve(window.L);
   if (leafletPromise) return leafletPromise;
 
-  leafletPromise = new Promise((resolve, reject) => {
-    const script = document.createElement('script');
-    script.src = LEAFLET_JS;
-    script.async = true;
-    script.onload = () => resolve(window.L);
-    script.onerror = () => {
+  leafletPromise = loadScript(LEAFLET_JS, 'Failed to load Leaflet')
+    .then(() => window.L)
+    .catch((err) => {
       leafletPromise = null;
-      reject(new Error('Failed to load Leaflet'));
-    };
-    document.head.append(script);
-  });
+      throw err;
+    });
 
   return leafletPromise;
 }

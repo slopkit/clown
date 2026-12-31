@@ -2,6 +2,7 @@ import { VkBase } from '@slopkit/core/vk-base.js';
 import { loadECharts } from '@slopkit/core/vk-echarts-loader.js';
 import { cssVar, echartsThemeTokens } from '@slopkit/core/vk-echarts.js';
 import { watchWhenVisible, hasVisibleSize } from '@slopkit/core/vk-visible-resize.js';
+import { loadScript } from '@slopkit/core/vk-utils.js';
 
 const MAPS_CDN = 'https://echarts-maps.github.io/echarts-countries-js/echarts-countries-js';
 
@@ -32,14 +33,7 @@ async function loadCountryMap(regionFile) {
     const mapName = source.match(/registerMap\s*\(\s*['"]([^'"]+)['"]/)?.[1];
     if (!mapName) throw new Error(`Invalid map bundle: ${file}`);
 
-    await new Promise((resolve, reject) => {
-      const script = document.createElement('script');
-      script.src = url;
-      script.async = true;
-      script.onload = resolve;
-      script.onerror = () => reject(new Error(`Failed to load map: ${file}`));
-      document.head.append(script);
-    });
+    await loadScript(url, `Failed to load map: ${file}`);
 
     loadedMaps.set(url, mapName);
     return mapName;
