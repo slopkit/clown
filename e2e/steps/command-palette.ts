@@ -1,37 +1,8 @@
 import { Given, When, Then, type Context } from "@slopkit/hunt";
+import { animationsSettled, baseUrl, closedProbe, openProbe, waitUntil } from "../lib/hunt.ts";
 
-const baseUrl = () => process.env.HUNT_BASE_URL || "http://localhost:8080";
-
-/** Poll a page expression until it returns truthy. */
-async function waitUntil(ctx: Context, js: string, timeoutMs = 10000): Promise<void> {
-  const start = Date.now();
-  for (;;) {
-    const value = await ctx.browser.eval<boolean>(js);
-    if (value) return;
-    if (Date.now() - start > timeoutMs) {
-      throw new Error(`timed out waiting for: ${js}`);
-    }
-    await new Promise((resolve) => setTimeout(resolve, 100));
-  }
-}
-
-const animationsSettled = `
-  document.getAnimations().every((a) => a.playState === 'finished')
-`;
-
-const paletteOpen = `
-  (() => {
-    const el = document.getElementById('palette');
-    return !!el && el.hasAttribute('open') && !el.hasAttribute('data-closing');
-  })()
-`;
-
-const paletteClosed = `
-  (() => {
-    const el = document.getElementById('palette');
-    return !!el && !el.hasAttribute('open') && !el.hasAttribute('data-closing');
-  })()
-`;
+const paletteOpen = openProbe('palette');
+const paletteClosed = closedProbe('palette');
 
 const resultsText = `
   (() => {

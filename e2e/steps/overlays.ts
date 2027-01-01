@@ -1,37 +1,5 @@
 import { Given, When, Then, type Context } from "@slopkit/hunt";
-
-const baseUrl = () => process.env.HUNT_BASE_URL || "http://localhost:8080";
-
-/** Poll a page expression until it returns truthy. */
-async function waitUntil(ctx: Context, js: string, timeoutMs = 10000): Promise<void> {
-  const start = Date.now();
-  for (;;) {
-    const value = await ctx.browser.eval<boolean>(js);
-    if (value) return;
-    if (Date.now() - start > timeoutMs) {
-      throw new Error(`timed out waiting for: ${js}`);
-    }
-    await new Promise((resolve) => setTimeout(resolve, 100));
-  }
-}
-
-const animationsSettled = `
-  document.getAnimations().every((a) => a.playState === 'finished')
-`;
-
-const dialogOpen = (id: string) => `
-  (() => {
-    const el = document.getElementById('${id}');
-    return !!el && el.hasAttribute('open') && !el.hasAttribute('data-closing');
-  })()
-`;
-
-const dialogClosed = (id: string) => `
-  (() => {
-    const el = document.getElementById('${id}');
-    return !!el && !el.hasAttribute('open') && !el.hasAttribute('data-closing');
-  })()
-`;
+import { animationsSettled, baseUrl, closedProbe, openProbe, waitUntil } from "../lib/hunt.ts";
 
 /** Where focus is, across open shadow roots: the dialog host tag and the control's label. */
 const focusedControl = `
@@ -106,7 +74,7 @@ Given("I open the drawer demo", async (ctx: Context) => {
 
 When("I open the drawer", async (ctx: Context) => {
   await ctx.browser.click("#openDrawer");
-  await waitUntil(ctx, dialogOpen("drawer"));
+  await waitUntil(ctx, openProbe("drawer"));
   await waitUntil(ctx, `
     (() => {
       const drawer = document.getElementById('drawer');
@@ -119,7 +87,7 @@ When("I open the drawer", async (ctx: Context) => {
 
 When("I open the modal", async (ctx: Context) => {
   await ctx.browser.click("#openModal");
-  await waitUntil(ctx, dialogOpen("modal"));
+  await waitUntil(ctx, openProbe("modal"));
   await waitUntil(ctx, `
     (() => {
       const modal = document.getElementById('modal');
@@ -132,7 +100,7 @@ When("I open the modal", async (ctx: Context) => {
 
 When("I open the confirmation dialog", async (ctx: Context) => {
   await ctx.browser.click("#openConfirm");
-  await waitUntil(ctx, dialogOpen("confirm"));
+  await waitUntil(ctx, openProbe("confirm"));
   await waitUntil(ctx, `
     (() => {
       const confirm = document.getElementById('confirm');
@@ -159,17 +127,17 @@ Then(/^focus is on (.+)$/, async (ctx: Context, label: string) => {
 });
 
 Then("the modal is closed", async (ctx: Context) => {
-  await waitUntil(ctx, dialogClosed("modal"));
+  await waitUntil(ctx, closedProbe("modal"));
   await waitUntil(ctx, animationsSettled);
 });
 
 Then("the drawer is closed", async (ctx: Context) => {
-  await waitUntil(ctx, dialogClosed("drawer"));
+  await waitUntil(ctx, closedProbe("drawer"));
   await waitUntil(ctx, animationsSettled);
 });
 
 Then("the confirmation dialog is closed", async (ctx: Context) => {
-  await waitUntil(ctx, dialogClosed("confirm"));
+  await waitUntil(ctx, closedProbe("confirm"));
   await waitUntil(ctx, animationsSettled);
 });
 
@@ -197,7 +165,7 @@ Given("I open the form dialog demo", async (ctx: Context) => {
 
 When("I open the form dialog", async (ctx: Context) => {
   await ctx.browser.click("#openForm");
-  await waitUntil(ctx, dialogOpen("form"));
+  await waitUntil(ctx, openProbe("form"));
   await waitUntil(ctx, `
     (() => {
       const form = document.getElementById('form');
@@ -210,7 +178,7 @@ When("I open the form dialog", async (ctx: Context) => {
 
 When("I open the non-dismissible form dialog", async (ctx: Context) => {
   await ctx.browser.click("#openLockedForm");
-  await waitUntil(ctx, dialogOpen("lockedForm"));
+  await waitUntil(ctx, openProbe("lockedForm"));
   await waitUntil(ctx, `
     (() => {
       const form = document.getElementById('lockedForm');
@@ -236,12 +204,12 @@ When("I click the confirmation dialog {word} button", async (ctx: Context, label
 });
 
 Then("the form dialog is closed", async (ctx: Context) => {
-  await waitUntil(ctx, dialogClosed("form"));
+  await waitUntil(ctx, closedProbe("form"));
   await waitUntil(ctx, animationsSettled);
 });
 
 Then("the non-dismissible form dialog is still open", async (ctx: Context) => {
-  await waitUntil(ctx, dialogOpen("lockedForm"));
+  await waitUntil(ctx, openProbe("lockedForm"));
   const locked = await ctx.browser.eval<boolean>(`
     (() => {
       const form = document.getElementById('lockedForm');

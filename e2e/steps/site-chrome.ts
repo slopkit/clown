@@ -1,19 +1,5 @@
 import { Given, When, Then, type Context } from "@slopkit/hunt";
-
-const baseUrl = () => process.env.HUNT_BASE_URL || "http://localhost:8080";
-
-/** Poll a page expression until it returns truthy. */
-async function waitUntil(ctx: Context, js: string, timeoutMs = 10000): Promise<void> {
-  const start = Date.now();
-  for (;;) {
-    const value = await ctx.browser.eval<boolean>(js);
-    if (value) return;
-    if (Date.now() - start > timeoutMs) {
-      throw new Error(`timed out waiting for: ${js}`);
-    }
-    await new Promise((resolve) => setTimeout(resolve, 100));
-  }
-}
+import { baseUrl, waitUntil } from "../lib/hunt.ts";
 
 const format = (rows: Array<{ label: string; href: string }>) => rows.map((r) => `${r.label}|${r.href}`);
 
