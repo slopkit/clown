@@ -59,6 +59,8 @@ const OLD = 3_600_000;
 const SHORTEST_REFRESH = 5;
 /** Where the chart goes. */
 const PLACE = '<div class="place"></div>';
+/** In px. ECharts guesses it from the width of a Chinese character, which is too little in fonts without one, and cuts the dates off. */
+const LABEL_HEIGHT = 16;
 /** setTimeout fires at once when it is asked to wait longer. */
 const LONGEST_WAIT = 2 ** 31 - 1;
 
@@ -359,7 +361,7 @@ export class VkMetric extends VkBase {
         markLine: {
           symbol: 'none',
           silent: true,
-          label: { formatter: '{b}', position: 'end', color: 'inherit', textBorderWidth: 0 },
+          label: { formatter: '{b}', position: 'end', color: 'inherit', textBorderWidth: 0, lineHeight: LABEL_HEIGHT },
           data: this._marks.map(({ at, label }) => ({ xAxis: at, name: String(label) })),
         },
       }],
@@ -375,7 +377,7 @@ export class VkMetric extends VkBase {
         type: 'time',
         minInterval: inDays(data.step) ? DAY : MINUTE,
         // The spaces keep neighbours apart: `hideOverlap` does not count a padding.
-        axisLabel: { formatter: (time) => `\u00a0${this._tick(time, data.step)}\u00a0`, hideOverlap: true },
+        axisLabel: { formatter: (time) => `\u00a0${this._tick(time, data.step)}\u00a0`, hideOverlap: true, lineHeight: LABEL_HEIGHT },
         axisPointer: { label: { formatter: ({ value }) => date(value) } },
       },
       yAxis: { type: 'value', axisLabel: { formatter: amount } },
