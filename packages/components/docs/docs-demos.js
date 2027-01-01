@@ -834,7 +834,7 @@ export const DOC_DEMOS = {
     "variantDemos": [
       {
         "label": "tile",
-        "html": "<vk-metric as=\"tile\" src=\"/demo/visitors.json\" refresh=\"0\"></vk-metric>"
+        "html": "<vk-metric as=\"tile\" src=\"/demo/visitors.json\" refresh=\"0\" style=\"max-width:260px\"></vk-metric>"
       },
       {
         "label": "row",
@@ -842,11 +842,11 @@ export const DOC_DEMOS = {
       },
       {
         "label": "number",
-        "html": "<vk-metric as=\"number\" src=\"/demo/visitors.json\" refresh=\"0\"></vk-metric>"
+        "html": "<p>On New Year's Eve <vk-metric as=\"number\" src=\"/demo/visitors.json\" refresh=\"0\"></vk-metric> visited the site.</p>"
       },
       {
         "label": "chart",
-        "html": "<vk-metric as=\"chart\" src=\"/demo/visitors.json\" refresh=\"0\"></vk-metric>"
+        "html": "<vk-metric id=\"visitors\" as=\"chart\" src=\"/demo/visitors.json\" refresh=\"0\"></vk-metric><script>document.getElementById('visitors').marks = [{ at: '2026-12-20T10:00:00Z', label: 'Deploy 41', href: 'https://example.com/deploys/41' }];</script>"
       }
     ]
   },
