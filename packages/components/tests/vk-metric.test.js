@@ -341,7 +341,7 @@ describe('vk-metric', () => {
     expect(ticks.map((tick) => tooltip.valueFormatter(tick))).toEqual(says);
   });
 
-  it('keeps the dates on the axis short: the day, or the hour and the day where it changes', async () => {
+  it('keeps the dates on the axis short: the day, or the hour and the day or the year where it changes', async () => {
     vi.stubEnv('TZ', 'America/New_York');
     const ticks = async (step, ...times) => {
       await show({ as: 'chart', data: { ...visitors, step } });
@@ -351,6 +351,8 @@ describe('vk-metric', () => {
     expect(await ticks('day', '2026-12-31T00:00:00Z')).toEqual(['Dec 31']);
     expect(await ticks('week', '2026-12-28T00:00:00Z')).toEqual(['Dec 28']);
     expect(await ticks('hour', '2026-12-31T00:00:00Z', '2026-12-31T05:00:00Z')).toEqual(['7:00 PM', 'Dec 31']);
+    expect(await ticks('week', '2026-01-01T00:00:00Z', '2026-02-01T00:00:00Z')).toEqual(['2026', 'Feb 1']);
+    expect(await ticks('hour', '2027-01-01T00:00:00Z', '2027-01-01T05:00:00Z', '2027-01-01T06:00:00Z')).toEqual(['7:00 PM', '2027', '1:00 AM']);
     document.documentElement.lang = 'de';
     expect(await ticks('hour', '2026-12-31T00:00:00Z')).toEqual(['19:00']);
   });

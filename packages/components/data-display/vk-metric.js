@@ -250,13 +250,16 @@ export class VkMetric extends VkBase {
       : { dateStyle: 'medium', timeStyle: 'short' }, date);
   }
 
-  /** A date on an axis: the day, or the hour when steps are shorter. Midnight tells which day begins. */
+  /** A date on an axis: the day, or the hour when steps are shorter. Midnight tells which day begins, 1 January which year. */
   _tick(time, step) {
     const date = new Date(time);
     const days = inDays(step);
-    return this._format(Intl.DateTimeFormat, days || !(date.getHours() || date.getMinutes())
-      ? { month: 'short', day: 'numeric', timeZone: days ? 'UTC' : undefined }
-      : { timeStyle: 'short' }, date);
+    if (!days && (date.getHours() || date.getMinutes())) return this._format(Intl.DateTimeFormat, { timeStyle: 'short' }, date);
+    const [month, day] = days ? [date.getUTCMonth(), date.getUTCDate()] : [date.getMonth(), date.getDate()];
+    return this._format(Intl.DateTimeFormat, {
+      ...(month === 0 && day === 1 ? { year: 'numeric' } : { month: 'short', day: 'numeric' }),
+      timeZone: days ? 'UTC' : undefined,
+    }, date);
   }
 
   _changeHtml({ value, previous, unit, better, step }) {
@@ -346,7 +349,7 @@ export class VkMetric extends VkBase {
     }));
     chart.setAttribute('options', JSON.stringify({
       // ECharts keeps no room for the half of a date that hangs over the ends of its axis.
-      grid: { left: 12, right: 30, top: 24, bottom: 0, containLabel: true },
+      grid: { left: 18, right: 30, top: 24, bottom: 0, containLabel: true },
       useUTC: inDays(data.step),
       series: [{
         type: 'line',
