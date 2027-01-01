@@ -323,11 +323,44 @@ describe('vk-metric', () => {
     const time = Date.parse(visitors.at);
     // vk-chart switches it off, and with it every tooltip of an axis.
     expect(axisPointer.show).toBe('auto');
-    expect(yAxis.axisLabel.formatter(1840)).toBe(text('value'));
-    expect(tooltip.valueFormatter(1840)).toBe('1,8 Sek.');
-    expect(xAxis.axisLabel.formatter(time)).toBe('31.12.2026');
+    expect(yAxis.axisLabel.formatter(1500)).toBe('1,5 Sek.');
+    expect(tooltip.valueFormatter(1840)).toBe('1,84 Sek.');
+    expect(xAxis.axisLabel.formatter(time).trim()).toBe('31. Dez.');
     expect(xAxis.axisPointer.label.formatter({ value: time })).toBe('31.12.2026');
   });
+
+  it.each([
+    ['percent', 0.27, [0, 0.05, 0.1, 0.15, 0.2, 0.25], ['0%', '0.05%', '0.1%', '0.15%', '0.2%', '0.25%']],
+    ['s', 0.07, [0, 0.01, 0.02, 0.03], ['0 sec', '0.01 sec', '0.02 sec', '0.03 sec']],
+    ['ms', 1400, [750, 1000, 1250], ['750 ms', '1 sec', '1.25 sec']],
+    ['people', 12_345, [10_000, 12_345], ['10,000 people', '12,345 people']],
+  ])('tells the steps of an axis in %s up to %d apart', async (unit, value, ticks, says) => {
+    await show({ as: 'chart', data: { ...visitors, unit, value } });
+    const { yAxis, tooltip } = el.shadowRoot.querySelector('vk-chart').overrides;
+    expect(ticks.map((tick) => yAxis.axisLabel.formatter(tick))).toEqual(says);
+    expect(ticks.map((tick) => tooltip.valueFormatter(tick))).toEqual(says);
+  });
+
+  it('keeps the dates on the axis short: the day, or the hour and the day where it changes', async () => {
+    vi.stubEnv('TZ', 'America/New_York');
+    const ticks = async (step, ...times) => {
+      await show({ as: 'chart', data: { ...visitors, step } });
+      const { formatter } = el.shadowRoot.querySelector('vk-chart').overrides.xAxis.axisLabel;
+      return times.map((time) => formatter(Date.parse(time)).trim());
+    };
+    expect(await ticks('day', '2026-12-31T00:00:00Z')).toEqual(['Dec 31']);
+    expect(await ticks('week', '2026-12-28T00:00:00Z')).toEqual(['Dec 28']);
+    expect(await ticks('hour', '2026-12-31T00:00:00Z', '2026-12-31T05:00:00Z')).toEqual(['7:00 PM', 'Dec 31']);
+    document.documentElement.lang = 'de';
+    expect(await ticks('hour', '2026-12-31T00:00:00Z')).toEqual(['19:00']);
+  });
+
+  it.each([['percent', 0.04, '0.04%'], ['s', 0.0123, '0.01 sec'], ['people', -0.002, '-0.002 people'], ['ms', 0, '0 ms']])(
+    'never writes a small value as zero: %s %d', async (unit, value, says) => {
+      await show({ data: { ...visitors, unit, value } });
+      expect(text('value')).toBe(says);
+    },
+  );
 
   it('shows the trend line when the chart cannot be loaded', async () => {
     vi.resetModules();
@@ -359,6 +392,7 @@ describe('vk-metric', () => {
     [{ value: 99_996, previous: 100_000 }, '↓ 0.004% less than the day before'],
     [{ value: 3.44, previous: 3.4, unit: 'percent' }, '↑ 0.04 points more than the day before'],
     [{ value: 0.3, previous: 0.1 + 0.2 }, 'Same as the day before'],
+    [{ value: 0.002, previous: 0, unit: 's' }, '↑ 0.002 sec more than the day before'],
   ])('writes the small change %j as %s', async (change, says) => {
     await show({ data: { ...visitors, ...change } });
     expect(text('change')).toBe(says);

@@ -50,6 +50,7 @@ const styles = `
   :host([hidden]) { display: none; }
 `;
 
+const MINUTE = 60_000;
 const DAY = 86_400_000;
 const STEPS = { minute: 'minute', '5min': '5 minutes', hour: 'hour', day: 'day', week: 'week' };
 const FORMS = ['tile', 'row', 'number', 'chart'];
@@ -63,6 +64,9 @@ const LONGEST_WAIT = 2 ** 31 - 1;
 
 /** Whether a step is a whole day or more. Such a step is counted in UTC, a shorter one in the reader's time. */
 const inDays = (step) => step === 'day' || step === 'week';
+
+/** Round to `most` decimals, or to one digit that says something where that would leave a zero. */
+const rounding = (n, most) => (n && Math.abs(n) < 10 ** -most ? { maximumSignificantDigits: 1 } : { maximumFractionDigits: most });
 
 /** `value` when the browser would open it as a web page, else ''. A card comes from another product. */
 function webUrl(value) {
@@ -220,11 +224,12 @@ export class VkMetric extends VkBase {
     }
   }
 
-  /** A value with its unit, in the page's language. */
-  _amount(value, unit) {
-    const number = (n, options = {}) => this._format(Intl.NumberFormat, { maximumFractionDigits: Math.abs(n) < 100 ? 1 : 0, ...options }, n);
+  /** A value with its unit, in the page's language. A `precise` one tells the steps of a chart apart. */
+  _amount(value, unit, precise) {
+    const digits = (n) => (Math.abs(n) >= 100 ? rounding(n, 0) : precise ? { maximumSignificantDigits: 3 } : rounding(n, 1));
+    const number = (n, options) => this._format(Intl.NumberFormat, { ...digits(n), ...options }, n);
     const measure = (name, n) => number(n, { style: 'unit', unit: name, unitDisplay: 'short' });
-    if (unit === 'percent') return number(value / 100, { style: 'percent' });
+    if (unit === 'percent') return this._format(Intl.NumberFormat, { ...digits(value), style: 'percent' }, value / 100);
     if (unit === 'ms') return Math.abs(value) < 1000 ? measure('millisecond', value) : measure('second', value / 1000);
     if (unit === 's') return measure('second', value);
     if (unit === 'bytes') {
@@ -245,19 +250,27 @@ export class VkMetric extends VkBase {
       : { dateStyle: 'medium', timeStyle: 'short' }, date);
   }
 
+  /** A date on an axis: the day, or the hour when steps are shorter. Midnight tells which day begins. */
+  _tick(time, step) {
+    const date = new Date(time);
+    const days = inDays(step);
+    return this._format(Intl.DateTimeFormat, days || !(date.getHours() || date.getMinutes())
+      ? { month: 'short', day: 'numeric', timeZone: days ? 'UTC' : undefined }
+      : { timeStyle: 'short' }, date);
+  }
+
   _changeHtml({ value, previous, unit, better, step }) {
     if (value == null || previous == null) return '';
     const before = `the ${STEPS[step] ?? 'step'} before`;
     const change = value - previous;
     // Fractions are rarely equal to the last digit.
     if (Math.abs(change) <= Math.abs(previous) * 1e-9) return `<div class="change" part="change">Same as ${before}</div>`;
-    // One digit that says something, where rounding would leave a zero.
-    const rounded = (n, least, options) => this._format(Intl.NumberFormat, n < least ? { ...options, maximumSignificantDigits: 1 } : options, n);
+    const share = Math.abs(change / previous);
     const size = unit === 'percent'
-      ? `${rounded(Math.abs(change), 0.1, { maximumFractionDigits: 1 })} points`
+      ? `${this._format(Intl.NumberFormat, rounding(change, 1), Math.abs(change))} points`
       : previous === 0
         ? this._amount(Math.abs(change), unit)
-        : rounded(Math.abs(change / previous), 0.01, { style: 'percent', maximumFractionDigits: 0 });
+        : this._format(Intl.NumberFormat, { ...rounding(share * 100, 0), style: 'percent' }, share);
     const up = change > 0;
     const mood = better === 'higher' || better === 'lower' ? (up === (better === 'higher') ? 'good' : 'bad') : '';
     return `<div class="change ${mood}" part="change"><span aria-hidden="true">${up ? '↑' : '↓'}</span> ${escapeHtml(size)} ${up ? 'more' : 'less'} than ${before}</div>`;
@@ -332,7 +345,8 @@ export class VkMetric extends VkBase {
       datasets: [{ label: data.title }],
     }));
     chart.setAttribute('options', JSON.stringify({
-      grid: { left: 0, right: 8, top: 24, bottom: 0, containLabel: true },
+      // ECharts keeps no room for the half of a date that hangs over the ends of its axis.
+      grid: { left: 12, right: 30, top: 24, bottom: 0, containLabel: true },
       useUTC: inDays(data.step),
       series: [{
         type: 'line',
@@ -347,7 +361,7 @@ export class VkMetric extends VkBase {
         },
       }],
     }));
-    const amount = (value) => this._amount(value, data.unit);
+    const amount = (value) => this._amount(value, data.unit, true);
     const date = (time) => this._date(time, data.step);
     // ECharts escapes what these return. A `formatter` of the tooltip itself would be taken as HTML.
     chart.overrides = {
@@ -356,8 +370,9 @@ export class VkMetric extends VkBase {
       tooltip: { show: true, trigger: 'axis', valueFormatter: amount },
       xAxis: {
         type: 'time',
-        minInterval: inDays(data.step) ? DAY : 0,
-        axisLabel: { formatter: date, hideOverlap: true, alignMaxLabel: 'right' },
+        minInterval: inDays(data.step) ? DAY : MINUTE,
+        // The spaces keep neighbours apart: `hideOverlap` does not count a padding.
+        axisLabel: { formatter: (time) => `\u00a0${this._tick(time, data.step)}\u00a0`, hideOverlap: true },
         axisPointer: { label: { formatter: ({ value }) => date(value) } },
       },
       yAxis: { type: 'value', axisLabel: { formatter: amount } },
