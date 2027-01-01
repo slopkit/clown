@@ -48,6 +48,11 @@ const FORMS = ['tile', 'row', 'number', 'chart'];
 /** After this time an answer counts as old, and the card says from when it is. */
 const OLD = 3_600_000;
 const SHORTEST_REFRESH = 5;
+/** setTimeout fires at once when it is asked to wait longer. */
+const LONGEST_WAIT = 2 ** 31 - 1;
+
+/** Whether a step is a whole day or more. Such a step is counted in UTC, a shorter one in the reader's time. */
+const inDays = (step) => step === 'day' || step === 'week';
 
 /** `value` when the browser would open it as a web page, else ''. A card comes from another product. */
 function webUrl(value) {
@@ -128,14 +133,13 @@ export class VkMetric extends VkBase {
 
   disconnectedCallback() {
     document.removeEventListener('visibilitychange', this._onVisibility);
-    clearTimeout(this._timer);
-    this._request?.abort();
-    this._request = null;
+    this._stop();
   }
 
   attributeChangedCallback(name, oldVal, newVal) {
     if (oldVal === newVal || !this.isConnected) return;
     if (name === 'src') {
+      this._stop();
       this._data = null;
       this._failed = false;
       this.render();
@@ -147,28 +151,39 @@ export class VkMetric extends VkBase {
     }
   }
 
+  /** Forget the request that runs and the one that is planned. */
+  _stop() {
+    clearTimeout(this._timer);
+    this._request?.abort();
+    this._request = null;
+  }
+
   /** Ask for the card now. */
   async load() {
-    this._request?.abort();
+    this._stop();
+    if (!this.src) return;
     const request = new AbortController();
     this._request = request;
+    let data;
+    let error;
     try {
       const response = await fetch(this.src, { signal: request.signal, headers: { accept: 'application/json' } });
       if (!response.ok) throw new Error(`${this.src} answered ${response.status}`);
-      const data = await response.json();
-      if (this._request !== request) return;
-      this._data = data;
-      this._failed = false;
-      this.emit('vk-load', { data });
-    } catch (error) {
-      if (this._request !== request) return;
-      this._failed = true;
-      this.emit('vk-error', { error });
+      data = await response.json();
+      if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error(`${this.src} answered no card`);
+    } catch (e) {
+      error = e;
     }
+    if (this._request !== request) return;
     this._request = null;
     this._loadedAt = Date.now();
+    this._failed = Boolean(error);
+    if (!error) this._data = data;
     this.render();
     this._schedule();
+    // Last, because a listener may set another address.
+    if (error) this.emit('vk-error', { error });
+    else this.emit('vk-load', { data });
   }
 
   /** Plan the next request. A hidden page asks nothing; shown again, it asks at once if it is due. */
@@ -176,7 +191,7 @@ export class VkMetric extends VkBase {
     clearTimeout(this._timer);
     if (!this.src || !this.refresh || document.hidden || !this.isConnected || this._request) return;
     const due = (this._loadedAt ?? 0) + this.refresh * 1000 - Date.now();
-    this._timer = setTimeout(() => this.load(), Math.max(due, 0));
+    this._timer = setTimeout(() => this.load(), Math.min(Math.max(due, 0), LONGEST_WAIT));
   }
 
   get _lang() {
@@ -207,11 +222,13 @@ export class VkMetric extends VkBase {
     return unit ? `${number(value)} ${unit}` : number(value);
   }
 
-  _date(time, withHours) {
-    return this._format(Intl.DateTimeFormat, withHours
-      ? { dateStyle: 'medium', timeStyle: 'short' }
-      // A day of a card is a day in UTC.
-      : { dateStyle: 'medium', timeZone: 'UTC' }, new Date(time));
+  /** The date of a step, with the hour when steps are shorter than a day. '' when `time` cannot be read. */
+  _date(time, step) {
+    const date = new Date(time);
+    if (Number.isNaN(date.getTime())) return '';
+    return this._format(Intl.DateTimeFormat, inDays(step)
+      ? { dateStyle: 'medium', timeZone: 'UTC' }
+      : { dateStyle: 'medium', timeStyle: 'short' }, date);
   }
 
   _changeHtml({ value, previous, unit, better, step }) {
@@ -258,12 +275,12 @@ export class VkMetric extends VkBase {
   }
 
   _sourceHtml({ source, more, at, asOf, step }) {
-    const hours = step !== undefined && step !== 'day' && step !== 'week';
     const time = at ?? asOf;
-    const words = [source, time && this._date(time, hours)].filter(Boolean).join(', ');
+    // A list has no step: its date is enough.
+    const words = [source, time && this._date(time, step ?? 'day')].filter(Boolean).join(', ');
     const url = more ? webUrl(more) : '';
-    const old = asOf && (this._failed || Date.now() - Date.parse(asOf) > OLD)
-      ? ` <span class="old">Not updated since ${escapeHtml(this._date(asOf, true))}</span>` : '';
+    const since = asOf && (this._failed || Date.now() - Date.parse(asOf) > OLD) ? this._date(asOf) : '';
+    const old = since ? ` <span class="old">Not updated since ${escapeHtml(since)}</span>` : '';
     return `<div class="source" part="source">${url ? `<a href="${escapeHtml(url)}">${escapeHtml(words)}</a>` : escapeHtml(words)}${old}</div>`;
   }
 
@@ -272,7 +289,7 @@ export class VkMetric extends VkBase {
     return `<ul class="marks" part="marks">${this._marks.map(({ at, label, href }) => {
       const words = escapeHtml(label);
       const url = href ? webUrl(href) : '';
-      return `<li>${escapeHtml(this._date(at, true))}: ${url ? `<a href="${escapeHtml(url)}">${words}</a>` : words}</li>`;
+      return `<li>${escapeHtml(this._date(at, this._data.step))}: ${url ? `<a href="${escapeHtml(url)}">${words}</a>` : words}</li>`;
     }).join('')}</ul>`;
   }
 
@@ -284,13 +301,13 @@ export class VkMetric extends VkBase {
     chart.setAttribute('type', 'line');
     chart.setAttribute('height', '200');
     chart.setAttribute('data', JSON.stringify({
-      labels: data.series.map(([at]) => this._date(at, data.step !== 'day' && data.step !== 'week')),
+      labels: data.series.map(([at]) => this._date(at, data.step)),
       datasets: [{ label: data.title }],
     }));
     chart.setAttribute('options', JSON.stringify({
       grid: { left: 0, right: 8, top: 24, bottom: 0, containLabel: true },
       tooltip: { show: true, trigger: 'axis' },
-      useUTC: true,
+      useUTC: inDays(data.step),
       xAxis: { type: 'time' },
       yAxis: { type: 'value' },
       series: [{

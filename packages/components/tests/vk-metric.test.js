@@ -34,10 +34,15 @@ beforeEach(() => {
   document.documentElement.lang = 'en';
   answer = () => Response.json(visitors);
   vi.stubGlobal('fetch', vi.fn(async () => answer()));
+  // vk-chart needs these two, and jsdom has neither.
+  class NoopObserver { observe() {} disconnect() {} }
+  vi.stubGlobal('IntersectionObserver', NoopObserver);
+  vi.stubGlobal('ResizeObserver', NoopObserver);
 });
 afterEach(() => {
   document.body.replaceChildren();
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
   vi.useRealTimers();
 });
 
@@ -192,5 +197,79 @@ describe('vk-metric', () => {
     answers['/a']({ ...visitors, title: 'A' });
     await settle();
     expect(text('title')).toBe('B');
+  });
+
+  it('forgets the old address when src changes or goes, and asks nothing without one', async () => {
+    const answers = [];
+    vi.stubGlobal('fetch', vi.fn((url, { signal }) => new Promise((resolve) => { answers.push({ signal, give: (data) => resolve(Response.json(data)) }); })));
+    await show({ src: '/a' });
+    el.removeAttribute('src');
+    expect(answers[0].signal.aborted).toBe(true);
+    answers[0].give(visitors);
+    await settle();
+    expect(text('value')).toBeUndefined();
+    el.src = '/b';
+    answers[1].give(visitors);
+    await settle();
+    expect(text('value')).toBe('1,840 people');
+    el.removeAttribute('src');
+    el.data = { ...visitors, value: 5 };
+    await vi.advanceTimersByTimeAsync(600_000);
+    await el.load();
+    expect(fetch).toHaveBeenCalledTimes(2);
+    expect(text('value')).toBe('5 people');
+    expect(text('source')).not.toContain('Not updated');
+  });
+
+  it('shows another address that a listener sets when the first one fails', async () => {
+    await show();
+    vi.stubGlobal('fetch', vi.fn(async (url) => (url === '/a' ? new Response('', { status: 500 }) : Response.json(visitors))));
+    el.addEventListener('vk-error', () => { el.src = '/b'; });
+    el.src = '/a';
+    await settle();
+    expect(text('value')).toBe('1,840 people');
+  });
+
+  it.each(['99999999', 'Infinity'])('waits with refresh %s instead of asking without a pause', async (refresh) => {
+    await show({ src: '/x', refresh });
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ['day', 'America/New_York', true, 'Dec 31, 2026: Deploy'],
+    ['week', 'America/New_York', true, 'Dec 31, 2026: Deploy'],
+    ['hour', 'America/New_York', false, 'Dec 30, 2026, 7:00 PM: Deploy'],
+  ])('with step %s the chart and its marks agree on the time', async (step, zone, utc, says) => {
+    vi.stubEnv('TZ', zone);
+    const at = '2026-12-31T00:00:00Z';
+    await show({ as: 'chart', data: { ...visitors, step }, marks: [{ at, label: 'Deploy' }] });
+    const chart = el.shadowRoot.querySelector('vk-chart');
+    expect(JSON.parse(chart.getAttribute('options')).useUTC).toBe(utc);
+    expect(text('marks')).toBe(says);
+    expect(`${JSON.parse(chart.getAttribute('data')).labels.at(-1)}: Deploy`).toBe(says);
+  });
+
+  it.each([[null], [[visitors]], ['text']])('counts the answer %j as a failed request', async (body) => {
+    answer = () => Response.json(body);
+    await show({ src: '/x' });
+    expect(el.shadowRoot.querySelector('[role="status"]')?.textContent).toBe('Not available');
+    answer = () => Response.json(visitors);
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(text('value')).toBe('1,840 people');
+    answer = () => Response.json(body);
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(text('value')).toBe('1,840 people');
+    expect(text('source')).toContain('Not updated since');
+  });
+
+  it('shows no date when a time of the card cannot be read', async () => {
+    answer = () => Response.json({ ...visitors, at: 'soon', asOf: 'soon' });
+    await show({ src: '/x' });
+    expect(text('source')).toBe('analytics.slopkit.dev');
+    answer = () => new Response('', { status: 500 });
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(fetch).toHaveBeenCalledTimes(2);
+    expect(text('source')).toBe('analytics.slopkit.dev');
   });
 });
