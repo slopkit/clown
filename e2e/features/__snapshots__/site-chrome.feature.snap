@@ -13,5 +13,5 @@ image sha256:3fb3a32164d424f22256e722f2399dcc638cb97f0ba96ae2bd37b3ad5a3e7479
 `;
 
 exports[`The header picker shows a saved theme name as plain text and applies its colours › screen Site chrome · theme picker open`] = `
-image sha256:7387734ff2c033db8db8c7518d53013a187233c16e29882de428957bb12c362f
+image sha256:8daeade5cb4ec9a0a4e978172be7a05dbc2090dbb3a99a713dc4d1f30a5d4894
 `;

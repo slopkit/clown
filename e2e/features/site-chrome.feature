@@ -9,7 +9,7 @@ Feature: Shared site chrome
     Given I open the site chrome demo
     Then the site header links to the site sections
     When I open the theme picker
-    Then the theme picker lists 31 themes
+    Then the theme picker lists 32 themes
     And the theme picker shows the saved theme "Ada's \"Night\" <b>bold</b>"
     When I choose the saved theme "Ada's \"Night\" <b>bold</b>"
     Then the page uses the primary colour "#2255aa"

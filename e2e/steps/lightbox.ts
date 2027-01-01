@@ -1,37 +1,8 @@
 import { Given, When, Then, type Context } from "@slopkit/hunt";
+import { animationsSettled, baseUrl, closedProbe, openProbe, waitUntil } from "../lib/hunt.ts";
 
-const baseUrl = () => process.env.HUNT_BASE_URL || "http://localhost:8080";
-
-/** Poll a page expression until it returns truthy. */
-async function waitUntil(ctx: Context, js: string, timeoutMs = 10000): Promise<void> {
-  const start = Date.now();
-  for (;;) {
-    const value = await ctx.browser.eval<boolean>(js);
-    if (value) return;
-    if (Date.now() - start > timeoutMs) {
-      throw new Error(`timed out waiting for: ${js}`);
-    }
-    await new Promise((resolve) => setTimeout(resolve, 100));
-  }
-}
-
-const animationsSettled = `
-  document.getAnimations().every((a) => a.playState === 'finished')
-`;
-
-const lightboxOpen = `
-  (() => {
-    const el = document.getElementById('lightbox');
-    return !!el && el.hasAttribute('open') && !el.hasAttribute('data-closing');
-  })()
-`;
-
-const lightboxClosed = `
-  (() => {
-    const el = document.getElementById('lightbox');
-    return !!el && !el.hasAttribute('open') && !el.hasAttribute('data-closing');
-  })()
-`;
+const lightboxOpen = openProbe('lightbox');
+const lightboxClosed = closedProbe('lightbox');
 
 Given("I open the lightbox demo", async (ctx: Context) => {
   await ctx.browser.open(`${baseUrl()}/e2e/fixtures/overlays-lightbox.html`);

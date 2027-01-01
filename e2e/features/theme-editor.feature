@@ -6,7 +6,7 @@ Feature: Theme editor
 
   Scenario: A preset restyles the editor page and its preview
     Given I open the theme editor demo
-    Then the preset picker lists 29 themes
+    Then the preset picker lists 30 themes
     When I apply the "Narc" preset
     Then the editor page uses the primary colour "#bb1e1e"
     And the editor page uses sharp corners

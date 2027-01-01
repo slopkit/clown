@@ -1,23 +1,5 @@
 import { Given, When, Then, type Context } from "@slopkit/hunt";
-
-const baseUrl = () => process.env.HUNT_BASE_URL || "http://localhost:8080";
-
-/** Poll a page expression until it returns truthy. */
-async function waitUntil(ctx: Context, js: string, timeoutMs = 10000): Promise<void> {
-  const start = Date.now();
-  for (;;) {
-    const value = await ctx.browser.eval<boolean>(js);
-    if (value) return;
-    if (Date.now() - start > timeoutMs) {
-      throw new Error(`timed out waiting for: ${js}`);
-    }
-    await new Promise((resolve) => setTimeout(resolve, 100));
-  }
-}
-
-const animationsSettled = `
-  document.getAnimations().every((a) => a.playState === 'finished')
-`;
+import { animationsSettled, baseUrl, closedProbe, openProbe, waitUntil } from "../lib/hunt.ts";
 
 const DOCK_IDS: Record<string, string> = {
   overlay: "dock",
@@ -30,20 +12,6 @@ function dockId(word: string): string {
   if (!id) throw new Error(`no dock named "${word}"`);
   return id;
 }
-
-const dockOpen = (id: string) => `
-  (() => {
-    const el = document.getElementById('${id}');
-    return !!el && el.hasAttribute('open') && !el.hasAttribute('data-closing');
-  })()
-`;
-
-const dockClosed = (id: string) => `
-  (() => {
-    const el = document.getElementById('${id}');
-    return !!el && !el.hasAttribute('open') && !el.hasAttribute('data-closing');
-  })()
-`;
 
 Given("I open the dock demo", async (ctx: Context) => {
   await ctx.browser.open(`${baseUrl()}/e2e/fixtures/overlays-dock.html`);
@@ -69,7 +37,7 @@ When("I open the {word} dock", async (ctx: Context, word: string) => {
     contained: "#openContainedDock",
   };
   await ctx.browser.click(openers[word]);
-  await waitUntil(ctx, dockOpen(id));
+  await waitUntil(ctx, openProbe(id));
   await waitUntil(ctx, `
     (() => {
       const el = document.getElementById('${id}');
@@ -124,12 +92,12 @@ When("I click the {word} dock pin button", async (ctx: Context, word: string) =>
 });
 
 Then("the {word} dock is open", async (ctx: Context, word: string) => {
-  await waitUntil(ctx, dockOpen(dockId(word)));
+  await waitUntil(ctx, openProbe(dockId(word)));
 });
 
 Then("the {word} dock is closed", async (ctx: Context, word: string) => {
   const id = dockId(word);
-  await waitUntil(ctx, dockClosed(id));
+  await waitUntil(ctx, closedProbe(id));
   await waitUntil(ctx, animationsSettled);
   const closing = await ctx.browser.eval<boolean>(`Boolean(window.__closingSeen && window.__closingSeen['${id}'])`);
   if (closing) throw new Error(`expected the ${word} dock to close without data-closing`);
