@@ -4,6 +4,20 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.4.0] - 2027-01-01
+
+`@slopkit/ui` 0.4.0.
+
+### Added
+
+- `vk-metric` shows a number from an address that says what the number means: as a tile, a row, text in a sentence or a chart. The format is that of [gawk's cards](https://gitlab.techtailors.net/slopkit/gawk/-/blob/main/docs/cards.md); any product can answer in it.
+- `vk-chart` has the property `overrides`: ECharts options that may hold functions, such as formatters, which the JSON of `options` cannot. Each of its top-level keys replaces the one of `options`.
+
+### Fixed
+
+- `vk-chart` draws a time axis in the colours of the theme, like its other axes. Before, it had ECharts' own.
+- `vk-chart` measures the labels of its axes in the font it draws them in, so the room it keeps for them fits.
+
 ## [0.3.0] - 2026-12-31
 
 `@slopkit/ui` 0.3.0.
@@ -157,6 +171,7 @@ The first version on npmjs.org.
 - A page opened again after a day no longer waits while the browser checks `slopkit-ui.css`, the themes and the fonts for changes: for one more day it shows its copy and fetches the new one in the background, so a style change can reach a returning visitor one page later. Modules are still checked first.
 
 [Unreleased]: https://gitlab.techtailors.net/slopkit/ui/-/commits/main
+[0.4.0]: https://www.npmjs.com/package/@slopkit/ui/v/0.4.0
 [0.3.0]: https://www.npmjs.com/package/@slopkit/ui/v/0.3.0
 [chat 0.2.0]: https://www.npmjs.com/package/@slopkit/chat/v/0.2.0
 [0.2.0]: https://www.npmjs.com/package/@slopkit/ui/v/0.2.0

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Metric demo</title>
+  <link rel="stylesheet" href="/packages/components/slopkit-ui.css">
+  <style>
+    body { margin: 0; padding: 2rem; background: var(--vk-color-surface-sunken); color: var(--vk-color-text); font-family: var(--vk-font-family); }
+    main { max-width: 48rem; margin: 0 auto; display: grid; gap: 1.5rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Metric demo</h1>
+    <vk-metric id="tile" src="/e2e/fixtures/metric.json" refresh="0"></vk-metric>
+    <vk-metric id="row" as="row" src="/e2e/fixtures/metric.json" refresh="0"></vk-metric>
+    <vk-metric id="chart" as="chart" src="/e2e/fixtures/metric.json" refresh="0"></vk-metric>
+    <vk-metric id="missing" src="/e2e/fixtures/none.json" refresh="0"></vk-metric>
+    <vk-metric id="broken" src="/e2e/fixtures/metric.html" refresh="0"></vk-metric>
+  </main>
+  <script type="module">
+    import '/packages/components/data-display/vk-metric.js';
+    document.getElementById('chart').marks = [{ at: '2026-12-20T10:00:00Z', label: 'Deploy 41', href: '#deploy-41' }];
+  </script>
+</body>
+</html>

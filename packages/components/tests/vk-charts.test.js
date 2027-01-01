@@ -119,6 +119,7 @@ describe('vk-chart', () => {
         axisTick: { lineStyle: { color: '#e2e8f0' } },
         axisLabel: {
           color: '#475569',
+          fontFamily: 'system-ui, sans-serif',
           textBorderWidth: 0,
           textBorderColor: 'transparent',
           textShadowBlur: 0,
@@ -131,12 +132,26 @@ describe('vk-chart', () => {
         axisTick: { lineStyle: { color: '#e2e8f0' } },
         axisLabel: {
           color: '#475569',
+          fontFamily: 'system-ui, sans-serif',
           textBorderWidth: 0,
           textBorderColor: 'transparent',
           textShadowBlur: 0,
           textShadowColor: 'transparent',
         },
         splitLine: { lineStyle: { color: '#e2e8f0', type: 'dashed' } },
+      },
+      timeAxis: {
+        axisLine: { lineStyle: { color: '#e2e8f0' } },
+        axisTick: { lineStyle: { color: '#e2e8f0' } },
+        axisLabel: {
+          color: '#475569',
+          fontFamily: 'system-ui, sans-serif',
+          textBorderWidth: 0,
+          textBorderColor: 'transparent',
+          textShadowBlur: 0,
+          textShadowColor: 'transparent',
+        },
+        splitLine: { show: false },
       },
       line: { lineStyle: { width: 2 }, symbolSize: 7 },
       pie: {
@@ -173,6 +188,36 @@ describe('vk-chart', () => {
     const container = el().shadowRoot.querySelector('.container');
     expect(container.getAttribute('role')).toBe('img');
     expect(container.getAttribute('aria-label')).toBe('bar chart showing Sales across 2 categories: A, B');
+  });
+
+  it('puts overrides, which may hold functions, over the JSON options', async () => {
+    const formatter = (value) => `${value} s`;
+    const el = mount('vk-chart', { type: 'bar', data, options: '{"yAxis":{"show":true},"useUTC":true}' });
+    el.overrides = { yAxis: { axisLabel: { formatter } } };
+    await settle();
+    expect(chart.setOption.mock.lastCall[0]).toMatchObject({ useUTC: true, xAxis: { data: ['A', 'B'] } });
+    expect(chart.setOption.mock.lastCall[0].yAxis).toEqual({ axisLabel: { formatter } });
+    el.overrides = null;
+    expect(chart.setOption.mock.lastCall[0].yAxis).toEqual({ show: true });
+  });
+
+  it('writes the axis labels in the font of the options, also when that changes', async () => {
+    const el = mount('vk-chart', { data, options: '{"textStyle":{"fontFamily":"Georgia"}}' });
+    await settle();
+    const font = () => registered.at(-1)[1].valueAxis.axisLabel.fontFamily;
+    expect(font()).toBe('Georgia');
+    el.setAttribute('options', '{"textStyle":{"fontFamily":"Arial"}}');
+    expect(font()).toBe('Arial');
+    el.removeAttribute('options');
+    expect(font()).toBe('system-ui, sans-serif');
+    el.setAttribute('type', 'line');
+    expect(registered).toHaveLength(3);
+  });
+
+  it('draws a list of fonts once', async () => {
+    mount('vk-chart', { data, options: '{"textStyle":{"fontFamily":["Inter","serif"]}}' });
+    await settle();
+    expect(registered).toHaveLength(1);
   });
 
   it('tracks the height attribute in its own token', async () => {

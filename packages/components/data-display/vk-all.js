@@ -17,6 +17,7 @@ import './vk-panel.js';
 import './vk-diff.js';
 import './vk-comparison.js';
 import './vk-pinboard.js';
+import './vk-metric.js';
 import './vk-metric-row.js';
 import './vk-metric-grid.js';
 import './vk-metric-cell.js';

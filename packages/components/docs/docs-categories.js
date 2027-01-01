@@ -94,6 +94,7 @@ export const DOC_CATEGORIES_META = [
       "vk-comparison",
       "vk-tree",
       "vk-pinboard",
+      "vk-metric",
       "vk-metric-row",
       "vk-metric-grid",
       "vk-metric-cell"
