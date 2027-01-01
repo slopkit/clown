@@ -79,7 +79,7 @@ export class VkChart extends VkEchartsElement {
 
   /** The font of the axis labels: that of the options, else that of the theme. */
   _labelFont() {
-    return this._parseExtraOptions().textStyle?.fontFamily ?? echartsThemeTokens(this).fontFamily;
+    return String(this._parseExtraOptions().textStyle?.fontFamily ?? echartsThemeTokens(this).fontFamily);
   }
 
   _updateChart() {

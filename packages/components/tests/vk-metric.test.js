@@ -114,7 +114,7 @@ describe('vk-metric', () => {
     await show({ as: 'chart', data: visitors, marks: [{ at: '2026-12-30T12:00:00Z', label: 'Deploy 12', href: '/deploys/12' }] });
     const options = JSON.parse(el.shadowRoot.querySelector('vk-chart').getAttribute('options'));
     expect(options.series[0].data).toEqual(visitors.series);
-    expect(options.series[0].markLine.data).toEqual([{ xAxis: '2026-12-30T12:00:00Z', name: 'Deploy 12' }]);
+    expect(options.series[0].markLine.data).toEqual([{ xAxis: Date.parse('2026-12-30T12:00:00Z'), name: 'Deploy 12' }]);
     expect(el.shadowRoot.querySelector('[part="marks"] a').getAttribute('href')).toBe('/deploys/12');
   });
 
@@ -405,7 +405,7 @@ describe('vk-metric', () => {
     await show({ as: 'chart', data: visitors, marks: [{ at: 'soon', label: 'Bad' }, { label: 'None' }, null, good] });
     expect(text('marks')).toBe('Dec 30, 2026: Good');
     const { series } = JSON.parse(el.shadowRoot.querySelector('vk-chart').getAttribute('options'));
-    expect(series[0].markLine.data).toEqual([{ xAxis: good.at, name: 'Good' }]);
+    expect(series[0].markLine.data).toEqual([{ xAxis: Date.parse(good.at), name: 'Good' }]);
   });
 
   it('forgets the old address when src changes while it is out of the page', async () => {

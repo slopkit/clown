@@ -393,7 +393,8 @@ export class VkMetric extends VkBase {
           silent: true,
           label: { formatter: '{b}', position: 'end', color: 'inherit', textBorderWidth: 0, lineHeight: LABEL_HEIGHT },
           data: this._marks.map(({ at, label }) => ({
-            xAxis: at,
+            // ECharts reads a date without a time as local; here it is UTC, as everywhere.
+            xAxis: Number(new Date(at)),
             name: String(label),
             // The chart ends here, and has no room for half a name.
             ...(new Date(at) > last && { label: { align: 'right' } }),

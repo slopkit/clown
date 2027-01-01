@@ -214,6 +214,12 @@ describe('vk-chart', () => {
     expect(registered).toHaveLength(3);
   });
 
+  it('draws a list of fonts once', async () => {
+    mount('vk-chart', { data, options: '{"textStyle":{"fontFamily":["Inter","serif"]}}' });
+    await settle();
+    expect(registered).toHaveLength(1);
+  });
+
   it('tracks the height attribute in its own token', async () => {
     const el = mount('vk-chart', { data });
     await settle();
