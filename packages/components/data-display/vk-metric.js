@@ -39,15 +39,25 @@ const styles = `
   .row .title { flex: 1 1 8rem; }
   .row .value { font-size: var(--vk-font-size-base); }
   .row .trend { width: 6rem; height: 1.5rem; margin: 0; }
+  /* Typical widths, so that empty lines wrap where the finished ones do. */
+  .row[aria-busy] .value { width: 6rem; }
+  .row[aria-busy] .change { width: 11rem; }
+  .row[aria-busy] .source { width: 12rem; }
   .card.chart { min-height: 20rem; }
+  .chart .trend, vk-chart { display: block; height: 200px; margin: 0; }
   .marks { display: flex; flex-wrap: wrap; font-size: var(--vk-font-size-xs); color: var(--vk-color-text-secondary); }
+  .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  :host([hidden]) { display: none; }
 `;
 
+const DAY = 86_400_000;
 const STEPS = { minute: 'minute', '5min': '5 minutes', hour: 'hour', day: 'day', week: 'week' };
 const FORMS = ['tile', 'row', 'number', 'chart'];
 /** After this time an answer counts as old, and the card says from when it is. */
 const OLD = 3_600_000;
 const SHORTEST_REFRESH = 5;
+/** Where the chart goes. */
+const PLACE = '<div class="place"></div>';
 /** setTimeout fires at once when it is asked to wait longer. */
 const LONGEST_WAIT = 2 ** 31 - 1;
 
@@ -81,6 +91,9 @@ export class VkMetric extends VkBase {
   constructor() {
     super();
     this._data = null;
+    /** The last data that could be drawn, and since when. */
+    this._good = null;
+    this._goodAt = null;
     this._marks = [];
     this._failed = false;
     this._timer = null;
@@ -114,7 +127,8 @@ export class VkMetric extends VkBase {
   /** `[{ at, label, href }]`: what happened when, as lines in `as="chart"`. */
   get marks() { return this._marks; }
   set marks(v) {
-    this._marks = Array.isArray(v) ? v : [];
+    // A mark without a readable time has no place.
+    this._marks = Array.isArray(v) ? v.filter((mark) => mark?.at != null && this._date(mark.at)) : [];
     if (this.isConnected) this.render();
   }
 
@@ -177,13 +191,13 @@ export class VkMetric extends VkBase {
     if (this._request !== request) return;
     this._request = null;
     this._loadedAt = Date.now();
+    this._schedule();
     this._failed = Boolean(error);
     if (!error) this._data = data;
-    this.render();
-    this._schedule();
+    const drawn = this.render();
     // Last, because a listener may set another address.
     if (error) this.emit('vk-error', { error });
-    else this.emit('vk-load', { data });
+    else if (drawn) this.emit('vk-load', { data });
   }
 
   /** Plan the next request. A hidden page asks nothing; shown again, it asks at once if it is due. */
@@ -235,14 +249,17 @@ export class VkMetric extends VkBase {
     if (value == null || previous == null) return '';
     const before = `the ${STEPS[step] ?? 'step'} before`;
     const change = value - previous;
-    if (change === 0) return `<div class="change" part="change">Same as ${before}</div>`;
+    // Fractions are rarely equal to the last digit.
+    if (Math.abs(change) <= Math.abs(previous) * 1e-9) return `<div class="change" part="change">Same as ${before}</div>`;
+    // One digit that says something, where rounding would leave a zero.
+    const rounded = (n, least, options) => this._format(Intl.NumberFormat, n < least ? { ...options, maximumSignificantDigits: 1 } : options, n);
     const size = unit === 'percent'
-      ? `${this._format(Intl.NumberFormat, { maximumFractionDigits: 1 }, Math.abs(change))} points`
+      ? `${rounded(Math.abs(change), 0.1, { maximumFractionDigits: 1 })} points`
       : previous === 0
         ? this._amount(Math.abs(change), unit)
-        : this._format(Intl.NumberFormat, { style: 'percent', maximumFractionDigits: 0 }, Math.abs(change / previous));
+        : rounded(Math.abs(change / previous), 0.01, { style: 'percent', maximumFractionDigits: 0 });
     const up = change > 0;
-    const mood = better ? (up === (better === 'higher') ? 'good' : 'bad') : '';
+    const mood = better === 'higher' || better === 'lower' ? (up === (better === 'higher') ? 'good' : 'bad') : '';
     return `<div class="change ${mood}" part="change"><span aria-hidden="true">${up ? '↑' : '↓'}</span> ${escapeHtml(size)} ${up ? 'more' : 'less'} than ${before}</div>`;
   }
 
@@ -274,13 +291,20 @@ export class VkMetric extends VkBase {
     }).join('')}</ul>`;
   }
 
+  /** What to say about an answer that is no longer fresh, else ''. */
+  _oldText(asOf) {
+    const time = Date.parse(asOf);
+    if (!this._failed && !(Date.now() - time > OLD)) return '';
+    return `Not updated since ${this._date(Number.isNaN(time) ? this._goodAt : time)}`;
+  }
+
   _sourceHtml({ source, more, at, asOf, step }) {
     const time = at ?? asOf;
     // A list has no step: its date is enough.
     const words = [source, time && this._date(time, step ?? 'day')].filter(Boolean).join(', ');
     const url = more ? webUrl(more) : '';
-    const since = asOf && (this._failed || Date.now() - Date.parse(asOf) > OLD) ? this._date(asOf) : '';
-    const old = since ? ` <span class="old">Not updated since ${escapeHtml(since)}</span>` : '';
+    const oldText = this._oldText(asOf);
+    const old = oldText ? ` <span class="old">${escapeHtml(oldText)}</span>` : '';
     return `<div class="source" part="source">${url ? `<a href="${escapeHtml(url)}">${escapeHtml(words)}</a>` : escapeHtml(words)}${old}</div>`;
   }
 
@@ -293,9 +317,12 @@ export class VkMetric extends VkBase {
     }).join('')}</ul>`;
   }
 
-  /** Only this form needs the chart library. */
+  /** Only this form needs the chart library. Without it the trend line has to do. */
   _chartElement(data) {
-    import('../charts/vk-chart.js');
+    import('../charts/vk-chart.js').catch(() => {
+      this._noChart = true;
+      this.render();
+    });
     const chart = document.createElement('vk-chart');
     chart.setAttribute('part', 'chart');
     chart.setAttribute('type', 'line');
@@ -306,13 +333,10 @@ export class VkMetric extends VkBase {
     }));
     chart.setAttribute('options', JSON.stringify({
       grid: { left: 0, right: 8, top: 24, bottom: 0, containLabel: true },
-      tooltip: { show: true, trigger: 'axis' },
       useUTC: inDays(data.step),
-      xAxis: { type: 'time' },
-      yAxis: { type: 'value' },
       series: [{
         type: 'line',
-        name: ['ms', 's', 'bytes', 'percent'].includes(data.unit) ? `${data.title} (${data.unit})` : data.title,
+        name: data.title,
         data: data.series,
         showSymbol: data.series.length === 1,
         markLine: {
@@ -323,6 +347,21 @@ export class VkMetric extends VkBase {
         },
       }],
     }));
+    const amount = (value) => this._amount(value, data.unit);
+    const date = (time) => this._date(time, data.step);
+    // ECharts escapes what these return. A `formatter` of the tooltip itself would be taken as HTML.
+    chart.overrides = {
+      // vk-chart switches it off, and with it every tooltip of an axis.
+      axisPointer: { show: 'auto' },
+      tooltip: { show: true, trigger: 'axis', valueFormatter: amount },
+      xAxis: {
+        type: 'time',
+        minInterval: inDays(data.step) ? DAY : 0,
+        axisLabel: { formatter: date, hideOverlap: true, alignMaxLabel: 'right' },
+        axisPointer: { label: { formatter: ({ value }) => date(value) } },
+      },
+      yAxis: { type: 'value', axisLabel: { formatter: amount } },
+    };
     return chart;
   }
 
@@ -332,17 +371,26 @@ export class VkMetric extends VkBase {
       return data.items?.length ? this._barsHtml(data) : '<div class="none" part="value">No data yet</div>';
     }
     if (data.value == null) return '<div class="none" part="value">No data yet</div>';
+    const chart = this.as === 'chart' && !this._noChart && Array.isArray(data.series) && data.series.length;
     return `<div class="value" part="value">${escapeHtml(this._amount(data.value, data.unit))}</div>
       ${this._changeHtml(data)}
-      ${this.as === 'chart' ? '<div class="place"></div>' : this._trendHtml(data.series)}`;
+      ${chart ? PLACE : this._trendHtml(data.series)}`;
   }
 
   /** `as="number"`: text that runs along with the sentence around it. */
   _numberHtml(data) {
     const first = data.kind === 'list' ? data.items?.[0] : data;
-    if (first?.value == null) return '<span part="value">No data yet</span>';
-    const label = data.kind === 'list' ? `${first.label} ` : '';
-    return `<span part="value">${escapeHtml(label + this._amount(first.value, data.unit))}</span>`;
+    const label = data.kind === 'list' ? `${first?.label} ` : '';
+    const words = first?.value == null ? 'No data yet' : label + this._amount(first.value, data.unit);
+    const old = escapeHtml(this._oldText(data.asOf));
+    return `<span part="value"${old && ` title="${old}"`}>${escapeHtml(words)}</span>${old && `<span class="sr-only"> (${old})</span>`}`;
+  }
+
+  /** Empty lines as high as those of a whole card, so that the page does not move when it arrives. */
+  _emptyLines() {
+    const marks = this.as === 'chart' && this._marks.length ? ['marks'] : [];
+    return ['title', 'value', 'change', 'trend', ...marks, 'source']
+      .map((line) => `<div class="${line}">${line === 'trend' ? '' : '&nbsp;'}</div>`).join('');
   }
 
   _html() {
@@ -351,12 +399,12 @@ export class VkMetric extends VkBase {
     if (!data && this._failed) {
       return inline
         ? '<span part="value">Not available</span>'
-        : `<div class="card ${this.as}" part="card"><div class="none" role="status">Not available</div><button type="button">Try again</button></div>`;
+        : `<div class="card ${this.as}" part="card"><div class="none" role="status">Not available</div>${this.src ? '<button type="button">Try again</button>' : ''}</div>`;
     }
     if (!data) {
       return inline
         ? '<span part="value" aria-busy="true">…</span>'
-        : `<div class="card ${this.as}" part="card" aria-busy="true"></div>`;
+        : `<div class="card ${this.as}" part="card" aria-busy="true">${this._emptyLines()}</div>`;
     }
     if (inline) return this._numberHtml(data);
     const about = data.description ? ` title="${escapeHtml(data.description)}"` : '';
@@ -368,18 +416,37 @@ export class VkMetric extends VkBase {
     </div>`;
   }
 
+  /** Draw what is known. Data that cannot be drawn counts as a failed request: `vk-error`, and the earlier data stays. */
   render() {
-    const html = this._html();
+    let html;
+    let drawn;
+    let chart;
+    try {
+      html = this._html();
+      drawn = JSON.stringify([html, this._data?.series, this._marks]);
+      if (drawn !== this._drawn && html.includes(PLACE)) chart = this._chartElement(this._data);
+    } catch (error) {
+      if (!this._data) throw error;
+      this._data = this._data === this._good ? null : this._good;
+      this._failed = true;
+      this.render();
+      this.emit('vk-error', { error });
+      return false;
+    }
+    if (this._data !== this._good) {
+      this._good = this._data;
+      this._goodAt = Date.now();
+    }
     // Most refreshes bring the same card. Leave it alone then, so that the
     // chart does not flicker and a link keeps the focus.
-    const drawn = JSON.stringify([html, this._data?.series, this._marks]);
-    if (drawn === this._drawn) return;
+    if (drawn === this._drawn) return true;
     this._drawn = drawn;
     const focus = [...this.$$('a, button')].indexOf(this._shadow.activeElement);
     this._shadow.innerHTML = `<style>${styles}</style>${html}`;
     this.$('button')?.addEventListener('click', () => this.load());
-    this.$('.place')?.replaceWith(this._chartElement(this._data));
+    if (chart) this.$('.place').replaceWith(chart);
     if (focus >= 0) this.$$('a, button')[focus]?.focus();
+    return true;
   }
 }
 

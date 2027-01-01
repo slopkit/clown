@@ -31,6 +31,7 @@ async function show({ data, marks, ...attrs } = {}) {
 
 beforeEach(() => {
   vi.useFakeTimers({ now: NOW });
+  vi.stubEnv('TZ', 'UTC');
   document.documentElement.lang = 'en';
   answer = () => Response.json(visitors);
   vi.stubGlobal('fetch', vi.fn(async () => answer()));
@@ -270,6 +271,104 @@ describe('vk-metric', () => {
     answer = () => new Response('', { status: 500 });
     await vi.advanceTimersByTimeAsync(60_000);
     expect(fetch).toHaveBeenCalledTimes(2);
-    expect(text('source')).toBe('analytics.slopkit.dev');
+    expect(text('source')).toBe('analytics.slopkit.dev Not updated since Jan 1, 2027, 2:10 PM');
+  });
+
+  it.each([
+    ['tile', { ...visitors, series: [null, null] }],
+    ['chart', { ...visitors, series: [null] }],
+    ['tile', { ...countries, items: 'many' }],
+  ])('counts a %s that cannot be drawn as a failed request', async (as, broken) => {
+    const events = [];
+    await show({ as });
+    for (const name of ['vk-load', 'vk-error']) el.addEventListener(name, () => events.push(name));
+    answer = () => Response.json(broken);
+    el.src = '/x';
+    await settle();
+    expect(el.shadowRoot.querySelector('[role="status"]')?.textContent).toBe('Not available');
+    answer = () => Response.json(visitors);
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(text('value')).toBe('1,840 people');
+    answer = () => Response.json(broken);
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(text('value')).toBe('1,840 people');
+    expect(text('source')).toContain('Not updated since');
+    expect(events).toEqual(['vk-error', 'vk-load', 'vk-error']);
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(fetch).toHaveBeenCalledTimes(4);
+  });
+
+  it('takes data that cannot be drawn without throwing', async () => {
+    await show();
+    const failed = vi.fn();
+    el.addEventListener('vk-error', failed);
+    expect(() => { el.data = { ...visitors, series: [null, null] }; }).not.toThrow();
+    expect(failed).toHaveBeenCalledTimes(1);
+    expect(el.shadowRoot.querySelector('.card').textContent).toBe('Not available');
+    el.data = visitors;
+    el.data = { ...visitors, series: [null, null] };
+    expect(text('value')).toBe('1,840 people');
+  });
+
+  it('as a chart without a series shows the rest of the card', async () => {
+    await show({ as: 'chart', data: { ...visitors, series: undefined } });
+    expect(text('value')).toBe('1,840 people');
+    expect(el.shadowRoot.querySelector('vk-chart')).toBeNull();
+  });
+
+  it('writes the axes and the tooltip of the chart like the card', async () => {
+    document.documentElement.lang = 'de';
+    await show({ as: 'chart', data: { ...visitors, unit: 'ms' } });
+    const { xAxis, yAxis, tooltip, axisPointer } = el.shadowRoot.querySelector('vk-chart').overrides;
+    const time = Date.parse(visitors.at);
+    // vk-chart switches it off, and with it every tooltip of an axis.
+    expect(axisPointer.show).toBe('auto');
+    expect(yAxis.axisLabel.formatter(1840)).toBe(text('value'));
+    expect(tooltip.valueFormatter(1840)).toBe('1,8 Sek.');
+    expect(xAxis.axisLabel.formatter(time)).toBe('31.12.2026');
+    expect(xAxis.axisPointer.label.formatter({ value: time })).toBe('31.12.2026');
+  });
+
+  it('shows the trend line when the chart cannot be loaded', async () => {
+    vi.resetModules();
+    vi.doMock('../charts/vk-chart.js', () => { throw new Error('offline'); });
+    await show({ as: 'chart', data: visitors });
+    await vi.waitFor(() => expect(el.shadowRoot.querySelector('svg.trend')).not.toBeNull());
+    expect(el.shadowRoot.querySelector('vk-chart')).toBeNull();
+    vi.doUnmock('../charts/vk-chart.js');
+  });
+
+  it('as a number says when it is old, to the pointer and to screen readers', async () => {
+    const says = 'Not updated since Jan 1, 2027, 9:00 AM';
+    await show({ as: 'number', data: { ...visitors, asOf: '2027-01-01T09:00:00Z' } });
+    expect(text('value')).toBe('1,840 people');
+    expect(el.shadowRoot.querySelector('[part="value"]').title).toBe(says);
+    expect(el.shadowRoot.querySelector('.sr-only').textContent).toContain(says);
+    await show({ as: 'number', data: visitors });
+    expect(el.shadowRoot.querySelector('[part="value"]').hasAttribute('title')).toBe(false);
+    expect(el.shadowRoot.querySelector('.sr-only')).toBeNull();
+  });
+
+  it('leaves a change uncoloured when it does not know the word for better', async () => {
+    await show({ data: { ...visitors, better: 'sideways' } });
+    expect(el.shadowRoot.querySelector('.change').className).toBe('change ');
+  });
+
+  it.each([
+    [{ value: 1004, previous: 1000 }, '↑ 0.4% more than the day before'],
+    [{ value: 99_996, previous: 100_000 }, '↓ 0.004% less than the day before'],
+    [{ value: 3.44, previous: 3.4, unit: 'percent' }, '↑ 0.04 points more than the day before'],
+    [{ value: 0.3, previous: 0.1 + 0.2 }, 'Same as the day before'],
+  ])('writes the small change %j as %s', async (change, says) => {
+    await show({ data: { ...visitors, ...change } });
+    expect(text('change')).toBe(says);
+  });
+
+  it('leaves out a mark without a readable time', async () => {
+    const good = { at: '2026-12-30T12:00:00Z', label: 'Good' };
+    await show({ as: 'chart', data: visitors, marks: [{ at: 'soon', label: 'Bad' }, { label: 'None' }, null, good] });
+    expect(text('marks')).toBe('Dec 30, 2026: Good');
+    const { series } = JSON.parse(el.shadowRoot.querySelector('vk-chart').getAttribute('options'));
+    expect(series[0].markLine.data).toEqual([{ xAxis: good.at, name: 'Good' }]);
   });
 });

@@ -27,7 +27,7 @@ const styles = `
 
 /**
  * @vk-component
- * Bar, line, area, and pie charts powered by ECharts.
+ * Bar, line, area, and pie charts powered by ECharts. The property `overrides` takes ECharts options that may hold functions, such as formatters; each of its top-level keys replaces the one of `options`.
  * @category charts
  * @attr type string values=bar|line|area|pie
  * @attr data string - JSON chart data
@@ -42,6 +42,21 @@ export class VkChart extends VkEchartsElement {
   static observedAttributes = ['type', 'data', 'options', 'theme', 'height'];
   static heightToken = '--vk-chart-height';
   static unavailableLabel = 'Chart';
+
+  constructor() {
+    super();
+    // A page may set it before this file has loaded.
+    const early = this.overrides;
+    delete this.overrides;
+    this._overrides = early;
+  }
+
+  /** ECharts options over those of the attribute, which is JSON and cannot hold functions. */
+  get overrides() { return this._overrides; }
+  set overrides(v) {
+    this._overrides = v;
+    this._updateChart();
+  }
 
   get type() { return this.getAttribute('type') || 'bar'; }
   set type(v) { this.setAttribute('type', v); }
@@ -58,19 +73,25 @@ export class VkChart extends VkEchartsElement {
   get height() { return this.getAttribute('height') || ''; }
   set height(v) { this.setAttribute('height', v); }
 
+  _parseExtraOptions() {
+    return { ...super._parseExtraOptions(), ...this._overrides };
+  }
+
   _buildThemeFromTokens() {
-    const { text, secondary, border, noGlow } = echartsThemeTokens(this);
+    const { text, secondary, border, fontFamily, noGlow } = echartsThemeTokens(this);
 
     const axisCommon = {
       axisLine: { lineStyle: { color: border } },
       axisTick: { lineStyle: { color: border } },
-      axisLabel: { color: secondary, ...noGlow },
+      // ECharts keeps room for labels in this font; it does not look at textStyle for that.
+      axisLabel: { color: secondary, fontFamily, ...noGlow },
       splitLine: { lineStyle: { color: border, type: 'dashed' } },
     };
 
     return echartsTheme(this, {
       title: { textStyle: { color: text, ...noGlow } },
       categoryAxis: { ...axisCommon, splitLine: { show: false } },
+      timeAxis: { ...axisCommon, splitLine: { show: false } },
       valueAxis: axisCommon,
       line: { lineStyle: { width: 2 }, symbolSize: 7 },
       pie: { label: { color: text, ...noGlow } },
