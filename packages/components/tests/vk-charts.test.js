@@ -201,6 +201,19 @@ describe('vk-chart', () => {
     expect(chart.setOption.mock.lastCall[0].yAxis).toEqual({ show: true });
   });
 
+  it('writes the axis labels in the font of the options, also when that changes', async () => {
+    const el = mount('vk-chart', { data, options: '{"textStyle":{"fontFamily":"Georgia"}}' });
+    await settle();
+    const font = () => registered.at(-1)[1].valueAxis.axisLabel.fontFamily;
+    expect(font()).toBe('Georgia');
+    el.setAttribute('options', '{"textStyle":{"fontFamily":"Arial"}}');
+    expect(font()).toBe('Arial');
+    el.removeAttribute('options');
+    expect(font()).toBe('system-ui, sans-serif');
+    el.setAttribute('type', 'line');
+    expect(registered).toHaveLength(3);
+  });
+
   it('tracks the height attribute in its own token', async () => {
     const el = mount('vk-chart', { data });
     await settle();

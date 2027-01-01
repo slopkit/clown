@@ -77,14 +77,26 @@ export class VkChart extends VkEchartsElement {
     return { ...super._parseExtraOptions(), ...this._overrides };
   }
 
+  /** The font of the axis labels: that of the options, else that of the theme. */
+  _labelFont() {
+    return this._parseExtraOptions().textStyle?.fontFamily ?? echartsThemeTokens(this).fontFamily;
+  }
+
+  _updateChart() {
+    // The font is part of the theme, which ECharts reads only when a chart starts.
+    if (this._chart && this._font !== this._labelFont()) this._renderChart();
+    else super._updateChart();
+  }
+
   _buildThemeFromTokens() {
-    const { text, secondary, border, fontFamily, noGlow } = echartsThemeTokens(this);
+    const { text, secondary, border, noGlow } = echartsThemeTokens(this);
+    this._font = this._labelFont();
 
     const axisCommon = {
       axisLine: { lineStyle: { color: border } },
       axisTick: { lineStyle: { color: border } },
       // ECharts keeps room for labels in this font; it does not look at textStyle for that.
-      axisLabel: { color: secondary, fontFamily, ...noGlow },
+      axisLabel: { color: secondary, fontFamily: this._font, ...noGlow },
       splitLine: { lineStyle: { color: border, type: 'dashed' } },
     };
 

@@ -10,7 +10,8 @@ Feature: Metric cards
     And the "chart" metric says "Deploy 41"
     And the "chart" metric draws its chart
 
-  Scenario: An address without an answer offers another try
+  Scenario: An address that knows no data says so, and a broken one offers another try
     Given I open the metric demo
-    Then the "missing" metric says "Not available"
-    And the "missing" metric says "Try again"
+    Then the "missing" metric says "No data yet"
+    And the "broken" metric says "Not available"
+    And the "broken" metric says "Try again"

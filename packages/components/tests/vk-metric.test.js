@@ -225,7 +225,7 @@ describe('vk-metric', () => {
   it('shows another address that a listener sets when the first one fails', async () => {
     await show();
     vi.stubGlobal('fetch', vi.fn(async (url) => (url === '/a' ? new Response('', { status: 500 }) : Response.json(visitors))));
-    el.addEventListener('vk-error', () => { el.src = '/b'; });
+    el.addEventListener('vk-metric-error', () => { el.src = '/b'; });
     el.src = '/a';
     await settle();
     expect(text('value')).toBe('1,840 people');
@@ -281,7 +281,7 @@ describe('vk-metric', () => {
   ])('counts a %s that cannot be drawn as a failed request', async (as, broken) => {
     const events = [];
     await show({ as });
-    for (const name of ['vk-load', 'vk-error']) el.addEventListener(name, () => events.push(name));
+    for (const name of ['vk-load', 'vk-metric-error']) el.addEventListener(name, () => events.push(name));
     answer = () => Response.json(broken);
     el.src = '/x';
     await settle();
@@ -293,7 +293,7 @@ describe('vk-metric', () => {
     await vi.advanceTimersByTimeAsync(60_000);
     expect(text('value')).toBe('1,840 people');
     expect(text('source')).toContain('Not updated since');
-    expect(events).toEqual(['vk-error', 'vk-load', 'vk-error']);
+    expect(events).toEqual(['vk-metric-error', 'vk-load', 'vk-metric-error']);
     await vi.advanceTimersByTimeAsync(60_000);
     expect(fetch).toHaveBeenCalledTimes(4);
   });
@@ -301,7 +301,7 @@ describe('vk-metric', () => {
   it('takes data that cannot be drawn without throwing', async () => {
     await show();
     const failed = vi.fn();
-    el.addEventListener('vk-error', failed);
+    el.addEventListener('vk-metric-error', failed);
     expect(() => { el.data = { ...visitors, series: [null, null] }; }).not.toThrow();
     expect(failed).toHaveBeenCalledTimes(1);
     expect(el.shadowRoot.querySelector('.card').textContent).toBe('Not available');
@@ -406,5 +406,120 @@ describe('vk-metric', () => {
     expect(text('marks')).toBe('Dec 30, 2026: Good');
     const { series } = JSON.parse(el.shadowRoot.querySelector('vk-chart').getAttribute('options'));
     expect(series[0].markLine.data).toEqual([{ xAxis: good.at, name: 'Good' }]);
+  });
+
+  it('forgets the old address when src changes while it is out of the page', async () => {
+    await show({ src: '/a' });
+    el.remove();
+    answer = () => new Response('', { status: 500 });
+    el.src = '/b';
+    expect(el.data).toBeNull();
+    document.body.append(el);
+    expect(el.shadowRoot.querySelector('.card').getAttribute('aria-busy')).toBe('true');
+    expect(text('value')).toBeUndefined();
+    await settle();
+    expect(el.shadowRoot.querySelector('.card').textContent).toContain('Not available');
+  });
+
+  it('keeps data that the page gave before the first address until the answer comes', async () => {
+    el = document.createElement('vk-metric');
+    el.data = { ...visitors, value: 5 };
+    el.src = '/a';
+    document.body.append(el);
+    expect(text('value')).toBe('5 people');
+    await settle();
+    expect(text('value')).toBe('1,840 people');
+  });
+
+  it('asks once when it is written in HTML', async () => {
+    document.body.innerHTML = '<vk-metric src="/a" as="row" refresh="0"></vk-metric>';
+    el = document.querySelector('vk-metric');
+    await settle();
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(text('value')).toBe('1,840 people');
+  });
+
+  it('sends its failure only from itself', async () => {
+    const seen = [];
+    const hear = (event) => seen.push([event.type, event.detail.error.message]);
+    document.addEventListener('vk-metric-error', hear);
+    document.addEventListener('vk-error', hear);
+    await show();
+    el.addEventListener('vk-metric-error', hear);
+    answer = () => new Response('', { status: 500 });
+    el.src = '/x';
+    await settle();
+    document.removeEventListener('vk-metric-error', hear);
+    document.removeEventListener('vk-error', hear);
+    expect(seen).toEqual([['vk-metric-error', '/x answered 500']]);
+  });
+
+  it('lets the axis reach the newest mark that is not in the future', async () => {
+    const axisEnd = async (...times) => {
+      await show({ as: 'chart', data: visitors, marks: times.map((at) => ({ at, label: 'Deploy' })) });
+      return el.shadowRoot.querySelector('vk-chart').overrides.xAxis.max;
+    };
+    expect(await axisEnd('2026-12-30T12:00:00Z')).toBe(Date.parse(visitors.at));
+    expect(await axisEnd('2026-12-31T12:00:00Z')).toBe(Date.parse('2026-12-31T12:00:00Z'));
+    expect(await axisEnd('2027-01-01T12:00:00Z', '2026-12-31T12:00:00Z', '2027-01-02T00:00:00Z')).toBe(Date.parse('2027-01-01T12:00:00Z'));
+    // A clock that runs a little late gets there with the next request.
+    await show({ as: 'chart', src: '/x', marks: [{ at: '2027-01-01T14:10:30Z', label: 'Deploy' }] });
+    const end = () => el.shadowRoot.querySelector('vk-chart').overrides.xAxis.max;
+    expect(end()).toBe(Date.parse(visitors.at));
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(end()).toBe(Date.parse('2027-01-01T14:10:30Z'));
+  });
+
+  it('writes the name of a mark after the last step before its line, where there is room', async () => {
+    const marks = ['2026-12-30T12:00:00Z', '2027-01-01T12:00:00Z'].map((at) => ({ at, label: 'Deploy' }));
+    await show({ as: 'chart', data: visitors, marks });
+    const { series } = JSON.parse(el.shadowRoot.querySelector('vk-chart').getAttribute('options'));
+    expect(series[0].markLine.data.map(({ label }) => label)).toEqual([undefined, { align: 'right' }]);
+  });
+
+  it('takes 404 for no data, and keeps an older answer', async () => {
+    const failed = vi.fn();
+    await show();
+    el.addEventListener('vk-metric-error', failed);
+    answer = () => new Response('', { status: 404 });
+    el.src = '/x';
+    await settle();
+    expect(text('value')).toBe('No data yet');
+    expect(el.shadowRoot.querySelector('button')).toBeNull();
+    expect(failed).toHaveBeenCalledTimes(1);
+    el.as = 'number';
+    expect(text('value')).toBe('No data yet');
+    answer = () => Response.json(visitors);
+    await vi.advanceTimersByTimeAsync(60_000);
+    el.as = 'tile';
+    answer = () => new Response('', { status: 404 });
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(text('value')).toBe('1,840 people');
+    expect(text('source')).toContain('Not updated since');
+  });
+
+  it('shows that it tries again, and keeps the focus on the button', async () => {
+    answer = () => new Response('', { status: 500 });
+    await show({ src: '/x' });
+    const card = () => el.shadowRoot.querySelector('.card');
+    const button = () => el.shadowRoot.querySelector('button');
+    expect(card().hasAttribute('aria-busy')).toBe(false);
+    button().focus();
+    button().click();
+    expect(card().getAttribute('aria-busy')).toBe('true');
+    expect(el.shadowRoot.querySelector('[role="status"]').textContent).toBe('Loading…');
+    expect(el.shadowRoot.activeElement).toBe(button());
+    await settle();
+    expect(card().hasAttribute('aria-busy')).toBe(false);
+    expect(el.shadowRoot.querySelector('[role="status"]').textContent).toBe('Not available');
+    expect(el.shadowRoot.activeElement).toBe(button());
+  });
+
+  it('keeps of a mark only what it shows', async () => {
+    const extra = {};
+    extra.self = extra;
+    await show({ as: 'chart', data: visitors, marks: [{ at: '2026-12-30T12:00:00Z', label: 'Deploy', href: '/d', extra, size: 1n }] });
+    expect(text('value')).toBe('1,840 people');
+    expect(el.marks).toEqual([{ at: '2026-12-30T12:00:00Z', label: 'Deploy', href: '/d' }]);
   });
 });

@@ -81,13 +81,13 @@ function webUrl(value) {
 
 /**
  * @vk-component
- * A number, its trend and its source from a metric card: an address that says what the number means. The property `data` shows an answer that the page has already; the property `marks`, `[{ at, label, href }]`, draws lines in the chart.
+ * A number, its trend and its source from a metric card: an address that says what the number means. The property `data` shows an answer that the page has already, until an answer from `src` replaces it; the property `marks`, `[{ at, label, href }]`, draws lines in the chart; `load()` asks again at once. An address that answers 404 has no data yet, and after any other failure a button offers another try; an older answer stays in both cases. Style it with `::part()`: `card`, `title`, `value`, `change`, `chart`, `marks` and `source`.
  * @category data-display
  * @attr src string - Address of the card, for example /metrics/visitors
  * @attr as string values=tile|row|number|chart default=tile
  * @attr refresh number default=60 - Seconds between two requests, 0 for never
  * @event vk-load - { data: object }
- * @event vk-error - { error: Error }
+ * @event vk-metric-error - { error: Error }, also for 404; it does not bubble
  * @example <vk-metric src="/demo/visitors.json"></vk-metric>
  */
 export class VkMetric extends VkBase {
@@ -101,7 +101,10 @@ export class VkMetric extends VkBase {
     this._good = null;
     this._goodAt = null;
     this._marks = [];
+    /** false, true, or 404 when the address has nothing to show. */
     this._failed = false;
+    /** Whether it is in the page and set up. `isConnected` is true earlier, while the attributes of an element from HTML arrive. */
+    this._live = false;
     this._timer = null;
     this._request = null;
     this._onVisibility = () => this._schedule();
@@ -127,15 +130,17 @@ export class VkMetric extends VkBase {
   set data(v) {
     this._data = v ?? null;
     this._failed = false;
-    if (this.isConnected) this.render();
+    if (this._live) this.render();
   }
 
   /** `[{ at, label, href }]`: what happened when, as lines in `as="chart"`. */
   get marks() { return this._marks; }
   set marks(v) {
     // A mark without a readable time has no place.
-    this._marks = Array.isArray(v) ? v.filter((mark) => mark?.at != null && this._date(mark.at)) : [];
-    if (this.isConnected) this.render();
+    this._marks = (Array.isArray(v) ? v : [])
+      .filter((mark) => mark?.at != null && this._date(mark.at))
+      .map(({ at, label, href }) => ({ at, label, href }));
+    if (this._live) this.render();
   }
 
   connectedCallback() {
@@ -146,22 +151,28 @@ export class VkMetric extends VkBase {
       delete this[name];
       this[name] = value;
     }
+    this._live = true;
     super.connectedCallback();
     document.addEventListener('visibilitychange', this._onVisibility);
     if (this.src) this.load();
   }
 
   disconnectedCallback() {
+    this._live = false;
     document.removeEventListener('visibilitychange', this._onVisibility);
     this._stop();
   }
 
   attributeChangedCallback(name, oldVal, newVal) {
-    if (oldVal === newVal || !this.isConnected) return;
+    if (oldVal === newVal) return;
     if (name === 'src') {
       this._stop();
-      this._data = null;
       this._failed = false;
+      // Without an old address the data is from the page.
+      if (oldVal) this._data = this._good = null;
+    }
+    if (!this._live) return;
+    if (name === 'src') {
       this.render();
       if (newVal) this.load();
     } else if (name === 'refresh') {
@@ -178,7 +189,7 @@ export class VkMetric extends VkBase {
     this._request = null;
   }
 
-  /** Ask for the card now. */
+  /** Ask for the card now. The answer replaces `data`. */
   async load() {
     this._stop();
     if (!this.src) return;
@@ -188,7 +199,7 @@ export class VkMetric extends VkBase {
     let error;
     try {
       const response = await fetch(this.src, { signal: request.signal, headers: { accept: 'application/json' } });
-      if (!response.ok) throw new Error(`${this.src} answered ${response.status}`);
+      if (!response.ok) throw Object.assign(new Error(`${this.src} answered ${response.status}`), { status: response.status });
       data = await response.json();
       if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error(`${this.src} answered no card`);
     } catch (e) {
@@ -198,18 +209,30 @@ export class VkMetric extends VkBase {
     this._request = null;
     this._loadedAt = Date.now();
     this._schedule();
-    this._failed = Boolean(error);
+    this._failed = error?.status === 404 ? 404 : Boolean(error);
     if (!error) this._data = data;
     const drawn = this.render();
     // Last, because a listener may set another address.
-    if (error) this.emit('vk-error', { error });
+    if (error) this._tell(error);
     else if (drawn) this.emit('vk-load', { data });
+  }
+
+  /** Say that it failed. Not through `emit`: a form around it must not take this for its own. */
+  _tell(error) {
+    this.dispatchEvent(new CustomEvent('vk-metric-error', { detail: { error } }));
+  }
+
+  /** Ask because the reader wants it, and show that it happens. */
+  _again() {
+    this.load();
+    this._retry = this._request;
+    this.render();
   }
 
   /** Plan the next request. A hidden page asks nothing; shown again, it asks at once if it is due. */
   _schedule() {
     clearTimeout(this._timer);
-    if (!this.src || !this.refresh || document.hidden || !this.isConnected || this._request) return;
+    if (!this.src || !this.refresh || document.hidden || !this._live || this._request) return;
     const due = (this._loadedAt ?? 0) + this.refresh * 1000 - Date.now();
     this._timer = setTimeout(() => this.load(), Math.min(Math.max(due, 0), LONGEST_WAIT));
   }
@@ -335,8 +358,14 @@ export class VkMetric extends VkBase {
     }).join('')}</ul>`;
   }
 
+  /** Where the time axis ends: at the last step, or at a newer mark. One in the future would leave the numbers little room. */
+  _axisEnd() {
+    const marks = this._marks.map(({ at }) => Number(new Date(at))).filter((time) => time <= Date.now());
+    return Math.max(Date.parse(this._data.series.at(-1)[0]), ...marks) || undefined;
+  }
+
   /** Only this form needs the chart library. Without it the trend line has to do. */
-  _chartElement(data) {
+  _chartElement(data, end) {
     import('@slopkit/charts/vk-chart.js').catch(() => {
       this._noChart = true;
       this.render();
@@ -349,6 +378,7 @@ export class VkMetric extends VkBase {
       labels: data.series.map(([at]) => this._date(at, data.step)),
       datasets: [{ label: data.title }],
     }));
+    const last = new Date(data.series.at(-1)[0]);
     chart.setAttribute('options', JSON.stringify({
       // ECharts keeps no room for the half of a date that hangs over the ends of its axis.
       grid: { left: 18, right: 30, top: 24, bottom: 0, containLabel: true },
@@ -362,7 +392,12 @@ export class VkMetric extends VkBase {
           symbol: 'none',
           silent: true,
           label: { formatter: '{b}', position: 'end', color: 'inherit', textBorderWidth: 0, lineHeight: LABEL_HEIGHT },
-          data: this._marks.map(({ at, label }) => ({ xAxis: at, name: String(label) })),
+          data: this._marks.map(({ at, label }) => ({
+            xAxis: at,
+            name: String(label),
+            // The chart ends here, and has no room for half a name.
+            ...(new Date(at) > last && { label: { align: 'right' } }),
+          })),
         },
       }],
     }));
@@ -375,6 +410,7 @@ export class VkMetric extends VkBase {
       tooltip: { show: true, trigger: 'axis', valueFormatter: amount },
       xAxis: {
         type: 'time',
+        max: end,
         minInterval: inDays(data.step) ? DAY : MINUTE,
         // The spaces keep neighbours apart: `hideOverlap` does not count a padding.
         axisLabel: { formatter: (time) => `\u00a0${this._tick(time, data.step)}\u00a0`, hideOverlap: true, lineHeight: LABEL_HEIGHT },
@@ -417,9 +453,13 @@ export class VkMetric extends VkBase {
     const data = this._data;
     const inline = this.as === 'number';
     if (!data && this._failed) {
+      if (this._failed === 404) {
+        return inline ? '<span part="value">No data yet</span>' : `<div class="card ${this.as}" part="card"><div class="none" part="value">No data yet</div></div>`;
+      }
+      const again = this._request && this._request === this._retry;
       return inline
         ? '<span part="value">Not available</span>'
-        : `<div class="card ${this.as}" part="card"><div class="none" role="status">Not available</div>${this.src ? '<button type="button">Try again</button>' : ''}</div>`;
+        : `<div class="card ${this.as}" part="card"${again ? ' aria-busy="true"' : ''}><div class="none" role="status">${again ? 'Loading…' : 'Not available'}</div>${this.src ? '<button type="button">Try again</button>' : ''}</div>`;
     }
     if (!data) {
       return inline
@@ -436,21 +476,22 @@ export class VkMetric extends VkBase {
     </div>`;
   }
 
-  /** Draw what is known. Data that cannot be drawn counts as a failed request: `vk-error`, and the earlier data stays. */
+  /** Draw what is known. Data that cannot be drawn counts as a failed request: `vk-metric-error`, and the earlier data stays. */
   render() {
     let html;
     let drawn;
     let chart;
     try {
       html = this._html();
-      drawn = JSON.stringify([html, this._data?.series, this._marks]);
-      if (drawn !== this._drawn && html.includes(PLACE)) chart = this._chartElement(this._data);
+      const end = html.includes(PLACE) && this._axisEnd();
+      drawn = JSON.stringify([html, this._data?.series, this._marks, end]);
+      if (drawn !== this._drawn && html.includes(PLACE)) chart = this._chartElement(this._data, end);
     } catch (error) {
       if (!this._data) throw error;
       this._data = this._data === this._good ? null : this._good;
       this._failed = true;
       this.render();
-      this.emit('vk-error', { error });
+      this._tell(error);
       return false;
     }
     if (this._data !== this._good) {
@@ -463,7 +504,7 @@ export class VkMetric extends VkBase {
     this._drawn = drawn;
     const focus = [...this.$$('a, button')].indexOf(this._shadow.activeElement);
     this._shadow.innerHTML = `<style>${styles}</style>${html}`;
-    this.$('button')?.addEventListener('click', () => this.load());
+    this.$('button')?.addEventListener('click', () => this._again());
     if (chart) this.$('.place').replaceWith(chart);
     if (focus >= 0) this.$$('a, button')[focus]?.focus();
     return true;

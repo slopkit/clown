@@ -3920,7 +3920,7 @@ export const DOC_CATEGORIES = [
         "id": "metric",
         "tag": "vk-metric",
         "title": "Metric",
-        "description": "A number, its trend and its source from a metric card: an address that says what the number means. The property `data` shows an answer that the page has already; the property `marks`, `[{ at, label, href }]`, draws lines in the chart.",
+        "description": "A number, its trend and its source from a metric card: an address that says what the number means. The property `data` shows an answer that the page has already, until an answer from `src` replaces it; the property `marks`, `[{ at, label, href }]`, draws lines in the chart; `load()` asks again at once. An address that answers 404 has no data yet, and after any other failure a button offers another try; an older answer stays in both cases. Style it with `::part()`: `card`, `title`, `value`, `change`, `chart`, `marks` and `source`.",
         "attributes": [
           {
             "name": "src",
@@ -3951,8 +3951,8 @@ export const DOC_CATEGORIES = [
             "detail": "{ data: object }"
           },
           {
-            "name": "vk-error",
-            "detail": "{ error: Error }"
+            "name": "vk-metric-error",
+            "detail": "{ error: Error }, also for 404; it does not bubble"
           }
         ],
         "slots": [],
