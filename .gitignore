@@ -13,3 +13,5 @@ apps/docs/.astro/
 /.protector/build
 /.protector/cache
 /.protector/reports
+
+.devenv/
