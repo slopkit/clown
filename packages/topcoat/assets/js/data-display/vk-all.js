@@ -17,6 +17,7 @@ import '@slopkit/data-display/vk-panel.js';
 import '@slopkit/data-display/vk-diff.js';
 import '@slopkit/data-display/vk-comparison.js';
 import '@slopkit/data-display/vk-pinboard.js';
+import '@slopkit/data-display/vk-metric.js';
 import '@slopkit/data-display/vk-metric-row.js';
 import '@slopkit/data-display/vk-metric-grid.js';
 import '@slopkit/data-display/vk-metric-cell.js';

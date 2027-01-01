@@ -38,7 +38,7 @@ impl VkChartType {
     }
 }
 
-/// Bar, line, area, and pie charts powered by ECharts.
+/// Bar, line, area, and pie charts powered by ECharts. The property `overrides` takes ECharts options that may hold functions, such as formatters; each of its top-level keys replaces the one of `options`.
 ///
 /// Renders `<vk-chart>`. Typed props cover enum and boolean attributes; pass every
 /// other attribute (`name`, `value`, `href`, `aria-*`, `data-*`, …) through `attrs`

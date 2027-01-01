@@ -319,6 +319,9 @@ source = "components/vk_mermaid.rs"
 [components.vk_meter]
 source = "components/vk_meter.rs"
 
+[components.vk_metric]
+source = "components/vk_metric.rs"
+
 [components.vk_metric_cell]
 source = "components/vk_metric_cell.rs"
 

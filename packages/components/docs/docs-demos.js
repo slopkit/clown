@@ -829,6 +829,27 @@ export const DOC_DEMOS = {
       }
     ]
   },
+  "metric": {
+    "demo": "<vk-metric src=\"/demo/visitors.json\" refresh=\"0\" style=\"max-width:260px\"></vk-metric>",
+    "variantDemos": [
+      {
+        "label": "tile",
+        "html": "<vk-metric as=\"tile\" src=\"/demo/visitors.json\" refresh=\"0\"></vk-metric>"
+      },
+      {
+        "label": "row",
+        "html": "<vk-metric as=\"row\" src=\"/demo/visitors.json\" refresh=\"0\"></vk-metric>"
+      },
+      {
+        "label": "number",
+        "html": "<vk-metric as=\"number\" src=\"/demo/visitors.json\" refresh=\"0\"></vk-metric>"
+      },
+      {
+        "label": "chart",
+        "html": "<vk-metric as=\"chart\" src=\"/demo/visitors.json\" refresh=\"0\"></vk-metric>"
+      }
+    ]
+  },
   "metric-row": {
     "demo": "<vk-metric-row stats='[{\"title\":\"Requests\",\"value\":\"12.4k\",\"trend\":\"+8%\"},{\"title\":\"Errors\",\"value\":\"0.2%\",\"trend\":\"-0.1%\"},{\"title\":\"Latency\",\"value\":\"142ms\"}]'></vk-metric-row>"
   },

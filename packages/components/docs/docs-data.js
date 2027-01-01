@@ -3917,6 +3917,69 @@ export const DOC_CATEGORIES = [
         ]
       },
       {
+        "id": "metric",
+        "tag": "vk-metric",
+        "title": "Metric",
+        "description": "A number, its trend and its source from a metric card: an address that says what the number means. The property `data` shows an answer that the page has already; the property `marks`, `[{ at, label, href }]`, draws lines in the chart.",
+        "attributes": [
+          {
+            "name": "src",
+            "type": "string",
+            "description": "Address of the card, for example /metrics/visitors"
+          },
+          {
+            "name": "as",
+            "type": "string",
+            "default": "tile",
+            "values": [
+              "tile",
+              "row",
+              "number",
+              "chart"
+            ]
+          },
+          {
+            "name": "refresh",
+            "type": "number",
+            "default": "60",
+            "description": "Seconds between two requests, 0 for never"
+          }
+        ],
+        "events": [
+          {
+            "name": "vk-load",
+            "detail": "{ data: object }"
+          },
+          {
+            "name": "vk-error",
+            "detail": "{ error: Error }"
+          }
+        ],
+        "slots": [],
+        "example": "<vk-metric src=\"/demo/visitors.json\"></vk-metric>",
+        "modulePath": "data-display/vk-metric.js",
+        "moduleDir": "data-display",
+        "demo": "<vk-metric src=\"/demo/visitors.json\" refresh=\"0\" style=\"max-width:260px\"></vk-metric>",
+        "variantDemos": [
+          {
+            "label": "tile",
+            "html": "<vk-metric as=\"tile\" src=\"/demo/visitors.json\" refresh=\"0\"></vk-metric>"
+          },
+          {
+            "label": "row",
+            "html": "<vk-metric as=\"row\" src=\"/demo/visitors.json\" refresh=\"0\"></vk-metric>"
+          },
+          {
+            "label": "number",
+            "html": "<vk-metric as=\"number\" src=\"/demo/visitors.json\" refresh=\"0\"></vk-metric>"
+          },
+          {
+            "label": "chart",
+            "html": "<vk-metric as=\"chart\" src=\"/demo/visitors.json\" refresh=\"0\"></vk-metric>"
+          }
+        ]
+      },
+      {
         "id": "metric-row",
         "tag": "vk-metric-row",
         "title": "Metric Row",
@@ -6213,7 +6276,7 @@ export const DOC_CATEGORIES = [
         "id": "chart",
         "tag": "vk-chart",
         "title": "Chart",
-        "description": "Bar, line, area, and pie charts powered by ECharts.",
+        "description": "Bar, line, area, and pie charts powered by ECharts. The property `overrides` takes ECharts options that may hold functions, such as formatters; each of its top-level keys replaces the one of `options`.",
         "attributes": [
           {
             "name": "type",
@@ -7827,5 +7890,5 @@ export function getAllComponents() {
 }
 
 export function getComponentCount() {
-  return 129;
+  return 130;
 }

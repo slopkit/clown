@@ -76,6 +76,7 @@ pub mod vk_markdown_editor;
 pub mod vk_menu;
 pub mod vk_mermaid;
 pub mod vk_meter;
+pub mod vk_metric;
 pub mod vk_metric_cell;
 pub mod vk_metric_grid;
 pub mod vk_metric_row;

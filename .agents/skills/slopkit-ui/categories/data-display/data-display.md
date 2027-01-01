@@ -24,6 +24,7 @@ Cards, tables, stats, and structured content.
 - vk-comparison.md
 - vk-tree.md
 - vk-pinboard.md
+- vk-metric.md
 - vk-metric-row.md
 - vk-metric-grid.md
 - vk-metric-cell.md
