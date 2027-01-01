@@ -1,0 +1,196 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import '../data-display/vk-metric.js';
+
+const NOW = Date.parse('2027-01-01T14:10:00Z');
+const visitors = {
+  version: 1, name: 'visitors', project: 'pile', kind: 'number',
+  title: 'Visitors', description: 'People per day', unit: 'people', better: 'higher', step: 'day',
+  at: '2026-12-31T00:00:00Z', value: 1840, previous: 1710, usual: [1200, 2100],
+  series: [['2026-12-29T00:00:00Z', 900], ['2026-12-30T00:00:00Z', 1710], ['2026-12-31T00:00:00Z', 1840]],
+  asOf: '2027-01-01T14:02:00Z', source: 'analytics.slopkit.dev', more: 'https://analytics.slopkit.dev/p/traffic',
+};
+const countries = {
+  version: 1, name: 'countries', kind: 'list', title: 'Countries', unit: null, asOf: visitors.asOf, source: null, more: null,
+  items: [{ label: 'France', value: 7, href: 'https://example.com/fr' }, { label: '<b>Poland</b>', value: 3, href: 'javascript:alert(1)' }],
+};
+
+let el;
+let answer;
+const text = (part) => el.shadowRoot.querySelector(`[part="${part}"]`)?.textContent.replace(/\s+/g, ' ').trim();
+const settle = () => vi.advanceTimersByTimeAsync(0);
+
+async function show({ data, marks, ...attrs } = {}) {
+  document.body.replaceChildren();
+  el = document.createElement('vk-metric');
+  for (const [name, value] of Object.entries(attrs)) el.setAttribute(name, value);
+  if (data) el.data = data;
+  if (marks) el.marks = marks;
+  document.body.append(el);
+  await settle();
+}
+
+beforeEach(() => {
+  vi.useFakeTimers({ now: NOW });
+  document.documentElement.lang = 'en';
+  answer = () => Response.json(visitors);
+  vi.stubGlobal('fetch', vi.fn(async () => answer()));
+});
+afterEach(() => {
+  document.body.replaceChildren();
+  vi.unstubAllGlobals();
+  vi.useRealTimers();
+});
+
+describe('vk-metric', () => {
+  it('shows a card from its address with the value, the change, the trend and the source', async () => {
+    await show({ src: '/metrics/visitors' });
+    expect(fetch.mock.calls[0][0]).toBe('/metrics/visitors');
+    expect(text('title')).toBe('Visitors');
+    expect(text('value')).toBe('1,840 people');
+    expect(text('change')).toBe('↑ 8% more than the day before');
+    expect(el.shadowRoot.querySelector('.change').classList).toContain('good');
+    expect(el.shadowRoot.querySelector('svg path').getAttribute('d')).toMatch(/^M0\.00 .*L100\.00 1\.00$/);
+    expect(text('source')).toBe('analytics.slopkit.dev, Dec 31, 2026');
+    expect(el.shadowRoot.querySelector('[part="source"] a').href).toBe(visitors.more);
+    expect(el.shadowRoot.querySelector('[role="group"]').getAttribute('aria-labelledby')).toBe('title');
+  });
+
+  it.each([
+    ['ms', 184, '184 ms'], ['ms', 1840, '1.8 sec'], ['percent', 3.42, '3.4%'], ['bytes', 2_500_000, '2.5 MB'],
+    ['s', 90, '90 sec'], [null, 12.34, '12.3'],
+  ])('writes %s %d as %s', async (unit, value, says) => {
+    await show({ data: { ...visitors, unit, value } });
+    expect(text('value')).toBe(says);
+  });
+
+  it('follows the language of the page', async () => {
+    document.documentElement.lang = 'de';
+    await show({ data: visitors });
+    expect(text('value')).toBe('1.840 people');
+    document.documentElement.lang = 'not a language';
+    await show({ data: visitors });
+    expect(text('value')).toContain('people');
+  });
+
+  it('colours a change only when the card says which way is better', async () => {
+    const mood = () => el.shadowRoot.querySelector('.change').className;
+    await show({ data: { ...visitors, better: 'lower' } });
+    expect(mood()).toBe('change bad');
+    await show({ data: { ...visitors, better: null } });
+    expect(mood()).toBe('change ');
+    await show({ data: { ...visitors, previous: 1840 } });
+    expect(text('change')).toBe('Same as the day before');
+    await show({ data: { ...visitors, previous: 0 } });
+    expect(text('change')).toBe('↑ 1,840 people more than the day before');
+    await show({ data: { ...visitors, unit: 'percent', value: 3, previous: 3.4 } });
+    expect(text('change')).toBe('↓ 0.4 points less than the day before');
+    await show({ data: { ...visitors, previous: null } });
+    expect(text('change')).toBeUndefined();
+  });
+
+  it('draws a list as bars, with its text as text and only safe links', async () => {
+    await show({ data: countries });
+    const bars = [...el.shadowRoot.querySelectorAll('.bar')];
+    expect(bars.map((bar) => bar.querySelector('.label').textContent)).toEqual(['France', '<b>Poland</b>']);
+    expect(bars.map((bar) => bar.querySelectorAll('a').length)).toEqual([1, 0]);
+    expect(bars[0].querySelector('.fill').style.width).toBe('100%');
+  });
+
+  it('as a number is only the value, or the first entry of a list', async () => {
+    await show({ as: 'number', data: visitors });
+    expect(el.shadowRoot.querySelector('.card')).toBeNull();
+    expect(text('value')).toBe('1,840 people');
+    await show({ as: 'number', data: countries });
+    expect(text('value')).toBe('France 7');
+  });
+
+  it('as a chart hands the series and the marks to vk-chart, and lists the marks as links', async () => {
+    await show({ as: 'chart', data: visitors, marks: [{ at: '2026-12-30T12:00:00Z', label: 'Deploy 12', href: '/deploys/12' }] });
+    const options = JSON.parse(el.shadowRoot.querySelector('vk-chart').getAttribute('options'));
+    expect(options.series[0].data).toEqual(visitors.series);
+    expect(options.series[0].markLine.data).toEqual([{ xAxis: '2026-12-30T12:00:00Z', name: 'Deploy 12' }]);
+    expect(el.shadowRoot.querySelector('[part="marks"] a').getAttribute('href')).toBe('/deploys/12');
+  });
+
+  it('keeps its place while loading, and says when there is nothing yet', async () => {
+    answer = () => new Promise(() => {});
+    await show({ src: '/x' });
+    expect(el.shadowRoot.querySelector('.card').getAttribute('aria-busy')).toBe('true');
+    await show({ data: { ...visitors, value: null, previous: null, at: null, series: [] } });
+    expect(text('value')).toBe('No data yet');
+    await show({ data: { ...countries, items: [] } });
+    expect(text('value')).toBe('No data yet');
+  });
+
+  it('offers another try when it has nothing to show', async () => {
+    answer = () => new Response('', { status: 500 });
+    await show({ src: '/x' });
+    expect(el.shadowRoot.querySelector('[role="status"]').textContent).toBe('Not available');
+    answer = () => Response.json(visitors);
+    el.shadowRoot.querySelector('button').click();
+    await settle();
+    expect(text('value')).toBe('1,840 people');
+  });
+
+  it('keeps the last answer when a later request fails, and says how old it is', async () => {
+    await show({ src: '/x' });
+    answer = () => { throw new TypeError('offline'); };
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(fetch).toHaveBeenCalledTimes(2);
+    expect(text('value')).toBe('1,840 people');
+    expect(text('source')).toContain('Not updated since Jan 1, 2027');
+  });
+
+  it('says so when the source stopped updating', async () => {
+    await show({ data: { ...visitors, asOf: '2027-01-01T09:00:00Z' } });
+    expect(text('source')).toContain('Not updated since');
+  });
+
+  it('leaves the drawing alone when nothing changed', async () => {
+    await show({ src: '/x' });
+    const link = el.shadowRoot.querySelector('a');
+    link.focus();
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(el.shadowRoot.activeElement).toBe(link);
+    answer = () => Response.json({ ...visitors, value: 5 });
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(text('value')).toBe('5 people');
+    expect(el.shadowRoot.activeElement.getAttribute('href')).toBe(visitors.more);
+  });
+
+  it('asks nothing while hidden, after it is gone, or with refresh 0', async () => {
+    await show({ src: '/x' });
+    const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
+    document.dispatchEvent(new Event('visibilitychange'));
+    await vi.advanceTimersByTimeAsync(600_000);
+    expect(fetch).toHaveBeenCalledTimes(1);
+    hidden.mockReturnValue(false);
+    document.dispatchEvent(new Event('visibilitychange'));
+    await settle();
+    expect(fetch).toHaveBeenCalledTimes(2);
+    el.remove();
+    await vi.advanceTimersByTimeAsync(600_000);
+    expect(fetch).toHaveBeenCalledTimes(2);
+    await show({ src: '/x', refresh: '0' });
+    await vi.advanceTimersByTimeAsync(600_000);
+    expect(fetch).toHaveBeenCalledTimes(3);
+  });
+
+  it('takes data that was set before the element was defined', async () => {
+    el = document.createElement('vk-metric');
+    Object.defineProperty(el, 'data', { value: visitors, configurable: true, writable: true });
+    document.body.append(el);
+    expect(text('value')).toBe('1,840 people');
+  });
+
+  it('shows the last address when it changes while loading', async () => {
+    const answers = {};
+    vi.stubGlobal('fetch', vi.fn((url) => new Promise((resolve) => { answers[url] = (data) => resolve(Response.json(data)); })));
+    await show({ src: '/a' });
+    el.src = '/b';
+    answers['/b']({ ...visitors, title: 'B' });
+    answers['/a']({ ...visitors, title: 'A' });
+    await settle();
+    expect(text('title')).toBe('B');
+  });
+});
